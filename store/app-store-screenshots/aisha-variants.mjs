@@ -264,19 +264,21 @@ ${body}
     </div>`;
   const arrowDown = `<div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="display: block; width: 3px; height: 70px; background: ${IDLE};"></span><svg width="44" height="28" viewBox="0 0 44 28" fill="none" stroke="${DIM}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 4 22 22 40 4"></polyline></svg></div>`;
 
-  // The app's slider (checkin/domain-slider.tsx), drawn at poster scale.
+  // The app's slider (checkin/domain-slider.tsx, December 2026 redesign),
+  // drawn at poster scale: a dot in the domain colour, the value large, a flat
+  // fill, readable anchors.
   const bigSlider = ({ label, value, c, low, high }) => {
     const frac = (value - 1) / 9;
-    return `<div style="border-left: 8px solid ${c}; padding-left: 32px;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 26px;"><span style="font-size: 40px; color: #cbd5e0;">${label}</span><span style="font-size: 38px; color: ${SOFT}; font-weight: 500; ${NUMS}">${value}</span></div>
+    return `<div>
+        <div style="display: flex; align-items: center; gap: 26px; margin-bottom: 14px;"><span style="width: 22px; height: 22px; border-radius: 11px; background: ${c}; flex-shrink: 0;"></span><span style="flex: 1; font-size: 42px; font-weight: 500; color: ${TEXT};">${label}</span><span style="font-size: 58px; color: ${TEXT}; font-weight: 600; ${NUMS}">${value}</span></div>
         <div style="position: relative; height: 92px;">
-          <div style="position: absolute; top: 41px; left: 0; right: 0; height: 10px; border-radius: 5px; background: #2d3748; overflow: hidden;"><div style="height: 100%; width: ${frac * 100}%; background: linear-gradient(90deg, ${FILL}, ${ACCENT}); border-radius: 5px;"></div></div>
+          <div style="position: absolute; top: 39px; left: 0; right: 0; height: 14px; border-radius: 7px; background: #232b3a; overflow: hidden;"><div style="height: 100%; width: ${frac * 100}%; background: ${ACCENT}; border-radius: 7px;"></div></div>
           <div style="position: absolute; top: 12px; left: calc(${frac} * (100% - 68px)); width: 68px; height: 68px; border-radius: 50%; background: ${ACCENT}; box-shadow: 0 1px 10px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.25);"></div>
         </div>
-        <div style="display: flex; justify-content: space-between; margin-top: 8px;"><span style="font-size: 26px; color: ${DIM};">${low}</span><span style="font-size: 26px; color: ${DIM}; text-align: right;">${high}</span></div>
+        <div style="display: flex; justify-content: space-between; margin-top: 8px;"><span style="font-size: 30px; color: #8b93a0;">${low}</span><span style="font-size: 30px; color: #8b93a0; text-align: right;">${high}</span></div>
       </div>`;
   };
-  const doneButton = `<div style="padding: 34px; border-radius: 28px; background: ${FILL}; text-align: center;"><span style="color: ${ON_FILL}; font-size: 38px; font-weight: 600;">Done</span></div>`;
+  const doneButton = `<div style="padding: 34px; border-radius: 28px; background: ${FILL}; text-align: center;"><span style="color: ${ON_FILL}; font-size: 38px; font-weight: 600;">Save</span></div>`;
   const row = (label, value, on = false) => `<div style="background: #141820; border: 2px solid ${on ? '#3a4152' : LINE}; border-radius: 32px; padding: 52px 52px; display: flex; align-items: center; justify-content: space-between; gap: 32px;"><span style="font-size: 42px; color: #b0b8c8;">${label}</span><span style="font-size: 44px; color: ${TEXT}; font-weight: 600; letter-spacing: -0.02em; text-align: right;">${value}</span></div>`;
   const pill = (label, c, strong = false) => `<span style="font-size: 40px; font-weight: 500; padding: 20px 34px; border-radius: 24px; background: ${strong ? tint(c, 0.22) : '#171b25'}; border: 2px solid ${strong ? c : '#2a3040'}; color: ${strong ? TEXT : '#9aa3b5'};">${label}</span>`;
   const tint = (hex, a) => `rgba(${parseInt(hex.slice(1, 3), 16)},${parseInt(hex.slice(3, 5), 16)},${parseInt(hex.slice(5, 7), 16)},${a})`;
@@ -374,8 +376,8 @@ ${body}
     footer: foot('One answer at night flattens the day.', 'Three short ones keep its shape.') });
 
   out['V2bSlider.dc.html'] = board({ c: C.energy, grey: 'Twenty seconds.', white: 'Then back to your day.',
-    body: `<div style="box-sizing: border-box; background: #1e2840; border: 2px solid #3d4f7a; border-radius: 52px; padding: 68px 64px 64px;">
-      <p style="font-size: 32px; color: ${ACCENT}; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 60px;">Now · Mind check-in</p>
+    body: `<div style="box-sizing: border-box; padding: 8px 8px 0;">
+      <p style="font-size: 64px; color: ${TEXT}; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 60px;">Mind check-in</p>
       <div style="display: flex; flex-direction: column; gap: 72px;">
       ${bigSlider({ label: 'Energy', value: sw[0].v, c: C.energy, low: 'Completely drained', high: 'Fully energised' })}
       ${bigSlider({ label: 'Mood', value: swing.rows[0].mood, c: C.mood, low: 'Very low spirits', high: 'Very high spirits' })}
@@ -383,7 +385,7 @@ ${body}
       </div>
     </div>
     ${doneButton}`,
-    footer: foot('No journalling. Nothing to type.', 'Move the sliders, press Done.', `Sample data · ${wdm(swing.date)}, ${sw[0].t}`) });
+    footer: foot('No journalling. Nothing to type.', 'Move the sliders, press Save.', `Sample data · ${wdm(swing.date)}, ${sw[0].t}`) });
 
   out['V2cBlocks.dc.html'] = board({ c: C.energy, grey: 'Your mornings', white: 'aren&rsquo;t your evenings.', size: 112,
     body: `${panel(`${cap('Energy · average by time of day', `${dm(circ.detection_window_start)} to ${dm(circ.detection_window_end)}`)}
@@ -539,7 +541,7 @@ ${body}
     footer: foot('&ldquo;I think mornings are worse&rdquo;', `becomes ${dizzy.held} of ${dizzy.total}.`) });
 
   out['V5dThree.dc.html'] = board({ c: C.body, grey: 'Three sliders', white: 'before the day starts.',
-    body: `<div style="box-sizing: border-box; background: #10141C; border: 2px solid #2D3748; border-radius: 52px; padding: 68px 64px 64px;">
+    body: `<div style="box-sizing: border-box; padding: 8px 8px 0;">
       <p style="font-size: 32px; color: ${C.body}; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 60px;">Morning body check-in</p>
       <div style="display: flex; flex-direction: column; gap: 72px;">
       ${bigSlider({ label: 'Dizziness', value: lastBody.b.morning_orthostatic, c: C.body, low: 'Fine', high: 'Rough' })}

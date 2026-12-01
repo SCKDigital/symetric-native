@@ -372,9 +372,9 @@ carries a tick, not only a ring.
 ## Not settled
 
 - **No brand typeface.** The largest open question here.
-- **Store screenshots** (`store/app-store-screenshots/`, 17
-  artboards) show the indigo accent and the placeholder icon — two brands out
-  of date now, not one.
+- **Store screenshots** (`store/app-store-screenshots/`) were redrawn for the
+  December 2026 redesign. They are hand-traced HTML, not captures, so any
+  later change to a screen has to be traced into `build-artboards.mjs` again.
 - **The card radii are not a scale**, and the guide now says so rather than
   pretending otherwise.
 - **The report's mind-line ink** is thin on white.

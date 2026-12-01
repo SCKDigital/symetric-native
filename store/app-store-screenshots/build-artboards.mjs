@@ -167,32 +167,32 @@ const todayHeader = (id, comfortOn) => logoHeader(id, `<div style="display: flex
               ${comfortButton(comfortOn)}
             </div>`);
 
-// src/components/checkin/domain-slider.tsx. The thumb is the native UISlider
-// thumb tinted with the accent; it travels inside the track's ends, while the
-// gradient fill is a percentage of the full width -- both as the app draws them.
+// src/components/checkin/domain-slider.tsx (December 2026 redesign). A dot in
+// the domain colour, the label, and the value large at the end of the row; a
+// 6pt track with a flat fill; the baseline tick drawn under the thumb; the
+// anchors readable, with no "1" / "10" above them. The thumb is the native
+// UISlider thumb tinted with the accent; it travels inside the track's ends,
+// while the fill is a percentage of the full width -- both as the app draws them.
 function slider(o) {
   const frac = (o.value - 1) / 9;
   const base = o.baseline == null ? '' :
-    `<div style="position: absolute; top: 50%; left: ${((o.baseline - 1) / 9) * 100}%; width: 2px; height: 12px; margin-top: -6px; margin-left: -1px; background: #4a5568; border-radius: 1px; z-index: 1;"></div>`;
-  return `<div style="border-left: 3px solid ${o.color}; padding-left: 12px;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
-                  <span style="font-size: 14px; color: #cbd5e0;">${o.label}</span>
-                  <span style="font-size: 13px; color: ${FILL_ALT}; font-weight: 500; ${NUM}">${o.value}</span>
+    `<div style="position: absolute; top: 50%; left: ${((o.baseline - 1) / 9) * 100}%; width: 2px; height: 14px; margin-top: -7px; margin-left: -1px; background: #556072; border-radius: 1px;"></div>`;
+  return `<div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                  <span style="width: 9px; height: 9px; border-radius: 50%; background: ${o.color}; flex-shrink: 0;"></span>
+                  <span style="flex: 1; font-size: 16px; font-weight: 500; color: ${TEXT};">${o.label}</span>
+                  <span style="font-size: 22px; font-weight: 600; color: ${TEXT}; min-width: 28px; text-align: right; ${NUM}">${o.value}</span>
                 </div>
                 <div style="position: relative; height: 40px;">
-                  <div style="position: absolute; top: 18px; left: 0; right: 0; height: 4px; border-radius: 2px; background: #2d3748; overflow: hidden;">
-                    <div style="height: 100%; width: ${frac * 100}%; background: linear-gradient(90deg, ${FILL}, ${ACCENT}); border-radius: 2px;"></div>
+                  <div style="position: absolute; top: 17px; left: 0; right: 0; height: 6px; border-radius: 3px; background: #232b3a; overflow: hidden;">
+                    <div style="height: 100%; width: ${frac * 100}%; background: ${ACCENT}; border-radius: 3px;"></div>
                   </div>
                   ${base}
                   <div style="position: absolute; top: 6px; left: calc(${frac} * (100% - 28px)); width: 28px; height: 28px; border-radius: 50%; background: ${ACCENT}; box-shadow: 0 0.5px 4px rgba(0,0,0,0.35), 0 3px 8px rgba(0,0,0,0.25); z-index: 2;"></div>
                 </div>
-                <div style="display: flex; justify-content: space-between; margin-top: 4px;">
-                  <span style="font-size: 11px; color: #4a5568; ${NUM}">1</span>
-                  <span style="font-size: 11px; color: #4a5568; ${NUM}">10</span>
-                </div>
                 <div style="display: flex; justify-content: space-between; margin-top: 2px;">
-                  <span style="font-size: 10px; color: #4a5568; opacity: 0.7; max-width: 45%; line-height: 13px;">${o.low}</span>
-                  <span style="font-size: 10px; color: #4a5568; opacity: 0.7; max-width: 45%; line-height: 13px; text-align: right;">${o.high}</span>
+                  <span style="font-size: 12.5px; color: #8b93a0; max-width: 45%; line-height: 17px;">${o.low}</span>
+                  <span style="font-size: 12.5px; color: #8b93a0; max-width: 45%; line-height: 17px; text-align: right;">${o.high}</span>
                 </div>
               </div>`;
 }
@@ -311,12 +311,12 @@ screens.today = {
             <p style="font-size: 13px; color: #b0b8c8; letter-spacing: 1px; margin: 0 0 6px;">NEXT MIND CHECK-IN</p>
             <p style="font-size: 32px; font-weight: 700; color: #dde4f0; letter-spacing: -1px; margin: 0; ${NUM}">2:40 pm</p>
             <p style="font-size: 14px; color: #8892a4; margin: 4px 0 0;">then 6:15 pm</p>
-            <p style="font-size: 13px; color: #4a5568; margin: 0; padding-top: 10px;">Reschedule</p>
+            <p style="font-size: 13px; color: #8892a4; margin: 0; padding-top: 10px;">Reschedule</p>
           </div>
 
           <div style="background: ${tint(FILL_ALT, 0.06)}; border: 1px solid ${tint(FILL_ALT, 0.15)}; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 13px; color: ${ACCENT};">Edit last check-in</span>
-            <span style="font-size: 11px; color: #4a5568;">6 min remaining</span>
+            <span style="font-size: 11px; color: #8892a4;">6 min remaining</span>
           </div>
 
           <div style="border: 1px solid ${BORDER}; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
@@ -354,26 +354,26 @@ const CHECKIN = [
 // device its 40pt top padding puts the card under the status bar. That is an
 // app bug, not a look to sell: the screenshot places the form below the
 // status bar, as it will sit once the app wraps it.
+// December 2026 redesign: no card; a title with the slot's day and time; one
+// row per domain split by hairlines; a plain note box; "Save".
 screens.checkIn = {
   top: SAFE_TOP, tab: 'today', bg: GROUND,
-  body: `        <div style="padding: 20px 20px 0;">
-          <div style="background: #1e2840; border: 1px solid #3d4f7a; border-radius: 20px; padding: 28px 24px 24px; margin-bottom: 16px;">
-            <p style="font-size: 13px; color: ${ACCENT}; font-weight: 500; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 24px;">Now · Mind check-in</p>
-            <div style="display: flex; flex-direction: column; gap: 28px;">
-${CHECKIN.map((d) => slider({ ...d, color: DOMAIN[d.key], low: ANCHORS[d.key][0], high: ANCHORS[d.key][1] })).join('\n')}
-            </div>
+  body: `        <div style="padding: 28px 20px 0;">
+          <div style="margin-bottom: 12px;">
+            <p style="font-size: 26px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.2px; margin: 0 0 2px;">Mind check-in</p>
+            <p style="font-size: 13px; color: #a3aab6; margin: 0;">Thursday 22 October · 2:40 pm</p>
+          </div>
+          <div style="margin-bottom: 20px;">
+${CHECKIN.map((d) => `<div style="border-top: 1px solid #2a3242; padding: 16px 0 14px;">${slider({ ...d, color: DOMAIN[d.key], low: ANCHORS[d.key][0], high: ANCHORS[d.key][1] })}</div>`).join('\n')}
           </div>
 
-          <div style="background: ${CARD}; border: 1px solid ${BORDER}; border-radius: 16px; padding: 20px; margin-bottom: 16px;">
-            <p style="font-size: 13px; color: #718096; margin: 0 0 10px;">Context</p>
-            <p style="margin: 0; color: ${TEXT}; font-size: 13px; line-height: 18px; min-height: 60px;">Loud office all morning, skipped lunch</p>
-            <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-              <span style="font-size: 11px; color: #4a5568;">38 / 200</span>
-            </div>
+          <div style="border: 1px solid #2a3242; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
+            <p style="margin: 0; color: ${TEXT}; font-size: 15px; line-height: 21px;">Loud office all morning, skipped lunch</p>
+            <p style="margin: 8px 0 0; text-align: right; font-size: 12px; color: #8b93a0;">38 / 200</p>
           </div>
 
           <div style="padding: 14px; border-radius: 12px; background: ${FILL}; text-align: center;">
-            <span style="color: ${ON_FILL}; font-size: 15px; font-weight: 600;">Done</span>
+            <span style="color: ${ON_FILL}; font-size: 15px; font-weight: 600;">Save</span>
           </div>
         </div>`,
 };
@@ -434,12 +434,11 @@ screens.comfort = {
             <span style="font-size: 14px; font-weight: 500; color: #8b94a8;">Turn off</span>
           </div>
 
-          <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px;">
-            <div style="background: ${SURFACE}; border: 1px solid ${QUIET.border}; border-radius: 24px; padding: 32px 28px 28px; display: flex; flex-direction: column; gap: 28px;">
+          <div style="flex: 1; display: flex; flex-direction: column; padding-top: 24px;">
+            <div style="background: ${SURFACE}; border: 1px solid ${QUIET.border}; border-radius: 24px; padding: 26px 24px 24px; display: flex; flex-direction: column; gap: 24px;">
               <div>
-                <p style="font-size: ${cfs(12)}px; color: ${QUIET.text}; letter-spacing: 1.4px; font-weight: 700; margin: 0 0 12px;">MIND CHECK-IN AVAILABLE</p>
                 <p style="font-size: ${cfs(22)}px; color: ${TEXT}; font-weight: 600; letter-spacing: -0.4px; margin: 0 0 6px;">Mind check-in</p>
-                <p style="font-size: ${cfs(15)}px; color: #7886a0; margin: 0;">Open whenever you are ready</p>
+                <p style="font-size: ${cfs(15)}px; color: #a3aab6; margin: 0;">Open whenever you are ready</p>
               </div>
               <div style="display: flex; flex-direction: column; gap: 10px;">
                 <div style="padding: 18px; border-radius: 14px; background: ${QUIET.fill}; text-align: center;">
@@ -449,7 +448,7 @@ screens.comfort = {
                   <span style="font-size: ${cfs(15)}px; font-weight: 600; color: #cbd5e0;">Nothing unusual today</span>
                 </div>
                 <div style="padding: 8px; text-align: center;">
-                  <span style="font-size: ${cfs(14)}px; font-weight: 500; color: #7886a0;">Snooze 5 min</span>
+                  <span style="font-size: ${cfs(14)}px; font-weight: 500; color: #a3aab6;">Snooze 5 min</span>
                 </div>
               </div>
             </div>
@@ -465,7 +464,7 @@ boards['Comfort.dc.html'] = artboard({ accent: MIND.mood,
 // src/app/settings.tsx (DomainPills, BodyDomainPills, the first two sections),
 // settings/settings-primitives.tsx, settings/settings-icons.tsx. Native Switch:
 // track = accent fillAlt, thumb white.
-const SECTION_LABEL = (t) => `<p style="font-size: 11px; font-weight: 600; color: #555c72; letter-spacing: 0.9px; padding: 20px 4px 8px; margin: 0;">${t}</p>`;
+const SECTION_LABEL = (t) => `<p style="font-size: 11.5px; font-weight: 600; color: #7d8399; letter-spacing: 0.9px; padding: 20px 4px 8px; margin: 0;">${t}</p>`;
 const sectionCard = (rows) => `<div style="background: #181c26; border: 1px solid #252b3b; border-radius: 14px; overflow: hidden; margin-bottom: 10px;">
 ${rows.join('\n')}
           </div>`;
@@ -482,23 +481,21 @@ const settingsChevron = `<svg width="14" height="14" viewBox="0 0 14 14" fill="n
 const rowValue = (t) => `<span style="font-size: 14px; color: #8b90a4;">${t}</span>${settingsChevron}`;
 const toggle = (on) => `<div style="width: 51px; height: 31px; border-radius: 16px; background: ${on ? FILL_ALT : '#252b3b'}; position: relative; flex-shrink: 0;"><div style="position: absolute; top: 2px; left: ${on ? 22 : 2}px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16);"></div></div>`;
 const settingsRow = (icon, label, subtitle, right = '') => `            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px;">
-              <div style="width: 32px; height: 32px; border-radius: 8px; background: ${tint(FLAT, 0.15)}; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">${icon}</div>
+              <div style="width: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; opacity: 0.8;">${icon}</div>
               <div style="flex: 1; min-width: 0;">
                 <p style="font-size: 15px; font-weight: 500; color: #e2e4ec; margin: 0;">${label}</p>
                 ${subtitle ? `<p style="font-size: 12px; color: #8b90a4; margin: 2px 0 0; line-height: 17px;">${subtitle}</p>` : ''}
               </div>
               ${right ? `<div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">${right}</div>` : ''}
             </div>`;
-// Mind pills are accent-tinted when on (not per-domain colours); body pills
-// wear BODY_COLOR.
-const pills = (items, kind) => `            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px;">
+// Mind and body pills share one selected style, tinted from the accent: since
+// December 2026 the body colour never styles a control.
+const pills = (items) => `            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px;">
               ${items.map(([label, on]) => {
                 const style = !on
-                  ? 'background: #1e2333; border: 1px solid #252b3b; color: #555c72;'
-                  : kind === 'body'
-                    ? `background: ${tint(BODY_COLOR, 0.15)}; border: 1px solid ${tint(BODY_COLOR, 0.4)}; color: ${BODY_COLOR};`
-                    : `background: ${tint(FLAT, 0.15)}; border: 1px solid ${tint(FLAT, 0.4)}; color: ${SOFT};`;
-                return `<span style="font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 8px; ${style}">${label}</span>`;
+                  ? 'background: #1e2333; border: 1px solid #252b3b; color: #7d8399;'
+                  : `background: ${tint(FLAT, 0.15)}; border: 1px solid ${tint(FLAT, 0.4)}; color: ${SOFT};`;
+                return `<span style="font-size: 12.5px; font-weight: 500; padding: 5px 11px; border-radius: 8px; ${style}">${label}</span>`;
               }).join('\n              ')}
             </div>`;
 
@@ -506,11 +503,11 @@ screens.settings = {
     top: SAFE_TOP, tab: 'settings', bg: '#0f1117',
     body: `        <div style="padding: 20px 16px 0;">
           ${logoHeader('mk-settings')}
-          <h1 style="font-size: 22px; font-weight: 600; color: #e2e4ec; letter-spacing: -0.3px; margin: 0 0 4px;">Settings</h1>
+          <h1 style="font-size: 28px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.5px; margin: 0 0 4px;">Settings</h1>
 
           ${SECTION_LABEL('YOUR TRACKING SETUP')}
           ${sectionCard([
-            settingsRow(ICONS.brain, 'Mind Tracking', '4 of 8 active'),
+            settingsRow(ICONS.brain, 'Mind tracking', '4 of 8 active'),
             pills([['Mood', true], ['Energy', true], ['Anxiety', true], ['Concentration', false], ['Irritability', false], ['Social depletion', false], ['Sensory overwhelm', true], ['Motivation', false]], 'mind'),
             divider,
             settingsRow(ICONS.clock, 'Active window', '8:00am - 9:00pm', rowValue('Edit')),
@@ -552,24 +549,29 @@ const CHIP_ICON = {
   pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path><path d="m8.5 8.5 7 7"></path>',
   note: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"></path><path d="M14 3v5h5"></path><path d="M9 13h6M9 17h4"></path>',
 };
-const chip = (icon, label) => `<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid ${BORDER}; border-radius: 8px; padding: 4px 9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8892a4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CHIP_ICON[icon]}</svg><span style="font-size: 11px; color: #8892a4;">${label}</span></span>`;
-const expandRow = (open) => `<div style="display: flex; align-items: center; gap: 4px; margin-top: 12px; padding: 4px 0;">
-                <span style="font-size: 13px; color: ${ACCENT};">${open ? 'Hide the day' : 'Show the day'}</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(${open ? 180 : 0}deg);"><path d="M6 9l6 6 6-6"></path></svg>
-              </div>`;
-function dayCard({ day, date, count, summary, chips = [], expandable = false, open = false, detail = '' }) {
-  return `<div style="background: ${CARD}; border: 1px solid ${BORDER}; border-radius: 16px; overflow: hidden;">
-            <div style="padding: 16px 20px;">
-              <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2px;">
-                <p style="font-size: 15px; font-weight: 500; color: #c8d0e0; margin: 0;">${day}</p>
-                <span style="font-size: 12px; color: #4a5568;">${count} check-in${count === 1 ? '' : 's'}</span>
+const chip = (icon, label) => `<span style="display: inline-flex; align-items: center; gap: 4px; border: 1px solid #232b3a; border-radius: 8px; padding: 4px 9px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a3aab6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CHIP_ICON[icon]}</svg><span style="font-size: 12px; color: #a3aab6;">${label}</span></span>`;
+// December 2026 redesign: one date line (no "Thursday 22 October 2026" under
+// it); the whole card opens the day, with a chevron in the header in place of
+// a "Show the day" link; a day with nothing logged is one quiet line.
+const dayChevron = (open) => `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${ACCENT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(${open ? 180 : 0}deg); flex-shrink: 0;"><path d="M6 9l6 6 6-6"></path></svg>`;
+function dayCard({ day, count, summary, chips = [], expandable = false, open = false, detail = '' }) {
+  if (count === 0 && chips.length === 0) {
+    return `<div style="display: flex; align-items: center; gap: 10px; padding: 10px 16px;">
+            <span style="font-size: 14px; font-weight: 500; color: #8892a4;">${day}</span>
+            <span style="margin-left: auto; font-size: 12.5px; color: #7d8799;">Nothing logged</span>
+          </div>`;
+  }
+  return `<div style="background: #11151d; border: 1px solid ${BORDER}; border-radius: 14px; overflow: hidden;">
+            <div style="padding: 14px 16px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                <p style="flex: 1; font-size: 15px; font-weight: 600; color: ${TEXT}; margin: 0;">${day}</p>
+                <span style="font-size: 12.5px; color: #8892a4;">${count} check-in${count === 1 ? '' : 's'}</span>
+                ${expandable ? dayChevron(open) : ''}
               </div>
-              <p style="font-size: 12px; color: #8892a4; margin: 0 0 10px;">${date}</p>
-              <p style="font-size: 14px; color: #b0b8c8; line-height: 21.7px; margin: 0;">${summary}</p>
+              <p style="font-size: 14px; color: #b0b8c8; line-height: 20px; margin: 0;">${summary}</p>
               ${chips.length ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">${chips.join('')}</div>` : ''}
-              ${expandable ? expandRow(open) : ''}
             </div>
-            ${open ? `<div style="border-top: 1px solid ${BORDER}; padding: 16px 20px 20px;">${detail}</div>` : ''}
+            ${open ? `<div style="border-top: 1px solid ${BORDER}; padding: 14px 16px 16px;">${detail}</div>` : ''}
           </div>`;
 }
 function sparkline(values, color) {
@@ -590,10 +592,12 @@ const bodyRow = (label, am, pm) => `<div style="display: flex; align-items: cent
                     <span style="width: 44px; text-align: right; font-size: 12px; color: #8892a4; padding: 5px 0; ${NUM}">${am}</span>
                     <span style="width: 44px; text-align: right; font-size: 12px; color: #8892a4; padding: 5px 0; ${NUM}">${pm}</span>
                   </div>`;
-const bodyHead = `<div style="display: flex; align-items: center;"><span style="flex: 1;"></span>${['am', 'pm'].map((t) => `<span style="width: 44px; text-align: right; font-size: 10px; font-weight: 600; color: #4a5568; text-transform: uppercase; padding: 5px 0;">${t}</span>`).join('')}</div>`;
+const bodyHead = `<div style="display: flex; align-items: center;"><span style="flex: 1;"></span>${['am', 'pm'].map((t) => `<span style="width: 44px; text-align: right; font-size: 10px; font-weight: 600; color: #8892a4; text-transform: uppercase; padding: 5px 0;">${t}</span>`).join('')}</div>`;
+
+const HISTORY_H1 = `<h1 style="font-size: 28px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.5px; margin: 0 0 12px;">History</h1>`;
 
 const YESTERDAY = {
-  day: 'Yesterday', date: 'Wednesday 21 October 2026', count: 3,
+  day: 'Yesterday · Wed 21 Oct', count: 3,
   summary: 'Up and down. Sensory overwhelm picked up in the morning, and body symptoms built into the evening.',
   chips: [chip('moon', 'Poor · 5.5h'), chip('note', 'Note')],
   expandable: true,
@@ -603,13 +607,13 @@ screens.bodyTogether = {
   top: SAFE_TOP, tab: 'history', bg: GROUND,
   body: `        <div style="padding: 20px 20px 0;">
           ${logoHeader('mk-bodytog')}
-          <h1 style="font-size: 32px; font-weight: 500; color: ${TEXT}; letter-spacing: -0.6px; margin: 0 0 12px;">History</h1>
+          ${HISTORY_H1}
           <div style="display: flex; flex-direction: column; gap: 8px;">
           ${dayCard({ ...YESTERDAY, open: true, detail: `
               <div>
                 <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
                   <span style="font-size: 11px; color: ${ACCENT}; font-weight: 600; text-transform: uppercase; letter-spacing: 0.9px;">Mind</span>
-                  <span style="font-size: 11px; color: #4a5568;">09:12 am to 08:40 pm</span>
+                  <span style="font-size: 11px; color: #8892a4;">09:12 am to 08:40 pm</span>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                   ${mindRow('Mood', [5, 4, 6], DOMAIN.mood)}
@@ -638,13 +642,14 @@ screens.history = {
   top: SAFE_TOP, tab: 'history', bg: GROUND,
   body: `        <div style="padding: 20px 20px 0;">
           ${logoHeader('mk-hist')}
-          <h1 style="font-size: 32px; font-weight: 500; color: ${TEXT}; letter-spacing: -0.6px; margin: 0 0 12px;">History</h1>
+          ${HISTORY_H1}
           <div style="display: flex; flex-direction: column; gap: 8px;">
-          ${dayCard({ day: 'Today', date: 'Thursday 22 October 2026', count: 2, summary: 'Some movement today. Energy dropped away in the morning.', chips: [chip('moon', 'Well · 7.5h')], expandable: true })}
+          ${dayCard({ day: 'Today · Thu 22 Oct', count: 2, summary: 'Some movement today. Energy dropped away in the morning.', chips: [chip('moon', 'Well · 7.5h')], expandable: true })}
           ${dayCard(YESTERDAY)}
-          ${dayCard({ day: 'Tue 20 Oct', date: 'Tuesday 20 October 2026', count: 0, summary: 'No check-ins.' })}
-          ${dayCard({ day: 'Mon 19 Oct', date: 'Monday 19 October 2026', count: 0, summary: 'No check-ins.' })}
-          ${dayCard({ day: 'Sun 18 Oct', date: 'Sunday 18 October 2026', count: 1, summary: 'One check-in, in the evening. Not enough to describe the day.', chips: [chip('pill', 'Physio session')] })}
+          ${dayCard({ day: 'Tue 20 Oct', count: 0, summary: 'No check-ins.' })}
+          ${dayCard({ day: 'Mon 19 Oct', count: 0, summary: 'No check-ins.' })}
+          ${dayCard({ day: 'Sun 18 Oct', count: 1, summary: 'One check-in, in the evening. Not enough to describe the day.', chips: [chip('pill', 'Physio session')] })}
+          ${dayCard({ day: 'Sat 17 Oct', count: 3, summary: 'A fairly level day.', chips: [chip('moon', 'Average · 6.5h')], expandable: true })}
           </div>
         </div>`,
 };
@@ -653,28 +658,29 @@ screens.history = {
 // src/app/insights.tsx (RangeControl, WhatStandsOut, AreaIndex, the Patterns
 // toggle), lib/area-rows.ts for the row wording, and lib/pattern-findings.ts
 // for the sentence templates -- day-of-week, lag, body x mind connection.
-const areaRow = (label, subtitle) => `<div style="background: ${CARD}; border: 1px solid ${BORDER}; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px;">
-              <span style="width: 10px; height: 10px; border-radius: 5px; background: ${ACCENT}; flex-shrink: 0;"></span>
+// December 2026 redesign: the evidence is one grouped list with dividers and
+// no dots; section labels are sentence-case headings.
+const areaRow = (label, subtitle, first = false) => `<div style="padding: 14px 16px; display: flex; align-items: center; gap: 12px;${first ? '' : ` border-top: 1px solid ${BORDER};`}">
               <div style="flex: 1;">
-                <p style="font-size: 14px; font-weight: 500; color: ${TEXT}; margin: 0 0 2px;">${label}</p>
-                <p style="font-size: 12px; color: #8892a4; margin: 0;">${subtitle}</p>
+                <p style="font-size: 15px; font-weight: 500; color: ${TEXT}; margin: 0 0 2px;">${label}</p>
+                <p style="font-size: 13px; color: #8892a4; margin: 0;">${subtitle}</p>
               </div>
               ${chevronRight()}
             </div>`;
-const sectionHead = (t) => `<p style="font-size: 11px; color: #8892a4; font-weight: 600; text-transform: uppercase; letter-spacing: 1.1px; margin: 0 0 12px;">${t}</p>`;
+const sectionHead = (t, mb = 12) => `<p style="font-size: 16px; color: ${TEXT}; font-weight: 600; margin: 0 0 ${mb}px;">${t}</p>`;
 
 screens.insights = {
   top: SAFE_TOP, tab: 'insights', bg: GROUND,
   body: `        <div style="padding: 20px 20px 0;">
           ${logoHeader('mk-ins')}
-          <h1 style="font-size: 26px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.6px; margin: 0 0 20px;">Insights</h1>
+          <h1 style="font-size: 28px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.5px; margin: 0 0 20px;">Insights</h1>
 
           <div style="margin-bottom: 24px;">
             <div style="display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 10px; background: ${CARD}; border: 1px solid ${BORDER};">
               <span style="font-size: 14px; font-weight: 500; color: ${TEXT};">Last 30 days</span>
               ${chevronDown()}
             </div>
-            <p style="font-size: 12px; color: #6b7a99; margin: 10px 0 0;">23 Sept to 22 Oct · 71 check-ins · 27 days with a check-in</p>
+            <p style="font-size: 13px; color: #8892a4; line-height: 18px; margin: 10px 0 0;">23 Sept to 22 Oct · 71 check-ins · 27 days with a check-in</p>
           </div>
 
           <div style="margin-bottom: 24px;">
@@ -688,19 +694,19 @@ screens.insights = {
 
           <div style="margin-bottom: 24px;">
             ${sectionHead('The evidence')}
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-${areaRow('Mind', '3 patterns · 1 domain steady')}
+            <div style="background: #11151d; border: 1px solid ${BORDER}; border-radius: 14px; overflow: hidden;">
+${areaRow('Mind', '3 patterns · 1 domain steady', true)}
 ${areaRow('Body', '2 patterns found')}
 ${areaRow('Sleep', 'Affects 2 areas')}
 ${areaRow('Events', '2 effects observed')}
             </div>
           </div>
 
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            ${sectionHead('Patterns')}
-            <div style="display: flex; align-items: center; gap: 8px; padding-bottom: 12px;">
-              <span style="font-size: 12px; color: #6b7a99;">3</span>
-              <span style="font-size: 14px; color: #6b7a99; line-height: 16px;">⌄</span>
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; margin-bottom: 4px;">
+            ${sectionHead('Patterns', 0)}
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 13px; color: #8892a4;">3</span>
+              ${chevronDown()}
             </div>
           </div>
         </div>`,
@@ -712,10 +718,10 @@ ${areaRow('Events', '2 effects observed')}
 const impactCard = (label, date, sentence, evidence) => `<div style="background: ${CARD}; border: 1px solid ${BORDER}; border-radius: 12px; padding: 14px 16px;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                 <span style="font-size: 12px; color: ${SOFT}; font-weight: 600;">${label}</span>
-                <span style="font-size: 11px; color: #4a5568;">${date}</span>
+                <span style="font-size: 11px; color: #8892a4;">${date}</span>
               </div>
               <p style="font-size: 13px; color: #c8d0e0; line-height: 19px; margin: 0 0 4px;">${sentence}</p>
-              <p style="font-size: 11px; color: #4a5568; margin: 0;">${evidence}</p>
+              <p style="font-size: 11px; color: #8892a4; margin: 0;">${evidence}</p>
             </div>`;
 
 screens.markers = {
@@ -736,7 +742,7 @@ ${impactCard('Physio started', '15 Sept', `${hl('Anxiety', DOMAIN.anxiety)} decr
             <p style="font-size: 13px; color: #6b7a99; line-height: 19px; margin: 0;">LDN 1.5mg, 14 Oct: too early to read</p>
           </div>
 
-          <p style="font-size: 12px; color: #4a5568; line-height: 18px; margin: 0;">These are observations from your data, not clinical conclusions. Patterns in the period after a marker don’t imply causation.</p>
+          <p style="font-size: 12px; color: #8892a4; line-height: 18px; margin: 0;">These are observations from your data, not clinical conclusions. Patterns in the period after a marker don’t imply causation.</p>
         </div>`,
 };
 boards['Markers.dc.html'] = artboard({ accent: MIND.motivation,
@@ -748,7 +754,8 @@ boards['Markers.dc.html'] = artboard({ accent: MIND.motivation,
 // src/app/prepare.tsx, prepare/appointment-context.tsx, date-range-control.tsx,
 // questions-section.tsx + question-card.tsx, generate-report-section.tsx.
 // Scrolled so the report card -- the point of the caption -- is in full view.
-const PREP_LABEL = (t, mb = 12) => `<p style="font-size: 11px; font-weight: 600; color: #4a5568; text-transform: uppercase; letter-spacing: 0.9px; margin: 0 0 ${mb}px;">${t}</p>`;
+// December 2026: sentence-case headings, not faint capitals.
+const PREP_LABEL = (t, mb = 12) => `<p style="font-size: 16px; font-weight: 600; color: ${TEXT}; margin: 0 0 ${mb}px;">${t}</p>`;
 const prepCard = (inner, pad = '20px') => `<div style="background: ${CARD}; border: 1px solid ${BORDER}; border-radius: 16px; padding: ${pad}; margin-bottom: 16px;">${inner}</div>`;
 const star = (filled) => `<svg width="12" height="12" viewBox="0 0 24 24" fill="${filled ? ACCENT : 'none'}" stroke="${filled ? ACCENT : '#4a5568'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
 const qIcons = `<div style="display: flex; gap: 6px;">
@@ -763,7 +770,7 @@ const question = (text, priority) => `<div style="padding: 12px 0; border-bottom
                   ${qIcons}
                 </div>
                 <div style="padding-left: 28px; margin-top: 6px; display: flex; align-items: center; gap: 4px;">
-                  ${star(priority)}<span style="font-size: 12px; color: ${priority ? ACCENT : '#4a5568'};">${priority ? 'Priority' : 'Make priority'}</span>
+                  ${star(priority)}<span style="font-size: 12px; color: ${priority ? ACCENT : '#8892a4'};">${priority ? 'Priority' : 'Make priority'}</span>
                 </div>
               </div>`;
 const include = (label) => `<div style="display: flex; align-items: center; gap: 12px;">
@@ -773,11 +780,11 @@ const include = (label) => `<div style="display: flex; align-items: center; gap:
 const rangePill = (t, on) => `<span style="padding: 6px 14px; border-radius: 8px; ${on ? `background: ${FILL}; color: ${ON_FILL};` : 'border: 1px solid #2d3748; color: #8892a4;'} font-size: 13px; font-weight: 500;">${t}</span>`;
 
 screens.report = {
-  top: SAFE_TOP, tab: 'prepare', bg: GROUND, scroll: 520,
+  top: SAFE_TOP, tab: 'prepare', bg: GROUND, scroll: 585,
   body: `        <div style="padding: 20px 20px 0;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
-            <h1 style="font-size: 26px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.6px; margin: 0;">Prepare</h1>
-            <span style="font-size: 18px; color: #4a5568;">ⓘ</span>
+            <h1 style="font-size: 28px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.5px; margin: 0;">Prepare</h1>
+            <span style="font-size: 18px; color: #8892a4;">ⓘ</span>
           </div>
 
           ${prepCard(`${PREP_LABEL('Appointment')}
@@ -789,38 +796,38 @@ screens.report = {
               <span style="color: ${ACCENT}; font-size: 13px; font-weight: 500;">Edit</span>
             </div>
             <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid ${BORDER};">
-              <p style="font-size: 11px; color: #4a5568; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; margin: 0 0 6px;">Focus areas</p>
+              <p style="font-size: 12.5px; color: #8892a4; font-weight: 600; margin: 0 0 6px;">Focus areas</p>
               <p style="font-size: 13px; color: #8892a4; margin: 0;">Fatigue, dizziness on standing, the Wednesday pattern</p>
             </div>
-            <p style="color: #2d3748; font-size: 12px; margin: 14px 0 0;">Remove appointment</p>`)}
+            <p style="color: #8892a4; font-size: 13px; margin: 14px 0 0;">Remove appointment</p>`)}
 
           ${prepCard(`${PREP_LABEL('Date range')}
             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
               ${rangePill('14 days', false)}${rangePill('30 days', true)}${rangePill('60 days', false)}${rangePill('90 days', false)}${rangePill('Since Physio started', false)}${rangePill('Custom', false)}
             </div>
-            <p style="font-size: 12px; color: #4a5568; margin: 0;">22 Sept 2026 to 22 Oct 2026 · 4 weeks</p>`, '18px 20px')}
+            <p style="font-size: 12px; color: #8892a4; margin: 0;">22 Sept 2026 to 22 Oct 2026 · 4 weeks</p>`, '18px 20px')}
 
           ${prepCard(`<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
               ${PREP_LABEL('Questions', 0)}
-              <span style="font-size: 12px; color: #6b7a99;">2 questions</span>
+              <span style="font-size: 12px; color: #8892a4;">2 questions</span>
             </div>
-            <p style="font-size: 11px; font-weight: 600; color: ${ACCENT}; text-transform: uppercase; letter-spacing: 0.6px; margin: 8px 0 0;">Priority</p>
+            <p style="font-size: 12.5px; font-weight: 600; color: ${ACCENT}; margin: 8px 0 0;">Priority</p>
             ${question('Is the Wednesday pattern in my sensory symptoms worth looking into?', true)}
-            <p style="font-size: 11px; font-weight: 600; color: #4a5568; text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 0;">Other</p>
+            <p style="font-size: 12.5px; font-weight: 600; color: #8892a4; margin: 12px 0 0;">Other</p>
             ${question('Could the brain fog since starting sertraline be a side effect?', false)}
             <p style="font-size: 13px; font-weight: 500; color: ${ACCENT}; margin: 12px 0 0;">+ Add question</p>`)}
 
           ${prepCard(`${PREP_LABEL('Generate report')}
-            <p style="font-size: 12px; color: #4a5568; margin: 0 0 16px;">22 Sept 2026 - 22 Oct 2026</p>
+            <p style="font-size: 13px; color: #8892a4; margin: 0 0 16px;">22 Sept 2026 - 22 Oct 2026</p>
             <p style="font-size: 14px; color: ${TEXT}; margin: 0 0 8px;">What should the report call you?</p>
             <div style="background: ${GROUND}; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 14px; font-size: 15px; color: ${TEXT};">Aisha</div>
-            <p style="font-size: 12px; color: #4a5568; line-height: 18px; margin: 8px 0 16px;">First name or a nickname - whatever you'd want a clinician to call you. Symetric doesn't need your full name.</p>
+            <p style="font-size: 12px; color: #8892a4; line-height: 18px; margin: 8px 0 16px;">First name or a nickname - whatever you'd want a clinician to call you. Symetric doesn't need your full name.</p>
             <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
               ${include('Include mind check-ins')}
               ${include('Include body check-ins')}
               ${include('Include cycle dates')}
             </div>
-            <p style="font-size: 13px; color: #6b7a99; margin: 0 0 16px;">2 patterns selected for this report</p>
+            <p style="font-size: 13px; color: #8892a4; margin: 0 0 16px;">2 patterns selected for this report</p>
             <div style="padding: 13px; background: ${FILL}; border-radius: 10px; text-align: center;">
               <span style="font-size: 15px; font-weight: 600; color: ${ON_FILL};">Generate PDF</span>
             </div>`)}
