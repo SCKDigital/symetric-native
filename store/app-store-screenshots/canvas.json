@@ -11,6 +11,10 @@
     {
       "id": "page-3",
       "name": "For Aisha (7)"
+    },
+    {
+      "id": "page-4",
+      "name": "Aisha variants (35)"
     }
   ],
   "artboards": [
@@ -211,6 +215,321 @@
       "h": 2796,
       "page": "page-3",
       "title": "7 · Price"
+    },
+    {
+      "file": "V1aWeek.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A1a · A week, on the record"
+    },
+    {
+      "file": "V1bNote.dc.html",
+      "x": 1430,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A1b · The line you wrote"
+    },
+    {
+      "file": "V1cNumber.dc.html",
+      "x": 2860,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A1c · 7 days"
+    },
+    {
+      "file": "V1dQuestions.dc.html",
+      "x": 4290,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A1d · The question ready"
+    },
+    {
+      "file": "V1ePaper.dc.html",
+      "x": 5720,
+      "y": 0,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A1e · One page (report mock-up)"
+    },
+    {
+      "file": "V2aDay.dc.html",
+      "x": 0,
+      "y": 3216,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A2a · One day, three answers"
+    },
+    {
+      "file": "V2bSlider.dc.html",
+      "x": 1430,
+      "y": 3216,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A2b · Twenty seconds"
+    },
+    {
+      "file": "V2cBlocks.dc.html",
+      "x": 2860,
+      "y": 3216,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A2c · Mornings and evenings"
+    },
+    {
+      "file": "V2dNumber.dc.html",
+      "x": 4290,
+      "y": 3216,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A2d · 176"
+    },
+    {
+      "file": "V2eContext.dc.html",
+      "x": 5720,
+      "y": 3216,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A2e · Add a line"
+    },
+    {
+      "file": "V3aSleep.dc.html",
+      "x": 0,
+      "y": 6432,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A3a · Or is it last night?"
+    },
+    {
+      "file": "V3bPairs.dc.html",
+      "x": 1430,
+      "y": 6432,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A3b · Travel in pairs"
+    },
+    {
+      "file": "V3cNumber.dc.html",
+      "x": 2860,
+      "y": 6432,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A3c · −2.9"
+    },
+    {
+      "file": "V3dLines.dc.html",
+      "x": 4290,
+      "y": 6432,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A3d · Two lines, one shape"
+    },
+    {
+      "file": "V3eWords.dc.html",
+      "x": 5720,
+      "y": 6432,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A3e · What moved, not what it means"
+    },
+    {
+      "file": "V4aMonth.dc.html",
+      "x": 0,
+      "y": 9648,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A4a · Six missed, still a month"
+    },
+    {
+      "file": "V4bNumber.dc.html",
+      "x": 1430,
+      "y": 9648,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A4b · 94"
+    },
+    {
+      "file": "V4cWeeks.dc.html",
+      "x": 2860,
+      "y": 9648,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A4c · A thin week"
+    },
+    {
+      "file": "V4dBlank.dc.html",
+      "x": 4290,
+      "y": 9648,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A4d · A blank day"
+    },
+    {
+      "file": "V4eQuilt.dc.html",
+      "x": 5720,
+      "y": 9648,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A4e · No streak to protect"
+    },
+    {
+      "file": "V5aSwitch.dc.html",
+      "x": 0,
+      "y": 12864,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A5a · Off until you want it"
+    },
+    {
+      "file": "V5bMornings.dc.html",
+      "x": 1430,
+      "y": 12864,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A5b · Worse first thing?"
+    },
+    {
+      "file": "V5cNumber.dc.html",
+      "x": 2860,
+      "y": 12864,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A5c · 58 of 59"
+    },
+    {
+      "file": "V5dThree.dc.html",
+      "x": 4290,
+      "y": 12864,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A5d · Three sliders"
+    },
+    {
+      "file": "V5eWords.dc.html",
+      "x": 5720,
+      "y": 12864,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A5e · No diagnosis needed"
+    },
+    {
+      "file": "V6aBeforeAfter.dc.html",
+      "x": 0,
+      "y": 16080,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A6a · Before and after"
+    },
+    {
+      "file": "V6bMarker.dc.html",
+      "x": 1430,
+      "y": 16080,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A6b · Mark the day"
+    },
+    {
+      "file": "V6cNumber.dc.html",
+      "x": 2860,
+      "y": 16080,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A6c · −1.6"
+    },
+    {
+      "file": "V6dCaveat.dc.html",
+      "x": 4290,
+      "y": 16080,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A6d · Change, not cause"
+    },
+    {
+      "file": "V6eMarkers.dc.html",
+      "x": 5720,
+      "y": 16080,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A6e · Meds, physio, a letter"
+    },
+    {
+      "file": "V7aYear.dc.html",
+      "x": 0,
+      "y": 19296,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A7a · Paid once"
+    },
+    {
+      "file": "V7bGuarantee.dc.html",
+      "x": 1430,
+      "y": 19296,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A7b · 28 days to decide"
+    },
+    {
+      "file": "V7cNumber.dc.html",
+      "x": 2860,
+      "y": 19296,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A7c · 9.99"
+    },
+    {
+      "file": "V7dQuiet.dc.html",
+      "x": 4290,
+      "y": 19296,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A7d · Nothing flashing"
+    },
+    {
+      "file": "V7ePrivate.dc.html",
+      "x": 5720,
+      "y": 19296,
+      "w": 1290,
+      "h": 2796,
+      "page": "page-4",
+      "title": "A7e · No AI reads it"
     }
   ],
   "launch": {

@@ -9,6 +9,7 @@
 // below are paths in this repo. Edit here, then `node build-artboards.mjs`
 // from this folder.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { buildVariants } from './aisha-variants.mjs';
 
 // -- Slate, the default accent (src/constants/accents.ts) --------------------
 // Screenshots wear the default because that is what a new install looks like.
@@ -229,7 +230,8 @@ function artboard({ lines, app, accent }) {
 const colourBar = (c) => `<span style="display: block; width: 96px; height: 10px; border-radius: 5px; background: ${c}; margin-bottom: 40px;"></span>`;
 
 // The .dc.html wrapper around one 1290x2796 card.
-const dcPage = (card) => `<!doctype html>
+// `fonts` adds Google Fonts families to the link, as '&amp;family=...'.
+const dcPage = (card, fonts = '') => `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -238,7 +240,7 @@ const dcPage = (card) => `<!doctype html>
 <body>
 <x-dc>
 <helmet>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=Inter:wght@300;400;500;600;700${fonts}&amp;display=swap">
   <style>
     body { margin: 0; font-family: ${FONT}; }
     a { color: ${ACCENT}; }
@@ -544,7 +546,7 @@ boards['Tracking.dc.html'] = artboard({ accent: MIND.irritability,
 // src/app/history.tsx + history/day-card.tsx, mind-section.tsx, body-section.tsx,
 // sparkline.tsx, marker-icons.tsx. Summaries are written in summariseDay()'s
 // own sentence shapes (src/lib/summarise-day.ts). The mind rows use
-// DOMAIN_NAMES, which still says "Sensory sensitivity" -- as the app does.
+// DOMAIN_NAMES, which says "Sensory overwhelm" like the rest of the app.
 const CHIP_ICON = {
   moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path>',
   pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"></path><path d="m8.5 8.5 7 7"></path>',
@@ -592,7 +594,7 @@ const bodyHead = `<div style="display: flex; align-items: center;"><span style="
 
 const YESTERDAY = {
   day: 'Yesterday', date: 'Wednesday 21 October 2026', count: 3,
-  summary: 'Up and down. Sensory sensitivity picked up in the morning, and body symptoms built into the evening.',
+  summary: 'Up and down. Sensory overwhelm picked up in the morning, and body symptoms built into the evening.',
   chips: [chip('moon', 'Poor · 5.5h'), chip('note', 'Note')],
   expandable: true,
 };
@@ -613,7 +615,7 @@ screens.bodyTogether = {
                   ${mindRow('Mood', [5, 4, 6], DOMAIN.mood)}
                   ${mindRow('Energy', [4, 2, 3], DOMAIN.energy)}
                   ${mindRow('Anxiety', [5, 7, 6], DOMAIN.anxiety)}
-                  ${mindRow('Sensory sensitivity', [6, 8, 8], DOMAIN.sensory_sensitivity)}
+                  ${mindRow('Sensory overwhelm', [6, 8, 8], DOMAIN.sensory_sensitivity)}
                 </div>
               </div>
               <div style="margin-top: 20px;">
@@ -688,7 +690,7 @@ screens.insights = {
             ${sectionHead('The evidence')}
             <div style="display: flex; flex-direction: column; gap: 8px;">
 ${areaRow('Mind', '3 patterns · 1 domain steady')}
-${areaRow('Body', '2 symptoms rising')}
+${areaRow('Body', '2 patterns found')}
 ${areaRow('Sleep', 'Affects 2 areas')}
 ${areaRow('Events', '2 effects observed')}
             </div>
@@ -725,8 +727,8 @@ screens.markers = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
-${impactCard('Sertraline 100mg', '4 Sept', `${hl('Brain fog', BODY_COLOR)} increased by 1.4 points in the 28 days after Sertraline 100mg.`, '28 days before · 28 days after')}
-${impactCard('Physio started', '15 Sept', `${hl('Anxiety', DOMAIN.anxiety)} decreased by 1.2 points in the 28 days after Physio started.`, '21 days before · 28 days after')}
+${impactCard('Sertraline 100mg', '4 Sept', `${hl('Brain fog', BODY_COLOR)} increased by 1.4 points in the 21 days after Sertraline 100mg.`, '21 logged days before · 21 after')}
+${impactCard('Physio started', '15 Sept', `${hl('Anxiety', DOMAIN.anxiety)} decreased by 1.2 points in the 21 days after Physio started.`, '21 logged days before · 20 after')}
           </div>
 
           <div>
@@ -968,6 +970,13 @@ boards['A7Price.dc.html'] = dcPage(`<div style="width: 1290px; height: 2796px; b
   <p style="margin: 48px 0 0; font-family: ${DISPLAY}; font-size: 44px; line-height: 1.4; color: ${SITE.mute}; text-align: center;">28-day guarantee.<br>No use to you? Full refund.</p>
 </div>`);
 
+// === Aisha variants =========================================================
+// Five variants of each Aisha card, one row per card (aisha-variants.mjs).
+// Marketing boards rather than true screens: each row leads with a different
+// measurement and every figure is computed from the sample tables.
+const VARIANTS = buildVariants({ dcPage, hl, logo, GROUND, TEXT, FONT, DISPLAY, DOMAIN, BODY_COLOR, FILL, ON_FILL, ACCENT, SLATE_TILE });
+Object.assign(boards, VARIANTS.boards);
+
 // === Canvas layout =========================================================
 // Two pages: the ten-card listing, and the five narrative captions on their
 // own. Comfort.dc.html is generated but left off the canvas, as before -- it
@@ -996,8 +1005,13 @@ const canvas = {
     { id: 'page-1', name: 'Recommended 10' },
     { id: 'page-2', name: 'Narrative (5)' },
     { id: 'page-3', name: 'For Aisha (7)' },
+    { id: 'page-4', name: 'Aisha variants (35)' },
   ],
-  artboards: [...place(RECOMMENDED, 'page-1'), ...place(NARRATIVE, 'page-2'), ...place(AISHA, 'page-3')],
+  artboards: [...place(RECOMMENDED, 'page-1'), ...place(NARRATIVE, 'page-2'), ...place(AISHA, 'page-3'),
+    // One row per Aisha card, its five variants left to right.
+    ...VARIANTS.rows.flatMap((r, y) => r.items.map((v, x) => ({
+      file: v.file, x: x * (1290 + GAP), y: y * (2796 + 420), w: 1290, h: 2796, page: 'page-4', title: v.title,
+    })))],
   launch: { view: 'canvas', page: 'page-1' },
 };
 const canvasJson = JSON.stringify(canvas, null, 2) + '\n';
@@ -1016,7 +1030,7 @@ const re = /(<script type="application\/json" id="appifact-doc">)([\s\S]*?)(<\/s
 const m = page.match(re);
 if (!m) throw new Error('appifact-doc block not found in ' + CANVAS_PAGE);
 const doc = JSON.parse(m[2]);
-const placed = new Set([...RECOMMENDED, ...NARRATIVE, ...AISHA]);
+const placed = new Set([...RECOMMENDED, ...NARRATIVE, ...AISHA, ...Object.keys(VARIANTS.boards)]);
 const files = { 'canvas.json': canvasJson };
 for (const name of placed) files[name] = boards[name];
 doc.content.files = files;
