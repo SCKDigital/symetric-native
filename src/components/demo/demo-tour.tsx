@@ -24,7 +24,7 @@ const STEPS = [
   {
     path: '/history',
     title: 'Every day at a glance',
-    body: 'Check-ins, sleep, notes and life events, summed up day by day. Tap Show the day for the detail.',
+    body: 'Check-ins, sleep, notes and life events, summed up day by day. Tap a day for the detail.',
   },
   {
     path: '/insights',

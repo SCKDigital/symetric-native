@@ -116,8 +116,8 @@ function MorningDomainPills({ activeDomains, morningDomains, onToggle }: {
             key={d}
             onPress={() => onToggle(d)}
             disabled={disabled}
-            style={[styles.pill, active && styles.pillActiveBody, disabled && styles.pillDisabled]}>
-            <Text style={[styles.pillText, active && styles.pillTextActiveBody]}>{BODY_DOMAINS[d].label}</Text>
+            style={[styles.pill, active && styles.pillActive, disabled && styles.pillDisabled]}>
+            <Text style={[styles.pillText, active && styles.pillTextActive]}>{BODY_DOMAINS[d].label}</Text>
           </Pressable>
         );
       })}
@@ -132,8 +132,8 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
       {CHECKIN_BODY_DOMAIN_ORDER.filter(d => !BODY_DOMAINS[d].required).map(d => {
         const active = activeDomains.includes(d);
         return (
-          <Pressable key={d} onPress={() => onToggle(d)} style={[styles.pill, active && styles.pillActiveBody]}>
-            <Text style={[styles.pillText, active && styles.pillTextActiveBody]}>{BODY_DOMAINS[d].label}</Text>
+          <Pressable key={d} onPress={() => onToggle(d)} style={[styles.pill, active && styles.pillActive]}>
+            <Text style={[styles.pillText, active && styles.pillTextActive]}>{BODY_DOMAINS[d].label}</Text>
           </Pressable>
         );
       })}
@@ -476,7 +476,7 @@ export default function SettingsScreen() {
         <SectionCard>
           <SettingsRow
             icon={<BrainIcon />}
-            label="Mind Tracking"
+            label="Mind tracking"
             subtitle={`${activeDomains.length} of ${ALL_DOMAINS.length} active`}
           />
           <DomainPills activeDomains={activeDomains} onToggle={handleToggleDomain} />
@@ -871,7 +871,7 @@ const useStyles = makeAccentStyles(b => ({
   root: { flex: 1, backgroundColor: '#0f1117' },
   page: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60 },
   pressed: { opacity: 0.7 },
-  heading: { fontSize: 22, fontWeight: '600', color: '#e2e4ec', letterSpacing: -0.3, marginBottom: 4 },
+  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5, marginBottom: 4 },
 
   loadError: {
     backgroundColor: '#1a0e0e', borderWidth: 1, borderColor: '#3b1515',
@@ -883,10 +883,8 @@ const useStyles = makeAccentStyles(b => ({
   pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: 8, backgroundColor: '#1e2333', borderWidth: 1, borderColor: '#252b3b' },
   pillActive: { backgroundColor: brandTint(b.textFlat, 0.15), borderColor: brandTint(b.textFlat, 0.4) },
   pillDisabled: { opacity: 0.35 },
-  pillActiveBody: { backgroundColor: 'rgba(188,129,47,0.15)', borderColor: 'rgba(188,129,47,0.4)' },
-  pillText: { fontSize: 12, fontWeight: '500', color: '#555c72' },
+  pillText: { fontSize: 12.5, fontWeight: '500', color: '#7d8399' },
   pillTextActive: { color: b.textSoft },
-  pillTextActiveBody: { color: '#BC812F' },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },
   openSettings: { fontSize: 13, fontWeight: '600', color: '#e2e8f0', marginTop: 10 },
@@ -896,7 +894,7 @@ const useStyles = makeAccentStyles(b => ({
     paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: '#252b3b',
   },
   showMoreLabel: { fontSize: 13, color: '#8b90a4' },
-  showMoreAction: { fontSize: 13, color: '#555c72' },
+  showMoreAction: { fontSize: 13, color: '#8892a4' },
 
   smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: '#252b3b', borderRadius: 8 },
   smallButtonDisabled: { opacity: 0.6 },

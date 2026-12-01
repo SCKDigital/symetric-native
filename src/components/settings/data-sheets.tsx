@@ -386,7 +386,7 @@ const useStyles = makeAccentStyles(b => ({
   pressed: { opacity: 0.7 },
   error: { fontSize: 12, color: '#f87171', marginBottom: 12, lineHeight: 18 },
   hint: { fontSize: 12, color: '#8b90a4', lineHeight: 18, marginBottom: 12 },
-  fieldLabel: { fontSize: 11, color: '#4a5568', letterSpacing: 0.6, marginBottom: 6 },
+  fieldLabel: { fontSize: 11, color: '#8892a4', letterSpacing: 0.6, marginBottom: 6 },
 
   segmented: {
     flexDirection: 'row', backgroundColor: '#0f1117', borderWidth: 1, borderColor: '#252b3b',

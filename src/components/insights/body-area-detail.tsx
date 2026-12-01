@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   sectionLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: '#8892a4', lineHeight: 20 },
   list: { gap: 10 },
-  daysLoggedText: { fontSize: 12, color: '#4a5568', marginBottom: 10, lineHeight: 17 },
+  daysLoggedText: { fontSize: 12, color: '#8892a4', marginBottom: 10, lineHeight: 17 },
   domainCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderLeftWidth: 4, borderLeftColor: BODY_COLOR, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
   dayRow: { flexDirection: 'row', gap: 12, paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#1e2533' },
   dayDate: { fontSize: 12, color: '#6b7a99', width: 54, paddingTop: 1 },

@@ -186,7 +186,7 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
 
 const useStyles = makeAccentStyles(b => ({
   card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 18, paddingHorizontal: 20, marginBottom: 16 },
-  label: { fontSize: 11, fontWeight: '600', color: '#4a5568', textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 12 },
+  label: { fontSize: 16, fontWeight: '600', color: '#e2e8f0', marginBottom: 12 },
   pillRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 10 },
   pill: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748' },
   pillActive: { borderWidth: 0, backgroundColor: b.fill },
@@ -214,5 +214,5 @@ const useStyles = makeAccentStyles(b => ({
   customInputText: { fontSize: 13, color: '#c8d0e0' },
   customDash: { color: '#4a5568', marginBottom: 8 },
   pickerWrap: { marginBottom: 10 },
-  summary: { fontSize: 12, color: '#4a5568' },
+  summary: { fontSize: 12, color: '#8892a4' },
 }));

@@ -196,7 +196,7 @@ const useStyles = makeAccentStyles(b => ({
   textWrap: { flex: 1, minWidth: 0 },
   questionText: { fontSize: 14, color: '#c8d0e0', lineHeight: 20 },
   editInput: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: b.border, borderRadius: 8, padding: 8, paddingHorizontal: 10, color: '#e2e8f0', fontSize: 14, minHeight: 44, textAlignVertical: 'top' },
-  autoGenText: { fontSize: 11, color: '#4a5568', marginTop: 4 },
+  autoGenText: { fontSize: 11, color: '#8892a4', marginTop: 4 },
   actions: { flexDirection: 'row', gap: 6 },
   iconButton: { padding: 2 },
   editActions: { flexDirection: 'row', gap: 8, marginTop: 8, paddingLeft: 28 },
@@ -207,7 +207,7 @@ const useStyles = makeAccentStyles(b => ({
   cancelText: { fontSize: 13, color: '#6b7a99' },
   bottomRow: { paddingLeft: 28, marginTop: 6, flexDirection: 'row', gap: 12, alignItems: 'center' },
   priorityButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  priorityText: { fontSize: 12, color: '#4a5568' },
+  priorityText: { fontSize: 12, color: '#8892a4' },
   priorityTextActive: { color: b.text },
   deleteText: { fontSize: 12, color: '#f87171', fontWeight: '600' },
 }));

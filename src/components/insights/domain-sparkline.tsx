@@ -195,5 +195,5 @@ const styles = StyleSheet.create({
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   compactRowTrend: { fontSize: 12, color: '#6b7a99' },
   compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
-  compactRowNoData: { fontSize: 12, color: '#4a5568', marginTop: 10, lineHeight: 18 },
+  compactRowNoData: { fontSize: 12, color: '#8892a4', marginTop: 10, lineHeight: 18 },
 });

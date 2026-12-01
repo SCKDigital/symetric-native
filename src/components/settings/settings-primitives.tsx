@@ -1,14 +1,10 @@
 import { useEffect } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
-import { useAuth } from '@/contexts/auth-context';
-import { comfortActiveForProfile } from '@/lib/domains';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
-import type { AccentTokens } from '@/constants/accents';
 
 // Ports of the web SettingsScreen.tsx's own layout primitives — the grouped
 // card, its labelled sections, and the icon + label + subtitle + accessory row
@@ -53,6 +49,10 @@ export function Toggle({ value, onValueChange, disabled }: {
       disabled={disabled}
       trackColor={{ true: accent.fillAlt, false: '#252b3b' }}
       thumbColor="#ffffff"
+      // react-native-web ignores thumbColor while the switch is on and paints
+      // its own default teal (#009688), which put a green "on = good" knob on
+      // every toggle in the web demo. These props are web-only.
+      {...(Platform.OS === 'web' ? ({ activeThumbColor: '#ffffff', activeTrackColor: accent.fillAlt } as object) : {})}
     />
   );
 }
@@ -64,35 +64,13 @@ export function InlineMessage({ type, children }: { type: 'error' | 'info'; chil
 
 type IconColor = 'indigo' | 'danger' | 'slate';
 
-// The accent tile follows the accent; the other two are fixed semantics.
-// 'indigo' is a misnomer kept for the call sites -- it means "the app's
-// own colour", whatever that currently is.
-const iconBackgrounds = (accent: AccentTokens): Record<IconColor, string> => ({
-  indigo: brandTint(accent.textFlat, 0.15),
-  danger: 'rgba(176,80,80,0.12)',
-  slate: 'rgba(139,144,164,0.12)',
-});
-
-/** The single tile colour comfort mode collapses all three into — the quiet
- *  accent rather than the full-strength one, same call as
- *  comfortDomainColor in lib/domains.ts.
- *
-  *  This was a hard-coded rgba(165,171,201,...) until 1.5.0: a lavender wash
- *  left over from the indigo accent, which then did not follow the brand to
- *  teal and would not have followed it to porcelain either. Derived now. */
-const comfortIconBackground = (accent: AccentTokens): string =>
-  brandTint(accent.quiet.text, 0.12);
-
-export function RowIcon({ color, children }: { color: IconColor; children: React.ReactNode }) {
+/** The row's glyph, on its own. Until December 2026 each sat on a tinted
+ *  32pt tile; with a clock tile on five rows in a row, the tiles were the
+ *  loudest thing on the screen and said nothing the label didn't. `color` is
+ *  kept so call sites still mark the danger rows. */
+export function RowIcon({ children }: { color: IconColor; children: React.ReactNode }) {
   const styles = useStyles();
-  const { profile } = useAuth();
-  // One tile colour in comfort mode, which is where simplified colours now
-  // lives — see getDomainColorFromProfile.
-  const accent = useAccent();
-  const bg = comfortActiveForProfile(profile)
-    ? comfortIconBackground(accent)
-    : iconBackgrounds(accent)[color];
-  return <View style={[styles.rowIcon, { backgroundColor: bg }]}>{children}</View>;
+  return <View style={styles.rowIcon}>{children}</View>;
 }
 
 interface SettingsRowProps {
@@ -219,7 +197,7 @@ const useStyles = makeAccentStyles(b => ({
   pressed: { opacity: 0.7 },
 
   sectionLabel: {
-    fontSize: 11, fontWeight: '600', color: '#555c72',
+    fontSize: 11.5, fontWeight: '600', color: '#7d8399',
     letterSpacing: 0.9, paddingTop: 20, paddingBottom: 8, paddingHorizontal: 4,
   },
   sectionLabelDanger: { color: 'rgba(176,80,80,0.6)' },
@@ -231,7 +209,7 @@ const useStyles = makeAccentStyles(b => ({
   divider: { height: 1, backgroundColor: '#252b3b', marginHorizontal: 16 },
 
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
-  rowIcon: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  rowIcon: { width: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.8 },
   rowText: { flex: 1, minWidth: 0 },
   rowLabel: { fontSize: 15, fontWeight: '500', color: '#e2e4ec' },
   rowLabelDanger: { color: '#b05050' },

@@ -63,5 +63,5 @@ const styles = StyleSheet.create({
   cardLead: { borderLeftWidth: 5, padding: 16, paddingHorizontal: 18, gap: 8 },
   sentence: { fontSize: 14, color: '#e2e8f0', lineHeight: 21 },
   sentenceLead: { fontSize: 15.5, lineHeight: 23, fontWeight: '600' },
-  evidence: { fontSize: 12, color: '#4a5568' },
+  evidence: { fontSize: 12, color: '#8892a4' },
 });

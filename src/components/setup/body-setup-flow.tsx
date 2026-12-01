@@ -62,8 +62,11 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
   const styles = useStyles();
   const { user, profile, refreshProfile } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
+  // Nothing pre-ticked the first time through. body_domains_active's DB
+  // default lists every symptom, so reading it before setup has ever been
+  // saved made all eight look chosen. Once setup is done, show what was saved.
   const [picks, setPicks] = useState<BodyDomainType[]>(
-    () => (profile?.body_domains_active ?? []).filter(d => PICKABLE.includes(d)),
+    () => (profile?.body_setup_complete ? profile.body_domains_active ?? [] : []).filter(d => PICKABLE.includes(d)),
   );
   const [from, setFrom] = useState(profile?.body_available_from?.slice(0, 5) ?? '17:00');
   const [remind, setRemind] = useState(profile?.body_reminder_time?.slice(0, 5) ?? '21:00');
@@ -246,7 +249,7 @@ export function KeyItem({ color, label, round }: { color: string; label: string;
   );
 }
 
-const useStyles = makeAccentStyles(() => ({
+const useStyles = makeAccentStyles(b => ({
   fixed: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 },
   fixedDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: brandTint(BODY_COLOR, 0.45) },
   fixedText: { flex: 1, fontSize: 13, color: '#8892a4', lineHeight: 18 },
@@ -266,8 +269,8 @@ const useStyles = makeAccentStyles(() => ({
 
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: { borderWidth: 1, borderColor: '#1e2533', backgroundColor: '#0a0c12', borderRadius: 8, paddingVertical: 7, paddingHorizontal: 11 },
-  chipOn: { borderColor: BODY_COLOR, backgroundColor: brandTint(BODY_COLOR, 0.12) },
+  chipOn: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   chipOff: { opacity: 0.35 },
   chipText: { fontSize: 13, color: '#8892a4' },
-  chipTextOn: { color: '#e2c08a' },
+  chipTextOn: { color: b.textSoft },
 }));

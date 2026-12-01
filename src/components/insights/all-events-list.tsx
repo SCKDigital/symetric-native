@@ -167,7 +167,7 @@ const useStyles = makeAccentStyles(b => ({
   rowDivider: { borderTopWidth: 1, borderTopColor: '#1e2533' },
   rowText: { flex: 1 },
   rowLabel: { fontSize: 14, color: '#c8d0e0', lineHeight: 19 },
-  rowMeta: { fontSize: 11, color: '#4a5568', marginTop: 2 },
+  rowMeta: { fontSize: 11, color: '#8892a4', marginTop: 2 },
   edit: { fontSize: 12, color: '#6b7a99' },
   moreButton: { paddingVertical: 10 },
 }));

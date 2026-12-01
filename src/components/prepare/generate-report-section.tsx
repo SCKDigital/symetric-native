@@ -148,7 +148,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       <TextInput
         value={reportName}
         onChangeText={setReportName}
-        placeholder="Sam"
+        placeholder="Your first name"
         placeholderTextColor="#4a5568"
         style={styles.nameInput}
       />
@@ -191,7 +191,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       </View>
 
       <Text style={styles.patternCount}>
-        {flaggedCount === 0 ? 'No patterns flagged for this report' : `${flaggedCount} pattern${flaggedCount !== 1 ? 's' : ''} selected for this report`}
+        {flaggedCount === 0 ? 'No patterns flagged. Flag one on Insights to add it to the report.' : `${flaggedCount} pattern${flaggedCount !== 1 ? 's' : ''} selected for this report`}
       </Text>
 
       {checkInCount !== null && checkInCount === 0 && (
@@ -249,14 +249,14 @@ function IncludeToggle({ label, hint, nested, radio, checked, onToggle }: {
 
 const useStyles = makeAccentStyles(b => ({
   card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  sectionLabel: { fontSize: 11, fontWeight: '600', color: '#4a5568', textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 12 },
-  dateRange: { fontSize: 12, color: '#4a5568', marginBottom: 16 },
+  sectionLabel: { fontSize: 16, fontWeight: '600', color: '#e2e8f0', marginBottom: 12 },
+  dateRange: { fontSize: 13, color: '#8892a4', marginBottom: 16 },
   fieldLabel: { fontSize: 14, color: '#e2e8f0', marginBottom: 8 },
   nameInput: {
     backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
     paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: '#e2e8f0',
   },
-  fieldHint: { fontSize: 12, color: '#4a5568', lineHeight: 18, marginTop: 8, marginBottom: 16 },
+  fieldHint: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginTop: 8, marginBottom: 16 },
   includeList: { gap: 12, marginBottom: 16 },
   includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: {

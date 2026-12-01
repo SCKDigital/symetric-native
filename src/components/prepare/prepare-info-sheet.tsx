@@ -141,5 +141,5 @@ const useStyles = makeAccentStyles(b => ({
   itemText: { flex: 1 },
   itemTitle: { fontSize: 14, fontWeight: '600', color: '#c8d0e0', marginBottom: 4 },
   itemBody: { fontSize: 13, color: '#6b7a99', lineHeight: 20 },
-  footer: { fontSize: 12, color: '#4a5568', marginTop: 24, lineHeight: 18 },
+  footer: { fontSize: 12, color: '#8892a4', marginTop: 24, lineHeight: 18 },
 }));

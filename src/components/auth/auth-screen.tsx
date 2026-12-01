@@ -327,7 +327,7 @@ const useStyles = makeAccentStyles(b => ({
   formHeaderText: { fontSize: 18, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.3 },
   formCenter: { flex: 1, justifyContent: 'center', paddingBottom: 48, gap: 4 },
   heading: { fontSize: 24, fontWeight: '600', color: '#e2e8f0', marginBottom: 6 },
-  subheading: { fontSize: 14, color: '#4a5568', marginBottom: 24, lineHeight: 20 },
+  subheading: { fontSize: 14, color: '#8892a4', marginBottom: 24, lineHeight: 20 },
   label: { fontSize: 13, color: '#718096', fontWeight: '500', marginBottom: 8 },
   input: {
     padding: 14,
@@ -345,9 +345,9 @@ const useStyles = makeAccentStyles(b => ({
   submitButtonDisabled: { backgroundColor: '#1e2533' },
   submitButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
   backButton: { alignItems: 'center', marginTop: 24 },
-  backButtonText: { fontSize: 12, color: '#4a5568' },
+  backButtonText: { fontSize: 12, color: '#8892a4' },
   passwordLink: { alignItems: 'center', marginTop: 16 },
   passwordLinkText: { fontSize: 11, color: '#38364a' },
   sentBody: { fontSize: 15, color: '#718096', lineHeight: 22, marginBottom: 8 },
-  sentSubBody: { fontSize: 13, color: '#4a5568', lineHeight: 20 },
+  sentSubBody: { fontSize: 13, color: '#8892a4', lineHeight: 20 },
 }));

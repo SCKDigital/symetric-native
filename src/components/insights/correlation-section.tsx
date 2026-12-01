@@ -128,7 +128,7 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
 }
 
 const useStyles = makeAccentStyles(b => ({
-  intro: { fontSize: 12, color: '#4a5568', marginBottom: 4, lineHeight: 18 },
+  intro: { fontSize: 12, color: '#8892a4', marginBottom: 4, lineHeight: 18 },
   card: {
     backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
     borderLeftWidth: 5, borderLeftColor: b.text, borderRadius: 12,
@@ -141,7 +141,7 @@ const useStyles = makeAccentStyles(b => ({
     paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', lineHeight: 16,
   },
   sub: { fontSize: 13, color: '#8892a4', lineHeight: 19 },
-  evidence: { fontSize: 12, color: '#4a5568' },
+  evidence: { fontSize: 12, color: '#8892a4' },
   toggle: { paddingTop: 2 },
   toggleText: { fontSize: 12, color: b.text },
   pressed: { opacity: 0.7 },

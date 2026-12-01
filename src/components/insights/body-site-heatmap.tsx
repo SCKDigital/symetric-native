@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   aspectTabTextActive: { color: '#c8d0e0' },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: 10, color: '#4a5568', letterSpacing: 0.6 },
+  sideLabelText: { fontSize: 10, color: '#8892a4', letterSpacing: 0.6 },
   legend: { marginTop: 14, gap: 7 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   legendSwatch: { width: 10, height: 10, borderRadius: 2 },

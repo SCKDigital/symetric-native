@@ -5,6 +5,7 @@ import { type ComfortTokens } from '@/lib/comfort-theme';
 import type { CheckIn } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
+import { formatTime, type TimeFormat } from '@/lib/time-format';
 
 // Ports of ActiveCheckInCard, LateCheckInCard and PendingCheckInCard from the
 // web app's today/TodayCards.tsx.
@@ -29,8 +30,16 @@ function minutesLeft(checkIn: CheckIn, nowMs: number): number {
   return Math.floor(Math.max(0, new Date(checkIn.expires_at).getTime() - nowMs) / 60000);
 }
 
-function expiresLabel(minutes: number): string {
-  return `Expires in ${minutes} minute${minutes !== 1 ? 's' : ''}`;
+/** When the window closes, as a clock time. A ticking "Expires in 24
+ *  minutes" was a live deadline on the screen of someone already
+ *  overwhelmed, and turned red at five minutes. The time it closes says the
+ *  same thing without counting down at her; only the last few minutes are
+ *  given as a count, so a window about to shut isn't a surprise. */
+function closesLabel(checkIn: CheckIn, nowMs: number, timeFormat: TimeFormat): string {
+  const minutes = minutesLeft(checkIn, nowMs);
+  if (minutes === 0) return 'Closed';
+  if (minutes <= 5) return `Open for ${minutes} more minute${minutes !== 1 ? 's' : ''}`;
+  return `Open until ${formatTime(checkIn.expires_at, timeFormat)}`;
 }
 
 /** Both sheets are built once at module load rather than per render — the
@@ -48,23 +57,20 @@ function AsUsualButton({ onPress, styles }: { onPress: () => void; styles: Style
   );
 }
 
-export function ActiveCheckInCard({ checkIn, nowMs, onStart, onSnooze, onLogAsUsual }: {
+export function ActiveCheckInCard({ checkIn, nowMs, onStart, onSnooze, onLogAsUsual, timeFormat = '12hr' }: {
   checkIn: CheckIn; nowMs: number; onStart: () => void; onSnooze: () => void;
+  timeFormat?: TimeFormat;
   /** Present only when an armed comfort window is offering the one-tap. */
   onLogAsUsual?: () => void;
 }) {
   const { active, reducesDemand } = useComfort();
   const styles = useStyles(active);
-  const minutes = minutesLeft(checkIn, nowMs);
-  const isUrgent = !active && minutes <= 5;
-
   return (
     <View style={styles.hero}>
       <View>
-        <Text style={styles.eyebrow}>MIND CHECK-IN AVAILABLE</Text>
         <Text style={styles.heroTitle}>Mind check-in</Text>
-        <Text style={[styles.heroMeta, isUrgent && styles.heroMetaUrgent]}>
-          {active ? 'Open whenever you are ready' : minutes === 0 ? 'Expired' : expiresLabel(minutes)}
+        <Text style={styles.heroMeta}>
+          {active ? 'Open whenever you are ready' : closesLabel(checkIn, nowMs, timeFormat)}
         </Text>
       </View>
       <View style={styles.heroActions}>
@@ -90,7 +96,6 @@ export function LateCheckInCard({ onStart, onLogAsUsual }: {
   return (
     <View style={styles.hero}>
       <View>
-        <Text style={styles.eyebrow}>MIND CHECK-IN AVAILABLE</Text>
         <Text style={styles.heroTitle}>Mind check-in from earlier today</Text>
         <Text style={styles.heroMeta}>Still available to complete</Text>
       </View>
@@ -106,8 +111,8 @@ export function LateCheckInCard({ onStart, onLogAsUsual }: {
 
 /** A check-in the user snoozed rather than dismissed — same visual weight as
  *  the hero cards, because it's still actionable and still time-limited. */
-export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume }: {
-  checkIn: CheckIn; nowMs: number; isLate: boolean; onResume: () => void;
+export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeFormat = '12hr' }: {
+  checkIn: CheckIn; nowMs: number; isLate: boolean; onResume: () => void; timeFormat?: TimeFormat;
 }) {
   const { active } = useComfort();
   const styles = useStyles(active);
@@ -115,10 +120,9 @@ export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume }: {
   return (
     <View style={styles.pendingCard}>
       <View style={styles.pendingText}>
-        <Text style={styles.eyebrow}>SNOOZED</Text>
-        <Text style={styles.pendingTitle}>Mind check-in</Text>
+        <Text style={styles.pendingTitle}>Mind check-in · snoozed</Text>
         <Text style={styles.pendingMeta}>
-          {active || isLate ? 'Still available to complete' : expiresLabel(minutesLeft(checkIn, nowMs))}
+          {active || isLate ? 'Still available to complete' : closesLabel(checkIn, nowMs, timeFormat)}
         </Text>
       </View>
       <Pressable onPress={onResume} style={({ pressed }) => [styles.resume, pressed && styles.pressed]}>
@@ -136,16 +140,14 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
 
     hero: {
       backgroundColor: b.surface, borderWidth: 1, borderColor: t.accentBorder, borderRadius: 24,
-      paddingTop: 32, paddingHorizontal: 28, paddingBottom: 28, gap: 28,
+      paddingTop: 26, paddingHorizontal: 24, paddingBottom: 24, gap: 24,
     },
-    eyebrow: { fontSize: t.fs(12), color: t.accentText, letterSpacing: 1.4, fontWeight: '700', marginBottom: 12 },
     heroTitle: { fontSize: t.fs(22), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.4, marginBottom: 6 },
-    heroMeta: { fontSize: t.fs(15), color: '#7886a0' },
-    heroMetaUrgent: { color: '#f87171', fontWeight: '600' },
+    heroMeta: { fontSize: t.fs(15), color: '#a3aab6' },
     heroActions: { gap: 10 },
     cta: { paddingVertical: 18, borderRadius: 14, backgroundColor: t.accent, alignItems: 'center' },
     ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn, letterSpacing: -0.2 },
-    snooze: { fontSize: t.fs(14), fontWeight: '500', color: '#7886a0', textAlign: 'center', paddingVertical: 8 },
+    snooze: { fontSize: t.fs(14), fontWeight: '500', color: '#a3aab6', textAlign: 'center', paddingVertical: 8 },
     asUsual: {
       fontSize: t.fs(15), fontWeight: '600', color: '#cbd5e0', textAlign: 'center',
       paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: t.accentBorder,
@@ -158,7 +160,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     },
     pendingText: { flex: 1 },
     pendingTitle: { fontSize: t.fs(17), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.2 },
-    pendingMeta: { fontSize: t.fs(13), color: '#7886a0', marginTop: 2 },
+    pendingMeta: { fontSize: t.fs(13), color: '#a3aab6', marginTop: 2 },
     resume: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12, backgroundColor: t.accent, flexShrink: 0 },
     resumeText: { fontSize: t.fs(14), fontWeight: '700', color: t.accentOn },
   });

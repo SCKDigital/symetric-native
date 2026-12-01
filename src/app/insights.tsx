@@ -149,11 +149,11 @@ function AreaIndex({ rows, onSelect }: { rows: AreaRow[]; onSelect: (area: Area)
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>The evidence</Text>
       <View style={styles.sectionList}>
-        {rows.map(row => {
+        {rows.map((row, i) => {
           const tappable = TAPPABLE.includes(row.area);
+          const rowStyle = [styles.areaRow, i > 0 && styles.areaRowDivided, row.state !== 'active' && styles.areaRowMuted];
           const rowContent = (
             <>
-              <View style={styles.areaDot} />
               <View style={styles.areaRowText}>
                 <Text style={styles.areaRowLabel}>{row.label}</Text>
                 <Text style={styles.areaRowSubtitle}>{row.subtitle}</Text>
@@ -166,13 +166,13 @@ function AreaIndex({ rows, onSelect }: { rows: AreaRow[]; onSelect: (area: Area)
           );
           if (tappable) {
             return (
-              <Pressable key={row.area} onPress={() => onSelect(row.area)} style={[styles.areaRow, row.state !== 'active' && styles.areaRowMuted]}>
+              <Pressable key={row.area} onPress={() => onSelect(row.area)} accessibilityRole="button" style={rowStyle}>
                 {rowContent}
               </Pressable>
             );
           }
           return (
-            <View key={row.area} style={[styles.areaRow, row.state !== 'active' && styles.areaRowMuted]}>
+            <View key={row.area} style={rowStyle}>
               {rowContent}
             </View>
           );
@@ -1013,10 +1013,12 @@ export default function InsightsScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded: patternsOpen }}
                 style={({ pressed }) => [styles.collapsibleHeader, pressed && styles.pressed]}>
-                <Text style={styles.sectionLabel}>Patterns</Text>
+                <Text style={[styles.sectionLabel, styles.collapsibleLabel]}>Patterns</Text>
                 <View style={styles.collapsibleMeta}>
                   <Text style={styles.collapsibleCount}>{patternClusters.length}</Text>
-                  <Text style={styles.collapsibleChevron}>{patternsOpen ? '⌃' : '⌄'}</Text>
+                  <View style={patternsOpen ? styles.chevronOpen : undefined}>
+                    <ChevronDownIcon />
+                  </View>
                 </View>
               </Pressable>
             )}
@@ -1053,30 +1055,31 @@ export default function InsightsScreen() {
 const useStyles = makeAccentStyles(b => ({
   root: { flex: 1, backgroundColor: '#0a0c12' },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
-  heading: { fontSize: 26, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.6, marginBottom: 20 },
+  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5, marginBottom: 20 },
   // Slate, not indigo — matches the web app's section labels on this screen.
-  sectionLabel: { fontSize: 11, color: '#8892a4', fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 },
+  sectionLabel: { fontSize: 16, color: '#e2e8f0', fontWeight: '600', marginBottom: 12 },
   section: { marginBottom: 24 },
-  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  collapsibleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 12 },
-  collapsibleCount: { fontSize: 12, color: '#6b7a99' },
-  collapsibleChevron: { fontSize: 14, color: '#6b7a99', lineHeight: 16 },
-  sectionList: { gap: 8 },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginBottom: 4 },
+  collapsibleLabel: { marginBottom: 0 },
+  collapsibleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  collapsibleCount: { fontSize: 13, color: '#8892a4' },
+  chevronOpen: { transform: [{ rotate: '180deg' }] },
+  sectionList: { backgroundColor: '#11151d', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, overflow: 'hidden' },
   rangeControl: { marginBottom: 24 },
   rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533' },
   rangeSelectText: { fontSize: 14, fontWeight: '500', color: '#e2e8f0' },
-  rangeStats: { fontSize: 12, color: '#6b7a99', marginTop: 10 },
+  rangeStats: { fontSize: 13, color: '#8892a4', marginTop: 10, lineHeight: 18 },
   rangeBackdrop: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'center', paddingHorizontal: 40 },
   rangeMenu: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, overflow: 'hidden' },
   rangeOption: { paddingVertical: 14, paddingHorizontal: 18 },
   rangeOptionText: { fontSize: 15, color: '#8892a4' },
   rangeOptionTextActive: { color: '#e2e8f0', fontWeight: '600' },
-  areaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 14, paddingHorizontal: 16 },
+  areaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  areaRowDivided: { borderTopWidth: 1, borderTopColor: '#1e2533' },
   areaRowMuted: { opacity: 0.7 },
-  areaDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: b.text, flexShrink: 0 },
   areaRowText: { flex: 1 },
-  areaRowLabel: { fontSize: 14, fontWeight: '500', color: '#e2e8f0', marginBottom: 2 },
-  areaRowSubtitle: { fontSize: 12, color: '#8892a4' },
+  areaRowLabel: { fontSize: 15, fontWeight: '500', color: '#e2e8f0', marginBottom: 2 },
+  areaRowSubtitle: { fontSize: 13, color: '#8892a4' },
   smallCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 16, paddingHorizontal: 20 },
   smallCardTitle: { fontSize: 14, fontWeight: '500', color: '#e2e8f0', marginBottom: 2 },
   smallCardBody: { fontSize: 13, color: '#8892a4', lineHeight: 19 },
@@ -1098,9 +1101,9 @@ const useStyles = makeAccentStyles(b => ({
   card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },
   cardDomains: { fontSize: 15, fontWeight: '500', color: '#e2e8f0' },
-  cardRange: { fontSize: 12, color: '#4a5568' },
+  cardRange: { fontSize: 12, color: '#8892a4' },
   cardType: { fontSize: 13, color: '#8892a4', textTransform: 'capitalize' },
   empty: { paddingTop: 60, alignItems: 'center', paddingHorizontal: 32, gap: 8 },
   emptyHeading: { fontSize: 16, fontWeight: '600', color: '#cbd5e0' },
-  emptyBody: { fontSize: 13, color: '#4a5568', textAlign: 'center', lineHeight: 19 },
+  emptyBody: { fontSize: 13, color: '#8892a4', textAlign: 'center', lineHeight: 19 },
 }));

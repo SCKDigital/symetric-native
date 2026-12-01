@@ -14,6 +14,7 @@ import { CheckIn, DomainType } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { formatTime, type TimeFormat } from '@/lib/time-format';
 
 interface CheckInFormProps {
   checkIn: CheckIn;
@@ -30,8 +31,18 @@ interface CheckInFormProps {
   submitButtonText?: string;
   /** If provided, called with the just-saved CheckIn instead of showing the internal confirmation screen. */
   onCompleted?: (completedCheckIn: CheckIn) => void;
-  /** When true, shows "QUICK MIND CHECK-IN" header instead of "NOW · MIND CHECK-IN". */
+  /** When true, the title reads "Quick mind check-in" instead of "Mind check-in". */
   quickCheckInMode?: boolean;
+  /** The user's clock preference, for the scheduled time under the title. */
+  timeFormat?: TimeFormat;
+}
+
+/** "Wednesday 2 December · 9:10 am": which check-in this is, in plain words. */
+function describeSlot(scheduledAt: string | undefined, timeFormat: TimeFormat): string {
+  const at = scheduledAt ? new Date(scheduledAt) : new Date();
+  if (Number.isNaN(at.getTime())) return '';
+  const day = at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return scheduledAt ? `${day} · ${formatTime(scheduledAt, timeFormat)}` : day;
 }
 
 // Ported from the web app's CheckInForm.tsx — same props, same save shape
@@ -48,6 +59,7 @@ export default function CheckInForm({
   submitButtonText,
   onCompleted,
   quickCheckInMode = false,
+  timeFormat = '12hr',
 }: CheckInFormProps) {
   const { user, profile } = useAuth();
   const { active: comfortActive } = useComfort();
@@ -141,16 +153,21 @@ export default function CheckInForm({
   return (
     // 'padding' on Android too — see auth-screen.tsx.
     <KeyboardAvoidingView style={styles.root} behavior="padding">
+      {/* A plain page: title, one row per domain split by hairlines, a note,
+          one action. It used to be a navy card (a surface used nowhere else)
+          under an uppercase eyebrow, with the note in a second, darker card. */}
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={scrollEnabled}>
-        <View style={styles.card}>
-          <Text style={styles.cardHeader}>{quickCheckInMode ? 'Quick mind check-in' : 'Now · Mind check-in'}</Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>{quickCheckInMode ? 'Quick mind check-in' : 'Mind check-in'}</Text>
+          <Text style={styles.meta}>{describeSlot(quickCheckInMode ? undefined : checkIn.scheduled_at, timeFormat)}</Text>
+        </View>
 
-          <View style={styles.slidersGroup}>
-            {activeDomains.map(domain => (
+        <View style={styles.rows}>
+          {activeDomains.map(domain => (
+            <View key={domain} style={styles.row}>
               <DomainSlider
-              onSlidingStart={() => setScrollEnabled(false)}
-              onSlidingComplete={() => setScrollEnabled(true)}
-                key={domain}
+                onSlidingStart={() => setScrollEnabled(false)}
+                onSlidingComplete={() => setScrollEnabled(true)}
                 domain={domain}
                 label={DOMAIN_COPY[domain].label}
                 value={values[domain]}
@@ -158,31 +175,31 @@ export default function CheckInForm({
                 onChange={value => setValues({ ...values, [domain]: value })}
                 color={getDomainColorFromProfile(domain, profile)}
               />
-            ))}
-          </View>
+            </View>
+          ))}
         </View>
 
-        <View style={styles.notesCard}>
-          <Text style={styles.notesLabel}>Context</Text>
+        <View style={styles.notesBox}>
           <TextInput
             value={notes}
             onChangeText={text => setNotes(text.slice(0, 200))}
-            placeholder="Brief context only (optional)"
-            placeholderTextColor="#4a5568"
+            placeholder="Note (optional)"
+            placeholderTextColor="#8b93a0"
+            accessibilityLabel="Note, optional"
             multiline
             maxLength={200}
             style={styles.notesInput}
           />
-          <View style={styles.notesFooter}>
+          {notes.length > 0 && (
             <Text style={[styles.notesCount, notes.length > 180 && styles.notesCountWarn]}>{notes.length} / 200</Text>
-          </View>
+          )}
         </View>
 
         {saveError && <Text style={styles.saveError}>{saveError}</Text>}
 
         <Pressable onPress={handleSave} disabled={saving} style={({ pressed }) => pressed && !saving && styles.pressed}>
           <View style={[styles.submitButton, saving && styles.submitButtonDisabled]}>
-            {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.submitButtonText}>{saveError ? 'Try again' : (submitButtonText ?? 'Done')}</Text>}
+            {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.submitButtonText}>{saveError ? 'Try again' : (submitButtonText ?? 'Save')}</Text>}
           </View>
         </Pressable>
       </ScrollView>
@@ -196,23 +213,15 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0a0c12' },
   saveError: { fontSize: t.fs(13), color: '#f87171', marginBottom: 12, lineHeight: 19 },
-  content: { paddingHorizontal: 20, paddingTop: 40, paddingBottom: 96 },
-  card: {
-    backgroundColor: '#1e2840',
-    borderWidth: 1,
-    borderColor: '#3d4f7a',
-    borderRadius: 20,
-    padding: 24,
-    paddingTop: 28,
-    marginBottom: 16,
-  },
-  cardHeader: { fontSize: t.fs(13), color: t.accentText, fontWeight: '500', textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 24 },
-  slidersGroup: { gap: 28 },
-  notesCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  notesLabel: { fontSize: t.fs(13), color: '#718096', marginBottom: 10 },
-  notesInput: { color: '#e2e8f0', fontSize: t.fs(13), minHeight: 60, textAlignVertical: 'top', padding: 0 },
-  notesFooter: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: 8 },
-  notesCount: { fontSize: t.fs(11), color: '#4a5568' },
+  content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 96 },
+  header: { gap: 2, marginBottom: 12 },
+  title: { fontSize: t.fs(26), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.2 },
+  meta: { fontSize: t.fs(13), color: '#a3aab6' },
+  rows: { marginBottom: 20 },
+  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a3242', paddingTop: 16, paddingBottom: 14 },
+  notesBox: { borderWidth: 1, borderColor: '#2a3242', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  notesInput: { color: '#e2e8f0', fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
+  notesCount: { fontSize: t.fs(12), color: '#8b93a0', textAlign: 'right', marginTop: 8 },
   notesCountWarn: { color: '#f6ad55' },
   submitButton: { padding: 14, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center' },
   submitButtonDisabled: { backgroundColor: '#1e2533' },

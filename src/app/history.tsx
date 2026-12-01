@@ -19,10 +19,12 @@ function formatDayLabel(dateStr: string): string {
   // Read per call, not once at module load: a module-level "today" went stale
   // the first midnight the app stayed open, and every label shifted by a day.
   // Yesterday by calendar, not 24 hours back, which misses on DST changeovers.
+  // The card shows one date line, so Today and Yesterday carry their date too.
   const today = todayDateString();
-  if (dateStr === today) return 'Today';
-  if (dateStr === addDays(today, -1)) return 'Yesterday';
-  return parseDateString(dateStr).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const short = parseDateString(dateStr).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  if (dateStr === today) return `Today · ${short}`;
+  if (dateStr === addDays(today, -1)) return `Yesterday · ${short}`;
+  return short;
 }
 
 function formatFullDate(dateStr: string): string {
@@ -107,7 +109,7 @@ export default function HistoryScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0a0c12' },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
-  heading: { fontSize: 32, fontWeight: '500', color: '#e2e8f0', letterSpacing: -0.6, marginBottom: 12 },
+  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5, marginBottom: 12 },
   empty: { paddingTop: 60, alignItems: 'center' },
-  emptyText: { fontSize: 14, color: '#4a5568' },
+  emptyText: { fontSize: 14, color: '#8892a4' },
 });

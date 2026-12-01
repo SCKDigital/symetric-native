@@ -165,16 +165,44 @@ export default function DayCard({
 
   const hasDetail = mindCount >= 2 || hasBodyData;
 
+  // A day with nothing logged is one quiet line, not a full card announcing
+  // "0 check-ins" and "No check-ins." — a run of those read as a list of
+  // failures. The cycle day still shows, since that's known without logging.
+  const nothingLogged = mindCount === 0 && !hasSleep && rowMarkers.length === 0 && !hasNotes && !hasBodyData;
+  if (nothingLogged) {
+    return (
+      <View style={styles.emptyRow} accessibilityLabel={`${fullDateLabel}, nothing logged`}>
+        <Text style={styles.emptyDay}>{dayLabel}</Text>
+        {cycleDay != null && (
+          <View style={styles.emptyCycle}>
+            <CycleDot />
+            <Text style={styles.emptyText}>Day {cycleDay}</Text>
+          </View>
+        )}
+        <Text style={[styles.emptyText, styles.emptyNote]}>Nothing logged</Text>
+      </View>
+    );
+  }
+
   return (
-    <Pressable onPress={hasDetail ? () => setExpanded(e => !e) : undefined} style={styles.card}>
+    <Pressable
+      onPress={hasDetail ? () => setExpanded(e => !e) : undefined}
+      style={styles.card}
+      accessibilityRole={hasDetail ? 'button' : undefined}
+      accessibilityLabel={`${fullDateLabel}. ${summaryText}`}
+      accessibilityHint={hasDetail ? (expanded ? 'Hides the day' : 'Shows the day') : undefined}
+      accessibilityState={hasDetail ? { expanded } : undefined}>
       <View style={styles.padding}>
+        {/* One date, once. It used to be "Mon 30 Nov" and then "Monday, 30
+            November 2026" underneath. The whole card opens the day; the
+            chevron says so, in place of a "Show the day" link on every card. */}
         <View style={styles.headerRow}>
           <Text style={styles.dayLabel}>{dayLabel}</Text>
           <Text style={styles.countLabel}>
             {mindCount} check-in{mindCount === 1 ? '' : 's'}
           </Text>
+          {hasDetail && <ChevronIcon expanded={expanded} />}
         </View>
-        <Text style={styles.fullDate}>{fullDateLabel}</Text>
 
         <Text style={styles.summary}>{summaryText}</Text>
 
@@ -207,12 +235,6 @@ export default function DayCard({
           </View>
         )}
 
-        {hasDetail && (
-          <Pressable onPress={() => setExpanded(x => !x)} style={styles.expandButton}>
-            <Text style={styles.expandButtonText}>{expanded ? 'Hide the day' : 'Show the day'}</Text>
-            <ChevronIcon expanded={expanded} />
-          </Pressable>
-        )}
       </View>
 
       {expanded && hasDetail && (
@@ -229,22 +251,24 @@ export default function DayCard({
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, overflow: 'hidden' },
-  padding: { padding: 16, paddingHorizontal: 20 },
-  headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 2 },
-  dayLabel: { fontSize: 15, fontWeight: '500', color: '#c8d0e0' },
-  countLabel: { fontSize: 12, color: '#4a5568' },
-  fullDate: { fontSize: 12, color: '#8892a4', marginBottom: 10 },
-  summary: { fontSize: 14, color: '#b0b8c8', lineHeight: 21.7 },
+const useStyles = makeAccentStyles(() => ({
+  card: { backgroundColor: '#11151d', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, overflow: 'hidden' },
+  padding: { paddingVertical: 14, paddingHorizontal: 16 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  dayLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
+  countLabel: { fontSize: 12.5, color: '#8892a4' },
+  summary: { fontSize: 14, color: '#b0b8c8', lineHeight: 20 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#1e2533', borderRadius: 8, paddingVertical: 4, paddingHorizontal: 9 },
-  chipLabel: { fontSize: 11, color: '#8892a4' },
-  notes: { marginTop: 10, gap: 10, borderLeftWidth: 2, borderLeftColor: '#1e2533', paddingLeft: 12 },
-  noteTime: { fontSize: 11, color: '#4a5568', marginBottom: 2 },
-  noteText: { fontSize: 13, color: '#b0b8c8', lineHeight: 19 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#232b3a', borderRadius: 8, paddingVertical: 4, paddingHorizontal: 9 },
+  chipLabel: { fontSize: 12, color: '#a3aab6' },
+  notes: { marginTop: 10, gap: 10, borderLeftWidth: 2, borderLeftColor: '#232b3a', paddingLeft: 12 },
+  noteTime: { fontSize: 12, color: '#8892a4', marginBottom: 2 },
+  noteText: { fontSize: 14, color: '#b0b8c8', lineHeight: 20 },
   bodySectionSpaced: { marginTop: 20 },
-  expandButton: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 12, paddingVertical: 4 },
-  expandButtonText: { fontSize: 13, color: b.text },
-  expandedSection: { borderTopWidth: 1, borderTopColor: '#1e2533', padding: 20, paddingTop: 16 },
+  expandedSection: { borderTopWidth: 1, borderTopColor: '#1e2533', padding: 16, paddingTop: 14 },
+  emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 16 },
+  emptyDay: { fontSize: 14, color: '#8892a4', fontWeight: '500' },
+  emptyCycle: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  emptyText: { fontSize: 12.5, color: '#7d8799' },
+  emptyNote: { marginLeft: 'auto' },
 }));

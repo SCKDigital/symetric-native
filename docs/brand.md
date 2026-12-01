@@ -164,7 +164,7 @@ The default accent's tokens. The other two carry the same roles — see
 |---|---|---|
 | `fill` | `#E7E2D9` | Primary button |
 | `onFill` | `#0A0C12` | The label on `fill`, `fillAlt` and `signIn` |
-| `fillAlt` | `#CFC7B6` | Gradient partner, secondary fills |
+| `fillAlt` | `#CFC7B6` | Secondary fills and tints |
 | `text` | `#C8B79A` | Links, icons, active labels |
 | `textSoft` | `#DACEB8` | Larger or lower-emphasis accent text |
 | `textFlat` | `#B5A386` | Settings accents, a touch flatter |
@@ -179,6 +179,30 @@ done with search and replace, because raw channel numbers have no textual link
 to the colour they are a tint of.
 
 Background is `#0a0c12`. Body text `#e2e8f0`.
+
+**Fills are flat.** Since December 2026 no control uses a gradient: primary
+buttons are plain `fill`, and the check-in slider's track is plain `text`.
+The diagonal fill-to-fillAlt fade was a stock generated-UI look on the first
+screens anyone sees, and on the slider a fill that brightens toward the
+thumb made a higher score look more intense — close to a judgement on the
+reading. The logo's gradient is the one exception, because it *is* the data
+palette. `expo-linear-gradient` is no longer imported anywhere in `src/`;
+it stays in `package.json` until the next native build, since removing a
+native module changes autolinking.
+
+**Data colours never style a control.** Until December 2026 the body
+check-ins had a gold Save button, gold selected chips and gold tabs, and
+Settings filled the selected body symptoms in gold — `BODY_COLOR` doing a
+button's job, which is the exact failure the one rule above exists to stop.
+Every selected chip, tab and option now uses one style, taken from the
+accent: border `textSoft`, background `brandTint(textSoft, 0.15)`, label
+`textSoft`. Every Save is `fill` / `onFill`. The body colour still marks body
+data in charts, keys and the domain dot beside a slider.
+
+**Reading text is never fainter than `#8892a4`** (about 6:1 on the
+background). `#4a5568`, `#555c72` and `#2d3748` were used for hints, evidence
+lines, legal copy and section labels at 1.4–2.9:1. They remain only for
+disabled controls, placeholders, and marks that aren't words.
 
 `fillAlt` was doing two incompatible jobs until 1.5.0 — solid button fill *and*
 accent text — and failed one of them: white on teal's `#15887A` was 4.34:1,
@@ -275,6 +299,16 @@ fitted under Helvetica. Every page budget is therefore fitted to the **wider**
 of the two renderings, so the narrower one always has room. If you add a
 typeface, re-run `scripts/report-layout/` before believing the report still
 fits.
+
+---
+
+### Headings
+
+Every tab title is 28pt semibold. Section headings inside a screen are
+16pt semibold sentence case ("Date range", "The evidence"), not 11pt grey
+capitals; Settings keeps small capitals for its group labels, where they
+work as an index. They were 22, 26, 26 and 32 on the four tabs that have a
+title, and the capitals were spread across seven eyebrows on Prepare alone.
 
 ---
 

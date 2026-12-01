@@ -68,7 +68,7 @@ const useStyles = makeAccentStyles(b => ({
   heading: { fontSize: 24, fontWeight: '300', color: '#e2e8f0', marginBottom: 16 },
   subheading: { fontSize: 15, color: '#94a3b8', lineHeight: 24, marginBottom: 28 },
   checkboxGroup: { gap: 12, marginBottom: 28 },
-  legal: { fontSize: 12, color: '#4a5568', lineHeight: 18, marginBottom: 28 },
+  legal: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 28 },
   legalLink: { color: b.text, textDecorationLine: 'underline' },
   buttonRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   primaryButtonFlex: { flex: 1 },

@@ -22,6 +22,7 @@ import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType, BodyEventType, BodySide } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { brandTint } from '@/constants/brand';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
   if (dateStr === todayStr) return 'Today';
@@ -485,19 +486,19 @@ const useStyles = makeAccentStyles(b => ({
   dateLabel: { fontSize: 20, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.2, marginBottom: 10 },
   dateShortcutRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748', backgroundColor: '#0a0c12' },
-  dateShortcutActive: { borderColor: BODY_COLOR, backgroundColor: `${BODY_COLOR}22` },
+  dateShortcutActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   dateShortcutText: { fontSize: 12, color: '#8892a4' },
-  dateShortcutTextActive: { color: BODY_COLOR },
-  slidersCard: { backgroundColor: '#1e2840', borderWidth: 1, borderColor: '#3d4f7a', borderRadius: 20, padding: 24, paddingTop: 28, marginBottom: 16 },
+  dateShortcutTextActive: { color: b.textSoft },
+  slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
   mapCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
   mapHint: { fontSize: 13, color: '#718096', marginBottom: 14 },
   diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#2d3748' },
-  diffuseButtonActive: { borderWidth: 1.5, borderColor: BODY_COLOR, backgroundColor: `${BODY_COLOR}22` },
+  diffuseButtonActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   diffuseCheckbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: '#4a5568' },
-  diffuseCheckboxActive: { borderWidth: 0, backgroundColor: BODY_COLOR },
+  diffuseCheckboxActive: { borderWidth: 0, backgroundColor: b.textSoft },
   diffuseButtonText: { fontSize: 12.5, color: '#8892a4' },
-  diffuseButtonTextActive: { color: BODY_COLOR },
+  diffuseButtonTextActive: { color: b.textSoft },
   eventsCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
   eventsHint: { fontSize: 13, color: '#718096', marginBottom: 14 },
   eventsList: { gap: 4 },
@@ -512,9 +513,9 @@ const useStyles = makeAccentStyles(b => ({
   noteLabel: { fontSize: 13, color: '#718096', marginBottom: 10 },
   noteInput: { color: '#e2e8f0', fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
   addNoteText: { fontSize: 13, color: '#718096' },
-  saveButton: { padding: 14, borderRadius: 12, backgroundColor: BODY_COLOR, alignItems: 'center' },
+  saveButton: { padding: 14, borderRadius: 12, backgroundColor: b.fill, alignItems: 'center' },
   saveButtonDisabled: { backgroundColor: '#1e2533' },
-  saveButtonText: { fontSize: 15, fontWeight: '600', color: '#fff' },
+  saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   saveButtonTextDisabled: { color: '#4a5568' },
   requiredHint: { fontSize: 13, color: '#8892a4', marginTop: 10, textAlign: 'center' },
   errorText: { fontSize: 13, color: '#f87171', marginTop: 12, textAlign: 'center' },

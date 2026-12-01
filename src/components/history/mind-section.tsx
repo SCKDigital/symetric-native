@@ -55,7 +55,7 @@ export default function MindSection({ completedCheckIns, profile }: MindSectionP
 const useStyles = makeAccentStyles(b => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   headerLabel: { fontSize: 11, color: b.text, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.9 },
-  headerTime: { fontSize: 11, color: '#4a5568' },
+  headerTime: { fontSize: 11, color: '#8892a4' },
   rows: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   rowLabel: { fontSize: 12, color: '#b0b8c8', width: 82, flexShrink: 0 },

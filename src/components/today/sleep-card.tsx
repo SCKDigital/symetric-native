@@ -267,7 +267,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: '#4a5568' },
+  editButtonMeta: { fontSize: t.fs(11), color: '#8892a4' },
 
   expanded: {
     backgroundColor: '#141820', borderWidth: 1, borderColor: '#263045', borderRadius: 16,

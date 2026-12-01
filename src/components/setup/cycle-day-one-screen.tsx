@@ -154,7 +154,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
 const useStyles = makeAccentStyles(b => ({
   cal: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 10, gap: 2 },
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontSize: 11, color: '#4a5568', fontWeight: '600', paddingBottom: 2 },
+  dow: { flex: 1, textAlign: 'center', fontSize: 11, color: '#8892a4', fontWeight: '600', paddingBottom: 2 },
   month: { fontSize: 11, color: '#6b7a99', fontWeight: '700', letterSpacing: 0.8, paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },
   cell: { flex: 1, alignItems: 'center', paddingVertical: 1 },
   day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
@@ -168,6 +168,6 @@ const useStyles = makeAccentStyles(b => ({
   resultEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: '#1e2533' },
   resultTitle: { fontSize: 15, fontWeight: '600', color: '#f9a8d4' },
   resultBody: { fontSize: 13, color: '#8892a4', lineHeight: 19 },
-  resultHint: { fontSize: 13, color: '#4a5568' },
-  why: { fontSize: 12.5, color: '#4a5568', lineHeight: 18 },
+  resultHint: { fontSize: 13, color: '#8892a4' },
+  why: { fontSize: 12.5, color: '#8892a4', lineHeight: 18 },
 }));

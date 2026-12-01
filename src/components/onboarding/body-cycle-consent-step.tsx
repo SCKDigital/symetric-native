@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -56,6 +56,9 @@ export default function BodyCycleConsentStep({
 
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      {/* Scrolls: with both Yes answers the two consent boxes push the
+          buttons past the bottom of a phone screen. */}
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       <View style={styles.content}>
         <Text style={styles.heading}>Symetric Body</Text>
 
@@ -114,19 +117,21 @@ export default function BodyCycleConsentStep({
           </View>
         </View>
       </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0f1117' },
+  scroll: { flexGrow: 1, paddingBottom: 32 },
   content: { flex: 1, maxWidth: 480, width: '100%', alignSelf: 'center', paddingHorizontal: 24, paddingTop: 40 },
   heading: { fontSize: 24, fontWeight: '300', color: '#e2e8f0', marginBottom: 16 },
   section: { marginBottom: 28 },
   sectionTight: { marginBottom: 20 },
   question: { fontSize: 15, color: '#94a3b8', lineHeight: 24, marginBottom: 12 },
   conditionalCheckbox: { marginTop: 12 },
-  hint: { fontSize: 12, color: '#4a5568', lineHeight: 18, marginBottom: 28 },
+  hint: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 28 },
   errorBox: { padding: 14, backgroundColor: '#141820', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10, marginBottom: 16 },
   errorText: { fontSize: 13, color: '#a0aec0' },
   buttonRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },

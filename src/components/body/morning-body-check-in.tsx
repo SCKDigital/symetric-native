@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { trackBodyMorningCheckInCompleted } from '@/lib/analytics';
 import { BODY_DOMAINS, MORNING_READABLE_DOMAIN_ORDER, resolveMorningDomains } from '@/lib/body/constants';
 import { BODY_COLOR } from '@/lib/domains';
+import { useAccent } from '@/contexts/accent-context';
 import { todayDateString } from '@/lib/date-utils';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
@@ -59,6 +60,9 @@ const MORNING_LABELS: Partial<Record<BodyDomainType, string>> = {
 // Today-tab card" scoping as the evening check-in's own entry point.
 export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   const { user, profile } = useAuth();
+  // Save is a control, so it wears the accent; the body colour identifies
+  // body data on charts and must not double as a button colour.
+  const accent = useAccent();
   const paddingTop = useModalTopPadding(40);
   // What this person asked to be asked. Resolved rather than read straight off
   // the profile — see resolveMorningDomains for why it is intersected with the
@@ -209,8 +213,8 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                 </View>
               </View>
 
-              <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, saving && styles.saveButtonDisabled]}>
-                {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.saveButtonText}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
+              <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, { backgroundColor: accent.fill }, saving && styles.saveButtonDisabled]}>
+                {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={[styles.saveButtonText, { color: accent.onFill }]}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
               </Pressable>
 
               {error && <Text style={styles.errorText}>{error}</Text>}
@@ -232,10 +236,10 @@ const styles = StyleSheet.create({
   dateBlock: { marginBottom: 20 },
   dateLabel: { fontSize: 20, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.2, marginBottom: 6 },
   dateSubtitle: { fontSize: 13, color: '#718096' },
-  slidersCard: { backgroundColor: '#1e2840', borderWidth: 1, borderColor: '#3d4f7a', borderRadius: 20, padding: 24, paddingTop: 28, marginBottom: 16 },
+  slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
-  saveButton: { padding: 14, borderRadius: 12, backgroundColor: BODY_COLOR, alignItems: 'center' },
+  saveButton: { padding: 14, borderRadius: 12, alignItems: 'center' },
   saveButtonDisabled: { backgroundColor: '#1e2533' },
-  saveButtonText: { fontSize: 15, fontWeight: '600', color: '#fff' },
+  saveButtonText: { fontSize: 15, fontWeight: '600' },
   errorText: { fontSize: 13, color: '#f87171', marginTop: 12, textAlign: 'center' },
 });

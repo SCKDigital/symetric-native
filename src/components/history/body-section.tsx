@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   heading: { fontSize: 11, fontWeight: '600', color: BODY_COLOR, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   labelCol: { flex: 1 },
-  headerCell: { fontSize: 10, fontWeight: '600', color: '#4a5568', textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
+  headerCell: { fontSize: 10, fontWeight: '600', color: '#8892a4', textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center' },
   rowLabel: { flex: 1, fontSize: 12, color: '#b0b8c8', paddingVertical: 5 },
   cell: { fontSize: 12, color: '#8892a4', textAlign: 'right', width: 44, paddingVertical: 5 },

@@ -423,10 +423,10 @@ const styles = StyleSheet.create({
   rareCardDates: { fontSize: 11, color: '#6b7a99' },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   collapsibleLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
-  collapsibleMeta: { fontSize: 12, color: '#4a5568' },
+  collapsibleMeta: { fontSize: 12, color: '#8892a4' },
   collapsibleBody: { gap: 8, marginTop: 16 },
-  collapsibleIntro: { fontSize: 12, color: '#4a5568', marginBottom: 4, lineHeight: 18 },
-  collapsibleFooter: { fontSize: 12, color: '#4a5568', marginTop: 4, lineHeight: 18 },
+  collapsibleIntro: { fontSize: 12, color: '#8892a4', marginBottom: 4, lineHeight: 18 },
+  collapsibleFooter: { fontSize: 12, color: '#8892a4', marginTop: 4, lineHeight: 18 },
   // No gap: the rare-day cards carry their own marginBottom, and stacking the
   // two puts a 16pt trench between every group.
   subBlock: { marginTop: 4 },
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   circadianCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
   circadianDomain: { fontSize: 14, fontWeight: '500', color: '#e2e8f0' },
-  circadianRange: { fontSize: 12, color: '#4a5568' },
+  circadianRange: { fontSize: 12, color: '#8892a4' },
   circadianGrid: { flexDirection: 'row', gap: 8 },
   circadianBlock: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 10, padding: 10, paddingBottom: 8 },
   circadianBlockName: { fontSize: 11, color: '#6b7a99', marginBottom: 4 },

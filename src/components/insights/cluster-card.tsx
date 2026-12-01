@@ -371,7 +371,7 @@ const useStyles = makeAccentStyles(b => ({
   sleepValue: { color: '#e2e8f0', fontWeight: '700' },
   sleepNote: { fontSize: 12, color: '#94a3b8', marginTop: 4, lineHeight: 17 },
   sleepWarning: { fontSize: 12, color: '#f59e0b', marginTop: 4, lineHeight: 17 },
-  dataQualityText: { fontSize: 12, color: '#4a5568', lineHeight: 18, marginBottom: 12 },
+  dataQualityText: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 12 },
   dataQualityWarning: { color: '#92701e' },
   actionsRow: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingTop: 6 },
   actionButton: { padding: 0 },

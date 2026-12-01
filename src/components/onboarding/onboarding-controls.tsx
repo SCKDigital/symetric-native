@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { brandTint } from '@/constants/brand';
@@ -77,9 +76,9 @@ export function OnboardingPrimaryButton({
           {loading ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.primaryButtonTextDisabled}>{label}</Text>}
         </View>
       ) : (
-        <LinearGradient colors={[accent.fill, accent.fillAlt]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.primaryButton}>
+        <View style={[styles.primaryButton, { backgroundColor: accent.fill }]}>
           <Text style={styles.primaryButtonText}>{loading ? (loadingLabel ?? label) : label}</Text>
-        </LinearGradient>
+        </View>
       )}
     </Pressable>
   );

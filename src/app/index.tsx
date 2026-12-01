@@ -192,6 +192,7 @@ function TodayHome() {
         baselines={baselines}
         completedCount={completedCount}
         totalCount={totalCount}
+        timeFormat={timeFormat}
         onComplete={() => {
           setStartedCheckIn(null);
           // Detection re-runs once the answer reaches the server — see
@@ -305,6 +306,7 @@ function TodayHome() {
             <ActiveCheckInCard
               checkIn={activeCheckIn}
               nowMs={nowMs}
+              timeFormat={timeFormat}
               onStart={() => setStartedCheckIn(activeCheckIn)}
               onSnooze={() => { setSnoozedId(activeCheckIn.id); setSnoozedUntil(Date.now() + 5 * 60_000); }}
               onLogAsUsual={() => logAsUsual(activeCheckIn)}
@@ -356,6 +358,7 @@ function TodayHome() {
           <PendingCheckInCard
             checkIn={snoozedCheckIn}
             nowMs={nowMs}
+            timeFormat={timeFormat}
             isLate={rescuableIsSnoozed}
             onResume={() => { setSnoozedId(null); setSnoozedUntil(null); setStartedCheckIn(snoozedCheckIn); }}
           />
@@ -541,7 +544,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   root: { flex: 1, backgroundColor: '#0a0c12' },
   page: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 60 },
   staticPage: { flex: 1, paddingHorizontal: 24, paddingTop: 20 },
-  heroWrap: { flex: 1, justifyContent: 'center', paddingBottom: 40 },
+  heroWrap: { flex: 1, paddingTop: 24 },
   pressed: { opacity: 0.7 },
   date: { fontSize: t.fs(12), color: '#8892a4', letterSpacing: 0.5 },
   headerTrailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -557,7 +560,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   nextLabel: { fontSize: t.fs(13), color: '#b0b8c8', letterSpacing: 1, marginBottom: 6 },
   nextTime: { fontSize: t.fs(32), fontWeight: '700', color: '#dde4f0', letterSpacing: -1 },
   nextThen: { fontSize: t.fs(14), color: '#8892a4', marginTop: 4 },
-  reschedule: { fontSize: t.fs(13), color: '#4a5568', paddingTop: 10 },
+  reschedule: { fontSize: t.fs(13), color: '#8892a4', paddingTop: 10 },
   statusHeading: { fontSize: t.fs(20), fontWeight: '600', color: '#c8d0e0', marginBottom: 6 },
   statusBody: { fontSize: t.fs(15), color: '#b0b8c8', lineHeight: 22 },
 
@@ -567,8 +570,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: '#4a5568' },
-  windowClosed: { fontSize: t.fs(12), color: '#4a5568', marginBottom: 16 },
+  editButtonMeta: { fontSize: t.fs(11), color: '#8892a4' },
+  windowClosed: { fontSize: t.fs(12), color: '#8892a4', marginBottom: 16 },
 
   checkInNow: {
     backgroundColor: brandTint(b.fill, 0.10), borderWidth: 1, borderColor: brandTint(b.fill, 0.28),

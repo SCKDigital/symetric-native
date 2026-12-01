@@ -243,7 +243,7 @@ const useStyles = makeAccentStyles(b => ({
 
   timeRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   timeField: { flex: 1 },
-  timeFieldLabel: { fontSize: 11, color: '#4a5568', letterSpacing: 0.6, marginBottom: 6 },
+  timeFieldLabel: { fontSize: 11, color: '#8892a4', letterSpacing: 0.6, marginBottom: 6 },
   timeInput: {
     backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
     paddingVertical: 11, paddingHorizontal: 14,
@@ -256,7 +256,7 @@ const useStyles = makeAccentStyles(b => ({
   },
   segment: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
   segmentActive: { backgroundColor: '#1e2533' },
-  segmentText: { fontSize: 15, color: '#4a5568' },
+  segmentText: { fontSize: 15, color: '#8892a4' },
   segmentTextActive: { color: '#e2e8f0', fontWeight: '600' },
 
   optionList: { gap: 8, marginBottom: 8 },
@@ -268,7 +268,7 @@ const useStyles = makeAccentStyles(b => ({
   optionActive: { backgroundColor: brandTint(b.textFlat, 0.12), borderColor: brandTint(b.textFlat, 0.3) },
   optionLabel: { fontSize: 15, color: '#e2e4ec' },
   optionLabelActive: { color: b.textFlat },
-  optionSub: { fontSize: 13, color: '#555c72' },
+  optionSub: { fontSize: 13, color: '#8892a4' },
 
   scaleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   scaleButton: {

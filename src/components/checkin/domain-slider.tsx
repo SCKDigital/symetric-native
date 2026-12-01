@@ -1,5 +1,4 @@
 
-import { LinearGradient } from 'expo-linear-gradient';
 import Slider from '@react-native-community/slider';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -44,7 +43,9 @@ interface DomainSliderProps {
 // <input type="range"> (transparent track, visible thumb only) for the
 // interaction surface. Same structure here: @react-native-community/slider
 // with both track tints set transparent, custom Views underneath for the
-// gradient fill and baseline tick.
+// fill and baseline tick. The fill is one flat colour on purpose: a gradient
+// that brightens toward the thumb makes a higher score look more intense,
+// which edges into judging the reading.
 export default function DomainSlider({
   domain,
   label,
@@ -70,8 +71,11 @@ export default function DomainSlider({
   const high = highLabel !== undefined ? highLabel : builtIn?.high;
 
   return (
-    <View style={[styles.root, color ? { borderLeftColor: color, borderLeftWidth: 3, paddingLeft: 12 } : null]}>
+    <View style={styles.root}>
       <View style={styles.headerRow}>
+        {/* The domain colour says which measurement this row is. A dot does
+            that job; the full-height left bar it replaced read as decoration. */}
+        {color && <View style={[styles.swatch, { backgroundColor: color }]} />}
         <View style={styles.headerLabels}>
           <Text style={styles.label}>{label}</Text>
           {hint && <Text style={styles.hint}>{hint}</Text>}
@@ -86,12 +90,7 @@ export default function DomainSlider({
         onTouchCancel={onSlidingComplete}>
         <View style={styles.trackBg} pointerEvents="none">
           {touched ? (
-            <LinearGradient
-              colors={active ? [accent.quiet.fill, accent.quiet.text] : [accent.fill, accent.text]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={[styles.trackFill, { width: `${fillPercent}%` }]}
-            />
+            <View style={[styles.trackFill, { width: `${fillPercent}%`, backgroundColor: active ? accent.quiet.text : accent.text }]} />
           ) : (
             <View style={[styles.trackFill, styles.trackFillUntouched, { width: `${fillPercent}%` }]} />
           )}
@@ -115,11 +114,6 @@ export default function DomainSlider({
         />
       </View>
 
-      <View style={styles.rangeRow}>
-        <Text style={styles.rangeText}>1</Text>
-        <Text style={styles.rangeText}>10</Text>
-      </View>
-
       {(low || high) && (
         <View style={styles.anchorRow}>
           <Text style={styles.anchorText}>{low ?? ''}</Text>
@@ -132,42 +126,46 @@ export default function DomainSlider({
   );
 }
 
-const TRACK_HEIGHT = 4;
+const TRACK_HEIGHT = 6;
 
 const useStyles = makeComfortStyles(makeStyles);
 
-// The anchor copy is the tightest box in the daily-use flow — fontSize 10 in a
-// 45%-wide column. Comfort mode scales it like everything else, so the width
-// cap lifts to 48% and the line height is derived rather than fixed, letting a
-// scaled anchor wrap to a second line instead of clipping.
+// The value is the one thing being set, so it is the largest text in the row.
+// The anchors used to be fontSize 10 at 70% opacity on #4a5568 — about 2:1,
+// unreadable for the person the words are there to help. They are now 12.5 at
+// about 6:1. The "1" and "10" that sat above them are gone: the track already
+// shows the ends. Comfort mode scales the anchors like everything else, so the
+// width cap lifts to 48% and the line height is derived rather than fixed,
+// letting a scaled anchor wrap to a second line instead of clipping.
 function makeStyles(t: ComfortTokens, b: AccentTokens) {
   return StyleSheet.create({
   root: {},
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
+  swatch: { width: 9, height: 9, borderRadius: 4.5 },
   headerLabels: { flex: 1 },
   // No textTransform: the labels are authored with their own capitalisation
   // ('End of day exhaustion', 'Joint & muscle pain'), and 'capitalize' turned
   // those into 'End Of Day Exhaustion'.
-  label: { fontSize: t.fs(14), color: '#cbd5e0', fontWeight: '400' },
-  hint: { fontSize: t.fs(12), color: '#6b7690', marginTop: 2, lineHeight: t.fs(17) },
-  value: { fontSize: t.fs(13), color: b.fillAlt, fontFamily: 'DM Mono', fontWeight: '500' },
-  valueUntouched: { fontSize: t.fs(11.5), color: '#6b7690', fontStyle: 'italic' },
+  label: { fontSize: t.fs(16), color: '#e2e8f0', fontWeight: '500' },
+  hint: { fontSize: t.fs(12.5), color: '#8b93a0', marginTop: 2, lineHeight: t.fs(17) },
+  value: { fontSize: t.fs(22), color: '#e2e8f0', fontWeight: '600', fontVariant: ['tabular-nums'], minWidth: 28, textAlign: 'right' },
+  valueUntouched: { fontSize: t.fs(12.5), fontWeight: '400', color: '#8b93a0', fontStyle: 'italic' },
   trackWrap: { justifyContent: 'center', paddingVertical: 8, height: 40 },
-  trackBg: { position: 'absolute', left: 0, right: 0, height: TRACK_HEIGHT, borderRadius: 2, backgroundColor: '#2d3748', overflow: 'hidden' },
-  trackFill: { height: '100%', borderRadius: 2 },
+  trackBg: { position: 'absolute', left: 0, right: 0, height: TRACK_HEIGHT, borderRadius: TRACK_HEIGHT / 2, backgroundColor: '#232b3a', overflow: 'hidden' },
+  trackFill: { height: '100%', borderRadius: TRACK_HEIGHT / 2 },
   trackFillUntouched: { backgroundColor: '#3d4457' },
-  baselineTick: { position: 'absolute', top: '50%', width: 2, height: 12, marginTop: -6, marginLeft: -1, backgroundColor: '#4a5568', borderRadius: 1, zIndex: 1 },
-  // The gradient fill and baseline tick sit under this and are decorative
+  // No zIndex: drawn under the thumb. Above it, the tick sat across the thumb
+  // whenever the value matched the baseline and read as a glyph on the knob.
+  baselineTick: { position: 'absolute', top: '50%', width: 2, height: 14, marginTop: -7, marginLeft: -1, backgroundColor: '#556072', borderRadius: 1 },
+  // The fill and baseline tick sit under this and are decorative
   // only; both are pointerEvents="none" so nothing competes with the thumb.
   // The thumb still has to win against the enclosing ScrollView, which is what
   // onSlidingStart/Complete are for — without that, a drag with any vertical
   // component gets claimed by the scroll and the slider feels sticky.
   slider: { width: '100%', height: 40 },
-  rangeRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  rangeText: { fontSize: t.fs(11), color: '#4a5568', fontFamily: 'DM Mono' },
   anchorRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
-  anchorText: { fontSize: t.fs(10), color: '#4a5568', opacity: 0.7, maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(13) },
+  anchorText: { fontSize: t.fs(12.5), color: '#8b93a0', maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(17) },
   anchorTextRight: { textAlign: 'right' },
-  note: { fontSize: t.fs(11.5), color: '#8892a4', marginTop: 8, fontStyle: 'italic' },
+  note: { fontSize: t.fs(12), color: '#8892a4', marginTop: 8, fontStyle: 'italic' },
   });
 }
