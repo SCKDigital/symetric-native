@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Animated, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,8 +14,7 @@ import { useAccent } from '@/contexts/accent-context';
 // states (landing / email / sent), same copy, same staggered landing-screen
 // fade-in timings. Differences are all platform mechanics: RN Animated
 // instead of CSS transitions, KeyboardAvoidingView so the keyboard doesn't
-// cover the email field, expo-linear-gradient for the CTA (RN has no CSS
-// `linear-gradient`).
+// cover the email field.
 
 function useStaggeredFade(delaysMs: [number, number, number]) {
   const [values] = useState(() => delaysMs.map(() => new Animated.Value(0)));
@@ -69,7 +67,10 @@ function FormLogoHeader() {
   );
 }
 
-type Mode = 'landing' | 'email' | 'sent';
+// 'password' exists for the store review account only (see
+// signInWithPassword in auth-context). It's reached from a small link under
+// the email form, so everyone else keeps the magic-link flow.
+type Mode = 'landing' | 'email' | 'password' | 'sent';
 
 export function AuthScreen() {
   const styles = useStyles();
@@ -77,8 +78,9 @@ export function AuthScreen() {
   const [mode, setMode] = useState<Mode>('landing');
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signInWithMagicLink } = useAuth();
+  const { signInWithMagicLink, signInWithPassword } = useAuth();
   const online = useIsOnline();
   // Why the last emailed link didn't sign them in, if one didn't. Shown on the
   // email form, which is where it leaves them: ready to send a new one.
@@ -108,8 +110,99 @@ export function AuthScreen() {
     }
   };
 
+  const handlePasswordSubmit = async () => {
+    if (!isOnline()) {
+      setError('Signing in needs a connection. Try again once you’re back online.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      // On success the auth listener picks up the session and leaves this screen.
+      await signInWithPassword(email.trim(), password);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (mode === 'landing') {
     return <LandingView onContinue={() => setMode('email')} />;
+  }
+
+  if (mode === 'password') {
+    return (
+      <SafeAreaView style={styles.formRoot} edges={['top', 'bottom']}>
+        <KeyboardAvoidingView style={styles.formRoot} behavior="padding">
+          <View style={styles.formPadding}>
+            <FormLogoHeader />
+
+            <View style={styles.formCenter}>
+              <Text style={styles.heading}>Sign in with a password</Text>
+              <Text style={styles.subheading}>Only for accounts that were given one.</Text>
+
+              <Text style={styles.label}>Email</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                placeholder="you@example.com"
+                placeholderTextColor="#4a5568"
+                style={styles.input}
+                returnKeyType="next"
+              />
+
+              <Text style={styles.label}>Password</Text>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                autoCapitalize="none"
+                autoComplete="password"
+                secureTextEntry
+                placeholderTextColor="#4a5568"
+                style={styles.input}
+                onSubmitEditing={handlePasswordSubmit}
+                returnKeyType="go"
+              />
+
+              {error ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+              ) : null}
+
+              <Pressable
+                onPress={handlePasswordSubmit}
+                disabled={loading || !email || !password}
+                style={({ pressed }) => [pressed && !loading && styles.pressed]}>
+                {loading ? (
+                  <View style={[styles.submitButton, styles.submitButtonDisabled]}>
+                    <ActivityIndicator color="#4a5568" />
+                  </View>
+                ) : (
+                  <View style={[styles.submitButton, { backgroundColor: accent.fill }]}>
+                    <Text style={styles.submitButtonText}>Sign in</Text>
+                  </View>
+                )}
+              </Pressable>
+
+              <Pressable
+                onPress={() => {
+                  setMode('email');
+                  setPassword('');
+                  setError('');
+                }}
+                style={styles.backButton}>
+                <Text style={styles.backButtonText}>Back</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    );
   }
 
   return (
@@ -167,13 +260,9 @@ export function AuthScreen() {
                       <ActivityIndicator color="#4a5568" />
                     </View>
                   ) : (
-                    <LinearGradient
-                      colors={[accent.fill, accent.fillAlt]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={styles.submitButton}>
+                    <View style={[styles.submitButton, { backgroundColor: accent.fill }]}>
                       <Text style={styles.submitButtonText}>Send link</Text>
-                    </LinearGradient>
+                    </View>
                   )}
                 </Pressable>
 
@@ -184,6 +273,17 @@ export function AuthScreen() {
                   }}
                   style={styles.backButton}>
                   <Text style={styles.backButtonText}>Back</Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => {
+                    clearAuthLinkProblem();
+                    setMode('password');
+                    setError('');
+                  }}
+                  hitSlop={8}
+                  style={styles.passwordLink}>
+                  <Text style={styles.passwordLinkText}>Sign in with a password</Text>
                 </Pressable>
               </>
             ) : (
@@ -246,6 +346,8 @@ const useStyles = makeAccentStyles(b => ({
   submitButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
   backButton: { alignItems: 'center', marginTop: 24 },
   backButtonText: { fontSize: 12, color: '#4a5568' },
+  passwordLink: { alignItems: 'center', marginTop: 16 },
+  passwordLinkText: { fontSize: 11, color: '#38364a' },
   sentBody: { fontSize: 15, color: '#718096', lineHeight: 22, marginBottom: 8 },
   sentSubBody: { fontSize: 13, color: '#4a5568', lineHeight: 20 },
 }));

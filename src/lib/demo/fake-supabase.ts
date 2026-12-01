@@ -396,6 +396,7 @@ export function createDemoClient() {
       exchangeCodeForSession: () => ok({ session, user: DEMO_USER }),
       // The demo is always signed in. Neither of these can leave it.
       signInWithOtp: () => ok({}),
+      signInWithPassword: () => ok({ session, user: DEMO_USER }),
       signOut: () => Promise.resolve({ error: null }),
       onAuthStateChange: (callback: (event: string, s: typeof session) => void) => {
         // The auth context subscribes rather than calling getSession, so the

@@ -18,6 +18,7 @@ interface AuthContextType {
   profile: Profile | null | undefined;
   loading: boolean;
   signInWithMagicLink: (email: string) => Promise<void>;
+  signInWithPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -190,6 +191,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
+  // For the App Store / Play review account only. Store reviewers can't open
+  // a magic link sent to an inbox they don't have, so that one account is
+  // given a password. Every real account is created by signInWithOtp and has
+  // no password, so this path can't sign any of them in.
+  const signInWithPassword = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  };
+
   const signOut = async () => {
     // Before the session goes: the row is only deletable while signed in.
     // Left behind, it kept delivering this account's reminders to a device
@@ -216,6 +226,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         loading,
         signInWithMagicLink,
+        signInWithPassword,
         signOut,
         refreshProfile,
       }}>
