@@ -21,7 +21,7 @@ import { RareEvent } from '@/lib/detection/rare-events';
 import { BodyTimeOfDayPattern } from '@/lib/detection/body-time-of-day';
 import { BodyEventFrequencyPattern } from '@/lib/detection/body-event-frequency';
 import { BodyEventMindImpact } from '@/lib/detection/body-event-impact';
-import { dateToString, parseDateString } from '@/lib/date-utils';
+import { addDays, dateToString, parseDateString } from '@/lib/date-utils';
 import { DOMAIN_COPY } from '@/lib/domains';
 import { BODY_DOMAINS, BODY_EVENTS } from '@/lib/body/constants';
 import { movesTogetherForReader } from '@/lib/domain-polarity';
@@ -277,14 +277,46 @@ export function rareEventFindings(events: RareEvent[], area: Area = 'mind'): Pat
   });
 }
 
+// ── Sustained deviation: how far from usual ──────────────────────────────────
+
+/**
+ * "Averaged N pts above baseline" for a sustained-deviation period.
+ *
+ * The detector flagged the period against the baseline of its time (every
+ * day at least 2 points out). The card can only compare against today's
+ * baseline, and when that has since moved the number goes wrong: anxiety
+ * flagged low in October read "0.1 pts below" once the baseline itself had
+ * dropped. So the number is printed only while today's comparison still
+ * agrees with the detector; otherwise the period's own average is given,
+ * with the direction the detector recorded.
+ */
+export function describeDeviationFromUsual(
+  avg: number,
+  baseline: number,
+  direction: 'elevated' | 'depressed' | null | undefined,
+): string {
+  const dev = avg - baseline;
+  const agrees = !direction || (direction === 'elevated') === (dev > 0);
+  if (agrees && Math.abs(dev) >= 1) {
+    return `Averaged ${Math.abs(dev).toFixed(1)} pts ${dev > 0 ? 'above' : 'below'} your usual`;
+  }
+  if (!direction) return `Averaged ${avg.toFixed(1)}, close to your usual`;
+  return `Averaged ${avg.toFixed(1)}, ${direction === 'elevated' ? 'above' : 'below'} your usual at the time`;
+}
+
 // ── Medication/therapy: intervention impact (Insights-only) ──────────────────
 
-export function interventionImpactFindings(impacts: InterventionImpact[]): PatternFinding[] {
+export function interventionImpactFindings(impacts: InterventionImpact[], todayStr = today()): PatternFinding[] {
   const results: PatternFinding[] = [];
   for (const impact of impacts) {
     const top = impact.affected_domains[0];
     if (!top) continue;
     const label = factorLabel(top.domain);
+    // The detector reads up to window_days after the event, but an event
+    // logged 18 days ago has no 21 days after it yet. "In the 21 days after"
+    // then claimed days that don't exist, so an open window says "since".
+    const windowOpen = addDays(impact.marker_date, top.window_days) > todayStr;
+    const span = windowOpen ? 'since' : `in the ${top.window_days} days after`;
     results.push({
       id: `impact-${impact.marker_id}`,
       patternSource: null,
@@ -293,9 +325,10 @@ export function interventionImpactFindings(impacts: InterventionImpact[]): Patte
       grade: impact.data_quality,
       onsetDate: impact.marker_date,
       effectSize: Math.abs(top.change),
-      sentence: `${label} ${top.direction} by ${Math.abs(top.change).toFixed(1)} points in the ${top.window_days} days after ${impact.marker_label}.`,
+      sentence: `${label} ${top.direction} by ${Math.abs(top.change).toFixed(1)} points ${span} ${impact.marker_label}.`,
       sentenceHighlights: [{ text: label, factor: top.domain }],
-      evidenceLine: `${impact.before_day_count} days before · ${impact.after_day_count} days after`,
+      // Logged days, which can be fewer than the window when days were missed.
+      evidenceLine: `${impact.before_day_count} logged days before · ${impact.after_day_count} after`,
     });
   }
   return results;
@@ -332,7 +365,10 @@ export function sleepConnectionFindings(conns: SleepSymptomConnection[]): Patter
         sentenceHighlights: [{ text: label, factor: c.domain }, { text: 'sleep', factor: 'sleep' }],
         // Days, not check-ins: evaluateDomain keys its scores by date, so a
         // day with three check-ins counts once on both halves of the detector.
-        evidenceLine: `${c.sample_size} day${c.sample_size !== 1 ? 's' : ''} with sleep data`,
+        // Named as the good and poor nights compared: middling nights take
+        // no part, so "N days with sleep data" read as a contradiction of the
+        // Sleep screen's own nights-rated count above it.
+        evidenceLine: `${c.good_sleep_count} good and ${c.poor_sleep_count} poor nights compared`,
       };
     });
 }

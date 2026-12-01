@@ -182,6 +182,8 @@ export const DOMAIN_NAMES: Record<DomainType, string> = {
   concentration: 'Concentration',
   irritability: 'Irritability',
   social_battery: 'Social battery',
-  sensory_sensitivity: 'Sensory sensitivity',
+  // Matches the check-in, Insights and the report. History alone said
+  // "Sensory sensitivity", so the same slider had two names.
+  sensory_sensitivity: 'Sensory overwhelm',
   motivation: 'Motivation',
 };

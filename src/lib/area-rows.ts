@@ -25,7 +25,10 @@ interface MindInput {
 interface BodyInput {
   tracked: boolean;
   daysLogged: number;
-  risingCount: number;
+  /** Body findings of any kind (shifts either way, rare days, connections).
+   *  Was named risingCount and printed as "N symptoms rising", which it
+   *  never measured: a run of improving shifts still read as rising. */
+  findingCount: number;
 }
 
 interface SleepInput {
@@ -78,14 +81,14 @@ function buildMindRow({ findings, trackedDomainCount }: MindInput): AreaRow {
   };
 }
 
-function buildBodyRow({ daysLogged, risingCount }: BodyInput): AreaRow {
+function buildBodyRow({ daysLogged, findingCount }: BodyInput): AreaRow {
   if (daysLogged === 0) {
     return { area: 'body', label: 'Body', subtitle: 'No check-ins logged yet', state: 'empty' };
   }
-  if (risingCount === 0) {
+  if (findingCount === 0) {
     return { area: 'body', label: 'Body', subtitle: `${daysLogged} days logged · nothing standing out`, state: 'empty' };
   }
-  return { area: 'body', label: 'Body', subtitle: `${risingCount} symptom${risingCount !== 1 ? 's' : ''} rising`, state: 'active' };
+  return { area: 'body', label: 'Body', subtitle: `${findingCount} pattern${findingCount !== 1 ? 's' : ''} found`, state: 'active' };
 }
 
 function buildSleepRow({ findings }: SleepInput): AreaRow {

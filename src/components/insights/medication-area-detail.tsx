@@ -28,8 +28,8 @@ interface Props {
   /** Re-runs Insights' load after an event is added, edited or deleted. */
   onEventsChanged: () => void;
   cycleTrackingEnabled: boolean;
-  /** Domains that differ around a recorded cycle Day 1, over the last 90
-   *  days. Always empty when cycle tracking is off. */
+  /** Domains that differ around a recorded cycle Day 1, over the selected
+   *  range. Always empty when cycle tracking is off. */
   cycleFindings: PatternFinding[];
 }
 
@@ -79,7 +79,7 @@ export default function MedicationAreaDetail({ onBack, impacts, awaitingMarkers:
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>Around cycle Day 1</Text>
           {cycleFindings.length === 0 ? (
-            <Text style={styles.emptyText}>Nothing standing out around Day 1 yet. This looks at the three days either side of each logged Day 1, and at the week before each Day 1 that ends a cycle, over the last 90 days. It needs at least two logged Day 1s, and three for the week before.</Text>
+            <Text style={styles.emptyText}>Nothing standing out around Day 1 yet. This looks at the three days either side of each logged Day 1, and at the week before each Day 1 that ends a cycle, within the range you’ve picked. It needs at least two logged Day 1s in that range, and three for the week before, so try 60 or 90 days.</Text>
           ) : (
             <View style={styles.list}>
               {cycleFindings.map(f => (

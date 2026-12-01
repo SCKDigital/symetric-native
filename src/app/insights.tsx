@@ -718,14 +718,15 @@ export default function InsightsScreen() {
     setSleepHoursConnections(windowed ? detectSleepHoursConnections(rangeHours, mergedRange, combinedDomains) : []);
 
     // ── Cycle Day 1 ─────────────────────────────────────────────────────────
-    // Over the full 90 days rather than the range: the detector needs two
-    // Day 1s, and a 30-day window rarely holds two. The sentence says how
-    // many cycles it saw, so the window is never left implicit.
-    const cycleDays = merged90d as { date: string; scores: Record<string, number | undefined> }[];
-    const dayOneDates = markersData.filter(m => m.marker_type === 'cycle_phase').map(m => m.marker_date);
+    // Over the selected range, like everything else on the screen: both the
+    // days and the Day 1s are cut to it. This used to read the full 90 days
+    // (and every Day 1 ever logged), so a 7-day range still said "across 4
+    // cycles". The detectors' own floors (two Day 1s; three for the week
+    // before) mean short ranges simply find nothing, and the empty state
+    // says to widen the range.
+    const cycleDays = inRange(merged90d) as { date: string; scores: Record<string, number | undefined> }[];
+    const dayOneDates = markersInRange.filter(m => m.marker_type === 'cycle_phase').map(m => m.marker_date);
     setCycleProximity(cycleTrackingEnabled ? detectCycleProximity(cycleDays, combinedDomains, dayOneDates) : []);
-    // The week before each Day 1 that closes a completed cycle. Needs three
-    // Day 1s for its two cycles, which 90 days holds for a typical cycle.
     setPreDayOne(cycleTrackingEnabled ? detectPreDayOneWindow(cycleDays, combinedDomains, dayOneDates) : []);
 
     hasLoadedOnce.current = true;
@@ -892,7 +893,7 @@ export default function InsightsScreen() {
     body: {
       tracked: profile?.body_tracking_enabled ?? false,
       daysLogged: bodyDaysLogged,
-      risingCount: bodyFindings.filter(f => f.grade !== 'limited').length,
+      findingCount: bodyFindings.filter(f => f.grade !== 'limited').length,
     },
     sleep: { findings: sleepFindings },
     medication: { markerCount: eligibleMarkerCount, tooRecentLabel, findings: medicationFindings },

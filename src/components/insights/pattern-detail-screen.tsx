@@ -11,7 +11,7 @@ import { readThrough } from '@/lib/offline/read-through';
 import { supabase } from '@/lib/supabase';
 import type { ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import type { VolatilityGroup } from '@/lib/volatility-aggregation';
-import { FACTOR_LABELS, factorLabel } from '@/lib/pattern-findings';
+import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 
@@ -341,9 +341,8 @@ export default function PatternDetailScreen({
               const avg = clusterAvg(primaryDomain);
               if (avg === null) return null;
               const bl = baselines[primaryDomain] ?? 5;
-              const dev = avg - bl;
-              const dir = dev >= 0 ? 'above' : 'below';
-              return <MetaRow label="Deviation from usual" value={`Averaged ${Math.abs(dev).toFixed(1)} pts ${dir} your usual`} />;
+              const direction = cluster.cluster_type === 'sustained_deviation' ? cluster.direction : null;
+              return <MetaRow label="Deviation from usual" value={describeDeviationFromUsual(avg, bl, direction)} />;
             })()}
             {coAffected.length > 0 && (
               <MetaRow label="Domains also affected" value={coAffected.map(d => factorLabel(d.domain)).join(', ')} />

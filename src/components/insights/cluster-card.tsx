@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
 import { DOMAIN_ORDER, domainHeadingLabel, getDomainColorFromProfile } from '@/lib/domains';
 import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
-import { FACTOR_LABELS, factorLabel } from '@/lib/pattern-findings';
+import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
@@ -128,9 +128,7 @@ export function ClusterCard({
 
   let description = clusterDescription(cluster);
   if (cluster.cluster_type === 'sustained_deviation' && primaryStats) {
-    const absDev = Math.abs(primaryStats.deviation);
-    const dir = primaryStats.deviation < 0 ? 'below' : 'above';
-    description = `Averaged ${absDev.toFixed(1)} pts ${dir} baseline`;
+    description = describeDeviationFromUsual(primaryStats.average, primaryBaseline, cluster.direction);
   }
 
   const intradayCheckIns = (cluster.cluster_type === 'intraday_volatility' && primaryDomain)
