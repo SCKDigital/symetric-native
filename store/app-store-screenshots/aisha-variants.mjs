@@ -611,11 +611,11 @@ ${body}
 
   set('A6 · Change · Joint instability (body)', [['V6aBeforeAfter.dc.html', 'A6a · Before and after'], ['V6bMarker.dc.html', 'A6b · Mark the day'], ['V6cNumber.dc.html', `A6c · ${signed(joint.change)}`], ['V6dCaveat.dc.html', 'A6d · Change, not cause'], ['V6eMarkers.dc.html', 'A6e · Meds, physio, a letter']]);
 
-  // == A7 · AU$9.99 once · Sensory overwhelm ==================================
+  // == A7 · One-off payment · Sensory overwhelm ==================================
   const so = hl('Sensory overwhelm', C.sens);
   out['V7aYear.dc.html'] = board({ c: C.sens, grey: 'Paid once.', white: 'Still yours next year.', size: 116,
     body: `${panel(`${cap('What it costs, month by month')}
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px;">${Array.from({ length: 12 }, (_, i) => `<div style="height: 230px; box-sizing: border-box; border-radius: 32px; ${i === 0 ? `background: ${FILL};` : `border: 2px solid ${LINE}; background: #141820;`} padding: 30px 34px; display: flex; flex-direction: column; justify-content: space-between;"><span style="font-size: 26px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: ${i === 0 ? ON_FILL : DIM};">Month ${i + 1}</span><span style="font-family: ${DISPLAY}; font-weight: 700; font-size: ${i === 0 ? 62 : 56}px; letter-spacing: -0.03em; color: ${i === 0 ? '#fff' : '#4a5568'}; ${NUMS}">${i === 0 ? 'AU$9.99' : 'AU$0'}</span></div>`).join('')}</div>`)}
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px;">${Array.from({ length: 12 }, (_, i) => `<div style="height: 230px; box-sizing: border-box; border-radius: 32px; ${i === 0 ? `background: ${FILL};` : `border: 2px solid ${LINE}; background: #141820;`} padding: 30px 34px; display: flex; flex-direction: column; justify-content: space-between;"><span style="font-size: 26px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: ${i === 0 ? ON_FILL : DIM};">Month ${i + 1}</span><span style="font-family: ${DISPLAY}; font-weight: 700; font-size: ${i === 0 ? 62 : 56}px; letter-spacing: -0.03em; color: ${i === 0 ? '#fff' : '#4a5568'}; ${NUMS}">${i === 0 ? 'Paid' : 'AU$0'}</span></div>`).join('')}</div>`)}
     <div style="display: flex; flex-direction: column; gap: 20px;">${row('Subscription', 'None')}${row('In-app purchases', 'None')}</div>`,
     footer: foot('No renewal date to remember.', 'Nothing to cancel.', '') });
 
@@ -629,10 +629,10 @@ ${body}
   out['V7cNumber.dc.html'] = dcPage(`<div style="${ROOT}">
   <div style="padding: 170px 110px 0;">
     ${bar(C.sens)}
-    <p style="margin: 60px 0 0; font-family: ${DISPLAY}; font-weight: 700; font-size: 110px; line-height: 1; letter-spacing: -0.04em; color: ${MUTE};">AU$</p>
-    <p style="margin: 0 0 0 -14px; font-family: ${DISPLAY}; font-weight: 700; font-size: 470px; line-height: 0.95; letter-spacing: -0.07em; color: ${TEXT}; white-space: nowrap; ${NUMS}">9.99</p>
-    <p style="margin: 36px 0 0; font-family: ${DISPLAY}; font-weight: 700; font-size: 120px; line-height: 1.04; letter-spacing: -0.04em; color: ${TEXT};">once.</p>
-    <p style="margin: 44px 0 0; font-size: 44px; line-height: 1.45; color: ${MUTE}; max-width: 980px;">No subscription. No ads.<br>No in-app purchases.</p>
+    <p style="margin: 60px 0 0; font-family: ${DISPLAY}; font-weight: 700; font-size: 110px; line-height: 1; letter-spacing: -0.04em; color: ${MUTE};">You pay</p>
+    <p style="margin: 0 0 0 -14px; font-family: ${DISPLAY}; font-weight: 700; font-size: 380px; line-height: 0.95; letter-spacing: -0.07em; color: ${TEXT}; white-space: nowrap;">once.</p>
+    <p style="margin: 36px 0 0; font-family: ${DISPLAY}; font-weight: 700; font-size: 120px; line-height: 1.04; letter-spacing: -0.04em; color: ${TEXT};">Every feature,<br>from day one.</p>
+    <p style="margin: 44px 0 0; font-size: 44px; line-height: 1.45; color: ${MUTE}; max-width: 980px;">No subscription. No ads.<br>No in-app purchases. Nothing locked.</p>
   </div>
   <div style="position: absolute; left: 96px; right: 96px; top: 1640px; display: flex; flex-direction: column; gap: 20px;">
     ${row('Guarantee', '28 days, full refund', true)}${row('Your data', 'Never sold')}${row('AI', 'Doesn&rsquo;t read your entries')}
@@ -642,15 +642,15 @@ ${body}
 
   out['V7dQuiet.dc.html'] = board({ c: C.sens, grey: 'No ads.', white: 'Nothing flashing at you.', size: 108,
     body: `<p style="margin: -24px 0 16px; font-size: 40px; line-height: 1.4; color: ${MUTE}; text-align: center;">A quiet app, for the days when<br>${hl('sensory overwhelm', C.sens)} is already high.</p>
-    <div style="display: flex; flex-direction: column; gap: 20px;">${row('Ads', 'None', true)}${row('Streaks and badges', 'None')}${row('Subscription', 'None')}${row('In-app purchases', 'None')}${row('Price', 'AU$9.99, once')}${row('Guarantee', '28 days, full refund')}</div>`,
+    <div style="display: flex; flex-direction: column; gap: 20px;">${row('Ads', 'None', true)}${row('Streaks and badges', 'None')}${row('Subscription', 'None')}${row('In-app purchases', 'None')}${row('Price', 'One-off payment')}${row('Guarantee', '28 days, full refund')}</div>`,
     footer: foot('You pay once, so nothing in it', 'is trying to sell you anything.', '') });
 
   out['V7ePrivate.dc.html'] = board({ c: C.sens, grey: 'No AI reads', white: 'your entries.', size: 124, fonts: CAVEAT, gap: 56,
     body: `${note(contextNote.notes, `${wdm(contextNote.scheduled_date)} · a context note`, -2, 940)}
-    <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 16px;">${row('Who reads this', 'You', true)}${row('AI', 'Doesn&rsquo;t read your entries')}${row('Your data', 'Never sold')}${row('Your records', 'Export or delete any time')}${row('Price', 'AU$9.99, once')}</div>`,
-    footer: foot('You&rsquo;re the customer, not the product.', 'That is what the AU$9.99 is for.', 'Sample data · the note is from the sample set') });
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 16px;">${row('Who reads this', 'You', true)}${row('AI', 'Doesn&rsquo;t read your entries')}${row('Your data', 'Never sold')}${row('Your records', 'Export or delete any time')}${row('Price', 'One-off payment')}</div>`,
+    footer: foot('You&rsquo;re the customer, not the product.', 'That is what the one payment is for.', 'Sample data · the note is from the sample set') });
 
-  set('A7 · Price · Sensory overwhelm', [['V7aYear.dc.html', 'A7a · Paid once'], ['V7bGuarantee.dc.html', 'A7b · 28 days to decide'], ['V7cNumber.dc.html', 'A7c · 9.99'], ['V7dQuiet.dc.html', 'A7d · Nothing flashing'], ['V7ePrivate.dc.html', 'A7e · No AI reads it']]);
+  set('A7 · Price · Sensory overwhelm', [['V7aYear.dc.html', 'A7a · Paid once'], ['V7bGuarantee.dc.html', 'A7b · 28 days to decide'], ['V7cNumber.dc.html', 'A7c · Once'], ['V7dQuiet.dc.html', 'A7d · Nothing flashing'], ['V7ePrivate.dc.html', 'A7e · No AI reads it']]);
 
   return { boards: out, rows };
 }

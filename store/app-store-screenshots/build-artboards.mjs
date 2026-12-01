@@ -900,7 +900,7 @@ boards['Main.dc.html'] = dcPage(`<div style="width: 1290px; height: 2796px; box-
   </div>
 
   <div style="position: absolute; left: 96px; right: 96px; top: 2470px; display: flex; gap: 36px;">
-    ${heroPill('<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path>', MIND.concentration, 'AU$9.99 once,<br>no subscription')}
+    ${heroPill('<rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path>', MIND.concentration, 'One-off payment,<br>no subscription')}
     ${heroPill('<circle cx="12" cy="12" r="9"></circle><path d="M5.6 5.6l12.8 12.8"></path>', MIND.irritability, 'No AI reads<br>your entries')}
   </div>
 </div>`);
@@ -922,14 +922,15 @@ boards['Closing.dc.html'] = dcPage(`<div style="width: 1290px; height: 2796px; b
   <div style="position: absolute; left: 345px; top: 330px; filter: drop-shadow(0 50px 70px rgba(10,12,18,0.35));">${logo('mk-close', 600, SLATE_TILE)}</div>
 
   <div style="position: absolute; left: 110px; right: 110px; top: 1440px; display: flex; flex-direction: column; align-items: center;">
-    ${eyebrow('One payment', MIND.motivation)}
-    <h1 style="margin: 24px 0 40px; font-family: ${DISPLAY}; font-size: 104px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; color: ${TEXT}; text-align: center;">AU$9.99 once.<br><span style="color: ${SITE.mute};">No subscription,<br>no ads.</span></h1>
+    ${eyebrow('Everything included', MIND.motivation)}
+    <h1 style="margin: 24px 0 40px; font-family: ${DISPLAY}; font-size: 104px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; color: ${TEXT}; text-align: center;">One-off payment.<br><span style="color: ${SITE.mute};">No subscription,<br>no ads.</span></h1>
 
     <p style="margin: 0 0 80px; font-family: ${DISPLAY}; font-size: 36px; line-height: 1.5; color: ${SITE.mute}; text-align: center; max-width: 900px;">Symetric doesn't diagnose, and you don't need a diagnosis to start.</p>
 
     <div style="display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 880px;">
       ${priceRow('Guarantee', '28 days, full refund')}
       ${priceRow('In-app purchases', 'None')}
+      ${priceRow('Locked features', 'None')}
       ${priceRow('Your data', 'Never sold')}
     </div>
   </div>
@@ -966,8 +967,8 @@ boards['A6Change.dc.html'] = aishaCard({ lines: ['Did that change', 'actually he
 boards['A7Price.dc.html'] = dcPage(`<div style="width: 1290px; height: 2796px; box-sizing: border-box; background: ${GROUND}; position: relative; overflow: hidden; font-family: ${FONT}; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 96px;">
   ${logo('mk-aisha-close', 260, SLATE_TILE)}
   <span style="display: block; width: 96px; height: 10px; border-radius: 5px; background: ${MIND.motivation}; margin: 120px 0 40px;"></span>
-  <h1 style="margin: 0; font-family: ${DISPLAY}; font-size: 112px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; color: ${TEXT}; text-align: center;">AU$9.99 once.<br>No subscription.</h1>
-  <p style="margin: 48px 0 0; font-family: ${DISPLAY}; font-size: 44px; line-height: 1.4; color: ${SITE.mute}; text-align: center;">28-day guarantee.<br>No use to you? Full refund.</p>
+  <h1 style="margin: 0; font-family: ${DISPLAY}; font-size: 112px; line-height: 1.04; letter-spacing: -0.035em; font-weight: 700; color: ${TEXT}; text-align: center;">One-off payment.<br>No subscription.</h1>
+  <p style="margin: 48px 0 0; font-family: ${DISPLAY}; font-size: 44px; line-height: 1.4; color: ${SITE.mute}; text-align: center;">Every feature, from day one.<br>28-day guarantee. No use to you? Full refund.</p>
 </div>`);
 
 // === Aisha variants =========================================================

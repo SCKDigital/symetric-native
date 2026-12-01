@@ -24,7 +24,7 @@ Two minutes a day. In six weeks, get the whole picture for your clinician.
 
 **Category and rating**
 
-Health & Fitness &middot; Rated for 18+ &middot; One-off payment, no ads, no in-app purchases
+Health & Fitness &middot; Rated for 18+ &middot; One-off payment (AU$9.99 launch price until 31 March 2027, then AU$19.99), no ads, no in-app purchases
 
 ## Full description
 
@@ -76,7 +76,7 @@ symetric is for people who know something isn't right but aren't sure how to put
 
 **WHAT IT WON'T DO**
 
-One-off payment, no subscription.
+One-off payment, no subscription. AU$9.99 is the launch price, until 31 March 2027. After that it's AU$19.99, and if you bought at launch you're never charged again.
 
 No identifying information needed beyond an email address.
 
