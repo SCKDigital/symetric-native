@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Session, User } from '@supabase/supabase-js';
+import { AuthChangeEvent, Session, User } from '@supabase/auth-js';
 
 import { identifyUser, resetUser } from '@/lib/analytics';
 import { buildEmailRedirectUrl } from '@/lib/auth-deep-link';
@@ -121,12 +121,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // for the same account, is not a change of identity.
     let currentUserId: string | null = null;
 
-    // No separate getSession() call: subscribing fires INITIAL_SESSION with
-    // the stored session, and handling both meant every launch fetched the
-    // profile twice.
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, reportedSession) => {
+    // Set once Supabase has reported anything; see the fallback below.
+    let heard = false;
+
+    const handle = (_event: AuthChangeEvent, reportedSession: Session | null) => {
       (async () => {
         let session = reportedSession;
         if (!session && _event === 'INITIAL_SESSION' && !IS_DEMO) {
@@ -172,10 +170,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clearTimeout(timeout);
         setLoading(false);
       });
+    };
+
+    // No separate getSession() call: subscribing fires INITIAL_SESSION with
+    // the stored session, and handling both meant every launch fetched the
+    // profile twice.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, reportedSession) => {
+      heard = true;
+      handle(event, reportedSession);
     });
+
+    // Offline, with a token more than an hour old, INITIAL_SESSION only comes
+    // once Supabase gives up refreshing it: ~25 s, during which the 8 s timeout
+    // above showed a signed-in person the sign-in screen. If nothing has been
+    // heard after 1.5 s, carry on with the session stored on the phone, as the
+    // INITIAL_SESSION handling would. When the event does come, it's the same
+    // account, so nothing reloads; if it says signed out (a revoked token, so
+    // the stored session is gone), that wins as usual.
+    const fallback = IS_DEMO ? null : setTimeout(() => {
+      if (heard) return;
+      readStoredSession().then(stored => {
+        if (!heard && stored) handle('INITIAL_SESSION', null);
+      }).catch(e => console.warn('[auth] stored-session fallback failed:', e));
+    }, 1500);
 
     return () => {
       clearTimeout(timeout);
+      if (fallback) clearTimeout(fallback);
       subscription.unsubscribe();
     };
   }, []);

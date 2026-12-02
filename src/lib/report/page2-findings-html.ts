@@ -11,6 +11,8 @@ import type { InterventionImpact } from '@/lib/detection/intervention-impact';
 import type { PatternEvolution } from '@/lib/detection/pattern-evolution';
 import type { RareEvent } from '@/lib/detection/rare-events';
 import type { DetectedCluster } from '@/lib/supabase';
+import { esc } from '@/lib/report/esc';
+import { formatShortDate as fmtDay } from '@/lib/date-utils';
 
 // Scoped port of the EpisodeTimeline/RareEventsSection/DomainSparklineSection
 // pieces of the web app's lib/report/sections/reportFindings.tsx — as HTML
@@ -21,14 +23,6 @@ import type { DetectedCluster } from '@/lib/supabase';
 // Nothing here is capped any more. The timeline and rare-event lists are
 // returned as FlowSections and paginated by flow-pages.ts, and every marker in
 // the range is numbered on the charts — see flow-pages.ts for why.
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function fmtDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
 
 function fmtVal(v: number | undefined): string {
   return v != null ? (Math.round(v * 10) / 10).toFixed(1) : '-';

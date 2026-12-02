@@ -18,9 +18,8 @@ const TAB_BAR_HEIGHT_WEB = 60;
 
 // Standard expo-router Tabs rather than the (still-unstable) NativeTabs API —
 // five screens matching the web app's Screen union in App.tsx (today / history
-// / insights / prepare / settings). Cycle tracking lives inside History and the
-// report, not as its own tab — see BODY_TRACKING_AS_TAB / cycle feature notes
-// on the web side.
+// / insights / prepare / settings). Body and cycle tracking live inside History,
+// Insights and the report, not as tabs of their own.
 export default function AppTabs() {
   // Dark only, on every platform. Reading the system scheme gave a web
   // visitor in light mode a white tab bar on an app with no light theme.

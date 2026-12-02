@@ -30,6 +30,27 @@ function* files(dir) {
   }
 }
 
+const listProblems = [];
+
+// A platform's own exclude list replaces the shared one rather than adding to
+// it. Moving @expo/dom-webview into the shared list (2026-09-21) silently put
+// it back into every Android build until 2026-12-02.
+for (const platform of ['android', 'ios']) {
+  const own = al[platform]?.exclude;
+  if (!own) continue;
+  for (const name of al.exclude ?? []) {
+    if (!own.includes(name)) {
+      listProblems.push(`package.json expo.autolinking.${platform}.exclude is missing ${name}: a platform list `
+        + 'replaces the shared expo.autolinking.exclude, so it must repeat every entry of it');
+    }
+  }
+}
+
+if (listProblems.length) {
+  for (const p of listProblems) console.error(p);
+  process.exit(1);
+}
+
 const problems = [];
 for (const file of files(join(root, 'src'))) {
   const text = readFileSync(file, 'utf8');

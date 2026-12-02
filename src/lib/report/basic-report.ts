@@ -15,6 +15,7 @@ import type { DomainTrends } from '@/lib/report/period-trend';
 import { buildUnifiedFindings, patternCardColor, type UnifiedFinding } from '@/lib/report/report-findings';
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 import type { DetectedCluster } from '@/lib/supabase';
+import { esc } from '@/lib/report/esc';
 
 // The basic report: a summary sheet, at most two sheets of mind and at most
 // two of body. The comprehensive report lists everything; this one is fitted
@@ -30,10 +31,6 @@ interface FitSection extends FlowSection {
   /** Rows this section keeps however full the page. Without it the section
    *  is never trimmed. */
   minRows?: number;
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function moreRow(n: number): FlowRow {

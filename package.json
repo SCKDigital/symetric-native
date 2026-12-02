@@ -8,7 +8,9 @@
     "@react-native-community/datetimepicker": "9.1.0",
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-community/slider": "5.2.0",
-    "@supabase/supabase-js": "^2.112.3",
+    "@supabase/auth-js": "^2.112.3",
+    "@supabase/functions-js": "^2.112.3",
+    "@supabase/postgrest-js": "^2.112.3",
     "expo": "~57.0.15",
     "expo-application": "~57.0.3",
     "expo-build-properties": "~57.0.21",
@@ -18,7 +20,6 @@
     "expo-file-system": "~57.0.6",
     "expo-font": "~57.0.1",
     "expo-glass-effect": "~57.0.1",
-    "expo-linear-gradient": "~57.0.1",
     "expo-linking": "~57.0.7",
     "expo-localization": "~57.0.2",
     "expo-notifications": "~57.0.16",
@@ -30,7 +31,6 @@
     "expo-symbols": "~57.0.2",
     "expo-system-ui": "~57.0.2",
     "expo-web-browser": "~57.0.2",
-    "posthog-react-native": "^4.85.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-native": "0.86.2",
@@ -65,11 +65,15 @@
     "autolinking": {
       "exclude": [
         "@expo/dom-webview",
+        "@expo/ui",
         "expo-symbols"
       ],
       "android": {
         "exclude": [
-          "expo-glass-effect"
+          "@expo/dom-webview",
+          "@expo/ui",
+          "expo-glass-effect",
+          "expo-symbols"
         ]
       }
     }

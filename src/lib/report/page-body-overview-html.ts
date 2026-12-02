@@ -8,7 +8,8 @@ import { CONTENT_WIDTH, MARKER_TYPE_LABELS, theme } from '@/lib/report/theme';
 import type { EventProximityResult } from '@/lib/detection/event-proximity';
 import type { BodyEventOccurrence, BodySiteFrequency } from '@/lib/report/types';
 import type { DetectedCluster } from '@/lib/supabase';
-import { addDays } from '@/lib/date-utils';
+import { addDays, formatShortDate as fmtDay } from '@/lib/date-utils';
+import { esc } from '@/lib/report/esc';
 
 export interface BodyOverviewData {
   bodyEventOccurrences: BodyEventOccurrence[];
@@ -77,14 +78,6 @@ export function buildEventProximitySection(results: EventProximityResult[]): Flo
     close: '</tbody></table>',
     footer: { html: `<p class="empty-muted chart-note">${esc(note)}</p>`, heightPt: textHeightPt(note) + 10 },
   };
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function fmtDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 // Ported from the web app's lib/report/sections/Page3BodyOverview.tsx

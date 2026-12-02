@@ -3,9 +3,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // The last good copy of a read, kept on the phone so a screen has something to
 // show when the server can't be reached.
 //
-// Only ever a fallback. Every screen still reads the server first; this is
-// what it falls back to when that read fails, so a stale cache can never hide
-// newer data from someone who is online.
+// Only ever a fallback. Online, every screen still reads the server first;
+// this is what it falls back to when that read fails, so a stale cache can
+// never hide newer data from someone who is online. When the phone already
+// says it's offline, read-through.ts goes straight to this copy.
 //
 // Keyed by user, so signing in as someone else can never surface the previous
 // account's data. Wrapped in try/catch throughout: a full or corrupt store

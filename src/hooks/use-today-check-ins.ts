@@ -179,7 +179,10 @@ export function useTodayCheckIns() {
 
     // Answers still waiting in the outbox count as answered: a check-in done
     // offline must not come back as due, or be marked expired below.
-    const fetched = overlayCheckIns(checkInRows);
+    // Re-sorted because a reschedule waiting in the outbox can move a check-in
+    // past another one, and "next" below is read off the order.
+    const fetched = overlayCheckIns(checkInRows)
+      .sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime());
     // The clock is read here (data-fetch time), not during render, so these
     // stay off-limits to the "impure during render" lint rule — a snapshot per
     // load() call rather than a live-ticking clock.

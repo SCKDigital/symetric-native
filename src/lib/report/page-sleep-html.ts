@@ -8,6 +8,7 @@ import { buildDomainSparklineSectionHtml, markerRowCount } from '@/lib/report/pa
 import type { DomainTrends } from '@/lib/report/period-trend';
 import { SPARKLINE_WIDTH_HALF } from '@/lib/report/sparkline-svg';
 import { DOMAIN_LABELS } from '@/lib/report/theme';
+import { esc } from '@/lib/report/esc';
 
 // Sleep's own page.
 //
@@ -51,10 +52,6 @@ interface SleepPageData {
 
 function fmtVal(v: number | null | undefined): string {
   return v != null ? (Math.round(v * 10) / 10).toFixed(1) : '-';
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function label(domain: string): string {

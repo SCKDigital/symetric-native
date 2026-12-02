@@ -1,11 +1,8 @@
 import type { WeeklyCompletion } from '@/lib/report/weekly-completion';
 import { TIME_BLOCK_LABELS, type MissedByTimeOfDay, type OneTapSummary } from '@/lib/report/how-collected';
+import { esc } from '@/lib/report/esc';
 
 const LOW_COMPLETION_THRESHOLD = 60; // % - weeks below this get a callout
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function fmtWeekStart(dateStr: string): string {
   const d = new Date(dateStr + 'T12:00:00');

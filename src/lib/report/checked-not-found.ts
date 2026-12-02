@@ -2,6 +2,7 @@ import { CORRELATION_MIN_OVERLAP } from '@/lib/detection/compute-connection';
 import type { DailyMeans } from '@/lib/report/chart-coordinates';
 import { factorLabel } from '@/lib/pattern-findings';
 import type { FlowSection } from '@/lib/report/flow-pages';
+import { esc } from '@/lib/report/esc';
 
 // What was looked at and came back empty.
 //
@@ -79,10 +80,6 @@ export function computeCheckedNotFound(
   // one over 15.
   pairs.sort((x, y) => y.overlap - x.overlap);
   return { pairs, tested, found };
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 /** Every pair compared and found unrelated, as a paginated section (see

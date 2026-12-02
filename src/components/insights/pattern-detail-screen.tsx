@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
 import { useAuth } from '@/contexts/auth-context';
-import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
+import { dateToString, formatShortDate, localDayEndISO, localDayStartISO, parseDateString } from '@/lib/date-utils';
 import { DOMAIN_ORDER, domainHeadingLabel, getDomainColorFromProfile } from '@/lib/domains';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import { readThrough } from '@/lib/offline/read-through';
@@ -122,8 +122,8 @@ export default function PatternDetailScreen({
           .select('*')
           .eq('user_id', user.id)
           .eq('status', 'completed')
-          .gte('scheduled_at', new Date(displayFrom + 'T00:00:00').toISOString())
-          .lte('scheduled_at', new Date(displayTo + 'T23:59:59').toISOString())
+          .gte('scheduled_at', localDayStartISO(displayFrom))
+          .lte('scheduled_at', localDayEndISO(displayTo))
           .order('scheduled_at', { ascending: true });
         if (error) throw error;
         return data;

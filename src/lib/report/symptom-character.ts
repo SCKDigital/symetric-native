@@ -1,5 +1,7 @@
 import { flowPages, textHeightPt } from '@/lib/report/flow-pages';
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
+import { esc } from '@/lib/report/esc';
+import { formatShortDate as fmtDay } from '@/lib/date-utils';
 
 // Symptom character: the words, next to the numbers.
 //
@@ -66,14 +68,6 @@ export function buildCharacterEntries(rows: Record<string, unknown>[]): Characte
   }
 
   return entries.sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function fmtDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 const SYMPTOM_WIDTH_PT = 180;

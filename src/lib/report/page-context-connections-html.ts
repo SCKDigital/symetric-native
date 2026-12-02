@@ -14,10 +14,7 @@ import {
 import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DomainConnection } from '@/lib/report/chart-coordinates';
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
+import { esc } from '@/lib/report/esc';
 
 function fmtAvg(n: number | null | undefined): string {
   if (n == null) return '-';

@@ -1,5 +1,6 @@
 import { SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
 import { theme } from '@/lib/report/theme';
+import { formatShortDate as fmtDay } from '@/lib/date-utils';
 
 // Hours slept, charted per night. Not a port of anything — neither the web
 // report nor this one has ever drawn it. Hours were reduced to a single
@@ -39,10 +40,6 @@ export interface HoursSleptPoint {
   date: string;
   /** Null for a night with no log, or one logged without a duration. */
   hours: number | null;
-}
-
-function fmtDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 /**

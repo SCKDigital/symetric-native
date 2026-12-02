@@ -70,8 +70,8 @@ If a read can fail, decide what "unknown" looks like.
 |---|---|
 | `outbox.ts` | the queue: persisted per user in AsyncStorage, sent oldest first, one send at a time |
 | `commands.ts` | each command's payload type and handler |
-| `connectivity.ts` | NetInfo, as a hint for whether to try |
-| `cache.ts` | last good copy of a read, used only when the read fails |
+| `connectivity.ts` | NetInfo, as a hint for whether to try (see "Offline means don't try" below) |
+| `cache.ts` | last good copy of a read: used when the read fails, or straight away when the phone says it's offline |
 | `overlays.ts` | lays unsent entries over what a screen read |
 | `session.ts` | the stored session, for when the token can't be refreshed offline |
 | `read-through.ts` | wraps an API read so a failed one returns the last result (appointments, markers, questions, Prepare's clusters) |
@@ -91,6 +91,28 @@ A command rejected on a later, background send is kept as `failed` and shown on 
 
 Network errors, 401, 408, 429 and 5xx responses are retried. Any other 4xx
 response means the server has said no, so it isn't retried.
+
+## Offline means don't try
+
+When NetInfo says the phone is offline (`isOnline()` is false), nothing waits
+on the network:
+
+- **Table and function requests fail at once** (`authedFetch` in
+  `lib/supabase.ts`), as the usual status-0 "Network request failed" error, so
+  `isNetworkError()` and every fallback treat them like a real one. Trying
+  anyway cost about 7 s per read (the query layer retries a failed fetch after
+  1, 2 and 4 s) and, with a token over an hour old, about 25 s more waiting for
+  a token refresh that can't succeed. The error is named `AbortError` because
+  that's the one failure the query layer doesn't retry.
+- **`readThrough` returns the phone's copy without trying the read.** With no
+  copy, it fails at once and the screen shows "Unavailable offline".
+- **`currentUserId()` uses the stored session** instead of `getSession()`, which
+  waits on that same refresh.
+
+Sign-in requests don't go through `authedFetch`; sign-in is gated by
+`guardOnline` anyway. When the phone is connected but can't actually reach the
+server (a captive portal, one bar of signal), NetInfo may still say online:
+then requests are tried and fail at their normal, slower pace, as before.
 
 ## Rules for a new write
 
@@ -117,12 +139,18 @@ Two fixes that were needed even before the queue existed:
   an onboarded user to Onboarding. It now falls back to the cached profile, and
   `refreshProfile` keeps the current profile on a failed read.
 - **Session:** if the app opens more than an hour after the last token refresh,
-  supabase-js can't refresh offline and reports `INITIAL_SESSION` with no
-  session. That put the user on the sign-in screen. The session is still on disk
-  (supabase-js only removes it for a revoked refresh token), so the app carries
-  on with it, and auto-refresh renews it once the connection is back.
-  `session.ts` reads supabase-js's private `storageKey`. If a future version
-  renames it, the app falls back to the old behaviour.
+  Supabase's auth client can't refresh offline and reports `INITIAL_SESSION`
+  with no session. That put the user on the sign-in screen. The session is
+  still on disk (the auth client only removes it for a revoked refresh token),
+  so the app carries on with it, and auto-refresh renews it once the connection
+  is back. `session.ts` reads the auth client's private `storageKey`. If a
+  future version renames it, the app falls back to the old behaviour.
+- **Startup wait:** that `INITIAL_SESSION` only arrives once the auth client
+  gives up refreshing, about 25 s after launch, and the 8 s loading timeout
+  showed the sign-in screen in the meantime. If nothing has been heard after
+  1.5 s, `auth-context.tsx` carries on with the stored session, as the
+  `INITIAL_SESSION` handling would. The later event is the same account, so
+  nothing reloads; if it reports a signed-out user, that wins as usual.
 
 Screens that have to re-read after a sync subscribe to `onSynced`, or, for
 Insights, to `onDetectionAfterSync` from the runner, because its findings only

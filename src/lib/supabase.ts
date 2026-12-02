@@ -1,9 +1,12 @@
 import 'react-native-url-polyfill/auto';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { AuthClient } from '@supabase/auth-js';
+import { FunctionsClient } from '@supabase/functions-js';
+import { PostgrestClient } from '@supabase/postgrest-js';
 import { AppState } from 'react-native';
 
 import { createDemoClient } from '@/lib/demo/fake-supabase';
+import { isOnline } from '@/lib/offline/connectivity';
 
 /** The website demo: sample data held in memory, no network, no sign-in.
  *  Inlined at build time like the variables below, so an App Store build can
@@ -14,7 +17,7 @@ const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 // These are inlined at build time, so a build made without them produces an
-// app that cannot reach the database at all — and createClient's own error
+// app that cannot reach the database at all — and the client's own error
 // ("supabaseUrl is required") arrives as a white screen at module load, with
 // nothing naming the cause. .env is gitignored and eas.json declares no env
 // block, so the values come from EAS environment variables: if a build profile
@@ -27,24 +30,85 @@ if (!IS_DEMO && (!supabaseUrl || !supabaseAnonKey)) {
   );
 }
 
+/** The parts of Supabase this app uses: sign-in, tables, edge functions. */
+export interface SupabaseClient {
+  auth: InstanceType<typeof AuthClient>;
+  from: PostgrestClient['from'];
+  functions: FunctionsClient;
+}
+
+// Built from Supabase's own sub-packages rather than @supabase/supabase-js's
+// createClient, which also constructs file storage and realtime clients this
+// app never uses (~110 KB of bundle). The wiring below mirrors what
+// createClient does for these three (supabase-js 2.112.3, SupabaseClient's
+// constructor and fetchWithAuth), so requests and the stored session are the
+// same as before. In particular the storage key must stay
+// `sb-<project ref>-auth-token`, or everyone is signed out on update.
+function createAppClient(url: string, key: string): SupabaseClient {
+  const baseUrl = new URL(url.endsWith('/') ? url : `${url}/`);
+  const headers = { 'X-Client-Info': 'supabase-js-react-native/2.112.3' };
+
+  const auth = new AuthClient({
+    url: new URL('auth/v1', baseUrl).href,
+    headers: { Authorization: `Bearer ${key}`, apikey: key, ...headers },
+    storageKey: `sb-${baseUrl.hostname.split('.')[0]}-auth-token`,
+    storage: AsyncStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    // No browser URL to parse a session out of on native — the magic-link
+    // callback instead arrives as a deep link handled by expo-router/expo-linking.
+    detectSessionInUrl: false,
+    // The link carries a one-time code that only this device can exchange,
+    // not the session tokens themselves. See lib/auth-deep-link.ts.
+    flowType: 'pkce',
+  });
+
+  // Every table and function request carries the signed-in user's token, or
+  // the project key when no one is signed in. New-format keys
+  // (sb_publishable_…) aren't JWTs, so edge functions never get one as a Bearer.
+  const isNewApiKey = key.startsWith('sb_publishable_') || key.startsWith('sb_secret_');
+  const authedFetch = (allowKeyAsBearer: boolean): typeof fetch => async (input, init) => {
+    // The phone says there's no connection, so don't try. Trying cost 7 s per
+    // read (the query layer retries a failed fetch after 1, 2 and 4 s) and,
+    // with an expired token, ~25 s more in getSession() waiting on a refresh
+    // that can't succeed. Named AbortError because that's the one failure the
+    // query layer doesn't retry; callers get the usual status-0 network error
+    // ("Network request failed"), so isNetworkError() and the offline
+    // fallbacks treat it exactly like a real one. See docs/offline-mode.md.
+    if (!isOnline()) {
+      const offline = new Error('Network request failed (offline)');
+      offline.name = 'AbortError';
+      throw offline;
+    }
+    const { data } = await auth.getSession();
+    const token = data.session?.access_token ?? null;
+    const h = new Headers(init?.headers);
+    if (!h.has('apikey')) h.set('apikey', key);
+    if (!h.has('Authorization')) {
+      const bearer = token ?? (allowKeyAsBearer ? key : null);
+      if (bearer) h.set('Authorization', `Bearer ${bearer}`);
+    }
+    return fetch(input, { ...init, headers: h });
+  };
+
+  const rest = new PostgrestClient(new URL('rest/v1', baseUrl).href, {
+    headers,
+    schema: 'public',
+    fetch: authedFetch(true),
+  });
+  const functions = new FunctionsClient(new URL('functions/v1', baseUrl).href, {
+    headers,
+    customFetch: authedFetch(!isNewApiKey),
+  });
+
+  return { auth, from: rest.from.bind(rest) as PostgrestClient['from'], functions };
+}
+
 export const supabase: SupabaseClient = IS_DEMO
   // Typed as the real client so no call site has to know. The fake covers
   // only what this app calls; see the note at the top of fake-supabase.ts.
   ? (createDemoClient() as unknown as SupabaseClient)
-  : createClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      storage: AsyncStorage,
-      autoRefreshToken: true,
-      persistSession: true,
-      // No browser URL to parse a session out of on native — the magic-link
-      // callback instead arrives as a deep link handled by expo-router/expo-linking.
-      detectSessionInUrl: false,
-      // The link carries a one-time code that only this device can exchange,
-      // not the session tokens themselves. See lib/auth-deep-link.ts.
-      flowType: 'pkce',
-    },
-    realtime: { enabled: false } as never,
-  });
+  : createAppClient(supabaseUrl, supabaseAnonKey);
 
 // Supabase's token auto-refresh timer keeps running in the background unless
 // told otherwise — on native that drains battery and can throw once the app

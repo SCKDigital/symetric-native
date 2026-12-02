@@ -8,11 +8,18 @@ import { currentUserId } from '@/lib/offline/session';
  * Any other failure, or a name never read before, still throws, so callers'
  * existing error handling is unchanged.
  *
+ * When the phone already says it's offline, the kept result is returned
+ * without trying the read at all, so the screen fills at once.
+ *
  * The value is wrapped before caching, so a read whose real answer is null
  * (no upcoming appointment) is told apart from "never cached".
  */
 export async function readThrough<T>(name: string, read: () => Promise<T>): Promise<T> {
   const userId = await currentUserId();
+  if (userId && !isOnline()) {
+    const cached = await readCache<{ value: T }>(userId, `read.${name}`);
+    if (cached) return cached.value;
+  }
   try {
     const value = await read();
     if (userId) writeCache(userId, `read.${name}`, { value });

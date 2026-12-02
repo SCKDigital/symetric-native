@@ -7,6 +7,7 @@ import {
 } from '@/lib/report/report-findings';
 import { CONTENT_WIDTH, DOMAIN_LABELS, theme } from '@/lib/report/theme';
 import type { PrepareQuestion } from '@/lib/supabase';
+import { esc } from '@/lib/report/esc';
 
 /** Stands in for Page 1's "Methodology on page N" until the document is
  *  assembled and N is known — see generate-report.ts. */
@@ -34,10 +35,6 @@ export interface Page1Data extends UnifiedFindingsInput {
   bodyTrackedDomains: string[];
   bodyBaselineMap: Record<string, number>;
   bodyTrends: DomainTrends;
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function fmtFull(d: string): string {

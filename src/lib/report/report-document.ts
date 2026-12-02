@@ -1,4 +1,5 @@
 import { theme } from '@/lib/report/theme';
+import { esc } from '@/lib/report/esc';
 
 // Shared HTML/CSS scaffolding for the whole report — the RN equivalent of
 // SymetricReport.tsx (the <Document>/<Page> wrapper) plus PageHeader.tsx/
@@ -7,10 +8,6 @@ import { theme } from '@/lib/report/theme';
 // @react-pdf/renderer's <Document> composes <Page> children). Each
 // buildPageNHtml() function returns just its own body content; this module
 // wraps every page's content in a shared header/footer and page-break CSS.
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 export interface ReportPage {
   sectionTitle: string;

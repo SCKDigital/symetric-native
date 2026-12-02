@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/auth-js';
 
+import { isOnline } from '@/lib/offline/connectivity';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -34,6 +35,12 @@ export async function readStoredSession(): Promise<Session | null> {
 
 /** The signed-in user's id, from the live session or, offline, the stored one. */
 export async function currentUserId(): Promise<string | null> {
+  // Offline, the stored one first: with an expired token, getSession() waits
+  // ~25 s on a refresh that can't reach the server.
+  if (!isOnline()) {
+    const stored = await readStoredSession();
+    if (stored) return stored.user.id;
+  }
   const { data: { session } } = await supabase.auth.getSession();
   return session?.user.id ?? (await readStoredSession())?.user.id ?? null;
 }

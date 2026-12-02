@@ -1,4 +1,5 @@
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
+import { esc } from '@/lib/report/esc';
 
 // Splits a page's lists across as many numbered pages as they need.
 //
@@ -52,10 +53,6 @@ export interface FlowSection {
 const SECTION_GAP_PT = 9;
 // A section label renders 12.8–16.5pt plus its 3pt margin (measured, Noto Sans).
 const HEADING_PT = 18;
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function headingHtml(section: FlowSection, continued: boolean): string {
   if (!section.title) return '';

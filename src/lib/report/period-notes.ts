@@ -1,6 +1,7 @@
-import { dateToString } from '@/lib/date-utils';
+import { dateToString, formatShortDate as fmtDay } from '@/lib/date-utils';
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 import { textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
+import { esc } from '@/lib/report/esc';
 
 // What she wrote at the time.
 //
@@ -80,14 +81,6 @@ export function buildPeriodNotes(input: PeriodNotesInput): { notes: PeriodNote[]
   });
 
   return { notes: collected, total: collected.length };
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-function fmtDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 const NOTE_TEXT_WIDTH_PT = CONTENT_WIDTH - 56;

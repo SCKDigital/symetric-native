@@ -18,6 +18,7 @@ import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DetectedCluster } from '@/lib/supabase';
 import { BODY_EVENTS } from '@/lib/body/constants';
 import { higherIsWorse, movesTogetherForReader } from '@/lib/domain-polarity';
+import { formatShortDate as fmtShortDay, todayDateString } from '@/lib/date-utils';
 
 // Scoped port of the web app's lib/report/sections/reportFindings.tsx —
 // buildUnifiedFindings' mind-domain sections (clusters, domain connections,
@@ -95,10 +96,6 @@ function toUnified(idPrefix: string, kind: string, f: PatternFinding, shownElsew
   };
 }
 
-function fmtShortDay(d: string): string {
-  return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-}
-
 export function plainPatternHeadline(cluster: DetectedCluster): string {
   const domains = (cluster.domains_involved ?? []).map(d => DOMAIN_LABELS[d] ?? d).join(', ') || 'Multiple domains';
   switch (cluster.cluster_type) {
@@ -150,9 +147,9 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
   const findings: UnifiedFinding[] = [];
 
   for (const c of data.flaggedClusters) {
-    const end = c.end_date ?? new Date().toISOString().slice(0, 10);
+    const end = c.end_date ?? todayDateString();
     const days = Math.max(1, Math.round((new Date(end + 'T12:00:00Z').getTime() - new Date(c.start_date + 'T12:00:00Z').getTime()) / 86400000) + 1);
-    const startFmt = new Date(c.start_date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const startFmt = fmtShortDay(c.start_date);
     const qLabel = c.data_quality === 'solid' ? 'firm' : c.data_quality === 'partial' ? 'partial' : 'early-signal';
     findings.push({
       id: `cluster:${c.id}`,

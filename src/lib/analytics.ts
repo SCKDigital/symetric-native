@@ -1,4 +1,4 @@
-import PostHog from 'posthog-react-native';
+import { AnalyticsClient } from '@/lib/analytics-client';
 
 // Usage analytics through PostHog. The rule every function here keeps, and the
 // one the privacy policy (§14) and the website's Your data page promise:
@@ -20,20 +20,12 @@ const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
 const host = process.env.EXPO_PUBLIC_POSTHOG_HOST || 'https://eu.i.posthog.com';
 const isDemo = process.env.EXPO_PUBLIC_DEMO === '1';
 
-const posthog: PostHog | null =
-  !isDemo && key
-    ? new PostHog(key, {
-        host,
-        // Screens and taps carry what's on them; neither is ever recorded.
-        enableSessionReplay: false,
-        errorTracking: { autocapture: false },
-        // No city or country looked up from the IP: the privacy policy
-        // promises the app never knows where someone is.
-        disableGeoip: true,
-        // Installed / updated / opened / backgrounded: usage, nothing more.
-        captureAppLifecycleEvents: true,
-      })
-    : null;
+// A small client of our own rather than PostHog's SDK; see analytics-client.ts.
+// It has no session replay or error autocapture to turn off, never looks up
+// a city or country from the IP (the privacy policy promises the app never
+// knows where someone is), and sends installed / updated / opened /
+// backgrounded: usage, nothing more.
+const posthog: AnalyticsClient | null = !isDemo && key ? new AnalyticsClient(key, host) : null;
 
 function capture(event: string, properties?: Record<string, string | number | boolean>) {
   posthog?.capture(event, properties);

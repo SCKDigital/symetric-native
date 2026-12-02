@@ -411,8 +411,3 @@ export const BODY_MAP_REGIONS: Record<BodyAspect, BodySiteOption[]> = {
     { region: 'ankle', label: 'Ankle', midline: false },
   ],
 };
-
-// Alpha ships without a sixth bottom-nav tab. Flip this to promote /body to a
-// full tab later — see the web App.tsx's Screen union and nav render block;
-// this port has no such switch yet since body has no tab presence at all.
-export const BODY_TRACKING_AS_TAB = false;

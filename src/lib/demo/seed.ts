@@ -14,7 +14,7 @@
 // reads the times in the visitor's own zone, so the history always ends
 // yesterday and a 9:10am check-in is at 9:10am wherever it is opened.
 
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 
 import aisha from './aisha-tables.json';
 
