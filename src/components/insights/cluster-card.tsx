@@ -32,7 +32,7 @@ function clusterDescription(cluster: DetectedCluster): string {
   }
   if (cluster.cluster_type === 'intraday_volatility') {
     const swing = cluster.volatility_score;
-    return swing != null ? `Swung ${swing} points` : 'Varied significantly within the day';
+    return swing != null ? `Swung ${swing} points` : 'Swung widely within the day';
   }
   if (cluster.cluster_type === 'rapid_cycling') {
     return 'Shifting between higher and lower than your baseline';
@@ -258,7 +258,7 @@ export function ClusterCard({
               </View>
             </View>
           ) : (primaryStats && cluster.cluster_type !== 'intraday_volatility' && cluster.cluster_type !== 'rapid_cycling') && (
-            <Text style={styles.isolatedNote}>This pattern was isolated - other tracked symptoms remained near baseline.</Text>
+            <Text style={styles.isolatedNote}>Only this one moved. Your other tracked symptoms stayed near baseline.</Text>
           )}
 
           {periodNotes.length > 0 && (
@@ -302,7 +302,7 @@ export function ClusterCard({
             <Text style={styles.dataQualityText}>
               Based on {cluster.data_points_used} check-in{cluster.data_points_used !== 1 ? 's' : ''} over this period
               {cluster.data_quality === 'partial' && <Text style={styles.dataQualityWarning}> · Some check-ins were missed during this time</Text>}
-              {cluster.data_quality === 'limited' && <Text style={styles.dataQualityWarning}> · Limited data - pattern may be incomplete</Text>}
+              {cluster.data_quality === 'limited' && <Text style={styles.dataQualityWarning}> · Limited data, so this may be incomplete</Text>}
             </Text>
           )}
 

@@ -51,10 +51,10 @@ function patternSummaryLine(cluster: DetectedCluster): string {
   const s = fmt(cluster.start_date);
   const e = cluster.ongoing ? 'now' : cluster.end_date ? fmt(cluster.end_date) : s;
   if (cluster.cluster_type === 'rapid_cycling') {
-    return `Alternated elevated and depressed - ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
+    return `Swung between higher and lower than baseline, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
   }
   const qualifier = cluster.direction === 'elevated' ? 'higher' : 'lower';
-  return `Consistently ${qualifier} than baseline - ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
+  return `Consistently ${qualifier} than baseline, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
 }
 
 function volatilityGroupSummaryLine(group: VolatilityGroup): string {
@@ -64,7 +64,7 @@ function volatilityGroupSummaryLine(group: VolatilityGroup): string {
     return `Swung ${rangeStr} on ${group.dayCount} days (${fmt(group.startDate)}-${fmt(group.endDate)})`;
   }
   const swing = group.clusters[0]?.volatility_score;
-  return swing != null ? `Swung ${swing} points - ${fmt(group.startDate)}` : `Varied significantly - ${fmt(group.startDate)}`;
+  return swing != null ? `Swung ${swing} points on ${fmt(group.startDate)}` : `Swung widely within the day on ${fmt(group.startDate)}`;
 }
 
 function DomainCompactRow({ domain, days, baselines, isExpanded, onToggle }: {
@@ -104,7 +104,7 @@ function HighDespitePoorSleepCard({ cluster, onView }: { cluster: DetectedCluste
       <View style={styles.diffCardContent}>
         <View style={styles.diffCardTagRow}>
           <View style={[styles.diffCardDot, { backgroundColor: domainColor }]} />
-          <Text style={[styles.diffCardTag, { color: domainColor }]}>Unusual combination - worth raising specifically</Text>
+          <Text style={[styles.diffCardTag, { color: domainColor }]}>An unusual combination, worth raising on its own</Text>
         </View>
         <Text style={styles.diffCardTitle}>{domLabel} stayed elevated even when sleep was poor</Text>
         <Text style={styles.diffCardDate}>{start}{end !== start ? ` - ${end}` : ''}</Text>

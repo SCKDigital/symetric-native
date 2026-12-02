@@ -50,7 +50,7 @@ function LandingView({ onContinue }: { onContinue: () => void }) {
           <Pressable onPress={onContinue} style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}>
             <Text style={styles.continueButtonText}>Continue with email</Text>
           </Pressable>
-          <Text style={styles.disclaimer}>Your data is yours - stored securely, never shared.</Text>
+          <Text style={styles.disclaimer}>Your data is yours. It’s stored securely and never shared.</Text>
         </Animated.View>
       </View>
     </View>
@@ -104,7 +104,7 @@ export function AuthScreen() {
       await signInWithMagicLink(email);
       setMode('sent');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'That didn’t work. Try again in a moment.');
     } finally {
       setLoading(false);
     }
@@ -121,7 +121,7 @@ export function AuthScreen() {
       // On success the auth listener picks up the session and leaves this screen.
       await signInWithPassword(email.trim(), password);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'That didn’t work. Try again in a moment.');
     } finally {
       setLoading(false);
     }

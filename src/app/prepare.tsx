@@ -172,7 +172,7 @@ export default function PrepareScreen() {
             </Svg>
             <Text style={styles.emptyTitle}>Set your next appointment</Text>
             <Text style={styles.emptyBody}>
-              Tell Symetric when your next appointment is and it will help you review patterns, prepare questions, and generate a summary to bring with you.
+              Add your next appointment and Prepare gets a report and your questions ready for it.
             </Text>
             <Text style={styles.emptyHint}>Tap the card above to get started.</Text>
           </View>

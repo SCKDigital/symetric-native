@@ -57,7 +57,7 @@ const COPY: Record<TipId, Copy> = {
     action: 'Set a PIN',
   },
   comfort: {
-    eyebrow: SETTINGS, title: 'A quieter Symetric',
+    eyebrow: SETTINGS, title: 'A calmer Symetric',
     body: 'One calm colour, larger check-in text and no countdowns. Try it and this screen changes right away. You can undo it.',
     action: 'Try it',
   },

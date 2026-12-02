@@ -101,7 +101,7 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
           frequency: sequences.length,
           affected_domains: [],
           consequence_pattern: consequence,
-          clinical_note: `Sleep at or below 2/5 for 3+ consecutive days - occurred ${sequences.length} time${sequences.length !== 1 ? 's' : ''}`,
+          clinical_note: `Sleep at or below 2/5 for 3+ consecutive days. Occurred ${sequences.length} time${sequences.length !== 1 ? 's' : ''}`,
         },
       });
     }
@@ -123,7 +123,7 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
           occurrence_dates: elevatedDays.map(d => d.date),
           frequency: elevatedDays.length,
           affected_domains: activeDomains,
-          clinical_note: `All tracked domains elevated simultaneously - occurred ${elevatedDays.length === 1 ? 'once' : `${elevatedDays.length} times`}`,
+          clinical_note: `All tracked domains elevated simultaneously. Occurred ${elevatedDays.length === 1 ? 'once' : `${elevatedDays.length} times`}`,
         },
       });
     }
@@ -145,7 +145,7 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
           occurrence_dates: suppressedDays.map(d => d.date),
           frequency: suppressedDays.length,
           affected_domains: activeDomains,
-          clinical_note: `All tracked domains suppressed simultaneously - occurred ${suppressedDays.length === 1 ? 'once' : `${suppressedDays.length} times`}`,
+          clinical_note: `All tracked domains suppressed simultaneously. Occurred ${suppressedDays.length === 1 ? 'once' : `${suppressedDays.length} times`}`,
         },
       });
     }
@@ -166,7 +166,7 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
           occurrence_dates: spikeDays.map(d => d.date),
           frequency: spikeDays.length,
           affected_domains: [domain],
-          clinical_note: `${domain} reached >=3 points from personal baseline - occurred ${spikeDays.length} time${spikeDays.length !== 1 ? 's' : ''}`,
+          clinical_note: `${domain} reached >=3 points from personal baseline. Occurred ${spikeDays.length} time${spikeDays.length !== 1 ? 's' : ''}`,
         },
       });
     }
@@ -193,7 +193,7 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
         occurrence_dates: uniqueCrashDates,
         frequency: uniqueCrashDates.length,
         affected_domains: activeDomains,
-        clinical_note: `3+ tracked domains dropped 2+ points within 48 hours - occurred ${uniqueCrashDates.length} time${uniqueCrashDates.length !== 1 ? 's' : ''}`,
+        clinical_note: `3+ tracked domains dropped 2+ points within 48 hours. Occurred ${uniqueCrashDates.length} time${uniqueCrashDates.length !== 1 ? 's' : ''}`,
       },
     });
   }

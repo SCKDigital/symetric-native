@@ -5,11 +5,11 @@ import { DomainType } from '@/lib/supabase';
 // track. Distinct from DOMAIN_COPY in lib/domains.ts, which carries the short
 // one-liners the check-in form shows.
 export const ALL_DOMAINS: { type: DomainType; label: string; description: string }[] = [
-  { type: 'mood', label: 'Mood', description: 'Your general emotional tone - how low or high your spirits feel' },
-  { type: 'energy', label: 'Energy', description: 'Physical and mental activation - how depleted or energized you feel' },
+  { type: 'mood', label: 'Mood', description: 'How low or high your spirits feel' },
+  { type: 'energy', label: 'Energy', description: 'How depleted or energised you feel, in body and mind' },
   { type: 'anxiety', label: 'Anxiety', description: 'Tension, worry, or a sense of unease' },
   { type: 'concentration', label: 'Concentration', description: 'Your ability to focus and follow through on tasks' },
-  { type: 'irritability', label: 'Irritability', description: 'Reactivity and on-edge feeling - how easily things bother you' },
+  { type: 'irritability', label: 'Irritability', description: 'How easily things bother you, and how on edge you feel' },
   { type: 'social_battery', label: 'Social depletion', description: 'How drained or overwhelmed you feel by social interaction' },
   { type: 'sensory_sensitivity', label: 'Sensory overwhelm', description: 'How much sounds, lights, textures, or other sensory input is affecting you' },
   { type: 'motivation', label: 'Motivation', description: 'Drive and initiative to start or complete things' },

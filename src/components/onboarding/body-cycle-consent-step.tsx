@@ -49,7 +49,7 @@ export default function BodyCycleConsentStep({
     try {
       await onNext();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      setError(err instanceof Error ? err.message : 'That didn’t work. Try again in a moment.');
       setLoading(false);
     }
   };

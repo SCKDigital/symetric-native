@@ -59,7 +59,7 @@ export function useBodyTrackingSettings(
     const { error } = await saveProfile(userId, { body_domains_active: next });
     if (error) {
       setBodyDomainsActive(prev);
-      onError?.('Failed to save changes. Please try again.');
+      onError?.('That change didn’t save. Try again.');
     } else {
       await refreshProfile();
     }
@@ -83,7 +83,7 @@ export function useBodyTrackingSettings(
     const { error } = await saveProfile(userId, { body_morning_domains: next });
     if (error) {
       setBodyMorningDomains(prev);
-      onError?.('Failed to save changes. Please try again.');
+      onError?.('That change didn’t save. Try again.');
     } else {
       await refreshProfile();
     }

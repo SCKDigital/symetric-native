@@ -114,7 +114,7 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
                   <Text style={styles.fieldLabel}>Focus areas</Text>
                   <Text style={styles.optionalText}>optional</Text>
                 </View>
-                <Text style={styles.hint}>Comma-separated - e.g. &ldquo;Sleep patterns, Concentration&rdquo;</Text>
+                <Text style={styles.hint}>Separate with commas, e.g. &ldquo;Sleep patterns, Concentration&rdquo;</Text>
                 <TextInput
                   value={focusAreasText}
                   onChangeText={setFocusAreasText}

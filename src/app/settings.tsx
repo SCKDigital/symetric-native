@@ -214,7 +214,7 @@ export default function SettingsScreen() {
     }).catch((e: unknown) => ({ data: null, error: e }));
     if (error) {
       console.error('[Settings] load error:', error);
-      setLoadError('Failed to load settings. Pull down or reopen the tab to try again.');
+      setLoadError('Settings didn’t load. Pull down or reopen the tab to try again.');
       setLoading(false);
       return;
     }
@@ -248,7 +248,7 @@ export default function SettingsScreen() {
     const { error } = await saveCheckInSettings(user.id, { active_domains: next, updated_at: new Date().toISOString() });
     if (error) {
       setActiveDomains(prev);
-      setToastMessage('Failed to save changes. Please try again.');
+      setToastMessage('That change didn’t save. Try again.');
       return;
     }
     setCheckInSettings(p => (p ? { ...p, active_domains: next } : p));
@@ -280,7 +280,7 @@ export default function SettingsScreen() {
     // Queued like any other setting: the new baseline replaces the domain's
     // current one, on the server when it arrives and in the overlay until then.
     const { error } = await setBaseline(user.id, pendingEnable, score, 'manual_reset');
-    if (error) { setToastMessage('Failed to save changes. Please try again.'); return; }
+    if (error) { setToastMessage('That change didn’t save. Try again.'); return; }
     await updateActiveDomains([...activeDomains, pendingEnable], activeDomains);
     setPendingEnable(null);
   };
@@ -334,7 +334,7 @@ export default function SettingsScreen() {
     const { error } = await saveProfile(user.id, { [field]: next });
     if (error) {
       onOptimistic?.(current);
-      setToastMessage('Failed to save changes. Please try again.');
+      setToastMessage('That change didn’t save. Try again.');
       return;
     }
     await refreshProfile();
@@ -347,7 +347,7 @@ export default function SettingsScreen() {
     const prev = checkInSettings;
     setCheckInSettings(p => (p ? { ...p, time_format: next } : p));
     const { error } = await saveCheckInSettings(user.id, { time_format: next });
-    if (error) { setCheckInSettings(prev); setToastMessage('Failed to save changes. Please try again.'); }
+    if (error) { setCheckInSettings(prev); setToastMessage('That change didn’t save. Try again.'); }
   };
 
   const handleToggleDND = async (next: boolean) => {
@@ -362,7 +362,7 @@ export default function SettingsScreen() {
     };
     setCheckInSettings(p => (p ? { ...p, ...patch } : p));
     const { error } = await saveCheckInSettings(user.id, patch);
-    if (error) { setCheckInSettings(prev); setToastMessage('Failed to save changes. Please try again.'); }
+    if (error) { setCheckInSettings(prev); setToastMessage('That change didn’t save. Try again.'); }
   };
 
   const handleDNDTimeChange = async (start: string, end: string) => {
@@ -370,7 +370,7 @@ export default function SettingsScreen() {
     const patch = { dnd_start_time: `${start}:00`, dnd_end_time: `${end}:00` };
     setCheckInSettings(p => (p ? { ...p, ...patch } : p));
     const { error } = await saveCheckInSettings(user.id, patch);
-    if (error) setToastMessage('Failed to save times. Please try again.');
+    if (error) setToastMessage('Those times didn’t save. Try again.');
   };
 
   const handleSaveActiveWindow = async (start: string, end: string) => {
@@ -416,7 +416,7 @@ export default function SettingsScreen() {
       }
     } catch (e) {
       console.error('[settings] push toggle failed:', e);
-      setPushError('Something went wrong. Please try again.');
+      setPushError('Notifications couldn’t be changed. Try again.');
     } finally {
       setPushBusy(false);
     }
@@ -436,7 +436,7 @@ export default function SettingsScreen() {
       await appLock.setPin(pin);
       setToastMessage(appLockSheetMode === 'change' ? 'PIN updated' : 'App lock enabled');
     } catch {
-      setToastMessage('Failed to save changes. Please try again.');
+      setToastMessage('That change didn’t save. Try again.');
     }
   };
 
@@ -444,7 +444,7 @@ export default function SettingsScreen() {
     try {
       await appLock.disable();
     } catch {
-      setToastMessage('Failed to save changes. Please try again.');
+      setToastMessage('That change didn’t save. Try again.');
     }
   };
 
@@ -691,7 +691,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<EyeIcon />}
             label="Comfort mode"
-            subtitle="One quiet colour, larger check-in text, no countdown"
+            subtitle="One calm colour, larger check-in text, no countdown"
             right={<Toggle
               value={comfort.standing}
               onValueChange={() => comfort.setStanding(!comfort.standing)}

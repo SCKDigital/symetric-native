@@ -69,7 +69,7 @@ export function ActiveWindowSheet({ currentStart, currentEnd, timeFormat, onSave
       await onSave(start, end);
       onClose();
     } catch {
-      setSaveError("Couldn't save your active window. Please try again.");
+      setSaveError("Couldn't save your active window. Try again.");
       setSaving(false);
     }
   };
@@ -105,7 +105,7 @@ export function FrequencySheet({ current, onSave, onClose }: {
       await onSave(selected);
       onClose();
     } catch {
-      setSaveError("Couldn't save that. Please try again.");
+      setSaveError("Couldn't save that. Try again.");
       setSaving(false);
     }
   };
@@ -196,7 +196,7 @@ export function ConfirmDisableSheet({ domainLabel, onConfirm, onClose }: {
   return (
     <SheetShell
       title={`Stop tracking ${domainLabel}?`}
-      description="Your existing data is kept — it just won't be asked about in future check-ins. You can turn it back on any time."
+      description="Your existing data is kept. You just won't be asked about it in check-ins from now on, and you can turn it back on any time."
       onClose={onClose}>
       <SheetButton
         label={saving ? 'Saving...' : 'Stop tracking it'}

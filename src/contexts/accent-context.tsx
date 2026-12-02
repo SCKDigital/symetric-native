@@ -67,7 +67,7 @@ export function AccentProvider({ children }: { children: ReactNode }) {
       if (writeError) {
         if (isLatest()) {
           setOverride(null);
-          setError('Could not save that. Please try again.');
+          setError('That didn’t save. Try again.');
         }
         return;
       }

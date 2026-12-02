@@ -20,7 +20,7 @@ export async function sendTestNotification(userId: string): Promise<{ ok: boolea
   const { error } = await supabase.functions.invoke('send-test-notification');
   return error
     ? { ok: false, message: await describeTestFailure(error) }
-    : { ok: true, message: 'Notification sent - check your device.' };
+    : { ok: true, message: 'Sent. It should appear in a few seconds.' };
 }
 
 /**
@@ -61,6 +61,6 @@ export async function describeTestFailure(error: unknown): Promise<string> {
   if (code === 'MessageRateExceeded') {
     return 'Too many test notifications just now. Wait a minute and try again.';
   }
-  if (code) return `Failed to send: ${code}`;
-  return 'Failed to send. Check your connection and try again.';
+  if (code) return `The test didn’t send (${code}).`;
+  return 'The test didn’t send. Check your connection and try again.';
 }

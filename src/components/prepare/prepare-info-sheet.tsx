@@ -88,12 +88,12 @@ const ITEMS = [
   {
     icon: <ChangesIcon />,
     title: 'Record notable changes',
-    body: 'Log medication changes, therapy sessions, and life events so your clinician knows what’s happened since your last visit.',
+    body: 'Log anything that changed, like a new medication, so your clinician knows what’s happened since your last visit.',
   },
   {
     icon: <DownloadIcon />,
     title: 'Generate a PDF report',
-    body: 'Export a structured summary of your data to share with your clinician before or during your appointment.',
+    body: 'A PDF of your patterns and questions, to send ahead or bring on the day.',
   },
 ];
 

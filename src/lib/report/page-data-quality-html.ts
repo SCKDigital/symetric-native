@@ -133,7 +133,7 @@ export function buildDataQualityHtml(data: DataQualityData): string {
 
   return `
     <div class="section-gap">
-      <p class="section-label">Mind check-in completion - ${completedCheckIns} of ${totalScheduled} (${overallPct}%)</p>
+      <p class="section-label">Mind check-in completion: ${completedCheckIns} of ${totalScheduled} (${overallPct}%)</p>
       ${buildCompletionTableHtml(weeklyCompletion)}
     </div>
 

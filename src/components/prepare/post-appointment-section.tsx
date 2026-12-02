@@ -66,7 +66,7 @@ export default function PostAppointmentSection({ appointment, onComplete }: Prop
       <TextInput
         value={notes}
         onChangeText={setNotes}
-        placeholder="Notes from the appointment - what was discussed, what you'll try, questions to follow up on…"
+        placeholder="Notes from the appointment: what was discussed, what you'll try, questions to follow up on…"
         placeholderTextColor="#4a5568"
         multiline
         numberOfLines={4}

@@ -93,7 +93,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
       }
     } catch (e) {
       console.error('[ExportSheet] export failed:', e);
-      setError("Couldn't build the export. Please try again.");
+      setError("Couldn't build the export. Try again.");
     } finally {
       setExporting(false);
     }
@@ -185,7 +185,7 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
     setDeleting(false);
     if (results.some(r => r.error)) {
       console.error('[DeleteRangeSheet] delete failed:', results.map(r => r.error));
-      setError("Couldn't delete that range. Please try again.");
+      setError("Couldn't delete that range. Try again.");
       return;
     }
     onDeleted();

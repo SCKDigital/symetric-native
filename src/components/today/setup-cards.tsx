@@ -69,8 +69,8 @@ type Sheet = null | 'domains' | 'times' | 'body' | 'cycle';
 type OptOut = 'body' | 'cycle';
 
 const OPT_OUT_COPY: Record<OptOut, { title: string; field: 'body_tracking_enabled' | 'cycle_tracking_enabled' }> = {
-  body: { title: 'You will no longer be asked about body tracking.', field: 'body_tracking_enabled' },
-  cycle: { title: 'You will no longer be asked about cycle tracking.', field: 'cycle_tracking_enabled' },
+  body: { title: 'You won’t be asked about body tracking from now on.', field: 'body_tracking_enabled' },
+  cycle: { title: 'You won’t be asked about cycle tracking from now on.', field: 'cycle_tracking_enabled' },
 };
 
 function SetupCard({ title, body, action, onPress, onSecondary, secondaryLabel, tone = 'indigo' }: {

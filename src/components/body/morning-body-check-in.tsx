@@ -29,7 +29,7 @@ type MorningValues = Partial<Record<BodyDomainType, number>>;
 // the shared BODY_DOMAINS hint below.
 const MORNING_HINTS: Partial<Record<BodyDomainType, string>> = {
   fatigue: "How much does it feel like you're wading through mud right now?",
-  pain_mechanical: 'Stiff or sore joints and muscles right now — the places you could point to.',
+  pain_mechanical: 'Stiff or sore joints and muscles right now, in the places you could point to.',
   pain_widespread: 'Aching or burning all over right now, skin sore to touch.',
   joint_instability: 'How loose or unreliable do your joints feel getting out of bed?',
   breathlessness: 'Breathing as you get up and start moving about.',

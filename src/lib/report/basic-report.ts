@@ -161,9 +161,9 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
   const confidenceKey: FlowRow = {
     html: `
     <div class="confidence-key">
-      <span><span class="dot" style="background:${patternCardColor('high')};"></span>Firm - enough data to stand on</span>
-      <span><span class="dot" style="background:${patternCardColor('moderate')};"></span>Partial - worth watching</span>
-      <span><span class="dot" style="background:${patternCardColor('early')};"></span>Early signal - limited coverage</span>
+      <span><span class="dot" style="background:${patternCardColor('high')};"></span>Firm: enough data to stand on</span>
+      <span><span class="dot" style="background:${patternCardColor('moderate')};"></span>Partial: worth watching</span>
+      <span><span class="dot" style="background:${patternCardColor('early')};"></span>Early signal: limited coverage</span>
     </div>`,
     heightPt: 16,
   };

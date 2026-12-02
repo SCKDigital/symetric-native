@@ -92,7 +92,7 @@ export function buildCharacterPages(entries: CharacterEntry[]): string[] {
       ) + 4,
     };
   });
-  const caption = 'Chosen from a fixed list at the time of logging, alongside the scores charted on the body chart pages. Descriptive only - never scored, ranked or fed into pattern detection.';
+  const caption = 'Chosen from a fixed list at the time of logging, alongside the scores charted on the body chart pages. Descriptive only. These are never scored, ranked or used in pattern detection.';
 
   return flowPages([{
     title: "How it felt, in the patient's own terms",

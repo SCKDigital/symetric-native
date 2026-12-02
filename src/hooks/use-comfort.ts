@@ -143,7 +143,7 @@ export function useComfort(): Comfort {
       if (writeError) {
         if (isLatest()) {
           setOverride(null);
-          setError('Could not save that. Please try again.');
+          setError('That didn’t save. Try again.');
         }
         return;
       }

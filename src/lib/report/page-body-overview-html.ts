@@ -62,7 +62,7 @@ export function buildEventProximitySection(results: EventProximityResult[]): Flo
       heightPt: textHeightPt(`${markerLabel}, ${fmtDay(r.markerDate)}`, theme.fontSize.small, 220) + 4,
     };
   });
-  const note = 'Counts of logged events either side of the change, on the same 21-day window the domain comparison uses. Counts only - too few events to test, and nothing here establishes cause.';
+  const note = 'Counts of logged events either side of the change, on the same 21-day window the domain comparison uses. These are counts only. There are too few events to test, and nothing here establishes cause.';
   return {
     title: 'Events around a medication or therapy change',
     rows,

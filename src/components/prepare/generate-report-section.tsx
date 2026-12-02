@@ -129,7 +129,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
     } catch (e) {
       console.error('[GenerateReportSection]', e);
       const msg = e instanceof Error ? e.message : String(e);
-      setError(`Failed to generate report: ${msg}`);
+      setError(`The report couldn’t be made (${msg}). Try again.`);
     } finally {
       setGenerating(false);
     }

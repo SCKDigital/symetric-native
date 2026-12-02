@@ -81,7 +81,7 @@ export default function Onboarding() {
   const prevStep = () => setCurrentStep(prev => prev - 1);
 
   const completeOnboarding = async () => {
-    if (!user) throw new Error('No authenticated user found. Please sign in again.');
+    if (!user) throw new Error('You’ve been signed out. Sign in again to finish setup.');
     // Consent is recorded by the server (it stamps the request's IP), so it
     // can't be queued. The answers stay on screen for a retry.
     if (!isOnline()) {
@@ -91,7 +91,7 @@ export default function Onboarding() {
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    if (!session) throw new Error('Your session has expired. Please sign in again.');
+    if (!session) throw new Error('You’ve been signed out. Sign in again to finish setup.');
 
     // Routed through an edge function (rather than a direct profiles.update)
     // so the server can stamp consent_ip_address/consent_user_agent from the
@@ -116,7 +116,7 @@ export default function Onboarding() {
       } catch {
         // fall back to consentError.message
       }
-      throw new Error(`Failed to save your answers: ${message}`);
+      throw new Error(`Your answers didn’t save (${message}). Try again.`);
     }
 
     completedRef.current = true;

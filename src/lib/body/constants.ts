@@ -93,7 +93,7 @@ export const BODY_DOMAINS: Record<BodyDomainType, BodyDomainConfig> = {
   joint_instability: {
     key: 'joint_instability',
     label: 'Joint instability',
-    hint: 'Looseness, giving way, holding yourself together.',
+    hint: 'Joints that feel loose or give way, and the work of holding yourself together.',
     lowAnchor: 'Steady',
     highAnchor: 'Unstable',
   },
@@ -107,14 +107,14 @@ export const BODY_DOMAINS: Record<BodyDomainType, BodyDomainConfig> = {
   orthostatic: {
     key: 'orthostatic',
     label: 'Dizziness',
-    hint: 'Lightheaded, heart racing, greying out on standing.',
+    hint: 'Lightheaded or greying out when you stand up, or your heart racing.',
     lowAnchor: 'Fine',
     highAnchor: 'Rough',
   },
   gut: {
     key: 'gut',
     label: 'Gut',
-    hint: 'Nausea, bloating, cramping, motility.',
+    hint: 'Nausea, bloating, cramping, or things moving too fast or too slow.',
     lowAnchor: 'Settled',
     highAnchor: 'Bad',
   },

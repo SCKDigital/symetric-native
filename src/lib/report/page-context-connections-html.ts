@@ -268,7 +268,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
         <tbody>
           ${domainConnections.map(c => `<tr>
             <td class="col-pair">${esc(DOMAIN_LABELS[c.domainA] ?? c.domainA)} &amp; ${esc(DOMAIN_LABELS[c.domainB] ?? c.domainB)}</td>
-            <td class="col-dir">${c.direction === 'positive' ? 'Rise and fall together' : 'Move inversely - one high when other low'}</td>
+            <td class="col-dir">${c.direction === 'positive' ? 'Rise and fall together' : 'Move in opposite directions'}</td>
             <td class="col-n">${c.n}</td>
           </tr>`).join('')}
         </tbody>

@@ -193,7 +193,7 @@ export async function subscribeToPushNotifications(userId: string): Promise<Push
 
     if (!isPermissionGranted(final)) {
       await dropThisDevice(userId);
-      return { success: false, reason: 'denied', message: 'Notification permission was not granted.' };
+      return { success: false, reason: 'denied', message: 'Symetric isn’t allowed to send notifications. Turn them on for Symetric in your phone’s settings.' };
     }
 
     const projectId = getProjectId();
@@ -203,22 +203,22 @@ export async function subscribeToPushNotifications(userId: string): Promise<Push
 
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
-      return { success: false, reason: 'error', message: 'Session expired. Please sign out and sign in again.' };
+      return { success: false, reason: 'error', message: 'Your sign-in has run out. Sign out and back in, then try again.' };
     }
 
     if (!(await registerThisDevice(userId, projectId))) {
-      return { success: false, reason: 'error', message: 'Failed to save your push token. Please try again.' };
+      return { success: false, reason: 'error', message: 'Couldn’t register this phone for notifications. Check your connection and try again.' };
     }
 
     const { error: profileError } = await supabase.from('profiles').update({ push_enabled: true }).eq('id', userId);
     if (profileError) {
-      return { success: false, reason: 'error', message: 'Failed to update notification preference. Please try again.' };
+      return { success: false, reason: 'error', message: 'This phone is set up, but the setting didn’t save. Try again.' };
     }
 
     return { success: true };
   } catch (e) {
     console.error('[push] subscribe failed:', e);
-    return { success: false, reason: 'error', message: 'An unexpected error occurred. Please try again.' };
+    return { success: false, reason: 'error', message: 'Notifications couldn’t be turned on. Check your connection and try again.' };
   }
 }
 

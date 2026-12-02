@@ -200,7 +200,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
   const lagText = sleepLag
     ? `Lag relationship: ${label(sleepLag.predictor as string)} predicts ${label(sleepLag.outcome as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later, on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
     : '';
-  const explainerText = 'Quality and duration are separate measurements: a rating out of 5 given each morning, and a count of hours. They are charted separately because they can move apart - a long night can still be rated poorly, and that gap is itself worth seeing.';
+  const explainerText = 'Quality and duration are separate measurements: a rating out of 5 given each morning, and a count of hours. They are charted separately because they can move apart. A long night can still be rated poorly, and that gap is worth seeing.';
 
   const tail: FlowSection = {
     rows: [

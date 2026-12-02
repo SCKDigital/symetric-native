@@ -40,7 +40,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
       setQuestions(qs);
     } catch {
       setError(isOnline()
-        ? 'Unable to load questions. Check your connection and try again.'
+        ? 'Questions didn’t load. Check your connection and try again.'
         : 'Unavailable offline. These questions haven’t loaded on this phone yet; they will once you’re back online.');
     } finally {
       setLoading(false);
@@ -120,7 +120,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
         </View>
       ) : (
         <>
-          {questions.length === 0 && <Text style={styles.emptyText}>No questions yet - add your own below</Text>}
+          {questions.length === 0 && <Text style={styles.emptyText}>No questions yet. Add your own below.</Text>}
 
           {priority.length > 0 && (
             <View>

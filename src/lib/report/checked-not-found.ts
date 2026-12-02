@@ -88,7 +88,7 @@ export function computeCheckedNotFound(
 export function buildCheckedNotFoundSection(result: CheckedNotFound): FlowSection | null {
   if (result.tested === 0) return null;
   const claim = `${result.tested} pair${result.tested !== 1 ? 's' : ''} had enough overlapping days to compare. ${result.found} showed a relationship; the rest did not.`;
-  const caption = 'A null result is not proof of no connection - only that none was visible in this period, at this amount of data.';
+  const caption = 'Finding nothing here doesn’t prove there’s no connection. It means none showed up in this period, with this much data.';
   return {
     title: 'Compared, nothing found',
     // The claim leads the first row rather than opening the section, so a

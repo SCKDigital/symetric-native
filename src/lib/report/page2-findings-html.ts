@@ -140,7 +140,7 @@ export function buildDomainSparklineSectionHtml(params: {
   } = params;
 
   if (!chartHasEnoughData) {
-    return `<div class="section-gap"><p class="section-label">${esc(label)}</p><p class="empty-muted">Fewer than 7 days of data - charts omitted.</p></div>`;
+    return `<div class="section-gap"><p class="section-label">${esc(label)}</p><p class="empty-muted">Fewer than 7 days of data, so no charts.</p></div>`;
   }
 
   // Stated once at the top of the section too — a reader landing on a chart

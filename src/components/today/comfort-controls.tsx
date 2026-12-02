@@ -108,8 +108,8 @@ export function ComfortSheet({ comfort, onClose }: { comfort: Comfort; onClose: 
     <SheetShell
       title="Comfort mode"
       description={comfort.pausesReminders
-        ? 'One quiet colour, larger text, no countdown. Reminders pause and you can log a day in one tap.'
-        : 'One quiet colour, larger text, no countdown, and you can log a day in one tap. Reminders keep coming — you asked them to, in Settings.'}
+        ? 'One calm colour, larger text, no countdown. Reminders pause and you can log a day in one tap.'
+        : 'One calm colour, larger text, no countdown, and you can log a day in one tap. Reminders keep coming, as you set them in Settings.'}
       onClose={onClose}>
       <View style={styles.options}>
         {DURATIONS.map(d => (
