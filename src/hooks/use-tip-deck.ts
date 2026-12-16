@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/contexts/auth-context';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
-import { DEFAULT_ACCENT } from '@/constants/accents';
+import { DEFAULT_BASE_THEME, toBaseThemeName } from '@/theme/theme';
 import { IS_DEMO, supabase } from '@/lib/supabase';
 import { useAppOpenId } from '@/lib/tips/app-open';
 import {
@@ -112,7 +112,7 @@ export function useTipDeck(setup: SetupCardState, suppressed: boolean): TipDeck 
       if (!profile.comfort_mode && !answeredOldCard) set.add('comfort');
       // The column can't say whether the default was chosen or just kept, so
       // only someone who has already changed it is treated as having seen it.
-      if ((profile.accent ?? DEFAULT_ACCENT) === DEFAULT_ACCENT) set.add('colour');
+      if (toBaseThemeName(profile.theme) === DEFAULT_BASE_THEME) set.add('colour');
       if (anyEvent === false) set.add('events');
       if (anyBonus === false) set.add('checkInAnytime');
       set.add('yourData');

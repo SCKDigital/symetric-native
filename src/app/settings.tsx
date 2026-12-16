@@ -34,7 +34,7 @@ import { useBodyTrackingSettings } from '@/hooks/use-body-tracking-settings';
 import {
   BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER, MORNING_CAPABLE_DOMAIN_ORDER, MORNING_DOMAIN_LIMIT,
 } from '@/lib/body/constants';
-import { AccentPicker } from '@/components/settings/accent-picker';
+import { ThemePicker } from '@/components/settings/theme-picker';
 import { useComfort } from '@/hooks/use-comfort';
 import { analyticsAvailable, isAnalyticsEnabled, setAnalyticsEnabled } from '@/lib/analytics';
 import { resolveActiveDomains } from '@/lib/domains';
@@ -673,7 +673,7 @@ export default function SettingsScreen() {
           {/* First in Preferences because it is the only setting whose
               result is the screen you are reading. Instant, not on
               restart -- see lib/accent-styles.ts for what that cost. */}
-          <AccentPicker />
+          <ThemePicker />
           <RowDivider />
           {/* The STANDING half of comfort mode. The in-the-moment half lives on
               Today, because being overstimulated is episodic — it is not a

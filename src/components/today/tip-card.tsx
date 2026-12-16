@@ -3,8 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import AppLockPinSheet from '@/components/settings/app-lock-pin-sheet';
-import { ACCENTS, ACCENT_LABELS, ACCENT_NAMES, type AccentName } from '@/constants/accents';
-import { useAccent, useAccentChoice } from '@/contexts/accent-context';
+import { useAccent } from '@/contexts/accent-context';
 import { useAppLockSettings } from '@/hooks/use-app-lock-settings';
 import type { Comfort } from '@/hooks/use-comfort';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
@@ -13,7 +12,10 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { PIN_LENGTH } from '@/lib/app-lock';
 
 import type { TipId } from '@/lib/tips/deck';
-import { useTheme } from '@/theme/theme-context';
+import { useTheme, useThemeChoice } from '@/theme/theme-context';
+import { ThemeSwatches } from '@/components/settings/theme-picker';
+import type { BaseThemeName } from '@/theme/theme';
+import { THEME_LABELS } from '@/theme/tokens.generated';
 
 /**
  * One tip on Today, from the day after sign-up. Which tip, and when, is
@@ -63,8 +65,8 @@ const COPY: Record<TipId, Copy> = {
     action: 'Try it',
   },
   colour: {
-    eyebrow: SETTINGS, title: 'Pick your colour',
-    body: 'Buttons, links and tabs. Tap one to see it across the app. Your charts keep their own colours.',
+    eyebrow: SETTINGS, title: 'Light or dark',
+    body: 'Symetric is dark unless you choose otherwise. Shoreline is a light look, for daylight or if dark text is easier for you to read. Tap one to see it.',
     action: 'Keep',
   },
   events: {
@@ -108,12 +110,12 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
-  const accentChoice = useAccentChoice();
+  const themeChoice = useThemeChoice();
   const appLock = useAppLockSettings();
   const [previewingComfort, setPreviewingComfort] = useState(false);
   const [pinSheet, setPinSheet] = useState(false);
-  // The colour they had when the tip appeared, for "Not now" to put back.
-  const [originalAccent] = useState<AccentName>(accentChoice.name);
+  // The look they had when the tip appeared, for "Not now" to put back.
+  const [originalBase] = useState<BaseThemeName>(themeChoice.base);
   const [error, setError] = useState<string | null>(null);
 
   const deck = useTipDeck(setup, hidden || (comfort.active && !previewingComfort));
@@ -152,7 +154,7 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
       deck.retire();
       return;
     }
-    if (tip === 'colour' && accentChoice.name !== originalAccent) await accentChoice.setAccent(originalAccent);
+    if (tip === 'colour' && themeChoice.base !== originalBase) await themeChoice.setBase(originalBase);
     if (copy.secondary === 'Later') deck.defer();
     else deck.retire();
   };
@@ -163,7 +165,7 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
     ? 'Keep it on, or put it back. On a hard day you can also turn it on for 2 hours from the face button, top right.'
     : copy.body;
   const actionLabel = previewing ? 'Keep it on'
-    : tip === 'colour' ? `Keep ${ACCENT_LABELS[accentChoice.name]}`
+    : tip === 'colour' ? `Keep ${THEME_LABELS[themeChoice.base]}`
     : copy.action;
   const secondaryLabel = previewing ? 'Undo' : (copy.secondary ?? 'Not now');
 
@@ -173,33 +175,10 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
 
-      {tip === 'colour' && (
-        <View style={styles.swatches}>
-          {ACCENT_NAMES.map(option => {
-            const tokens = ACCENTS[option];
-            const selected = option === accentChoice.name;
-            return (
-              <Pressable
-                key={option}
-                onPress={() => accentChoice.setAccent(option)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${ACCENT_LABELS[option]} accent`}
-                style={({ pressed }) => [
-                  styles.swatch,
-                  selected && { borderColor: tokens.text },
-                  pressed && styles.pressed,
-                ]}>
-                <View style={[styles.chip, { backgroundColor: tokens.fill }]} />
-                <Text style={[styles.swatchName, selected && { color: tokens.text }]}>{ACCENT_LABELS[option]}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+      {tip === 'colour' && <ThemeSwatches />}
 
-      {(error || comfort.error || accentChoice.error) && (
-        <Text style={styles.error}>{error ?? comfort.error ?? accentChoice.error}</Text>
+      {(error || comfort.error || themeChoice.error) && (
+        <Text style={styles.error}>{error ?? comfort.error ?? themeChoice.error}</Text>
       )}
 
       <View style={styles.actions}>
