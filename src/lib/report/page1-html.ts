@@ -1,13 +1,14 @@
 import { parseDateString } from '@/lib/date-utils';
 import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
-import { periodTrendArrow, periodTrendColor, windowLabel, type DomainTrends } from '@/lib/report/period-trend';
+import { periodTrendText, windowLabel, type DomainTrends } from '@/lib/report/period-trend';
 import {
-  buildUnifiedFindings, domainDeviationColor, fmtVal, patternCardBgColor,
-  patternCardColor, tierLabel, type UnifiedFinding, type UnifiedFindingsInput,
+  buildUnifiedFindings, domainDeviationColor, fmtVal, 
+  tierGlyphHtml, tierLabel, type UnifiedFinding, type UnifiedFindingsInput,
 } from '@/lib/report/report-findings';
 import { CONTENT_WIDTH, DOMAIN_LABELS, theme } from '@/lib/report/theme';
 import type { PrepareQuestion } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 /** Stands in for Page 1's "Methodology on page N" until the document is
  *  assembled and N is known — see generate-report.ts. */
@@ -76,11 +77,11 @@ function buildDomainTableSection(
       const kind = domainToFindingKind[domain] ?? '';
       return {
         html: `<tr>
-        <td style="color:${color};">${esc(DOMAIN_LABELS[domain] ?? domain)}</td>
+        <td style="color:${color}; font-weight:bold;">${esc(DOMAIN_LABELS[domain] ?? domain)}</td>
         <td class="center">${baseline != null ? fmtVal(baseline) : '-'}</td>
         <td class="center">${trend ? fmtVal(trend.earlier) : '-'}</td>
-        <td class="center" style="color:${color}; font-weight:bold;">${trend ? fmtVal(trend.recent) : '-'}</td>
-        <td class="center" style="color:${periodTrendColor(domain, trend)}; font-weight:bold;">${periodTrendArrow(trend)}</td>
+        <td class="center" style="font-weight:bold;">${trend ? fmtVal(trend.recent) : '-'}</td>
+        <td class="trend-cell">${esc(periodTrendText(domain, trend))}</td>
         <td style="color:${colors.muted};">${esc(kind)}</td>
       </tr>`,
         heightPt: Math.max(15, 4 + textHeightPt(kind, theme.fontSize.small, CONTENT_WIDTH * 0.35)),
@@ -95,10 +96,10 @@ function buildDomainTableSection(
         <td class="center">${baseline != null ? fmtVal(baseline) : '-'}</td>
         <td class="center">${trend ? fmtVal(trend.earlier) : '-'}</td>
         <td class="center">${trend ? fmtVal(trend.recent) : '-'}</td>
-        <td class="center" style="color:${periodTrendColor(domain, trend)};">${periodTrendArrow(trend)}</td>
+        <td class="trend-cell">${esc(periodTrendText(domain, trend))}</td>
         <td style="color:${colors.gray}; font-style:italic;">No pattern detected</td>
       </tr>`,
-        heightPt: 15,
+        heightPt: fitted(15),
       };
     }),
   ];
@@ -109,13 +110,13 @@ function buildDomainTableSection(
     title,
     open: {
       html: `<table class="domain-table">
-      <thead><tr><th>Domain</th><th class="center">Baseline</th><th class="center">${esc(first)}</th><th class="center">${esc(last)}</th><th class="center">Trend</th><th>Active pattern</th></tr></thead>
+      <thead><tr><th>Domain</th><th class="center">Baseline</th><th class="center">${esc(first)}</th><th class="center">${esc(last)}</th><th>Direction</th><th>Active pattern</th></tr></thead>
       <tbody>`,
-      heightPt: 20,
+      heightPt: fitted(20),
     },
     rows,
     close: '</tbody></table>',
-    empty: { html: `<p class="empty-muted">No tracked domains in this window.</p>`, heightPt: 16 },
+    empty: { html: `<p class="empty-muted">No tracked domains in this window.</p>`, heightPt: fitted(16) },
   };
 }
 
@@ -124,11 +125,10 @@ const TOP_FINDINGS = 3;
 export function patternCardHtml(f: UnifiedFinding): string {
   return `
       <div class="pattern-card">
-        <div class="pattern-card-border" style="background:${patternCardColor(f.tier)};"></div>
-        <div class="pattern-card-body" style="background:${patternCardBgColor(f.tier)};">
+        <div class="pattern-card-body">
           <div class="pattern-card-title-row">
             <span class="pattern-card-title">${esc(f.headline)}</span>
-            <span class="pattern-card-tier" style="color:${patternCardColor(f.tier)};">${tierLabel(f.tier)}</span>
+            <span class="pattern-card-tier">${tierGlyphHtml(f.tier)}${tierLabel(f.tier)}</span>
           </div>
           <div class="pattern-card-stat">(${esc(f.statLine)})</div>
         </div>
@@ -154,9 +154,8 @@ const TIER_RANK: Record<UnifiedFinding['tier'], number> = { high: 0, moderate: 1
 export function findingRowHtml(f: UnifiedFinding): string {
   return `
       <div class="finding-row">
-        <span class="dot" style="background:${patternCardColor(f.tier)};"></span>
         <span class="finding-text"><strong>${esc(f.headline)}</strong> <span class="finding-stat">(${esc(f.statLine)})</span></span>
-        <span class="finding-tier" style="color:${patternCardColor(f.tier)};">${tierLabel(f.tier)}</span>
+        <span class="finding-tier">${tierGlyphHtml(f.tier)}${tierLabel(f.tier)}</span>
       </div>`;
 }
 
@@ -206,27 +205,27 @@ export function buildPage1Pages(data: Page1Data): string[] {
       <span>${completedCheckIns} of ${totalScheduled} check-ins completed (${pct}%) this period</span>
       ${methodologyPageNum != null ? `<span style="color:${colors.muted};">Methodology on page ${methodologyPageNum}</span>` : ''}
     </div>`,
-    heightPt: 82 + (rangeLabel ? 18 : 0),
+    heightPt: fitted(82) + (rangeLabel ? 18 : 0),
   };
 
   const confidenceKey = {
     html: `
     <div class="confidence-key">
-      <span><span class="dot" style="background:${patternCardColor('high')};"></span>Firm: enough data to stand on</span>
-      <span><span class="dot" style="background:${patternCardColor('moderate')};"></span>Partial: worth watching</span>
-      <span><span class="dot" style="background:${patternCardColor('early')};"></span>Early signal: limited coverage</span>
+      <span>${tierGlyphHtml('high')}Firm: enough data to stand on</span>
+      <span>${tierGlyphHtml('moderate')}Partial: worth watching</span>
+      <span>${tierGlyphHtml('early')}Early signal: limited coverage</span>
     </div>`,
-    heightPt: 16,
+    heightPt: fitted(16),
   };
 
   const topSection: FlowSection = {
     title: 'Patterns detected this period',
     rows: topFindings.map(f => ({
       html: patternCardHtml(f),
-      heightPt: 10 + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
+      heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
     })),
     open: topFindings.length > 0 ? confidenceKey : undefined,
-    empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: 16 },
+    empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
   };
 
   const questionsSection: FlowSection = {
@@ -284,7 +283,7 @@ function buildDomainSummarySections(data: Page1Data): FlowSection[] {
     }
   }
 
-  const explainer = "Each domain is compared against this patient's own rolling baseline, never a population norm. A domain sitting at its baseline is typical for them, which is not the same as being unremarkable in absolute terms. The trend arrow compares the two medians beside it: the period's first days against its last. It shows which way the score moved, and its colour whether that is better (green) or worse (red) for this domain.";
+  const explainer = "Each domain is compared against this patient's own rolling baseline, never a population norm. A domain sitting at its baseline is typical for them, which is not the same as being unremarkable in absolute terms. Direction compares the two medians beside it: the period's first days against its last. Direction says which way the score moved, and in words whether that is better or worse for this domain.";
 
   const sections: FlowSection[] = [
     buildDomainTableSection('Mind domain summary', trackedDomains, baselineMap, trends, domainToFindingKind, colors),
@@ -298,7 +297,7 @@ function buildDomainSummarySections(data: Page1Data): FlowSection[] {
       <p class="explainer-title">Reading these tables</p>
       <p class="explainer-text">${esc(explainer)}</p>
     </div>`,
-      heightPt: 30 + textHeightPt(explainer, theme.fontSize.small, CONTENT_WIDTH - 24),
+      heightPt: fitted(30) + textHeightPt(explainer, theme.fontSize.small, CONTENT_WIDTH - 24),
     }],
   });
   return sections;

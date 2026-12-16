@@ -7,6 +7,24 @@
 
 import { BODY_DOMAINS } from '@/lib/body/constants';
 
+import { THEMES } from '@/theme/theme';
+import { COLORS } from '@/theme/tokens.generated';
+
+import { CONTENT_WIDTH_PT, PAGE_MARGIN_PT } from './page-geometry';
+
+const PRINT = COLORS.shoreline;
+const INK = PRINT.ink;
+const MUTED = PRINT.inkMuted;
+
+/** A domain's colour on paper: Shoreline's, which reads on white. Every body
+ *  domain shares one colour; an unrecognised one gets the neutral. */
+export function printDataColor(domain: string): string {
+  return THEMES.shoreline.dataColor(domain);
+}
+
+/** The one colour every body domain shares, on paper. */
+export const PRINT_BODY_COLOR = THEMES.shoreline.data.body;
+
 export const theme = {
   fonts: {
     body: 'Helvetica',
@@ -14,54 +32,62 @@ export const theme = {
     italic: 'Helvetica-Oblique',
     boldItalic: 'Helvetica-BoldOblique',
   },
+  // Ink on white paper. The values are Shoreline's, the light theme, because
+  // it was built for a pale ground: its text and data colours all clear 4.5:1
+  // on paper. The page itself is always white, never tinted, so it prints
+  // cleanly and cheaply.
+  //
+  // There is no red, green or amber here. The report used to paint a domain
+  // green when it was "better" and red when "worse", which a black-and-white
+  // printer erased and the design system forbids (no traffic lights; never a
+  // verdict by colour). Direction is written in words instead, and confidence
+  // is a filled, half or empty dot beside its word.
   colors: {
-    text: '#1F2937',
-    heading: '#1F2937',
-    body: '#1F2937',
-    muted: '#6B7280',
-    faint: '#9CA3AF',
-    border: '#D1D0C8',
-    borderStrong: '#1F2937',
-    subtle: '#F9FAFB',
-    solid: '#1F2937',
-    partial: '#6B7280',
-    limited: '#9CA3AF',
-    teal: '#0F6E56',
-    tealBg: '#E1F5EE',
-    coral: '#A32D2D',
-    coralBg: '#FAECE7',
-    amber: '#854F0B',
-    amberBg: '#FAEEDA',
-    gray: '#5F5E5A',
-    markerAmber: '#0F6E56',
-    /** The mind sparkline's ink. A print colour, chosen for white paper, and
-     *  deliberately NOT the app's accent token: the screen accent is picked
-     *  for legibility on near-black and can be invisible here. Body lines use
-     *  BODY_COLOR, which is likewise a print-safe bronze.
-     *
-     *  Its current value is the one it has always had, carried over unchanged.
-     *  Worth revisiting on its own merits: #818cf8 manages only 3.0:1 against
-     *  white, which is thin for a line a clinician is asked to read. */
-    mindLine: '#818cf8',
+    text: INK,
+    heading: INK,
+    body: INK,
+    muted: MUTED,
+    /** Nothing a person reads is fainter than muted. */
+    faint: MUTED,
+    border: PRINT.line,
+    borderStrong: INK,
+    subtle: PRINT.ground,
+    /** The band behind a chart that marks the person's usual range. */
+    band: '#DDE7E3',
+    /** The dashed "typical" line on a chart. */
+    typical: PRINT.lineStrong,
+    /** Pale lemon: the one brand colour on the page, behind the patient's own
+     *  questions. Prints as a very light tint; the text on it is ink. */
+    lemon: PRINT.onBrand,
+    /** The wordmark and rules. */
+    brand: PRINT.brand,
+    gray: MUTED,
+    /** Markers mark time, not a measurement: ink, never a hue. */
+    marker: INK,
   },
   spacing: {
-    // US Letter, landscape: 792 x 612 pt; 0.75in side margins = 54pt
-    page: { top: 48, right: 54, bottom: 60, left: 54 },
+    // A4 portrait; see page-geometry.ts.
+    page: PAGE_MARGIN_PT,
     sectionGap: 14,
     rowGap: 5,
   },
+  // Body text is 11pt and nothing a clinician reads is under 9pt. Health print
+  // guidance converges on about 12pt for body text; the report was 8pt, which
+  // was the single biggest thing wrong with it.
   fontSize: {
-    patientName: 22,
-    pageTitle: 10,
-    sectionHeading: 9,
-    body: 10,
-    label: 9,
-    small: 8,
-    footer: 7,
+    patientName: 30,
+    pageTitle: 11,
+    sectionHeading: 10,
+    body: 11,
+    label: 10.5,
+    small: 10,
+    /** Axis labels, table headers, captions under charts. The floor. */
+    tiny: 9,
+    footer: 8.5,
   },
 } as const;
 
-export const CONTENT_WIDTH = 684;
+export const CONTENT_WIDTH = CONTENT_WIDTH_PT;
 
 // Deviates from the web app here: web's own DOMAIN_LABELS stays mind-only
 // and Page3BodyOverview.tsx passes a separate BODY_DOMAIN_LABELS map, but

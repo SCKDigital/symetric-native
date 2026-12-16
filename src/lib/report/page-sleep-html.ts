@@ -4,11 +4,12 @@ import type { SleepSymptomConnection } from '@/lib/queries/sleep-connections';
 import type { ChartDomain, ChartMarker, SleepConnection } from '@/lib/report/chart-coordinates';
 import { renderHoursSleptSvg, summariseHoursSlept, type HoursSleptPoint } from '@/lib/report/hours-slept-svg';
 import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
-import { buildDomainSparklineSectionHtml, markerRowCount } from '@/lib/report/page2-findings-html';
+import { buildDomainSparklineSectionHtml, markerRowCount, MARKER_ROW_PT } from '@/lib/report/page2-findings-html';
 import type { DomainTrends } from '@/lib/report/period-trend';
-import { SPARKLINE_WIDTH_HALF } from '@/lib/report/sparkline-svg';
-import { DOMAIN_LABELS } from '@/lib/report/theme';
+import { SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
+import { DOMAIN_LABELS, theme } from '@/lib/report/theme';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 // Sleep's own page.
 //
@@ -58,10 +59,10 @@ function label(domain: string): string {
   return DOMAIN_LABELS[domain] ?? domain;
 }
 
-const TABLE_HEADER_PT = 14;
+const TABLE_HEADER_PT = fitted(14);
 // Measured in Chrome under Noto Sans (the wider font the layout check
 // uses): a one-line table row renders 14.3pt.
-const TABLE_ROW_PT = 15;
+const TABLE_ROW_PT = fitted(15);
 
 /** One page body per sheet: both charts, then every domain in both tables,
  *  continuing onto a second page when there are more than one holds. The
@@ -79,7 +80,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
   const deviationSuffix = deviating ? (sleepCurrent! < sleepBaseline ? ' - below baseline' : ' - above baseline') : '';
 
   // ── Quality ───────────────────────────────────────────────────────────────
-  // Half-width (SPARKLINE_WIDTH_HALF), sitting beside the duration chart
+  // Half-width (SPARKLINE_WIDTH), sitting beside the duration chart
   // below — both are a single series over the same date range, and the
   // landscape page has the width to show them side by side instead of
   // stacked, as they were in portrait.
@@ -92,7 +93,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
       chartMarkers,
       dates,
       label: 'Sleep quality, rated 1-5 each morning',
-      width: SPARKLINE_WIDTH_HALF,
+      width: SPARKLINE_WIDTH,
     })
     : `<div class="section-gap"><p class="section-label">Sleep quality</p><p class="empty-muted">No sleep quality ratings in this period.</p></div>`;
 
@@ -102,7 +103,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
 
   // ── Duration ──────────────────────────────────────────────────────────────
   const hoursSummary = summariseHoursSlept(hoursPoints);
-  const hoursSvg = medianHours != null ? renderHoursSleptSvg(hoursPoints, medianHours, SPARKLINE_WIDTH_HALF) : '';
+  const hoursSvg = medianHours != null ? renderHoursSleptSvg(hoursPoints, medianHours, SPARKLINE_WIDTH) : '';
   const hoursSection = hoursSvg && hoursSummary
     ? `<div class="section-gap">
         <p class="section-label">Hours slept per night</p>
@@ -148,7 +149,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
         heightPt: TABLE_ROW_PT,
       })),
       close: '</tbody></table>',
-      footer: { html: `<p class="sleep-chart-caption">${esc(poorNightCaption)}</p>`, heightPt: textHeightPt(poorNightCaption, 7) + 2 },
+      footer: { html: `<p class="sleep-chart-caption">${esc(poorNightCaption)}</p>`, heightPt: textHeightPt(poorNightCaption, theme.fontSize.tiny) + 2 },
     }
     : {
       title: 'What follows a poor night',
@@ -156,7 +157,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
         html: `<div class="sleep-row"><span class="sleep-label">${esc(label(c.domain))}</span><span class="sleep-value">${esc(c.observation)}</span></div>`,
         heightPt: TABLE_ROW_PT,
       })),
-      footer: { html: `<p class="sleep-chart-caption">${esc(poorNightCaption)}</p>`, heightPt: textHeightPt(poorNightCaption, 7) + 2 },
+      footer: { html: `<p class="sleep-chart-caption">${esc(poorNightCaption)}</p>`, heightPt: textHeightPt(poorNightCaption, theme.fontSize.tiny) + 2 },
     };
 
   // ── Duration relationships ────────────────────────────────────────────────
@@ -193,7 +194,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
       heightPt: TABLE_ROW_PT,
     })),
     close: '</tbody></table>',
-    footer: first ? { html: `<p class="sleep-chart-caption">${esc(shortNightCaption)}</p>`, heightPt: textHeightPt(shortNightCaption, 7) + 2 } : undefined,
+    footer: first ? { html: `<p class="sleep-chart-caption">${esc(shortNightCaption)}</p>`, heightPt: textHeightPt(shortNightCaption, theme.fontSize.tiny) + 2 } : undefined,
   };
 
   const sleepLag = lagRelationships.find(r => r.predictor === 'sleep');
@@ -215,19 +216,18 @@ export function buildSleepPages(data: SleepPageData): string[] {
     ],
   };
 
-  // The two charts side by side open the first page. Their height is fixed
-  // but for the rows of marker numbers under the quality chart.
+  // The two charts open the first page, one above the other at full width so
+  // their date axes line up. Their height is fixed but for the rows of marker
+  // numbers under the quality chart.
   const chartsHtml = `
-    <div class="two-col">
-      <div class="chart-col">
-        ${qualityChart}
-        ${qualitySummary}
-      </div>
-      <div class="chart-col">
-        ${hoursSection}
-      </div>
+    <div class="chart-block">
+      ${qualityChart}
+      ${qualitySummary}
+    </div>
+    <div class="chart-block">
+      ${hoursSection}
     </div>`;
-  const chartsPt = 160 + 8 * markerRowCount(chartMarkers, dates.length, SPARKLINE_WIDTH_HALF);
+  const chartsPt = 300 + MARKER_ROW_PT * markerRowCount(chartMarkers, dates.length, SPARKLINE_WIDTH);
 
   return flowPages([connectionsSection, hoursConnectionsSection, tail], { html: chartsHtml, heightPt: chartsPt });
 }

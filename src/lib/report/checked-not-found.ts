@@ -3,6 +3,7 @@ import type { DailyMeans } from '@/lib/report/chart-coordinates';
 import { factorLabel } from '@/lib/pattern-findings';
 import type { FlowSection } from '@/lib/report/flow-pages';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 // What was looked at and came back empty.
 //
@@ -98,9 +99,9 @@ export function buildCheckedNotFoundSection(result: CheckedNotFound): FlowSectio
         <span class="standalone-text">${esc(factorLabel(p.a))} and ${esc(factorLabel(p.b))}</span>
         <span class="standalone-meta">${p.overlap} days &middot; no relationship</span>
       </div>`,
-      heightPt: 15 + (i === 0 ? 16 : 0),
+      heightPt: fitted(15) + (i === 0 ? 16 : 0),
     })),
-    empty: { html: `<p class="group-claim">${esc(claim)}</p><p class="empty-muted">Every pair with enough overlapping days showed a relationship.</p>`, heightPt: 32 },
-    footer: { html: `<p class="sleep-chart-caption">${esc(caption)}</p>`, heightPt: 14 },
+    empty: { html: `<p class="group-claim">${esc(claim)}</p><p class="empty-muted">Every pair with enough overlapping days showed a relationship.</p>`, heightPt: fitted(32) },
+    footer: { html: `<p class="sleep-chart-caption">${esc(caption)}</p>`, heightPt: fitted(14) },
   };
 }

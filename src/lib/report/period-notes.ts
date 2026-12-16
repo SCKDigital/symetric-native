@@ -104,7 +104,7 @@ export function buildPeriodNotesSection(result: { notes: PeriodNote[]; total: nu
     rows: result.notes.map(noteRow),
     footer: {
       html: `<p class="sleep-chart-caption">${esc(caption)}</p>`,
-      heightPt: textHeightPt(caption, 7) + 2,
+      heightPt: textHeightPt(caption, theme.fontSize.tiny) + 2,
     },
   };
 }

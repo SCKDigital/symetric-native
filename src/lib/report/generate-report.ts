@@ -11,7 +11,9 @@ import { detectBodyEventImpacts } from '@/lib/detection/body-event-impact';
 import { detectBodyTimeOfDayPatterns, MorningEveningPair } from '@/lib/detection/body-time-of-day';
 import type { CircadianPattern } from '@/lib/circadian-detection';
 import { BODY_DOMAINS, MORNING_READABLE_DOMAIN_ORDER } from '@/lib/body/constants';
-import { BODY_COLOR, resolveActiveDomains } from '@/lib/domains';
+import { resolveActiveDomains } from '@/lib/domains';
+import { PRINT_BODY_COLOR as BODY_COLOR } from '@/lib/report/theme';
+import { PAGE_HEIGHT_PT, PAGE_WIDTH_PT } from '@/lib/report/page-geometry';
 import { median } from '@/lib/baseline-stats';
 import { localDayEndISO, localDayStartISO } from '@/lib/date-utils';
 import { calculateSortWeight } from '@/lib/priority-scoring';
@@ -43,6 +45,11 @@ import { summariseMissedByTimeOfDay, summariseOneTap } from '@/lib/report/how-co
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType, DetectedCluster, PrepareQuestion } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
+
+// expo-print makes a US Letter page (612 x 792) unless told otherwise. The CSS
+// @page rule in report-document.ts asks for A4 as well, for the engines that
+// read it; this is what sets it for the ones that do not.
+const PRINT_PAGE = { width: PAGE_WIDTH_PT, height: PAGE_HEIGHT_PT } as const;
 
 export interface GenerateReportInput {
   userId: string;
@@ -641,7 +648,7 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
     });
     const basicHtml = buildReportDocument({ pages: basicPages, generationDate, dateFrom, dateTo });
     const { printToFileAsync } = await import('expo-print');
-    const { uri } = await printToFileAsync({ html: basicHtml, base64: false });
+    const { uri } = await printToFileAsync({ html: basicHtml, base64: false, ...PRINT_PAGE });
     return { uri };
   }
 
@@ -675,6 +682,6 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   });
 
   const { printToFileAsync } = await import('expo-print');
-  const { uri } = await printToFileAsync({ html, base64: false });
+  const { uri } = await printToFileAsync({ html, base64: false, ...PRINT_PAGE });
   return { uri };
 }

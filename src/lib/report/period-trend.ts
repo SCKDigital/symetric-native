@@ -1,7 +1,6 @@
 import { median } from '@/lib/baseline-stats';
 import { addDays } from '@/lib/date-utils';
 import { higherIsWorse } from '@/lib/domain-polarity';
-import { theme } from '@/lib/report/theme';
 
 // Which way a domain moved over the reporting window.
 //
@@ -68,7 +67,7 @@ export function computeDomainTrends(days: DayScores[], domains: string[]): Domai
 }
 
 /** Raw direction of the score: ↑ means the number went up, whatever that
- *  means for this domain. Colour says whether that is better or worse. */
+ *  means for this domain. periodTrendText says whether that is better or worse. */
 export function periodTrendArrow(trend: PeriodTrend | undefined): string {
   if (!trend) return '–';
   const diff = trend.recent - trend.earlier;
@@ -76,14 +75,19 @@ export function periodTrendArrow(trend: PeriodTrend | undefined): string {
   return diff > 0 ? '↑' : '↓';
 }
 
-/** Teal for a move in the good direction, coral for the bad one, grey when
- *  flat — by the same polarity pattern-evolution.ts words "improving" with. */
-export function periodTrendColor(domain: string, trend: PeriodTrend | undefined): string {
-  if (!trend) return theme.colors.gray;
+/**
+ * The direction, written out: "↓ lower · better", "↑ higher · worse",
+ * "→ steady". The arrow is the raw move in the score; the last word is what
+ * that means for this domain, by the same polarity pattern-evolution.ts words
+ * "improving" with. It used to be a red or green arrow, which a black-and-white
+ * copy lost entirely.
+ */
+export function periodTrendText(domain: string, trend: PeriodTrend | undefined): string {
+  if (!trend) return '–';
   const diff = trend.recent - trend.earlier;
-  if (Math.abs(diff) < FLAT_BELOW) return theme.colors.gray;
+  if (Math.abs(diff) < FLAT_BELOW) return '→ steady';
   const better = higherIsWorse(domain) ? diff < 0 : diff > 0;
-  return better ? theme.colors.teal : theme.colors.coral;
+  return `${diff > 0 ? '↑ higher' : '↓ lower'} · ${better ? 'better' : 'worse'}`;
 }
 
 /** "first 30 days" — the column and chart wording for a window. */

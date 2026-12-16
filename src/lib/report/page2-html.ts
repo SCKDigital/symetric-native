@@ -5,6 +5,7 @@ import { flowPages, type FlowSection } from '@/lib/report/flow-pages';
 import { buildEpisodeTimelineSection, buildRareEventsSection } from '@/lib/report/page2-findings-html';
 import type { ChartMarker } from '@/lib/report/chart-coordinates';
 import type { DetectedCluster } from '@/lib/supabase';
+import { fitted } from './page-geometry';
 
 interface Page2Data {
   chartMarkers: ChartMarker[];
@@ -40,7 +41,7 @@ export function buildPage2Pages(data: Page2Data): string[] {
     ...(notesSection ? [notesSection] : []),
   ];
 
-  return flowPages(sections, sparklinesInline ? { html: sparklinesInline, heightPt: 60 } : undefined);
+  return flowPages(sections, sparklinesInline ? { html: sparklinesInline, heightPt: fitted(60) } : undefined);
 }
 
 /** Follows the sparklines onto whichever page they end up on — see
@@ -49,5 +50,5 @@ export function buildPage2Pages(data: Page2Data): string[] {
 export const SPARKLINE_EXPLAINER_HTML = `
     <div class="explainer-box">
       <p class="explainer-title">Reading these charts</p>
-      <p class="explainer-text">Grey = within personal baseline, not "fine" in an absolute sense: a score typical for this individual can still look high or low on a standard scale. The arrow beside each domain compares the median of its first days in the period with the median of its last, the figures printed beside it; numbered lines are the events in the timeline.</p>
+      <p class="explainer-text">The grey band is the personal baseline, not "fine" in an absolute sense: a score typical for this individual can still look high or low on a standard scale. The arrow beside each domain compares the median of its first days in the period with the median of its last, the figures printed beside it; numbered lines are the events in the timeline.</p>
     </div>`;

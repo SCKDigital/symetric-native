@@ -3,16 +3,17 @@ import { interventionImpactFindings } from '@/lib/pattern-findings';
 import { patternEvolutionHeadline, patternEvolutionStatLine } from '@/lib/report/chart-utils';
 import type { ChartDomain, ChartMarker } from '@/lib/report/chart-coordinates';
 import { textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
-import { periodTrendArrow, periodTrendColor, type DomainTrends } from '@/lib/report/period-trend';
+import { periodTrendText, type DomainTrends } from '@/lib/report/period-trend';
 import { rareEventNote } from '@/lib/report/report-findings';
 import { renderSparklineSvg, sparklineMarkerXFraction, SPARKLINE_HEIGHT, SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
-import { CONTENT_WIDTH, DOMAIN_LABELS, MARKER_TYPE_LABELS, theme } from '@/lib/report/theme';
+import { CONTENT_WIDTH, DOMAIN_LABELS, MARKER_TYPE_LABELS, printDataColor, theme } from '@/lib/report/theme';
 import type { InterventionImpact } from '@/lib/detection/intervention-impact';
 import type { PatternEvolution } from '@/lib/detection/pattern-evolution';
 import type { RareEvent } from '@/lib/detection/rare-events';
 import type { DetectedCluster } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
 import { formatShortDate as fmtDay } from '@/lib/date-utils';
+import { CONTENT_HEIGHT_PT, fitted } from './page-geometry';
 
 // Scoped port of the EpisodeTimeline/RareEventsSection/DomainSparklineSection
 // pieces of the web app's lib/report/sections/reportFindings.tsx — as HTML
@@ -38,10 +39,10 @@ function clusterTypeLabel(type: string | undefined): string {
   }
 }
 
-function clusterColor(type: string | undefined): string {
-  if (type === 'baseline_shift') return theme.colors.gray;
-  if (type === 'rapid_cycling') return theme.colors.amber;
-  return theme.colors.coral;
+/** The square beside a detected episode in the timeline. One ink for every
+ *  kind: the row's own words say which kind it is. */
+function clusterColor(_type: string | undefined): string {
+  return theme.colors.heading;
 }
 
 type TimelineEntry =
@@ -75,7 +76,7 @@ export function computeMarkerDisplayNumbers(chartMarkers: ChartMarker[]): Map<nu
 
 /** Each label is about this wide (px); closer than this and two overlap. */
 const MARKER_LABEL_MIN_GAP_PX = 16;
-export const MARKER_ROW_PT = 8;
+export const MARKER_ROW_PT = fitted(8);
 
 /**
  * Stacks marker labels that would otherwise collide. Two markers a day apart
@@ -135,7 +136,7 @@ export function buildDomainSparklineSectionHtml(params: {
 }): string {
   const {
     chartDomains, baselineMap, trends, chartHasEnoughData, chartMarkers, dates,
-    lineColor = theme.colors.mindLine, isLowerBetterFn = higherIsWorse,
+    isLowerBetterFn = higherIsWorse,
     label = 'Domain sparklines', width = SPARKLINE_WIDTH, height = SPARKLINE_HEIGHT, showMarkerKey = false,
   } = params;
 
@@ -156,10 +157,9 @@ export function buildDomainSparklineSectionHtml(params: {
     const trend = trends.byDomain[cd.domain];
     const baseline = baselineMap[cd.domain];
     const label = DOMAIN_LABELS[cd.domain] ?? cd.domain;
-    const arrow = periodTrendArrow(trend);
-    const arrowColor = periodTrendColor(cd.domain, trend);
+    const direction = periodTrendText(cd.domain, trend);
     const isLowerBetter = isLowerBetterFn(cd.domain);
-    const svg = renderSparklineSvg(cd, dates, lineColor, isLowerBetter, width, height);
+    const svg = renderSparklineSvg(cd, dates, printDataColor(cd.domain), isLowerBetter, width, height);
     // Coverage, stated per domain. A line with readings on 12 of 60 days and
     // one with 58 are drawn identically, and a gap for "not logged" looks the
     // same as a flat stretch — so a sparse series reads as an equally solid
@@ -171,7 +171,7 @@ export function buildDomainSparklineSectionHtml(params: {
       : 'no trend: too few readings';
     const noDataHeight = (height * 0.75).toFixed(1); // px -> pt, matching the chart it stands in for
     return `<div class="spark-cell">
-        <div class="spark-header"><span style="font-weight:bold; color:${theme.colors.heading};">${esc(label)} <span style="color:${arrowColor};">${arrow}</span></span><span class="spark-meta">base ${fmtVal(baseline)} &middot; ${trendText} &middot; ${logged}/${dates.length} days</span></div>
+        <div class="spark-header"><span style="font-weight:bold; color:${theme.colors.heading};">${esc(label)} <span class="spark-direction">${esc(direction)}</span></span><span class="spark-meta">base ${fmtVal(baseline)} &middot; ${trendText} &middot; ${logged}/${dates.length} days</span></div>
         ${svg || `<div class="spark-no-data" style="height:${noDataHeight}pt;">Insufficient data</div>`}
       </div>`;
   }).join('');
@@ -239,7 +239,7 @@ function markerKeyHtml(chartMarkers: ChartMarker[], dates: string[]): string {
 export function markerKeyHeightPt(chartMarkers: ChartMarker[], dates: string[]): number {
   if (chartMarkers.length === 0) return 0;
   const text = markerKeyEntries(chartMarkers, dates).map(e => `${e.number}  ${e.text}`).join('      ');
-  return textHeightPt(text, 7, CONTENT_WIDTH) + 8;
+  return textHeightPt(text, theme.fontSize.tiny, CONTENT_WIDTH) + 8;
 }
 
 // ── Sparkline pagination ────────────────────────────────────────────────────
@@ -253,7 +253,8 @@ export function markerKeyHeightPt(chartMarkers: ChartMarker[], dates: string[]):
  * real document in Chromium against both platforms' fonts. Re-run it before
  * changing this number.
  */
-export const SPARKLINES_PER_PAGE = 3;
+// A portrait page is tall: five charts fit where a landscape page took three.
+export const SPARKLINES_PER_PAGE = 5;
 
 /**
  * Per-chart SVG height (px) for a chart page holding `rows` charts.
@@ -265,10 +266,10 @@ export const SPARKLINES_PER_PAGE = 3;
  * Extra rows of marker labels come off the charts' share.
  */
 function computeSparklineRowHeightPx(rows: number, hasTrailingExplainer: boolean, extraPt: number): number {
-  const BUDGET_PT = 498; // a few pt under the page's 504pt printable height
-  const FIXED_OVERHEAD_PT = 105.3;
-  const PER_ROW_OVERHEAD_PT = 18.7;
-  const EXPLAINER_PT = 58; // two lines of text since it explains the trend arrow too
+  const BUDGET_PT = CONTENT_HEIGHT_PT - 6; // a few pt under the printable height
+  const FIXED_OVERHEAD_PT = fitted(105.3) + 22; // +22: measured on A4, where the key wraps
+  const PER_ROW_OVERHEAD_PT = fitted(18.7);
+  const EXPLAINER_PT = fitted(58) + 14; // the narrower page wraps it to one more line // two lines of text since it explains the trend arrow too
   const MIN_HEIGHT_PX = SPARKLINE_HEIGHT;
   const MAX_HEIGHT_PX = 150; // design cap — taller reads oddly thin for a sparkline
 
@@ -395,7 +396,7 @@ export function buildEpisodeTimelineSection(params: {
   return {
     title: 'Event and intervention timeline',
     rows,
-    empty: { html: `<p class="empty-muted">No events or interventions to display.</p>`, heightPt: 16 },
+    empty: { html: `<p class="empty-muted">No events or interventions to display.</p>`, heightPt: fitted(16) },
   };
 }
 
@@ -419,7 +420,7 @@ export function buildRareEventsSection(rareEvents: RareEvent[], patternEvolution
       ${occurredText ? `<p class="rare-occurred">${esc(occurredText)}</p>` : ''}
       ${ev.consequence_pattern ? `<p class="rare-body">${esc(ev.consequence_pattern)}</p>` : ''}
     </div>`,
-      heightPt: 6 + textHeightPt(title, label, CONTENT_WIDTH - 80) + 2
+      heightPt: fitted(6) + textHeightPt(title, label, CONTENT_WIDTH - 80) + 2
         + textHeightPt(note, small) + 2
         + (occurredText ? textHeightPt(occurredText, small) + 2 : 0)
         + (ev.consequence_pattern ? textHeightPt(ev.consequence_pattern, small) + 2 : 0),
@@ -435,7 +436,7 @@ export function buildRareEventsSection(rareEvents: RareEvent[], patternEvolution
       <div class="rare-header"><span class="rare-title">${esc(title)}</span><span class="rare-meta">${esc(fmtDay(pe.first_period_start))} - ${esc(fmtDay(pe.recent_period_end))}</span></div>
       <p class="rare-body">${esc(stat)}</p>
     </div>`,
-      heightPt: 6 + textHeightPt(title, label, CONTENT_WIDTH - 80) + 2 + textHeightPt(stat, small) + 2,
+      heightPt: fitted(6) + textHeightPt(title, label, CONTENT_WIDTH - 80) + 2 + textHeightPt(stat, small) + 2,
     };
   });
 

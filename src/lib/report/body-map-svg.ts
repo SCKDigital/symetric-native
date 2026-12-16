@@ -2,7 +2,7 @@ import {
   BACK_LAYOUT, CENTER_X, FRONT_LAYOUT, HEX_R, VIEW_H, VIEW_W, hexPoints, lateralX, silhouetteSvgMarkup,
   type MarkerLayout,
 } from '@/lib/body/body-map-geometry';
-import { BODY_COLOR } from '@/lib/domains';
+import { PRINT_BODY_COLOR as BODY_COLOR } from '@/lib/report/theme';
 import type { BodySiteFrequency } from '@/lib/report/types';
 
 // "Where it shows up", printed: the app's Insights body heatmap on paper. The

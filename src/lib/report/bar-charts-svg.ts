@@ -8,14 +8,16 @@ import type { CircadianPattern } from '@/lib/circadian-detection';
 // HTML-instead-of-component-tree approach as sparkline-svg.ts; see that
 // file's header comment for why no rasterization step is needed here).
 
-const BAR_CHART_W = Math.floor((CONTENT_WIDTH - 12) / 2);
-const BAR_CHART_H = 80;
+// Full width: on a portrait page the two charts stack. The width is emitted as
+// a bare <svg width>, which print reads as CSS pixels, hence the 0.75.
+const BAR_CHART_W = Math.round(CONTENT_WIDTH / 0.75);
+const BAR_CHART_H = 132;
 const BAR_PAD_L = 60;
 const BAR_PAD_R = 8;
 // Room above the tallest bar for its value label, which sits 3pt above the
 // bar's top; at 4 it was clipped by the top of the svg.
-const BAR_PAD_T = 12;
-const BAR_PAD_B = 20;
+const BAR_PAD_T = 20;
+const BAR_PAD_B = 28;
 const BAR_PLOT_W = BAR_CHART_W - BAR_PAD_L - BAR_PAD_R;
 const BAR_PLOT_H = BAR_CHART_H - BAR_PAD_T - BAR_PAD_B;
 
@@ -31,8 +33,8 @@ function axisLines(pl: number, pt: number, ph: number, pw: number): string {
 }
 
 function yScaleLabels(pl: number, pt: number, ph: number, maxVal: number): string {
-  return `<text x="${pl - 4}" y="${pt + 5}" fill="${theme.colors.muted}" text-anchor="end" font-size="6">${maxVal.toFixed(1)}</text>
-    <text x="${pl - 4}" y="${pt + ph}" fill="${theme.colors.muted}" text-anchor="end" font-size="6">0</text>`;
+  return `<text x="${pl - 4}" y="${pt + 5}" fill="${theme.colors.muted}" text-anchor="end" font-size="12">${maxVal.toFixed(1)}</text>
+    <text x="${pl - 4}" y="${pt + ph}" fill="${theme.colors.muted}" text-anchor="end" font-size="12">0</text>`;
 }
 
 export function buildDayOfWeekBarChartSvg(pattern: DayOfWeekPattern): string {
@@ -50,11 +52,11 @@ export function buildDayOfWeekBarChartSvg(pattern: DayOfWeekPattern): string {
       const x = pl + i * gap * 2;
       const barH = values[i] > 0 ? (values[i] / maxVal) * ph : 1;
       const y = pt + ph - barH;
-      const fill = Math.abs(values[i] - values[1 - i]) > 0.3 ? theme.colors.amber : theme.colors.gray;
+      const fill = Math.abs(values[i] - values[1 - i]) > 0.3 ? theme.colors.heading : theme.colors.gray;
       return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${fill}" fill-opacity="0.7" />
-        <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" fill="${theme.colors.heading}" text-anchor="middle" font-size="6">${values[i].toFixed(1)}</text>
+        <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" fill="${theme.colors.heading}" text-anchor="middle" font-size="12">${values[i].toFixed(1)}</text>
         <line x1="${(x + barW / 2).toFixed(1)}" y1="${pt + ph + 1}" x2="${(x + barW / 2).toFixed(1)}" y2="${pt + ph + 2}" stroke="${theme.colors.border}" stroke-width="0.5" />
-        <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 6}" fill="${theme.colors.muted}" text-anchor="middle" font-size="6">${lbl}</text>`;
+        <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 9}" fill="${theme.colors.muted}" text-anchor="middle" font-size="12">${lbl}</text>`;
     }).join('');
 
     return svgWrap(axisLines(pl, pt, ph, pw) + yScaleLabels(pl, pt, ph, maxVal) + bars);
@@ -75,10 +77,10 @@ export function buildDayOfWeekBarChartSvg(pattern: DayOfWeekPattern): string {
     const barH = Math.max((v / maxVal) * ph, 1);
     const y = pt + ph - barH;
     const isStandout = i === standout;
-    const fill = isStandout ? theme.colors.amber : theme.colors.gray;
+    const fill = isStandout ? theme.colors.heading : theme.colors.gray;
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${fill}" fill-opacity="${isStandout ? 0.8 : 0.35}" />
-      <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" fill="${theme.colors.heading}" font-size="6">${v.toFixed(1)}</text>
-      <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 6}" text-anchor="middle" fill="${isStandout ? theme.colors.heading : theme.colors.muted}" font-size="6">${DOW_LABELS[i]}</text>`;
+      <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" fill="${theme.colors.heading}" font-size="12">${v.toFixed(1)}</text>
+      <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 9}" text-anchor="middle" fill="${isStandout ? theme.colors.heading : theme.colors.muted}" font-size="12">${DOW_LABELS[i]}</text>`;
   }).join('');
 
   return svgWrap(axisLines(pl, pt, ph, pw) + yScaleLabels(pl, pt, ph, maxVal) + bars);
@@ -106,10 +108,10 @@ export function buildCircadianBarChartSvg(pattern: CircadianPattern): string {
     const barH = Math.max((b.avg / maxVal) * ph, 1);
     const y = pt + ph - barH;
     const isHigh = b.label.toLowerCase().startsWith(pattern.highest_block.slice(0, 3).toLowerCase());
-    const fill = isHigh ? theme.colors.amber : theme.colors.gray;
+    const fill = isHigh ? theme.colors.heading : theme.colors.gray;
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${fill}" fill-opacity="${isHigh ? 0.8 : 0.35}" />
-      <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle" fill="${theme.colors.heading}" font-size="6">${b.avg.toFixed(1)}</text>
-      <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 6}" text-anchor="middle" fill="${isHigh ? theme.colors.heading : theme.colors.muted}" font-size="6">${b.label}</text>`;
+      <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" fill="${theme.colors.heading}" font-size="12">${b.avg.toFixed(1)}</text>
+      <text x="${(x + barW / 2).toFixed(1)}" y="${pt + ph + pb - 9}" text-anchor="middle" fill="${isHigh ? theme.colors.heading : theme.colors.muted}" font-size="12">${b.label}</text>`;
   }).join('');
 
   return svgWrap(axisLines(pl, pt, ph, pw) + yScaleLabels(pl, pt, ph, maxVal) + bars);

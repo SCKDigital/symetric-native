@@ -15,6 +15,7 @@ import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DomainConnection } from '@/lib/report/chart-coordinates';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 function fmtAvg(n: number | null | undefined): string {
   if (n == null) return '-';
@@ -68,10 +69,10 @@ interface CycleSectionData {
   intervals: (CompletedCycle & { usable: boolean })[];
 }
 
-const TABLE_HEADER_PT = 14;
+const TABLE_HEADER_PT = fitted(14);
 // Measured in Chrome under Noto Sans (the wider font the layout check
 // uses): a one-line table row renders 14.3pt.
-const TABLE_ROW_PT = 15;
+const TABLE_ROW_PT = fitted(15);
 
 function cycleSection(title: string, results: CycleProximityResult[], nearHeading: string, otherHeading: string, note: string, lead = ''): FlowSection {
   return {
@@ -99,7 +100,7 @@ function cycleSection(title: string, results: CycleProximityResult[], nearHeadin
       heightPt: TABLE_ROW_PT,
     })),
     close: '</tbody></table>',
-    footer: { html: `<p class="empty-muted chart-note">${note}</p>`, heightPt: 26 },
+    footer: { html: `<p class="empty-muted chart-note">${note}</p>`, heightPt: fitted(26) },
   };
 }
 
@@ -133,7 +134,7 @@ function buildCycleSections({ proximity, preDayOne, intervals }: CycleSectionDat
     sections.push(cycleSection('Around cycle day 1', proximity, `Within ${CYCLE_WINDOW_DAYS} days`, 'Other days',
       `${proximity[0].cycles} cycle start${proximity[0].cycles !== 1 ? 's' : ''} &middot; the ${CYCLE_WINDOW_DAYS} days either side of each Day 1 against every other day &middot; ${caveat}`, lengthsHtml));
   } else if (lengthsHtml) {
-    sections.push({ title: 'Around cycle day 1', rows: [{ html: lengthsHtml, heightPt: 30 }] });
+    sections.push({ title: 'Around cycle day 1', rows: [{ html: lengthsHtml, heightPt: fitted(30) }] });
   }
   if (preDayOne.length > 0) {
     sections.push(cycleSection('The week before cycle day 1', preDayOne, `${PRE_DAY_ONE_WINDOW_DAYS} days before`, 'Rest of cycle',
@@ -231,7 +232,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
       rightHtml = `<p class="chart-title">${esc(DOMAIN_LABELS[second.domain] ?? second.domain)} - Day of week</p>${buildDayOfWeekBarChartSvg(second)}`;
     }
 
-    timePatternsHtml = `<div class="two-col"><div class="chart-col">${leftHtml}</div><div class="chart-col">${rightHtml}</div></div>`;
+    timePatternsHtml = `<div class="chart-block">${leftHtml}</div><div class="chart-block">${rightHtml}</div>`;
   }
 
   // What the app itself found, not a weaker re-derivation of it. The detector
@@ -251,12 +252,11 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
        </div>`).join('')}`
     : '';
 
-  // Chains and standalone pairs are two different shapes of the same list —
-  // side by side when both exist, same reasoning as the cycle/checked-not-
-  // found pairing below, rather than one stacked under the other.
+  // Chains first, then the standalone pairs, one under the other: a portrait
+  // page is too narrow to set them side by side.
   const groupedHtml = hasGrouped
     ? `${groupBlocksHtml && standaloneHtml
-        ? `<div class="two-col"><div class="chart-col">${groupBlocksHtml}</div><div class="chart-col">${standaloneHtml}</div></div>`
+        ? `${groupBlocksHtml}${standaloneHtml}`
         : `${groupBlocksHtml}${standaloneHtml}`}
       <p class="empty-muted chart-note">Body factors in italics. A block is a chain of measured pairs, not a claim that every factor in it was compared with every other &middot; correlation is not causation</p>`
     : '';
@@ -277,25 +277,24 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
 
   const connectionsHtml = hasGrouped ? groupedHtml : fallbackHtml;
 
-  // Estimated, like every flowed row: the group blocks sit in a half-width
-  // column, so their member lists wrap at half the page.
-  const halfWidth = CONTENT_WIDTH / 2 - 12;
+  // Estimated, like every flowed row. The blocks run the full width.
+  const halfWidth = CONTENT_WIDTH;
   const groupsPt = (grouping?.groups ?? []).reduce((sum, g) => sum + 34
     + textHeightPt(g.members.map(factorLabel).join(' · '), theme.fontSize.small, halfWidth - 24)
     + textHeightPt(groupClaimLine(g), theme.fontSize.small, halfWidth - 24)
-    + textHeightPt(groupEvidenceLine(g), 7, halfWidth - 24), 0);
+    + textHeightPt(groupEvidenceLine(g), theme.fontSize.tiny, halfWidth - 24), 0);
   const pairsPt = grouping != null && grouping.pairs.length > 0
     ? 20 + grouping.pairs.reduce((sum, pair) => sum + 4 + textHeightPt(pairSentence(pair), theme.fontSize.small, (groupsPt > 0 ? halfWidth : CONTENT_WIDTH) - 80), 0)
     : 0;
   const connectionsPt = hasGrouped
-    ? (groupsPt > 0 && pairsPt > 0 ? Math.max(groupsPt, pairsPt) : groupsPt + pairsPt) + 24
+    ? groupsPt + pairsPt + 30
     : domainConnections.length === 0 ? 16 : 40 + domainConnections.length * 18;
 
   // All one flow: the cycle comparison and the pairs that showed nothing
   // follow on the same sheet when there is room. On a sheet of their own the
   // time patterns and connections left half of it blank.
   return flowPages([
-    { title: 'Time-based patterns', rows: [{ html: timePatternsHtml, heightPt: strongest == null ? 16 : 120 }] },
+    { title: 'Time-based patterns', rows: [{ html: timePatternsHtml, heightPt: strongest == null ? 16 : 300 }] },
     { title: 'What moves with what', rows: [{ html: connectionsHtml, heightPt: connectionsPt }] },
     ...buildCycleSections({ proximity: cycleProximity, preDayOne, intervals: cycleIntervals }),
     ...(checkedNotFound ? [checkedNotFound] : []),

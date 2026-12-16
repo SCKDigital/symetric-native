@@ -1,5 +1,5 @@
 import type { ChartDomain } from '@/lib/report/chart-coordinates';
-import { CONTENT_WIDTH } from '@/lib/report/theme';
+import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 
 // Sparkline rendering, scoped-ported from the web app's lib/report/
 // chartImages.ts (renderSparklineImage) — same geometry/thresholds, but
@@ -34,13 +34,6 @@ export function sparklineMarkerXFraction(dateIndex: number, datesLength: number,
   const pw = width - PAD_L - PAD_R;
   const x = PAD_L + (datesLength <= 1 ? pw / 2 : (dateIndex / (datesLength - 1)) * pw);
   return x / width;
-}
-
-function endpointDeviationColor(lastValue: number, baseline: number, isLowerBetter: boolean): string {
-  const diff = lastValue - baseline;
-  if (Math.abs(diff) < 0.5) return '#5F5E5A';
-  const isConcerning = isLowerBetter ? diff > 0 : diff < 0;
-  return isConcerning ? '#A32D2D' : '#0F6E56';
 }
 
 /** Renders one domain's sparkline as an inline <svg> string, or '' when
@@ -98,12 +91,12 @@ export function renderSparklineSvg(cd: ChartDomain, dates: string[], color: stri
     .join('');
 
   const dot = lastVal !== null
-    ? `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="5" fill="${endpointDeviationColor(lastVal, cd.baseline, isLowerBetter)}" stroke="#ffffff" stroke-width="2" />`
+    ? `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="2" />`
     : '';
 
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="${PAD_L}" y="${baseTop.toFixed(1)}" width="${pw}" height="${(baseBottom - baseTop).toFixed(1)}" fill="rgba(209,208,200,0.35)" />
-    <line x1="${PAD_L}" y1="${baseY.toFixed(1)}" x2="${PAD_L + pw}" y2="${baseY.toFixed(1)}" stroke="#D1D0C8" stroke-width="1.5" stroke-dasharray="4,3" />
+    <rect x="${PAD_L}" y="${baseTop.toFixed(1)}" width="${pw}" height="${(baseBottom - baseTop).toFixed(1)}" fill="${theme.colors.band}" />
+    <line x1="${PAD_L}" y1="${baseY.toFixed(1)}" x2="${PAD_L + pw}" y2="${baseY.toFixed(1)}" stroke="${theme.colors.typical}" stroke-width="1" stroke-dasharray="4,3" />
     ${polylines}
     ${dot}
   </svg>`;

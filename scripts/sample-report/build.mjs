@@ -1,7 +1,7 @@
 // Bundles generate-aisha.ts with the app's real modules, swapping in stand-ins
 // for the four things that cannot run under Node: the Supabase client, the
 // device key-value store, the print call and React Native itself. Then runs
-// it and prints the HTML to a landscape PDF in headless Chrome.
+// it and prints the HTML to an A4 PDF in headless Chrome.
 //
 //   node scripts/sample-report/build.mjs [out.pdf]
 //

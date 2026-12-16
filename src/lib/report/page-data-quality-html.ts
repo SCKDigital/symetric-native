@@ -20,7 +20,7 @@ function oneTable(weeks: WeeklyCompletion[]): string {
       <td class="col-week">${esc(fmtWeekStart(w.weekStart))}</td>
       <td class="col-sched">${w.scheduled}</td>
       <td class="col-comp">${w.completed}</td>
-      <td class="col-pct" style="color:${low ? '#854F0B' : '#1F2937'};">${w.pct}%</td>
+      <td class="col-pct" style="font-weight:${low ? 'bold' : 'normal'};">${w.pct}%</td>
       <td class="col-comp">${w.oneTap > 0 ? w.oneTap : ''}</td>
       <td class="col-note">${low ? 'v low coverage' : ''}</td>
     </tr>`;

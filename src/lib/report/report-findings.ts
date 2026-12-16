@@ -17,7 +17,7 @@ import type { InterventionImpact } from '@/lib/detection/intervention-impact';
 import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DetectedCluster } from '@/lib/supabase';
 import { BODY_EVENTS } from '@/lib/body/constants';
-import { higherIsWorse, movesTogetherForReader } from '@/lib/domain-polarity';
+import { movesTogetherForReader } from '@/lib/domain-polarity';
 import { formatShortDate as fmtShortDay, todayDateString } from '@/lib/date-utils';
 
 // Scoped port of the web app's lib/report/sections/reportFindings.tsx —
@@ -310,16 +310,19 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
   return findings;
 }
 
-export function patternCardColor(tier: Tier): string {
-  if (tier === 'high') return theme.colors.coral;
-  if (tier === 'moderate') return theme.colors.amber;
-  return theme.colors.gray;
-}
-
-export function patternCardBgColor(tier: Tier): string {
-  if (tier === 'high') return theme.colors.coralBg;
-  if (tier === 'moderate') return theme.colors.amberBg;
-  return '#F5F5F4';
+/**
+ * Confidence as a mark: filled for firm, half for partial, empty for an early
+ * signal. It reads the same in black and white, and beside the word it never
+ * depends on colour. Inline SVG so it prints identically everywhere.
+ */
+export function tierGlyphHtml(tier: Tier): string {
+  const ink = theme.colors.heading;
+  const inner = tier === 'high'
+    ? `<circle cx="5" cy="5" r="4" fill="${ink}"/>`
+    : tier === 'moderate'
+      ? `<circle cx="5" cy="5" r="3.4" fill="none" stroke="${ink}" stroke-width="1.2"/><path d="M5 1a4 4 0 0 1 0 8z" fill="${ink}"/>`
+      : `<circle cx="5" cy="5" r="3.4" fill="none" stroke="${ink}" stroke-width="1.2"/>`;
+  return `<svg class="tier-glyph" width="8pt" height="8pt" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
 }
 
 export function tierLabel(tier: Tier): string {
@@ -337,10 +340,11 @@ export function fmtVal(v: number): string {
 // scale), and no body domains at all, so every body row on the Domain
 // Summary was coloured as if a higher severity were an improvement.
 export function domainDeviationColor(domain: string, currentMedian: number | undefined, baseline: number | undefined): string {
+  // Kept for its callers; it no longer says better or worse. A domain away
+  // from its baseline is ink, one at its baseline is muted, and which way it
+  // moved is written out beside it (periodTrendText).
   if (currentMedian == null || baseline == null) return theme.colors.gray;
-  const diff = currentMedian - baseline;
-  if (Math.abs(diff) < 0.5) return theme.colors.gray;
-  return (higherIsWorse(domain) ? diff > 0 : diff < 0) ? theme.colors.coral : theme.colors.teal;
+  return Math.abs(currentMedian - baseline) < 0.5 ? theme.colors.gray : theme.colors.heading;
 }
 
 // Trend arrows live in period-trend.ts, worked out from the period's own

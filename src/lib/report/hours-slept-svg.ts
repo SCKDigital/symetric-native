@@ -29,11 +29,11 @@ import { formatShortDate as fmtDay } from '@/lib/date-utils';
 // as CSS pixels (590px = 442pt), not as the points CONTENT_WIDTH is measured
 // in — so a chart declared at CONTENT_WIDTH would come out narrower than the
 // sparklines below it and the two date axes would not line up.
-const H = 104;
-const PAD_L = 22;
+const H = 124;
+const PAD_L = 30;
 const PAD_R = 4; // was 34, to clear the median label that is no longer drawn
-const PAD_T = 8;
-const PAD_B = 16;
+const PAD_T = 10;
+const PAD_B = 22;
 const PLOT_H = H - PAD_T - PAD_B;
 
 export interface HoursSleptPoint {
@@ -85,14 +85,14 @@ export function renderHoursSleptSvg(points: HoursSleptPoint[], medianHours: numb
   ).join('');
 
   const yLabels = [0, midHours, yMax].map(h =>
-    `<text x="${PAD_L - 3}" y="${(yOf(h) + 2).toFixed(1)}" text-anchor="end" fill="${theme.colors.muted}" font-size="6">${h % 1 === 0 ? h : h.toFixed(1)}</text>`
+    `<text x="${PAD_L - 3}" y="${(yOf(h) + 2).toFixed(1)}" text-anchor="end" fill="${theme.colors.muted}" font-size="12">${h % 1 === 0 ? h : h.toFixed(1)}</text>`
   ).join('');
 
   // First and last night only. Every column is one night, in order, and the
   // sparklines directly below share this date range, so denser labelling would
   // repeat what that section already establishes.
-  const xLabels = `<text x="${PAD_L}" y="${(H - 4).toFixed(1)}" fill="${theme.colors.muted}" font-size="6">${fmtDay(points[0].date)}</text>
-    <text x="${(PAD_L + PLOT_W).toFixed(1)}" y="${(H - 4).toFixed(1)}" text-anchor="end" fill="${theme.colors.muted}" font-size="6">${fmtDay(points[n - 1].date)}</text>`;
+  const xLabels = `<text x="${PAD_L}" y="${(H - 4).toFixed(1)}" fill="${theme.colors.muted}" font-size="12">${fmtDay(points[0].date)}</text>
+    <text x="${(PAD_L + PLOT_W).toFixed(1)}" y="${(H - 4).toFixed(1)}" text-anchor="end" fill="${theme.colors.muted}" font-size="12">${fmtDay(points[n - 1].date)}</text>`;
 
   const axis = `<line x1="${PAD_L}" y1="${PAD_T}" x2="${PAD_L}" y2="${PAD_T + PLOT_H}" stroke="${theme.colors.border}" stroke-width="0.5" />
     <line x1="${PAD_L}" y1="${(PAD_T + PLOT_H).toFixed(1)}" x2="${(PAD_L + PLOT_W).toFixed(1)}" y2="${(PAD_T + PLOT_H).toFixed(1)}" stroke="${theme.colors.border}" stroke-width="0.5" />`;

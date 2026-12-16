@@ -10,6 +10,7 @@ import type { BodyEventOccurrence, BodySiteFrequency } from '@/lib/report/types'
 import type { DetectedCluster } from '@/lib/supabase';
 import { addDays, formatShortDate as fmtDay } from '@/lib/date-utils';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 export interface BodyOverviewData {
   bodyEventOccurrences: BodyEventOccurrence[];
@@ -73,7 +74,7 @@ export function buildEventProximitySection(results: EventProximityResult[]): Flo
         <th class="center">21 days before</th><th class="center">21 days after</th><th class="center">Difference</th>
       </tr></thead>
       <tbody>`,
-      heightPt: 14,
+      heightPt: fitted(14),
     },
     close: '</tbody></table>',
     footer: { html: `<p class="empty-muted chart-note">${esc(note)}</p>`, heightPt: textHeightPt(note) + 10 },
@@ -91,7 +92,7 @@ export function buildBodyOverviewPages(data: BodyOverviewData): string[] {
   // table it was pushed to the next sheet, leaving half a page blank.
   return flowPages(
     [s.map, s.sites, s.events, s.episodes, s.proximity, s.rare],
-    data.sparklinesInline ? { html: data.sparklinesInline, heightPt: 60 } : undefined,
+    data.sparklinesInline ? { html: data.sparklinesInline, heightPt: fitted(60) } : undefined,
   );
 }
 
@@ -125,9 +126,9 @@ export function buildBodyOverviewSections(data: Omit<BodyOverviewData, 'sparklin
         <span class="event-col-type-h">Event</span>
         <span class="event-col-detail-h">Context</span>
       </div>`,
-      heightPt: 14,
+      heightPt: fitted(14),
     },
-    empty: { html: `<p class="empty-muted">No events logged in this period.</p>`, heightPt: 16 },
+    empty: { html: `<p class="empty-muted">No events logged in this period.</p>`, heightPt: fitted(16) },
   };
 
   const sitesSection: FlowSection = {
@@ -145,10 +146,10 @@ export function buildBodyOverviewSections(data: Omit<BodyOverviewData, 'sparklin
           <span class="site-dates">${esc(fmtDay(site.firstSeen))} to ${esc(fmtDay(site.lastSeen))}</span>
           <span class="site-count">${site.dayCount} day${site.dayCount !== 1 ? 's' : ''}</span>
         </div>`,
-        heightPt: 18,
+        heightPt: fitted(18),
       };
     }),
-    empty: { html: `<p class="empty-muted">No sites logged in this period.</p>`, heightPt: 16 },
+    empty: { html: `<p class="empty-muted">No sites logged in this period.</p>`, heightPt: fitted(16) },
   };
 
   // The app's "where it shows up" heatmap, front and back, above the list it

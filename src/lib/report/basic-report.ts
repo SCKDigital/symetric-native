@@ -12,10 +12,11 @@ import {
   MARKER_ROW_PT, markerKeyHeightPt, markerRowCount,
 } from '@/lib/report/page2-findings-html';
 import type { DomainTrends } from '@/lib/report/period-trend';
-import { buildUnifiedFindings, patternCardColor, type UnifiedFinding } from '@/lib/report/report-findings';
+import { buildUnifiedFindings, tierGlyphHtml, type UnifiedFinding } from '@/lib/report/report-findings';
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 import type { DetectedCluster } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
+import { fitted } from './page-geometry';
 
 // The basic report: a summary sheet, at most two sheets of mind and at most
 // two of body. The comprehensive report lists everything; this one is fitted
@@ -156,16 +157,16 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
     <p class="subtitle">${esc(fmtFull(page1.dateFrom))} - ${esc(fmtFull(page1.dateTo))} &middot; Basic report: a summary. Every entry is in the comprehensive report.</p>
     <div class="completion-line"><span>${page1.completedCheckIns} of ${page1.totalScheduled} check-ins completed (${pct}%) this period</span></div>
     <p class="deferred-note" style="margin-bottom:6pt;">${esc(METHOD_NOTE)}</p>`,
-    heightPt: 82 + (page1.rangeLabel ? 18 : 0) + textHeightPt(METHOD_NOTE) + 6,
+    heightPt: fitted(82) + (page1.rangeLabel ? 18 : 0) + textHeightPt(METHOD_NOTE) + 6,
   };
   const confidenceKey: FlowRow = {
     html: `
     <div class="confidence-key">
-      <span><span class="dot" style="background:${patternCardColor('high')};"></span>Firm: enough data to stand on</span>
-      <span><span class="dot" style="background:${patternCardColor('moderate')};"></span>Partial: worth watching</span>
-      <span><span class="dot" style="background:${patternCardColor('early')};"></span>Early signal: limited coverage</span>
+      <span>${tierGlyphHtml('high')}Firm: enough data to stand on</span>
+      <span>${tierGlyphHtml('moderate')}Partial: worth watching</span>
+      <span>${tierGlyphHtml('early')}Early signal: limited coverage</span>
     </div>`,
-    heightPt: 16,
+    heightPt: fitted(16),
   };
   // Medication, therapy and life events, each with its measured effect, as
   // the comprehensive timeline prints them. Cycle day 1s are left to the
@@ -181,10 +182,10 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
       title: 'Patterns detected this period',
       rows: top.map(f => ({
         html: patternCardHtml(f),
-        heightPt: 10 + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
+        heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
       })),
       open: top.length > 0 ? confidenceKey : undefined,
-      empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: 16 },
+      empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
     },
     {
       title: 'Patient wants to discuss',
@@ -209,7 +210,7 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
     findingsSection('Mind patterns', rest.filter(f => !isBodyFinding(f)), 3),
     { ...buildEpisodeTimelineSection({ clusters: mind.flaggedClusters, chartMarkers: [], dates, interventionImpacts: [] }), title: 'Episodes', empty: undefined, minRows: 0 },
     { ...buildRareEventsSection(mind.rareEvents, []), title: 'Rare events', minRows: 0 },
-  ], sleepText ? { html: `<p class="completion-line">${esc(sleepText)}</p>`, heightPt: 24 } : undefined, 1)
+  ], sleepText ? { html: `<p class="completion-line">${esc(sleepText)}</p>`, heightPt: fitted(24) } : undefined, 1)
     .map(bodyHtml => ({ sectionTitle: 'Mind', bodyHtml })));
 
   // ── Body ──

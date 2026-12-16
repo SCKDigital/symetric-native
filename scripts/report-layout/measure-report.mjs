@@ -18,18 +18,17 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { CONTENT_HEIGHT_PT, CONTENT_WIDTH_PT } from '../../src/lib/report/page-geometry.ts';
 
 const BROWSERS = [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
 ];
 
-// US Letter, landscape, at 72pt/in, which is what printToFileAsync defaults
-// to, minus the report's own @page margins (48 top, 60 bottom, 54 each side).
-const PAGE_W_PT = 792, PAGE_H_PT = 612;
-const MARGIN = { top: 48, bottom: 60, left: 54, right: 54 };
-const CONTENT_W_PT = PAGE_W_PT - MARGIN.left - MARGIN.right;   // 504
-const CONTENT_H_PT = PAGE_H_PT - MARGIN.top - MARGIN.bottom;   // 684
+// The sheet and its margins come from the app's own file, so the check
+// cannot drift from what the report is laid out for.
+const CONTENT_W_PT = CONTENT_WIDTH_PT;
+const CONTENT_H_PT = CONTENT_HEIGHT_PT;
 const PT_PER_PX = 0.75;
 
 const htmlPath = process.argv[2];

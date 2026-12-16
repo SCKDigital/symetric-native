@@ -70,7 +70,7 @@ export function buildCharacterEntries(rows: Record<string, unknown>[]): Characte
   return entries.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-const SYMPTOM_WIDTH_PT = 180;
+const SYMPTOM_WIDTH_PT = 205;
 const TAGS_WIDTH_PT = CONTENT_WIDTH - 44 - SYMPTOM_WIDTH_PT - 16;
 
 /** One page body per sheet; empty when nothing was described, which is the
@@ -97,6 +97,6 @@ export function buildCharacterPages(entries: CharacterEntry[]): string[] {
   return flowPages([{
     title: "How it felt, in the patient's own terms",
     rows,
-    footer: { html: `<p class="sleep-chart-caption">${esc(caption)}</p>`, heightPt: textHeightPt(caption, 7) + 2 },
+    footer: { html: `<p class="sleep-chart-caption">${esc(caption)}</p>`, heightPt: textHeightPt(caption, theme.fontSize.tiny) + 2 },
   }]);
 }

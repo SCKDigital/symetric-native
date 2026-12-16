@@ -3,8 +3,8 @@
 The PDF report is HTML handed to `expo-print`, which renders it with the
 platform's print WebView — WebKit on iOS, Chromium on Android. Neither is
 runnable from a build machine, so every page budget in the report used to be
-arithmetic: a sparkline row is about 83pt, a US Letter page holds about 684pt
-of body, therefore six rows fit. Nothing checked whether that was true.
+arithmetic: a sparkline row is about so many points, the page holds so many,
+therefore six rows fit. Nothing checked whether that was true.
 
 It was not. The first run of this check found four logical pages overflowing
 onto a second physical sheet — which carries no header, no footer and no page
@@ -14,8 +14,10 @@ number, while the "Page 3 of 10" printed above it goes on claiming otherwise.
 
 Builds a deliberately maximal report (every list saturated, 8 mind and 9 body
 domains, 90 days) and measures each logical page in a real browser, against
-the printable area `printToFileAsync` produces: US Letter landscape,
-792x612pt less this report's own margins, so 684x504pt.
+the printable area the report is laid out for: A4 portrait, 595x842pt less
+this report's own margins, so 487x734pt. The numbers are read from
+`src/lib/report/page-geometry.ts`, the same file the report uses, so the
+check cannot drift from it.
 
 Chromium is the engine family Android's print WebView belongs to, so this is
 both a regression check and a reasonable proxy for the Android PDF.
