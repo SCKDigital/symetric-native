@@ -43,20 +43,23 @@ export const MIN_POINTS_FOR_CHART = 5;
 // tick labels rendered at ~8.4pt on a small phone, ~8.9pt on a large one, and
 // could never exceed the authored 9 no matter what. Label size was effectively
 // a function of device width.
-export function InlineDomainChart({ points, baseline, color, yMin = 1 }: {
+export function InlineDomainChart({ points, baseline, color, yMin = 1, yMax = 10 }: {
   points: SparkPoint[];
   baseline: number;
   color: string;
   /** 1 for mind domains, 0 for body ones — their scales genuinely differ, and
    *  a floor of 1 would draw a body reading of 0 below the axis. */
   yMin?: number;
+  /** 10 for every scored domain; 5 for sleep quality, which is rated 1 to 5
+   *  and sat in the bottom half of a 1 to 10 axis. */
+  yMax?: number;
 }) {
   const th = useTheme();
   const { active: comfortActive } = useComfort();
   // Seeded at the old fixed 320 so the first frame matches what shipped before,
   // then corrected on layout.
   const [W, setW] = useState(320);
-  const yMax = 10, H = 80;
+  const H = 80;
 
   // react-native-svg does not implement allowFontScaling on <Text> (checked
   // against 15.15.4 — the prop does not exist, and the package's only PixelRatio
@@ -85,7 +88,7 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1 }: {
   const xStep = points.length > 1 ? chartW / (points.length - 1) : chartW / 2;
   const toSvgX = (i: number) => PAD.left + (points.length > 1 ? i * xStep : chartW / 2);
   const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${toSvgX(i).toFixed(1)},${toSvgY(p.y).toFixed(1)}`).join(' ');
-  const yTicks = yMin === 0 ? [0, 3, 5, 7, 10] : [1, 3, 5, 7, 10];
+  const yTicks = yMax === 5 ? [1, 2, 3, 4, 5] : yMin === 0 ? [0, 3, 5, 7, 10] : [1, 3, 5, 7, 10];
   const labelShift = labelSize * LABEL_BASELINE_SHIFT;
 
   return (

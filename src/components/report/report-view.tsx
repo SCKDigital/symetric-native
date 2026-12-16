@@ -240,6 +240,7 @@ function MeasureRow({ measure, divided }: { measure: ReportMeasure; divided: boo
           points={points}
           baseline={measure.baseline ?? (measure.scale[0] + measure.scale[1]) / 2}
           color={th.dataColor(measure.domain)}
+          yMax={measure.scale[1]}
         />
       )}
     </View>
