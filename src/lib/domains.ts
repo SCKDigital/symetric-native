@@ -1,6 +1,4 @@
-import { BODY_DOMAINS } from '@/lib/body/constants';
-import { ACCENTS, DEFAULT_ACCENT, toAccentName, type AccentName } from '@/constants/accents';
-import { DomainType, Profile } from '@/lib/supabase';
+import { DomainType } from '@/lib/supabase';
 
 // Scoped port of what MindSetup needs from the web app's src/utils/domainUtils.ts
 // (DOMAIN_ORDER, resolveActiveDomains) and src/content/copy.ts's checkIn.domains
@@ -82,67 +80,6 @@ export const UNKNOWN_FACTOR_COLOR = '#8892a4';
 /** The body-domain accent (also reused as the app tint in theme.ts).
  *  Ported from the web app's src/utils/domainColors.ts. */
 export const BODY_COLOR = '#BC812F';
-
-/**
- * The one colour every domain takes in comfort mode.
- *
- * Not the accent at full strength, which is what the old simplified-colours
- * toggle used. Comfort mode drops the accents to their quieter set, so
- * painting every chip and sparkline the full-strength brand colour made the
- * calm mode the loudest one on some screens — thirteen bright chips where
- * there had been a spread of hues. The quiet accent text, for the same
- * reason: muted is the point.
- *
- * Depends on which accent is on, so it is a lookup rather than the constant
- * it used to be.
- */
-function comfortDomainColor(accent: AccentName): string {
-  return ACCENTS[accent].quiet.text;
-}
-
-export function getDomainColor(
-  domain: string,
-  comfortMode = false,
-  accent: AccentName = DEFAULT_ACCENT,
-): string {
-  if (comfortMode) return comfortDomainColor(accent);
-  const normalized = domain.toLowerCase().replace(/ /g, '_');
-  if (normalized in BODY_DOMAINS) return BODY_COLOR;
-  return DOMAIN_COLORS[normalized] ?? UNKNOWN_FACTOR_COLOR;
-}
-
-/**
- * Comfort mode, read off a bare profile row rather than through useComfort().
- *
- * Same two ways in as the hook — the standing `comfort_mode` preference or an
- * unexpired `comfort_until` window — because the colour helpers are called from
- * plain functions and from components that already hold the profile, and
- * threading a hook through every one of them to answer "which palette" would be
- * a lot of wiring for one boolean. The cost is that an armed window expiring
- * mid-session only changes colours on the next render, where the hook's ticker
- * would have done it within thirty seconds; nothing here is time-critical.
- */
-export function comfortActiveForProfile(profile: Profile | null | undefined): boolean {
-  if (profile?.comfort_mode) return true;
-  if (!profile?.comfort_until) return false;
-  const endsAt = new Date(profile.comfort_until).getTime();
-  return !Number.isNaN(endsAt) && endsAt > Date.now();
-}
-
-/**
- * Per-domain colour, unless comfort mode is on — then everything is one quiet
- * lavender.
- *
- * Simplified colours used to be its own Settings toggle sitting directly under
- * comfort mode, which is two switches for one need: someone reaching for
- * quieter colours is in the state comfort mode exists for, and having to find
- * and set both is the kind of small admin that state makes expensive. It is now
- * one of the things comfort mode does, and `profiles.simplified_colors` is no
- * longer read — the column stays for the web app until it makes the same move.
- */
-export function getDomainColorFromProfile(domain: string, profile: Profile | null | undefined): string {
-  return getDomainColor(domain, comfortActiveForProfile(profile), toAccentName(profile?.accent));
-}
 
 /** Returns a heading label for one or more domains. Ported from the web
  *  app's src/utils/domainColors.ts, unchanged. */

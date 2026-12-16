@@ -177,7 +177,7 @@ export interface Profile {
   onboarding_complete: boolean;
   push_enabled: boolean;
   /** No longer read on native — one colour for everything is part of comfort
-   *  mode now (see getDomainColorFromProfile). Kept because the web app still
+   *  mode now (the comfort theme's data colours). Kept because the web app still
    *  writes it. */
   simplified_colors: boolean;
   /** Always-on comfort mode. Quiet colours, larger check-in type, no expiry

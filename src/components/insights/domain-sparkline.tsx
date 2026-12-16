@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { PixelRatio, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
-import { useComfort } from '@/hooks/use-comfort';
-import { COMFORT_TOKENS } from '@/lib/comfort-theme';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { sansFor } from '@/theme/fonts';
@@ -55,7 +53,6 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1, yMax = 10
   yMax?: number;
 }) {
   const th = useTheme();
-  const { active: comfortActive } = useComfort();
   // Seeded at the old fixed 320 so the first frame matches what shipped before,
   // then corrected on layout.
   const [W, setW] = useState(320);
@@ -67,7 +64,7 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1, yMax = 10
   // slide straight off vector text unless applied by hand, which is what this
   // does. Clamped, because Dynamic Type goes to 200%+ and this is a sparkline.
   const labelSize = Math.min(
-    CHART_LABEL_PT * PixelRatio.getFontScale() * (comfortActive ? COMFORT_TOKENS.scale : 1),
+    CHART_LABEL_PT * PixelRatio.getFontScale() * th.typeScale,
     CHART_LABEL_PT * CHART_LABEL_MAX_SCALE,
   );
 

@@ -15,7 +15,6 @@ import { DemoTour } from '@/components/demo/demo-tour';
 import AppLockScreen from '@/components/lock/app-lock-screen';
 import Onboarding from '@/components/onboarding/onboarding';
 import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
-import { AccentProvider } from '@/contexts/accent-context';
 import { FONT_FILES } from '@/theme/fonts';
 import { AppThemeProvider, useTheme } from '@/theme/theme-context';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
@@ -80,13 +79,11 @@ export default function RootLayout() {
     // list added drag-to-reorder via react-native-draggable-flatlist.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
-        <AccentProvider>
-          <AppThemeProvider>
-            <NavigationTheme>
-              <AuthGate />
-            </NavigationTheme>
-          </AppThemeProvider>
-        </AccentProvider>
+        <AppThemeProvider>
+          <NavigationTheme>
+            <AuthGate />
+          </NavigationTheme>
+        </AppThemeProvider>
       </AuthProvider>
     </GestureHandlerRootView>
   );

@@ -689,8 +689,8 @@ export default function SettingsScreen() {
               anything. See 20260918000001_comfort_mode_state.sql.
 
               Simplified colours used to be a second toggle directly below this
-              one. It is now part of comfort mode rather than its own setting —
-              see getDomainColorFromProfile. */}
+              one. It is now part of comfort mode rather than its own setting:
+              the comfort theme carries its own quieter data colours. */}
           <SettingsRow
             icon={<EyeIcon />}
             label="Comfort mode"

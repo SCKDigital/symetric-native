@@ -1,5 +1,3 @@
-import { ACCENTS, DEFAULT_ACCENT, type AccentTokens } from '@/constants/accents';
-
 /**
  * The visual half of comfort mode: quieter accents and larger type.
  *
@@ -49,41 +47,4 @@ export interface ComfortTokens {
  *  The OS setting (Linking.openSettings) is still the answer for a real
  *  low-vision need, and it already works — nothing in this app sets
  *  allowFontScaling={false}. */
-const COMFORT_SCALE = 1.15;
-
-const identity = (size: number) => size;
-const scaled = (size: number) => Math.round(size * COMFORT_SCALE * 2) / 2;
-
-/** Comfort mode off: the chosen accent at full strength. */
-export function normalTokens(accent: AccentTokens): ComfortTokens {
-  return {
-    accent: accent.fill,
-    accentOn: accent.onFill,
-    accentText: accent.text,
-    accentBorder: accent.border,
-    scale: 1,
-    fs: identity,
-  };
-}
-
-/** Comfort mode on: the same accent, turned down. */
-export function comfortTokens(accent: AccentTokens): ComfortTokens {
-  return {
-    accent: accent.quiet.fill,
-    accentOn: accent.quiet.onFill,
-    accentText: accent.quiet.text,
-    accentBorder: accent.quiet.border,
-    scale: COMFORT_SCALE,
-    fs: scaled,
-  };
-}
-
-/**
- * The DEFAULT accent's comfort set, for the few places that need a comfort token
- * outside the React tree and so cannot read the context.
- *
- * A component should use `makeComfortStyles` or `useAccent()` instead. This
- * is slate's, and will be the wrong colour for anyone who has chosen another
- * accent.
- */
-export const COMFORT_TOKENS: ComfortTokens = comfortTokens(ACCENTS[DEFAULT_ACCENT]);
+export const COMFORT_SCALE = 1.15;
