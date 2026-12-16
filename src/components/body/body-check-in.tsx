@@ -487,7 +487,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   dateBlock: { marginBottom: 20 },
   dateLabel: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, marginBottom: 10 },
   dateShortcutRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground },
+  dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground },
   dateShortcutActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   dateShortcutText: { fontSize: 12, color: th.colors.inkMuted },
   dateShortcutTextActive: { color: b.textSoft },

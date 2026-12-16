@@ -270,7 +270,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   // Comfort mode's one-tap — same shape as check-in-cards.tsx's AsUsualButton.
   asUsual: {
     fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, textAlign: 'center',
-    paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: b.border,
+    paddingVertical: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: b.border,
   },
 
   morningCard: {

@@ -158,7 +158,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   dateInputText: { fontSize: 15, color: th.colors.ink },
   pickerWrap: { marginTop: 10 },
   bubbleRow: { flexDirection: 'row', gap: 8 },
-  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8, borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: RADIUS.chip, borderWidth: 1.5, borderColor: th.colors.lineStrong },
   bubbleActive: { borderColor: b.text, backgroundColor: brandTint(b.text, 0.15) },
   bubbleText: { fontSize: 13, color: th.colors.inkMuted },
   bubbleTextActive: { color: b.text, fontWeight: '600' },
