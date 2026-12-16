@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import DayCard from '@/components/history/day-card';
@@ -14,6 +14,7 @@ import { resolveBodyColumnMode } from '@/lib/history/day-card-helpers';
 import { addDays, parseDateString, todayDateString } from '@/lib/date-utils';
 import { deleteMarker, updateMarker } from '@/lib/queries/markers';
 import type { InterventionMarker } from '@/types/marker';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 function formatDayLabel(dateStr: string): string {
   // Read per call, not once at module load: a module-level "today" went stale
@@ -38,6 +39,7 @@ function formatFullDate(dateStr: string): string {
 // actions, the info sheet. See use-history.ts and day-card.tsx for the
 // specific scoping notes.
 export default function HistoryScreen() {
+  const styles = useStyles();
   const { profile } = useAuth();
   const { loading, days, timeFormat, refresh, offlineUnavailable, offlineCopy } = useHistory();
   const [editingMarker, setEditingMarker] = useState<InterventionMarker | null>(null);
@@ -106,10 +108,10 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
+const useStyles = makeThemeStyles(th => ({
+  root: { flex: 1, backgroundColor: th.colors.ground },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
-  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5, marginBottom: 12 },
+  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5, marginBottom: 12 },
   empty: { paddingTop: 60, alignItems: 'center' },
-  emptyText: { fontSize: 14, color: '#8892a4' },
-});
+  emptyText: { fontSize: 14, color: th.colors.inkMuted },
+}));

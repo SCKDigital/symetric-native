@@ -1,8 +1,8 @@
 import { Text } from 'react-native';
 
-import { useAuth } from '@/contexts/auth-context';
-import { getDomainColorFromProfile } from '@/lib/domains';
+
 import type { SentenceHighlight } from '@/lib/pattern-findings';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   sentence: string;
@@ -17,7 +17,7 @@ interface Props {
 // Prepare on the web; only Prepare's PatternReviewSection uses it so far on
 // native (Insights still renders finding.sentence as plain text).
 export default function HighlightedSentence({ sentence, highlights }: Props) {
-  const { profile } = useAuth();
+  const th = useTheme();
 
   if (highlights.length === 0) return <>{sentence}</>;
 
@@ -32,7 +32,7 @@ export default function HighlightedSentence({ sentence, highlights }: Props) {
     if (h.index < cursor) return; // overlapping match — keep the earlier one
     if (h.index > cursor) nodes.push(sentence.slice(cursor, h.index));
     nodes.push(
-      <Text key={i} style={{ color: getDomainColorFromProfile(h.factor, profile) }}>{h.text}</Text>
+      <Text key={i} style={{ color: th.dataColor(h.factor) }}>{h.text}</Text>
     );
     cursor = h.index + h.text.length;
   });

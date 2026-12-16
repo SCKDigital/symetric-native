@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import BackRow from '@/components/insights/back-row';
 import BodySiteHeatmap from '@/components/insights/body-site-heatmap';
@@ -17,11 +17,13 @@ import { rollingBodyBaseline } from '@/lib/detection/body-baseline';
 import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { LagRelationship } from '@/lib/detection/lag-relationships';
 import type { RareEvent } from '@/lib/detection/rare-events';
-import { BODY_COLOR } from '@/lib/domains';
+
 import { PatternFinding } from '@/lib/pattern-findings';
 import type { BodyDomainSummary, BodyEventOccurrence, BodyEventSummary, BodySiteFrequency } from '@/lib/report/types';
 import { rankFindings } from '@/lib/standout-ranking';
 import type { DetectedCluster } from '@/lib/supabase';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // The "Body" drill-down.
 //
@@ -124,6 +126,7 @@ function dayValueText(day: DomainDay): string {
 }
 
 function DayRow({ date, children }: { date: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.dayRow}>
       <Text style={styles.dayDate}>{formatShortDate(date)}</Text>
@@ -137,6 +140,8 @@ export default function BodyAreaDetail({
   changedFindings, connectionRows, impactFindings, timeOfDayFindings,
   rareEvents, volatilityClusters, lagRelationships, dayOfWeekPatterns, circadianPatterns, daysOfData,
 }: Props) {
+  const th = useTheme();
+  const styles = useStyles();
   // Ranked, not detector-ordered: firmest evidence first, then most recent,
   // then largest effect. The top one gets the lead treatment.
   // One expanded row at a time, keyed by domain — or by "<domain>:morning",
@@ -165,9 +170,9 @@ export default function BodyAreaDetail({
         </View>
       ) : (
         <CollapsibleRow label="What’s changed" defaultOpen meta={`${changedCount}`}>
-          {lead && <FindingCard finding={lead} lead accent={BODY_COLOR} />}
+          {lead && <FindingCard finding={lead} lead accent={th.data.body} />}
           {rest.map(f => (
-            <FindingCard key={`${f.patternSource ?? 'x'}-${f.id}`} finding={f} accent={BODY_COLOR} />
+            <FindingCard key={`${f.patternSource ?? 'x'}-${f.id}`} finding={f} accent={th.data.body} />
           ))}
           <RareDayGroups events={rareEvents} volatilityClusters={volatilityClusters} daysOfData={daysOfData} />
         </CollapsibleRow>
@@ -204,7 +209,7 @@ export default function BodyAreaDetail({
                 <DomainSparklineRow
                   key={d.domain}
                   label={d.label}
-                  color={BODY_COLOR}
+                  color={th.data.body}
                   values={evening}
                   baseline={rollingBodyBaseline(evening)}
                   scaleMin={0}
@@ -239,7 +244,7 @@ export default function BodyAreaDetail({
                   <DomainSparklineRow
                     key={morningKey}
                     label={`${d.label} · on waking`}
-                    color={BODY_COLOR}
+                    color={th.data.body}
                     values={morning}
                     baseline={rollingBodyBaseline(morning)}
                     scaleMin={0}
@@ -295,21 +300,21 @@ export default function BodyAreaDetail({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   content: { padding: 20, gap: 24, paddingBottom: 48 },
   section: { gap: 0 },
-  sectionLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
-  emptyText: { fontSize: 14, color: '#8892a4', lineHeight: 20 },
+  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
+  emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  daysLoggedText: { fontSize: 12, color: '#8892a4', marginBottom: 10, lineHeight: 17 },
-  domainCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderLeftWidth: 4, borderLeftColor: BODY_COLOR, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
-  dayRow: { flexDirection: 'row', gap: 12, paddingVertical: 7, borderTopWidth: 1, borderTopColor: '#1e2533' },
-  dayDate: { fontSize: 12, color: '#6b7a99', width: 54, paddingTop: 1 },
+  daysLoggedText: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 10, lineHeight: 17 },
+  domainCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.body, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
+  dayRow: { flexDirection: 'row', gap: 12, paddingVertical: 7, borderTopWidth: 1, borderTopColor: th.colors.line },
+  dayDate: { fontSize: 12, color: th.colors.inkMuted, width: 54, paddingTop: 1 },
   dayBody: { flex: 1, gap: 5 },
   notableList: { marginTop: 12, gap: 2 },
-  dayValue: { fontSize: 13, color: '#c8d0e0' },
-  dayNote: { fontSize: 12, color: '#8892a4', lineHeight: 17, fontStyle: 'italic' },
-  dayNoteEmpty: { fontSize: 12, color: '#3d4b60', fontStyle: 'italic' },
+  dayValue: { fontSize: 13, color: th.colors.ink },
+  dayNote: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17, fontStyle: 'italic' },
+  dayNoteEmpty: { fontSize: 12, color: th.colors.inkMuted, fontStyle: 'italic' },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { fontSize: 11, color: '#9aabb8', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
-});
+  tag: { fontSize: 11, color: th.colors.inkMuted, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
+}));

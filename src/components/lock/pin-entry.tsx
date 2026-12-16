@@ -61,14 +61,14 @@ export default function PinEntry({ length, value, onChange, shake }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   root: { alignItems: 'center', gap: 32 },
   dotsRow: { flexDirection: 'row', gap: 14 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: '#3a4258', backgroundColor: 'transparent' },
+  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: th.colors.lineStrong, backgroundColor: 'transparent' },
   dotFilled: { backgroundColor: b.text, borderColor: b.text },
   keypad: { flexDirection: 'row', flexWrap: 'wrap', width: 3 * 64 + 2 * 14, gap: 14 },
-  key: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#181c26', borderWidth: 1, borderColor: '#252b3b', alignItems: 'center', justifyContent: 'center' },
+  key: { width: 64, height: 64, borderRadius: 32, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, alignItems: 'center', justifyContent: 'center' },
   keyHidden: { backgroundColor: 'transparent', borderWidth: 0 },
-  keyText: { fontSize: 22, fontWeight: '500', color: '#e2e4ec' },
+  keyText: { fontSize: 22, fontWeight: '500', color: th.colors.ink },
   keyTextDel: { fontSize: 13 },
 }));

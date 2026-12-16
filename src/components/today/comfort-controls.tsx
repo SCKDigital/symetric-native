@@ -6,6 +6,7 @@ import type { Comfort, ComfortDuration } from '@/hooks/use-comfort';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 
 // Comfort mode's entry point lives on Today, not only in Settings, because the
@@ -38,6 +39,7 @@ function ComfortIcon({ color }: { color: string }) {
  * sitting next to the logo.
  */
 export function ComfortButton({ active, onPress }: { active: boolean; onPress: () => void }) {
+  const th = useTheme();
   const styles = useStyles();
   return (
     <Pressable
@@ -46,7 +48,7 @@ export function ComfortButton({ active, onPress }: { active: boolean; onPress: (
       accessibilityLabel={active ? 'Comfort mode is on' : 'Turn on comfort mode'}
       hitSlop={10}
       style={({ pressed }) => [styles.iconButton, active && styles.iconButtonActive, pressed && styles.pressed]}>
-      <ComfortIcon color={active ? '#cbd5e0' : '#7886a0'} />
+      <ComfortIcon color={active ? th.colors.ink : th.colors.inkMuted} />
     </Pressable>
   );
 }
@@ -145,7 +147,7 @@ export function ComfortSheet({ comfort, onClose }: { comfort: Comfort; onClose: 
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
 
   iconButton: {
@@ -156,26 +158,26 @@ const useStyles = makeAccentStyles(b => ({
 
   banner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-    backgroundColor: '#0d1014', borderWidth: 1, borderColor: '#1b2029', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 16,
   },
   bannerText: { flex: 1 },
-  bannerTitle: { fontSize: 15, fontWeight: '500', color: '#97a1b4' },
-  bannerMeta: { fontSize: 13, color: '#7886a0', marginTop: 2 },
-  bannerAction: { fontSize: 14, fontWeight: '500', color: '#8b94a8' },
+  bannerTitle: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },
+  bannerMeta: { fontSize: 13, color: th.colors.inkMuted, marginTop: 2 },
+  bannerAction: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
 
   options: { gap: 10, paddingTop: 8 },
   option: {
-    borderWidth: 1, borderColor: '#252b3b', borderRadius: 14,
-    paddingVertical: 16, paddingHorizontal: 18, backgroundColor: '#181c26',
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: 14,
+    paddingVertical: 16, paddingHorizontal: 18, backgroundColor: th.colors.surface,
   },
-  optionLabel: { fontSize: 16, fontWeight: '600', color: '#e2e8f0' },
-  optionHint: { fontSize: 13, color: '#7886a0', marginTop: 3 },
+  optionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
+  optionHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 3 },
 
-  error: { fontSize: 13, color: '#f87171', marginTop: 12 },
+  error: { fontSize: 13, color: th.colors.danger, marginTop: 12 },
 
   turnOff: { paddingVertical: 16, alignItems: 'center', marginTop: 8 },
-  turnOffText: { fontSize: 15, fontWeight: '600', color: '#cbd5e0' },
+  turnOffText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
 
-  footnote: { fontSize: 12, color: '#6b7690', lineHeight: 17, marginTop: 16, marginBottom: 4 },
+  footnote: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17, marginTop: 16, marginBottom: 4 },
 }));

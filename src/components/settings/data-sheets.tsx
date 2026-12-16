@@ -15,6 +15,7 @@ import { clearShareFiles, writeShareFile } from '@/lib/share-files';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import { supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // The "Your data" and "Account" sheets, ported from the web app's
 // sheets/SettingsSheets.tsx (ExportSheet), DeleteRangeSheet.tsx,
@@ -223,6 +224,7 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
 // ── Delete everything ────────────────────────────────────────────────────────
 
 export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
+  const th = useTheme();
   const styles = useStyles();
   const { user, signOut } = useAuth();
   const online = useIsOnline();
@@ -265,7 +267,7 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
         value={confirmText}
         onChangeText={setConfirmText}
         placeholder="DELETE"
-        placeholderTextColor="#4a5568"
+        placeholderTextColor={th.colors.inkMuted}
         autoCapitalize="characters"
         autoCorrect={false}
         editable={!deleting}
@@ -382,37 +384,37 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 12, color: '#f87171', marginBottom: 12, lineHeight: 18 },
-  hint: { fontSize: 12, color: '#8b90a4', lineHeight: 18, marginBottom: 12 },
-  fieldLabel: { fontSize: 11, color: '#8892a4', letterSpacing: 0.6, marginBottom: 6 },
+  error: { fontSize: 12, color: th.colors.danger, marginBottom: 12, lineHeight: 18 },
+  hint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
+  fieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
 
   segmented: {
-    flexDirection: 'row', backgroundColor: '#0f1117', borderWidth: 1, borderColor: '#252b3b',
+    flexDirection: 'row', backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderRadius: 8, padding: 2, gap: 2, marginBottom: 16,
   },
   segment: { flex: 1, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
-  segmentActive: { backgroundColor: '#1e2333' },
-  segmentText: { fontSize: 14, fontWeight: '500', color: '#8b90a4' },
-  segmentTextActive: { color: '#e2e4ec' },
+  segmentActive: { backgroundColor: th.colors.raised },
+  segmentText: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
+  segmentTextActive: { color: th.colors.ink },
 
   dateRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   dateField: { flex: 1 },
   input: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
     paddingVertical: 11, paddingHorizontal: 14,
   },
-  inputText: { fontSize: 15, color: '#e2e8f0' },
-  inputPlaceholder: { color: '#4a5568' },
+  inputText: { fontSize: 15, color: th.colors.ink },
+  inputPlaceholder: { color: th.colors.inkMuted },
 
   textInput: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
-    paddingVertical: 11, paddingHorizontal: 14, fontSize: 15, color: '#e2e8f0', marginBottom: 20,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    paddingVertical: 11, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink, marginBottom: 20,
   },
 
   baselineList: { marginBottom: 20, gap: 6 },
   baselineRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  baselineDomain: { fontSize: 13, color: '#8b90a4', textTransform: 'capitalize' },
-  baselineScore: { fontSize: 13, color: '#e2e4ec' },
+  baselineDomain: { fontSize: 13, color: th.colors.inkMuted, textTransform: 'capitalize' },
+  baselineScore: { fontSize: 13, color: th.colors.ink },
 }));

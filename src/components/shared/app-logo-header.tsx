@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { SymetricLogo } from '@/components/symetric-logo';
+import { SymetricLogo } from '@/components/symetric-logo';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 // The wordmark that sits above the page title on Today, History, Insights and
 // Settings — a direct port of the web app's components/shared/Logo.tsx, which
@@ -13,6 +14,7 @@ import { SymetricLogo } from '@/components/symetric-logo';
 /** Optional right-hand content. Today puts the date (and, once ported, its
  *  info button) here; the other three screens pass nothing. */
 export default function AppLogoHeader({ trailing }: { trailing?: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <View style={styles.brand}>
@@ -24,8 +26,8 @@ export default function AppLogoHeader({ trailing }: { trailing?: React.ReactNode
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  wordmark: { fontSize: 18, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.36 },
-});
+  wordmark: { fontSize: 18, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.36 },
+}));

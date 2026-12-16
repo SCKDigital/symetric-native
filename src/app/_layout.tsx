@@ -1,9 +1,11 @@
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import '@/global.css';
+
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AuthScreen } from '@/components/auth/auth-screen';
@@ -13,7 +15,7 @@ import AppLockScreen from '@/components/lock/app-lock-screen';
 import Onboarding from '@/components/onboarding/onboarding';
 import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
 import { AccentProvider } from '@/contexts/accent-context';
-import { AppThemeProvider } from '@/theme/theme-context';
+import { AppThemeProvider, useTheme } from '@/theme/theme-context';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { trySetSessionFromUrl } from '@/lib/auth-deep-link';
 import { clearShareFiles } from '@/lib/share-files';
@@ -41,23 +43,42 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Symetric has no light theme (see src/constants/theme.ts) — always DarkTheme,
-// not driven by useColorScheme like the template default was.
+/**
+ * Hands the app's theme to React Navigation and the status bar.
+ *
+ * Driven by the theme the person is wearing (src/theme), never by
+ * useColorScheme: the app does not follow the phone's light/dark setting.
+ */
+function NavigationTheme({ children }: { children: ReactNode }) {
+  const th = useTheme();
+  const value = useMemo(() => {
+    const base = th.isLight ? DefaultTheme : DarkTheme;
+    const c = th.colors;
+    return { ...base, colors: { ...base.colors, primary: c.link, background: c.ground, card: c.ground, text: c.ink, border: c.line, notification: c.brand } };
+  }, [th]);
+  return (
+    <ThemeProvider value={value}>
+      <StatusBar barStyle={th.isLight ? 'dark-content' : 'light-content'} backgroundColor={th.colors.ground} />
+      {children}
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   return (
     // Required at the app root for react-native-gesture-handler to work
     // reliably (especially on Android) — needed once Prepare's question
     // list added drag-to-reorder via react-native-draggable-flatlist.
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={DarkTheme}>
-        <AuthProvider>
-          <AccentProvider>
-            <AppThemeProvider>
+      <AuthProvider>
+        <AccentProvider>
+          <AppThemeProvider>
+            <NavigationTheme>
               <AuthGate />
-            </AppThemeProvider>
-          </AccentProvider>
-        </AuthProvider>
-      </ThemeProvider>
+            </NavigationTheme>
+          </AppThemeProvider>
+        </AccentProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   );
 }

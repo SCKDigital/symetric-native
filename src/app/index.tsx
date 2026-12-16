@@ -38,6 +38,7 @@ import { type ComfortTokens } from '@/lib/comfort-theme';
 import { brandTint } from '@/constants/brand';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
+import type { Theme } from '@/theme/theme';
 
 function formatDate(): string {
   return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
@@ -539,14 +540,14 @@ function TodayHome() {
 
 const useStyles = makeComfortStyles(makeStyles);
 
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
+  root: { flex: 1, backgroundColor: th.colors.ground },
   page: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 60 },
   staticPage: { flex: 1, paddingHorizontal: 24, paddingTop: 20 },
   heroWrap: { flex: 1, paddingTop: 24 },
   pressed: { opacity: 0.7 },
-  date: { fontSize: t.fs(12), color: '#8892a4', letterSpacing: 0.5 },
+  date: { fontSize: t.fs(12), color: th.colors.inkMuted, letterSpacing: 0.5 },
   headerTrailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 
   addEvent: {
@@ -554,15 +555,15 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     paddingVertical: 11, paddingHorizontal: 14, alignItems: 'center', marginBottom: 20,
   },
   addEventText: { fontSize: t.fs(13), fontWeight: '500', color: b.textSoft },
-  error: { fontSize: t.fs(13), color: '#f87171', marginBottom: 12 },
+  error: { fontSize: t.fs(13), color: th.colors.danger, marginBottom: 12 },
 
   statusBlock: { paddingTop: 12, marginBottom: 24 },
-  nextLabel: { fontSize: t.fs(13), color: '#b0b8c8', letterSpacing: 1, marginBottom: 6 },
-  nextTime: { fontSize: t.fs(32), fontWeight: '700', color: '#dde4f0', letterSpacing: -1 },
-  nextThen: { fontSize: t.fs(14), color: '#8892a4', marginTop: 4 },
-  reschedule: { fontSize: t.fs(13), color: '#8892a4', paddingTop: 10 },
-  statusHeading: { fontSize: t.fs(20), fontWeight: '600', color: '#c8d0e0', marginBottom: 6 },
-  statusBody: { fontSize: t.fs(15), color: '#b0b8c8', lineHeight: 22 },
+  nextLabel: { fontSize: t.fs(13), color: th.colors.ink, letterSpacing: 1, marginBottom: 6 },
+  nextTime: { fontSize: t.fs(32), fontWeight: '700', color: th.colors.ink, letterSpacing: -1 },
+  nextThen: { fontSize: t.fs(14), color: th.colors.inkMuted, marginTop: 4 },
+  reschedule: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingTop: 10 },
+  statusHeading: { fontSize: t.fs(20), fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
+  statusBody: { fontSize: t.fs(15), color: th.colors.ink, lineHeight: 22 },
 
   editButton: {
     backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15),
@@ -570,14 +571,14 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: '#8892a4' },
-  windowClosed: { fontSize: t.fs(12), color: '#8892a4', marginBottom: 16 },
+  editButtonMeta: { fontSize: t.fs(11), color: th.colors.inkMuted },
+  windowClosed: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 16 },
 
   checkInNow: {
     backgroundColor: brandTint(b.fill, 0.10), borderWidth: 1, borderColor: brandTint(b.fill, 0.28),
     borderRadius: 12, padding: 16, marginBottom: 16, gap: 6,
   },
   checkInNowTitle: { fontSize: t.fs(15), fontWeight: '600', color: b.textSoft },
-  checkInNowBody: { fontSize: t.fs(13), color: '#8892a4', lineHeight: 19 },
+  checkInNowBody: { fontSize: t.fs(13), color: th.colors.inkMuted, lineHeight: 19 },
   });
 }

@@ -7,10 +7,11 @@ import {
   LEG_POINTS, LEG_RADII, MIRROR_TRANSFORM, NECK_Y, TORSO_PATH, TORSO_POINTS, hexPoints, lateralX,
 } from '@/lib/body/body-map-geometry';
 import { BODY_MAP_REGIONS, type BodySiteOption } from '@/lib/body/constants';
-import { BODY_COLOR } from '@/lib/domains';
+
 import type { BodyAspect, BodySide } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 export interface PainSite {
   region: string;
@@ -23,8 +24,6 @@ interface Props {
   onChange: (sites: PainSite[]) => void;
 }
 
-const SILHOUETTE = '#232838';
-const SILHOUETTE_STROKE = '#323a52';
 
 // Geometry lives in lib/body/body-map-geometry.ts, shared with the PDF
 // report's printed map. Re-exported so existing imports keep working.
@@ -35,6 +34,7 @@ function siteKey(site: PainSite): string {
 }
 
 export function Silhouette({ aspect }: { aspect: BodyAspect }) {
+  const th = useTheme();
   const [hip, knee, ankle] = LEG_POINTS;
   const hand = ARM_POINTS[ARM_POINTS.length - 1];
   const neckHalfWidth = HEAD_R * 0.7;
@@ -44,41 +44,41 @@ export function Silhouette({ aspect }: { aspect: BodyAspect }) {
     <>
       {/* legs — filled taper through hip/knee/ankle, right + mirrored left */}
       <G>
-        <Path d={LEG_PATH} fill={SILHOUETTE} />
-        <Circle cx={hip.x} cy={hip.y} r={LEG_RADII[0]} fill={SILHOUETTE} />
-        <Circle cx={knee.x} cy={knee.y} r={LEG_RADII[1]} fill={SILHOUETTE} />
-        <Circle cx={ankle.x} cy={ankle.y + 14} r={FOOT_R} fill={SILHOUETTE} />
+        <Path d={LEG_PATH} fill={th.colors.raised} />
+        <Circle cx={hip.x} cy={hip.y} r={LEG_RADII[0]} fill={th.colors.raised} />
+        <Circle cx={knee.x} cy={knee.y} r={LEG_RADII[1]} fill={th.colors.raised} />
+        <Circle cx={ankle.x} cy={ankle.y + 14} r={FOOT_R} fill={th.colors.raised} />
       </G>
       <G transform={MIRROR_TRANSFORM}>
-        <Path d={LEG_PATH} fill={SILHOUETTE} />
-        <Circle cx={hip.x} cy={hip.y} r={LEG_RADII[0]} fill={SILHOUETTE} />
-        <Circle cx={knee.x} cy={knee.y} r={LEG_RADII[1]} fill={SILHOUETTE} />
-        <Circle cx={ankle.x} cy={ankle.y + 14} r={FOOT_R} fill={SILHOUETTE} />
+        <Path d={LEG_PATH} fill={th.colors.raised} />
+        <Circle cx={hip.x} cy={hip.y} r={LEG_RADII[0]} fill={th.colors.raised} />
+        <Circle cx={knee.x} cy={knee.y} r={LEG_RADII[1]} fill={th.colors.raised} />
+        <Circle cx={ankle.x} cy={ankle.y + 14} r={FOOT_R} fill={th.colors.raised} />
       </G>
 
       {/* torso — right half authored, mirrored for left */}
-      <Path d={TORSO_PATH} fill={SILHOUETTE} stroke={SILHOUETTE_STROKE} strokeWidth={1} strokeLinejoin="round" />
+      <Path d={TORSO_PATH} fill={th.colors.raised} stroke={th.colors.lineStrong} strokeWidth={1} strokeLinejoin="round" />
       <G transform={MIRROR_TRANSFORM}>
-        <Path d={TORSO_PATH} fill={SILHOUETTE} stroke={SILHOUETTE_STROKE} strokeWidth={1} strokeLinejoin="round" />
+        <Path d={TORSO_PATH} fill={th.colors.raised} stroke={th.colors.lineStrong} strokeWidth={1} strokeLinejoin="round" />
       </G>
 
       {/* arms */}
-      <Polyline points={ARM_POINTS_STR} fill="none" stroke={SILHOUETTE} strokeWidth={ARM_W} strokeLinecap="round" strokeLinejoin="round" />
-      <Circle cx={hand.x} cy={hand.y} r={HAND_R} fill={SILHOUETTE} />
+      <Polyline points={ARM_POINTS_STR} fill="none" stroke={th.colors.raised} strokeWidth={ARM_W} strokeLinecap="round" strokeLinejoin="round" />
+      <Circle cx={hand.x} cy={hand.y} r={HAND_R} fill={th.colors.raised} />
       <G transform={MIRROR_TRANSFORM}>
-        <Polyline points={ARM_POINTS_STR} fill="none" stroke={SILHOUETTE} strokeWidth={ARM_W} strokeLinecap="round" strokeLinejoin="round" />
-        <Circle cx={hand.x} cy={hand.y} r={HAND_R} fill={SILHOUETTE} />
+        <Polyline points={ARM_POINTS_STR} fill="none" stroke={th.colors.raised} strokeWidth={ARM_W} strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx={hand.x} cy={hand.y} r={HAND_R} fill={th.colors.raised} />
       </G>
 
       {/* neck + head (midline, unmirrored) */}
       <Path
         d={`M ${CENTER_X - neckHalfWidth} ${NECK_Y} L ${CENTER_X + neckHalfWidth} ${NECK_Y} L ${CENTER_X + neckHalfWidth - 2} ${neckBottomY} L ${CENTER_X - neckHalfWidth + 2} ${neckBottomY} Z`}
-        fill={SILHOUETTE}
+        fill={th.colors.raised}
       />
-      <Circle cx={CENTER_X} cy={NECK_Y - HEAD_R - 2} r={HEAD_R} fill={SILHOUETTE} stroke={SILHOUETTE_STROKE} strokeWidth={1} />
+      <Circle cx={CENTER_X} cy={NECK_Y - HEAD_R - 2} r={HEAD_R} fill={th.colors.raised} stroke={th.colors.lineStrong} strokeWidth={1} />
 
       {aspect === 'back' && (
-        <Line x1={CENTER_X} y1={neckBottomY + 4} x2={CENTER_X} y2={TORSO_POINTS[5].y - 5} stroke={SILHOUETTE_STROKE} strokeWidth={1} opacity={0.5} />
+        <Line x1={CENTER_X} y1={neckBottomY + 4} x2={CENTER_X} y2={TORSO_POINTS[5].y - 5} stroke={th.colors.lineStrong} strokeWidth={1} opacity={0.5} />
       )}
     </>
   );
@@ -102,6 +102,7 @@ function SiteChip({ label, selected, onPress }: { label: string; selected: boole
 // react-native-svg's Svg/Path/Polygon/etc., which support onPress
 // directly on shape elements the same way the web version uses onClick.
 export default function BodyMap({ sites, onChange }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const [aspect, setAspect] = useState<BodyAspect>('front');
   const [mode, setMode] = useState<'map' | 'list'>('map');
@@ -181,8 +182,8 @@ export default function BodyMap({ sites, onChange }: Props) {
                     key={region}
                     points={hexPoints(CENTER_X, y, 15)}
                     onPress={() => toggle(region, null)}
-                    fill={selected ? `${BODY_COLOR}66` : 'rgba(255,255,255,0.08)'}
-                    stroke={selected ? BODY_COLOR : 'rgba(255,255,255,0.25)'}
+                    fill={selected ? `${th.data.body}66` : th.colors.raised}
+                    stroke={selected ? th.data.body : th.colors.lineStrong}
                     strokeWidth={selected ? 2 : 1}
                   />
                 );
@@ -197,8 +198,8 @@ export default function BodyMap({ sites, onChange }: Props) {
                         key={side}
                         points={hexPoints(x, y, 15)}
                         onPress={() => toggle(region, side)}
-                        fill={selected ? `${BODY_COLOR}66` : 'rgba(255,255,255,0.08)'}
-                        stroke={selected ? BODY_COLOR : 'rgba(255,255,255,0.25)'}
+                        fill={selected ? `${th.data.body}66` : th.colors.raised}
+                        stroke={selected ? th.data.body : th.colors.lineStrong}
                         strokeWidth={selected ? 2 : 1}
                       />
                     );
@@ -256,7 +257,7 @@ export default function BodyMap({ sites, onChange }: Props) {
               onChangeText={setOtherText}
               onSubmitEditing={addOtherSite}
               placeholder="Describe where"
-              placeholderTextColor="#4a5568"
+              placeholderTextColor={th.colors.inkMuted}
               maxLength={60}
               style={styles.otherInput}
             />
@@ -295,48 +296,48 @@ export default function BodyMap({ sites, onChange }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   tabRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   tabGroup: { flexDirection: 'row', gap: 6 },
-  aspectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748' },
+  aspectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong },
   aspectTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  aspectTabText: { fontSize: 12.5, color: '#8892a4' },
+  aspectTabText: { fontSize: 12.5, color: th.colors.inkMuted },
   aspectTabTextActive: { color: b.textSoft, fontWeight: '600' },
-  modeTab: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748' },
+  modeTab: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong },
   modeTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  modeTabText: { fontSize: 12, color: '#8892a4' },
+  modeTabText: { fontSize: 12, color: th.colors.inkMuted },
   modeTabTextActive: { color: b.textSoft, fontWeight: '600' },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: 10, color: '#8892a4', letterSpacing: 0.6 },
+  sideLabelText: { fontSize: 10, color: th.colors.inkMuted, letterSpacing: 0.6 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chipRowSpaced: { marginBottom: 14 },
-  siteChip: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748', backgroundColor: '#0a0c12', justifyContent: 'center' },
+  siteChip: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
   siteChipSelected: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  siteChipText: { fontSize: 12.5, color: '#8892a4' },
+  siteChipText: { fontSize: 12.5, color: th.colors.inkMuted },
   siteChipTextSelected: { color: b.textSoft, fontWeight: '600' },
   sideSelectRow: { flexDirection: 'row', gap: 6, marginBottom: 10 },
-  sideSelectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748' },
+  sideSelectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong },
   sideSelectTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  sideSelectText: { fontSize: 12.5, color: '#8892a4' },
-  sideSelectTextActive: { color: BODY_COLOR, fontWeight: '600' },
-  otherBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#1e2533' },
+  sideSelectText: { fontSize: 12.5, color: th.colors.inkMuted },
+  sideSelectTextActive: { color: th.data.body, fontWeight: '600' },
+  otherBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
   otherRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
   otherSideGroup: { flexDirection: 'row', gap: 4, flexShrink: 0 },
-  otherSideButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748', backgroundColor: '#0a0c12', alignItems: 'center', justifyContent: 'center' },
-  otherSideButtonActive: { borderWidth: 1.5, borderColor: BODY_COLOR, backgroundColor: `${BODY_COLOR}22` },
-  otherSideButtonText: { fontSize: 12.5, fontWeight: '600', color: '#8892a4' },
-  otherSideButtonTextActive: { color: BODY_COLOR },
-  otherInput: { flex: 1, minWidth: 0, backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10, color: '#e2e8f0', fontSize: 13 },
-  otherAddButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: BODY_COLOR, backgroundColor: `${BODY_COLOR}22`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  otherAddButtonDisabled: { borderColor: '#2d3748', backgroundColor: 'transparent' },
-  otherAddButtonText: { fontSize: 18, fontWeight: '600', color: BODY_COLOR, lineHeight: 20 },
-  otherAddButtonTextDisabled: { color: '#4a5568' },
-  otherToggleText: { fontSize: 13, color: '#718096' },
-  selectedBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#1e2533' },
-  selectedLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: 8, backgroundColor: `${BODY_COLOR}22` },
-  selectedTagText: { fontSize: 12, fontWeight: '500', color: BODY_COLOR },
-  selectedTagAspect: { fontSize: 12, color: BODY_COLOR, opacity: 0.6 },
-  selectedTagRemove: { fontSize: 11, color: BODY_COLOR, padding: 2 },
+  otherSideButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },
+  otherSideButtonActive: { borderWidth: 1.5, borderColor: th.data.body, backgroundColor: `${th.data.body}22` },
+  otherSideButtonText: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted },
+  otherSideButtonTextActive: { color: th.data.body },
+  otherInput: { flex: 1, minWidth: 0, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 13 },
+  otherAddButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: th.data.body, backgroundColor: `${th.data.body}22`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  otherAddButtonDisabled: { borderColor: th.colors.lineStrong, backgroundColor: 'transparent' },
+  otherAddButtonText: { fontSize: 18, fontWeight: '600', color: th.data.body, lineHeight: 20 },
+  otherAddButtonTextDisabled: { color: th.colors.inkMuted },
+  otherToggleText: { fontSize: 13, color: th.colors.inkMuted },
+  selectedBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
+  selectedLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: 8, backgroundColor: `${th.data.body}22` },
+  selectedTagText: { fontSize: 12, fontWeight: '500', color: th.data.body },
+  selectedTagAspect: { fontSize: 12, color: th.data.body, opacity: 0.6 },
+  selectedTagRemove: { fontSize: 11, color: th.data.body, padding: 2 },
 }));

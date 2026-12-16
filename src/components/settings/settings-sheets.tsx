@@ -236,44 +236,44 @@ export function BaselineModal({ domainLabel, onSubmit, onClose }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 12, color: '#f87171', marginBottom: 12 },
-  hint: { fontSize: 12, color: '#8b90a4', lineHeight: 18, marginBottom: 12 },
+  error: { fontSize: 12, color: th.colors.danger, marginBottom: 12 },
+  hint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
 
   timeRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   timeField: { flex: 1 },
-  timeFieldLabel: { fontSize: 11, color: '#8892a4', letterSpacing: 0.6, marginBottom: 6 },
+  timeFieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
   timeInput: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
     paddingVertical: 11, paddingHorizontal: 14,
   },
-  timeInputText: { fontSize: 15, color: '#e2e8f0' },
+  timeInputText: { fontSize: 15, color: th.colors.ink },
 
   segmented: {
-    flexDirection: 'row', backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533',
+    flexDirection: 'row', backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line,
     borderRadius: 10, padding: 3, gap: 2, marginBottom: 14,
   },
   segment: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
-  segmentActive: { backgroundColor: '#1e2533' },
-  segmentText: { fontSize: 15, color: '#8892a4' },
-  segmentTextActive: { color: '#e2e8f0', fontWeight: '600' },
+  segmentActive: { backgroundColor: th.colors.raised },
+  segmentText: { fontSize: 15, color: th.colors.inkMuted },
+  segmentTextActive: { color: th.colors.ink, fontWeight: '600' },
 
   optionList: { gap: 8, marginBottom: 8 },
   option: {
-    paddingVertical: 14, paddingHorizontal: 16, backgroundColor: '#0f1117',
-    borderWidth: 1, borderColor: '#252b3b', borderRadius: 10,
+    paddingVertical: 14, paddingHorizontal: 16, backgroundColor: th.colors.surface,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: 10,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
   optionActive: { backgroundColor: brandTint(b.textFlat, 0.12), borderColor: brandTint(b.textFlat, 0.3) },
-  optionLabel: { fontSize: 15, color: '#e2e4ec' },
+  optionLabel: { fontSize: 15, color: th.colors.ink },
   optionLabelActive: { color: b.textFlat },
-  optionSub: { fontSize: 13, color: '#8892a4' },
+  optionSub: { fontSize: 13, color: th.colors.inkMuted },
 
   scaleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   scaleButton: {
     width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#0f1117', borderWidth: 1, borderColor: '#252b3b',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
   },
-  scaleButtonText: { fontSize: 15, color: '#e2e4ec' },
+  scaleButtonText: { fontSize: 15, color: th.colors.ink },
 }));

@@ -12,12 +12,13 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import {
   BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER, DEFAULT_MORNING_DOMAINS, MORNING_CAPABLE_DOMAIN_ORDER, MORNING_DOMAIN_LIMIT,
 } from '@/lib/body/constants';
-import { BODY_COLOR } from '@/lib/domains';
+
 import { saveProfile } from '@/lib/offline/queued-writes';
 import { bodyTimingProblem } from '@/lib/body/timing';
 import type { TimeRange } from '@/lib/quiet-hours';
 import type { BodyDomainType } from '@/lib/supabase';
 import type { TimeFormat } from '@/lib/time-format';
+import { useTheme } from '@/theme/theme-context';
 
 /** Half-width tile copy, cut down from each domain's hint in body/constants. */
 const TILE_COPY: Partial<Record<BodyDomainType, string>> = {
@@ -59,6 +60,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
   onClose: () => void;
   onOptOut: () => void;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const { user, profile, refreshProfile } = useAuth();
   const [step, setStep] = useState<1 | 2>(1);
@@ -124,7 +126,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
       <SetupScreen
         stepLabel="Body · 1 of 2"
         progress={0.5}
-        progressColor={BODY_COLOR}
+        progressColor={th.data.body}
         title="Which body symptoms do you want to track?"
         lede="Asked once each evening. Pick any you live with."
         onClose={onClose}
@@ -141,7 +143,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
               key={d}
               label={BODY_DOMAINS[d].label}
               description={TILE_COPY[d]}
-              color={BODY_COLOR}
+              color={th.data.body}
               selected={picks.includes(d)}
               onPress={() => togglePick(d)}
             />
@@ -161,7 +163,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
     <SetupScreen
       stepLabel="Body · 2 of 2"
       progress={1}
-      progressColor={BODY_COLOR}
+      progressColor={th.data.body}
       title="When should we ask?"
       onClose={onClose}
       footer={(
@@ -174,11 +176,11 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
         window={mindWindow}
         checkIns={mindPerDay}
         timeFormat={timeFormat}
-        body={{ eveningFrom: from, reminder: remind, morning: morningOn ? morningAt : null, color: BODY_COLOR }}>
+        body={{ eveningFrom: from, reminder: remind, morning: morningOn ? morningAt : null, color: th.data.body }}>
         <View style={styles.key}>
-          <KeyItem color="#262f3d" label="Mind check-ins" />
-          <KeyItem color={brandTint(BODY_COLOR, 0.55)} label="Body, evening" />
-          {morningOn && <KeyItem color={BODY_COLOR} label="Body, morning" round />}
+          <KeyItem color={th.colors.inkMuted} label="Mind check-ins" />
+          <KeyItem color={brandTint(th.data.body, 0.55)} label="Body, evening" />
+          {morningOn && <KeyItem color={th.data.body} label="Body, morning" round />}
         </View>
       </DayBar>
 
@@ -249,28 +251,28 @@ export function KeyItem({ color, label, round }: { color: string; label: string;
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   fixed: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 },
-  fixedDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: brandTint(BODY_COLOR, 0.45) },
-  fixedText: { flex: 1, fontSize: 13, color: '#8892a4', lineHeight: 18 },
-  fixedStrong: { color: '#e2e8f0', fontWeight: '600' },
+  fixedDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: brandTint(th.data.body, 0.45) },
+  fixedText: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  fixedStrong: { color: th.colors.ink, fontWeight: '600' },
 
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keySwatch: { width: 12, height: 7, borderRadius: 4 },
   keyRound: { width: 8, height: 8 },
-  keyText: { fontSize: 11.5, color: '#6b7a99' },
+  keyText: { fontSize: 11.5, color: th.colors.inkMuted },
 
-  block: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 14, gap: 10 },
+  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
-  blockTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  blockSub: { fontSize: 12.5, color: '#8892a4', lineHeight: 18 },
+  blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  blockSub: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
 
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  chip: { borderWidth: 1, borderColor: '#1e2533', backgroundColor: '#0a0c12', borderRadius: 8, paddingVertical: 7, paddingHorizontal: 11 },
+  chip: { borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.ground, borderRadius: 8, paddingVertical: 7, paddingHorizontal: 11 },
   chipOn: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   chipOff: { opacity: 0.35 },
-  chipText: { fontSize: 13, color: '#8892a4' },
+  chipText: { fontSize: 13, color: th.colors.inkMuted },
   chipTextOn: { color: b.textSoft },
 }));

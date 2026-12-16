@@ -16,6 +16,8 @@ import { useAccent } from '@/contexts/accent-context';
 import { dateToString } from '@/lib/date-utils';
 import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
+import type { Theme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-context';
 
 // Port of the web app's SleepCard.tsx — the Today-screen sleep row, in its
 // three states: a CTA when nothing is logged, the expanded question when
@@ -36,6 +38,7 @@ function pendingRow(userId: string, logDate: string) {
 }
 
 export default function SleepCard({ onLogged }: Props) {
+  const th = useTheme();
   const styles = useStyles(useComfort().active);
 
   const accent = useAccent();
@@ -195,7 +198,7 @@ export default function SleepCard({ onLogged }: Props) {
           value={hoursInput}
           onChangeText={setHoursInput}
           placeholder={copy.hoursPlaceholder}
-          placeholderTextColor="#4a5568"
+          placeholderTextColor={th.colors.inkMuted}
           keyboardType="decimal-pad"
           editable={!saving}
           style={styles.hoursInput}
@@ -240,26 +243,26 @@ export default function SleepCard({ onLogged }: Props) {
 
 const useStyles = makeComfortStyles(makeStyles);
 
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   block: { marginBottom: 12 },
   pressed: { opacity: 0.7 },
 
   loggedCard: {
-    backgroundColor: '#0f1117', borderWidth: 1, borderColor: '#1a2030', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
     paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', opacity: 0.7,
   },
   loggedText: { flex: 1 },
-  loggedLabel: { fontSize: t.fs(11), color: '#8892a4', letterSpacing: 0.9, marginBottom: 3 },
+  loggedLabel: { fontSize: t.fs(11), color: th.colors.inkMuted, letterSpacing: 0.9, marginBottom: 3 },
   loggedValueRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  loggedValue: { fontSize: t.fs(15), color: '#9aabb8' },
-  loggedHours: { fontSize: t.fs(15), color: '#6b7688' },
+  loggedValue: { fontSize: t.fs(15), color: th.colors.inkMuted },
+  loggedHours: { fontSize: t.fs(15), color: th.colors.inkMuted },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotOn: { backgroundColor: b.text },
-  dotOff: { backgroundColor: '#2d3748' },
-  tick: { fontSize: t.fs(14), color: '#2d3748' },
+  dotOff: { backgroundColor: th.colors.raised },
+  tick: { fontSize: t.fs(14), color: th.colors.inkMuted },
 
   editButton: {
     marginTop: 8, backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1,
@@ -267,33 +270,33 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: '#8892a4' },
+  editButtonMeta: { fontSize: t.fs(11), color: th.colors.inkMuted },
 
   expanded: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#263045', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
     padding: 18, marginBottom: 12,
   },
-  question: { fontSize: t.fs(15), fontWeight: '600', color: '#e2e8f0', marginBottom: 14 },
-  hoursLabel: { fontSize: t.fs(12), color: '#8892a4', marginBottom: 6 },
+  question: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 14 },
+  hoursLabel: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 6 },
   hoursInput: {
-    backgroundColor: '#1e2533', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
-    paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: '#cbd5e0', marginBottom: 14,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: th.colors.ink, marginBottom: 14,
   },
   options: { gap: 6, marginBottom: 12 },
   option: {
-    backgroundColor: '#1e2533', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
     paddingVertical: 12, paddingHorizontal: 16,
   },
-  optionText: { fontSize: t.fs(14), color: '#cbd5e0' },
+  optionText: { fontSize: t.fs(14), color: th.colors.ink },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  footerLink: { fontSize: t.fs(13), color: '#64748b', paddingVertical: 4 },
+  footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingVertical: 4 },
 
   ctaCard: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#263045', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   ctaLabel: { fontSize: t.fs(11), color: b.fillAlt, letterSpacing: 0.9, fontWeight: '700', marginBottom: 3 },
-  ctaText: { fontSize: t.fs(15), color: '#cbd5e0', fontWeight: '500' },
+  ctaText: { fontSize: t.fs(15), color: th.colors.ink, fontWeight: '500' },
   });
 }

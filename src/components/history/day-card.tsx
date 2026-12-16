@@ -13,9 +13,9 @@ import { formatTime, type TimeFormat } from '@/lib/time-format';
 import { summariseDay, type BodyReadingPair, type DaySummaryCheckIn } from '@/lib/summarise-day';
 import { BodyCheckIn, BodyEvent, BodyEventSite, BodyPainSite, CheckIn, Profile, SleepLog } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
-import { markerColors } from '@/lib/marker-colors';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 /** Same-day am/pm pairs for the body-direction clause — only domains logged
  *  at both times of day count (see BodyReadingPair). */
@@ -59,7 +59,8 @@ const MARKER_ICON: Partial<Record<InterventionMarker['marker_type'], typeof Pill
 /** The cycle colour as a small dot: the marker row's pink, without adding a
  *  bespoke icon for a chip that is only ever a number. */
 function CycleDot() {
-  return <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: markerColors.cycle_phase, marginHorizontal: 3 }} />;
+  const th = useTheme();
+  return <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: th.colors.inkMuted, marginHorizontal: 3 }} />;
 }
 
 function ChevronIcon({ expanded }: { expanded: boolean }) {
@@ -251,24 +252,24 @@ export default function DayCard({
   );
 }
 
-const useStyles = makeAccentStyles(() => ({
-  card: { backgroundColor: '#11151d', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, overflow: 'hidden' },
+const useStyles = makeAccentStyles((_b, th) => ({
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, overflow: 'hidden' },
   padding: { paddingVertical: 14, paddingHorizontal: 16 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  dayLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  countLabel: { fontSize: 12.5, color: '#8892a4' },
-  summary: { fontSize: 14, color: '#b0b8c8', lineHeight: 20 },
+  dayLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  countLabel: { fontSize: 12.5, color: th.colors.inkMuted },
+  summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: '#232b3a', borderRadius: 8, paddingVertical: 4, paddingHorizontal: 9 },
-  chipLabel: { fontSize: 12, color: '#a3aab6' },
-  notes: { marginTop: 10, gap: 10, borderLeftWidth: 2, borderLeftColor: '#232b3a', paddingLeft: 12 },
-  noteTime: { fontSize: 12, color: '#8892a4', marginBottom: 2 },
-  noteText: { fontSize: 14, color: '#b0b8c8', lineHeight: 20 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 9 },
+  chipLabel: { fontSize: 12, color: th.colors.inkMuted },
+  notes: { marginTop: 10, gap: 10, borderLeftWidth: 2, borderLeftColor: th.colors.line, paddingLeft: 12 },
+  noteTime: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 2 },
+  noteText: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   bodySectionSpaced: { marginTop: 20 },
-  expandedSection: { borderTopWidth: 1, borderTopColor: '#1e2533', padding: 16, paddingTop: 14 },
+  expandedSection: { borderTopWidth: 1, borderTopColor: th.colors.line, padding: 16, paddingTop: 14 },
   emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 16 },
-  emptyDay: { fontSize: 14, color: '#8892a4', fontWeight: '500' },
+  emptyDay: { fontSize: 14, color: th.colors.inkMuted, fontWeight: '500' },
   emptyCycle: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  emptyText: { fontSize: 12.5, color: '#7d8799' },
+  emptyText: { fontSize: 12.5, color: th.colors.inkMuted },
   emptyNote: { marginLeft: 'auto' },
 }));

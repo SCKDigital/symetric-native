@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
-import { BODY_COLOR } from '@/lib/domains';
-import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
+
+import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // One card shape for every PatternFinding, on both drill-downs.
 //
@@ -31,7 +33,10 @@ function opacityFor(grade: Grade, lead: boolean): number {
   return lead ? 1 : CONFIDENCE_COPY[grade].barFraction;
 }
 
-export default function FindingCard({ finding, lead = false, accent = BODY_COLOR }: Props) {
+export default function FindingCard({ finding, lead = false, accent: accentProp }: Props) {
+  const th = useTheme();
+  const accent = accentProp ?? th.data.body;
+  const styles = useStyles();
   return (
     <View
       style={[
@@ -49,11 +54,11 @@ export default function FindingCard({ finding, lead = false, accent = BODY_COLOR
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   card: {
-    backgroundColor: '#141820',
+    backgroundColor: th.colors.surface,
     borderWidth: 1,
-    borderColor: '#1e2533',
+    borderColor: th.colors.line,
     borderLeftWidth: 4,
     borderRadius: 12,
     padding: 14,
@@ -61,7 +66,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   cardLead: { borderLeftWidth: 5, padding: 16, paddingHorizontal: 18, gap: 8 },
-  sentence: { fontSize: 14, color: '#e2e8f0', lineHeight: 21 },
+  sentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },
   sentenceLead: { fontSize: 15.5, lineHeight: 23, fontWeight: '600' },
-  evidence: { fontSize: 12, color: '#8892a4' },
-});
+  evidence: { fontSize: 12, color: th.colors.inkMuted },
+}));

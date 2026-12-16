@@ -3,13 +3,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Note, OptOutLink, PrimaryButton, SetupScreen } from '@/components/setup/setup-kit';
 import { PlatformPicker } from '@/components/shared/platform-picker';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { cycleDayForDate, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
-import { markerColors } from '@/lib/marker-colors';
 import { createMarker } from '@/lib/queries/markers';
+import { useTheme } from '@/theme/theme-context';
 
-const PINK = markerColors.cycle_phase;
 const WEEKS = 6;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -33,6 +31,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
   onClose: () => void;
   onOptOut: () => void;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const todayStr = todayDateString();
   const today = parseDateString(todayStr);
@@ -124,7 +123,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
           maximumDate={today}
           onPick={d => setPicked(dateToString(d))}
           onClose={() => setEarlierOpen(false)}
-          dividerColor="#1e2533"
+          dividerColor={th.colors.line}
         />
       )}
 
@@ -151,23 +150,23 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  cal: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 10, gap: 2 },
+const useStyles = makeAccentStyles((b, th) => ({
+  cal: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 10, gap: 2 },
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontSize: 11, color: '#8892a4', fontWeight: '600', paddingBottom: 2 },
-  month: { fontSize: 11, color: '#6b7a99', fontWeight: '700', letterSpacing: 0.8, paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },
+  dow: { flex: 1, textAlign: 'center', fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', paddingBottom: 2 },
+  month: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '700', letterSpacing: 0.8, paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },
   cell: { flex: 1, alignItems: 'center', paddingVertical: 1 },
   day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 1.5, borderColor: '#6b7a99' },
-  dayOn: { backgroundColor: PINK, borderColor: PINK },
-  dayText: { fontSize: 15, color: '#e2e8f0', fontVariant: ['tabular-nums'] },
-  dayFuture: { color: '#4a5568', opacity: 0.5 },
-  dayTextOn: { color: '#ffffff', fontWeight: '700' },
+  today: { borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  dayOn: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },
+  dayText: { fontSize: 15, color: th.colors.ink, fontVariant: ['tabular-nums'] },
+  dayFuture: { color: th.colors.inkMuted, opacity: 0.5 },
+  dayTextOn: { color: th.colors.onBrand, fontWeight: '700' },
   earlier: { fontSize: 14, fontWeight: '600', color: b.text, paddingVertical: 2 },
-  result: { borderRadius: 14, padding: 14, gap: 3, backgroundColor: brandTint(PINK, 0.08), borderWidth: 1, borderColor: brandTint(PINK, 0.3), minHeight: 64, justifyContent: 'center' },
-  resultEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: '#1e2533' },
-  resultTitle: { fontSize: 15, fontWeight: '600', color: '#f9a8d4' },
-  resultBody: { fontSize: 13, color: '#8892a4', lineHeight: 19 },
-  resultHint: { fontSize: 13, color: '#8892a4' },
-  why: { fontSize: 12.5, color: '#8892a4', lineHeight: 18 },
+  result: { borderRadius: 14, padding: 14, gap: 3, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, minHeight: 64, justifyContent: 'center' },
+  resultEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: th.colors.line },
+  resultTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  resultBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  resultHint: { fontSize: 13, color: th.colors.inkMuted },
+  why: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
 }));

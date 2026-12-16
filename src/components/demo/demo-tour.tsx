@@ -1,8 +1,9 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { useAccent } from '@/contexts/accent-context';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 // The website demo's guided tour (IS_DEMO builds only — see _layout.tsx). One
 // card per tab, floating above the tab bar. It follows the visitor rather than
@@ -42,6 +43,7 @@ const STEPS = [
 const ABOVE_TAB_BAR = 76;
 
 export function DemoTour() {
+  const styles = useStyles();
   const pathname = usePathname();
   const router = useRouter();
   const accent = useAccent();
@@ -101,7 +103,7 @@ export function DemoTour() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   card: {
     position: 'absolute',
     left: 12,
@@ -118,9 +120,9 @@ const styles = StyleSheet.create({
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   counter: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
-  close: { fontSize: 14, color: '#8892a4' },
-  title: { fontSize: 17, fontWeight: '700', color: '#e2e8f0' },
-  body: { fontSize: 14, lineHeight: 20, color: '#8892a4' },
+  close: { fontSize: 14, color: th.colors.inkMuted },
+  title: { fontSize: 17, fontWeight: '700', color: th.colors.ink },
+  body: { fontSize: 14, lineHeight: 20, color: th.colors.inkMuted },
   button: { marginTop: 8, paddingVertical: 11, borderRadius: 12, alignItems: 'center' },
   buttonText: { fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.8 },
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    backgroundColor: '#10131c',
+    backgroundColor: th.colors.surface,
   },
   pillText: { fontSize: 13, fontWeight: '700' },
-});
+}));

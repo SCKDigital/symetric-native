@@ -9,6 +9,11 @@ export const markerColors = {
 
 export type MarkerType = keyof typeof markerColors;
 
+/** The marker types, in picker order. In the app a marker never takes a colour
+ *  of its own: it marks time, not a measurement (docs/design-system, Marker).
+ *  `markerColors` above is kept only for the scripts that still read it. */
+export const MARKER_TYPES = Object.keys(markerColors) as MarkerType[];
+
 export const markerTypeLabels: Record<MarkerType, string> = {
   medication: 'Medication',
   therapy: 'Appointment',

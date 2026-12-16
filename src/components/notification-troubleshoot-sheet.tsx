@@ -72,7 +72,7 @@ export default function NotificationTroubleshootSheet({ onClose, onRetry }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   steps: { gap: 16, marginTop: 8, marginBottom: 20 },
   step: { flexDirection: 'row', gap: 12 },
   stepNumber: {
@@ -80,8 +80,8 @@ const useStyles = makeAccentStyles(b => ({
     fontSize: 12, fontWeight: '700', color: b.onFill, backgroundColor: b.fill,
   },
   stepText: { flex: 1, gap: 3 },
-  stepTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  stepBody: { fontSize: 13.5, color: '#8892a4', lineHeight: 20 },
+  stepTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  stepBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
   secondary: { paddingVertical: 12, alignItems: 'center' },
   secondaryText: { fontSize: 14, color: b.text, fontWeight: '500' },
   pressed: { opacity: 0.7 },

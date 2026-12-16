@@ -11,8 +11,9 @@ import type { SetupCardState } from '@/hooks/use-setup-cards';
 import { useTipDeck } from '@/hooks/use-tip-deck';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { PIN_LENGTH } from '@/lib/app-lock';
-import { BODY_COLOR } from '@/lib/domains';
+
 import type { TipId } from '@/lib/tips/deck';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * One tip on Today, from the day after sign-up. Which tip, and when, is
@@ -104,6 +105,7 @@ const COPY: Record<TipId, Copy> = {
 };
 
 export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInNow }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
   const accentChoice = useAccentChoice();
@@ -119,7 +121,7 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   if (!tip) return null;
 
   const copy = COPY[tip];
-  const edge = copy.tone === 'body' ? BODY_COLOR : accent.text;
+  const edge = copy.tone === 'body' ? th.data.body : accent.text;
 
   const primary = async () => {
     setError(null);
@@ -232,25 +234,25 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
 
 // The setup card's shape (setup-cards.tsx), so tips read as part of the same
 // app, with the label above the title to tell them apart from setup steps.
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   card: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderLeftWidth: 3, borderRadius: 12, padding: 16, gap: 8, marginBottom: 24,
   },
   eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9 },
-  title: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  body: { fontSize: 13.5, color: '#8892a4', lineHeight: 20 },
-  error: { fontSize: 13, color: '#f87171', lineHeight: 19 },
+  title: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  body: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
+  error: { fontSize: 13, color: th.colors.danger, lineHeight: 19 },
   swatches: { flexDirection: 'row', gap: 8, marginTop: 2 },
   swatch: {
     flex: 1, alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 8,
-    borderRadius: 9, borderWidth: 2, borderColor: 'transparent', backgroundColor: '#10131a',
+    borderRadius: 9, borderWidth: 2, borderColor: 'transparent', backgroundColor: th.colors.surface,
   },
   chip: { width: 36, height: 24, borderRadius: 7 },
-  swatchName: { fontSize: 11.5, color: '#8892a4', fontWeight: '500' },
+  swatchName: { fontSize: 11.5, color: th.colors.inkMuted, fontWeight: '500' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   button: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   buttonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  secondary: { fontSize: 13, color: '#8892a4' },
+  secondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
 }));

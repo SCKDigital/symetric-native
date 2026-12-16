@@ -68,15 +68,15 @@ export default function AgeVerificationStep({ dateOfBirth, ageConfirmed, onUpdat
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  root: { flex: 1, backgroundColor: '#0f1117' },
+const useStyles = makeAccentStyles((b, th) => ({
+  root: { flex: 1, backgroundColor: th.colors.surface },
   content: { flex: 1, maxWidth: 480, width: '100%', alignSelf: 'center', paddingHorizontal: 24, paddingTop: 40 },
-  heading: { fontSize: 24, fontWeight: '300', color: '#e2e8f0', marginBottom: 16 },
-  subheading: { fontSize: 15, color: '#94a3b8', lineHeight: 24, marginBottom: 28 },
-  dateInput: { padding: 14, backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10, marginBottom: 16 },
-  dateInputText: { fontSize: 15, color: '#e2e8f0' },
-  dateInputPlaceholder: { fontSize: 15, color: '#4a5568' },
-  pickerWrap: { marginBottom: 16, backgroundColor: '#141820' },
-  errorText: { fontSize: 13, color: '#f87171', marginBottom: 16, lineHeight: 19 },
+  heading: { fontSize: 24, fontWeight: '300', color: th.colors.ink, marginBottom: 16 },
+  subheading: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 24, marginBottom: 28 },
+  dateInput: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, marginBottom: 16 },
+  dateInputText: { fontSize: 15, color: th.colors.ink },
+  dateInputPlaceholder: { fontSize: 15, color: th.colors.inkMuted },
+  pickerWrap: { marginBottom: 16, backgroundColor: th.colors.surface },
+  errorText: { fontSize: 13, color: th.colors.danger, marginBottom: 16, lineHeight: 19 },
   checkboxSpacing: { marginBottom: 28 },
 }));

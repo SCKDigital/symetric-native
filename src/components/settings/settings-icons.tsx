@@ -1,5 +1,6 @@
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Direct ports of the web app's settingsIcons.tsx — same 16-unit viewBox,
 // same path data, same 1.6 stroke. Row icons are indigo, the destructive one
@@ -106,5 +107,6 @@ export function LockIcon() {
 }
 
 export function XDangerIcon() {
-  return <Frame stroke="#b05050"><Line x1={4} y1={4} x2={12} y2={12} /><Line x1={12} y1={4} x2={4} y2={12} /></Frame>;
+  const th = useTheme();
+  return <Frame stroke={th.colors.danger}><Line x1={4} y1={4} x2={12} y2={12} /><Line x1={12} y1={4} x2={4} y2={12} /></Frame>;
 }

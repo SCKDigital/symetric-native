@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Shared across all three consent steps — the web app defines an identical
 // Checkbox component three times (one per step file); consolidated here
@@ -17,6 +18,7 @@ export function OnboardingCheckbox({
   onToggle: () => void;
   children: React.ReactNode;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   return (
     <Pressable
@@ -25,7 +27,7 @@ export function OnboardingCheckbox({
       <View style={[styles.checkboxBox, checked && styles.checkboxBoxChecked]}>
         {checked && (
           <Svg width={12} height={12} viewBox="0 0 12 12" fill="none">
-            <Path d="M2 6l2.5 2.5L10 3.5" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+            <Path d="M2 6l2.5 2.5L10 3.5" stroke={th.colors.onBrand} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         )}
       </View>
@@ -66,6 +68,7 @@ export function OnboardingPrimaryButton({
   disabled?: boolean;
   loading?: boolean;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
   const inactive = disabled || loading;
@@ -73,7 +76,7 @@ export function OnboardingPrimaryButton({
     <Pressable onPress={onPress} disabled={inactive} style={styles.primaryButtonWrap}>
       {inactive ? (
         <View style={[styles.primaryButton, styles.primaryButtonDisabled]}>
-          {loading ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.primaryButtonTextDisabled}>{label}</Text>}
+          {loading ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={styles.primaryButtonTextDisabled}>{label}</Text>}
         </View>
       ) : (
         <View style={[styles.primaryButton, { backgroundColor: accent.fill }]}>
@@ -93,7 +96,7 @@ export function OnboardingBackButton({ onPress, disabled }: { onPress: () => voi
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   checkboxRow: {
     padding: 14,
     borderRadius: 12,
@@ -103,34 +106,34 @@ const useStyles = makeAccentStyles(b => ({
     gap: 12,
   },
   checkboxRowChecked: { borderColor: brandTint(b.fillAlt, 0.5), backgroundColor: brandTint(b.fillAlt, 0.1) },
-  checkboxRowUnchecked: { borderColor: '#1e2533', backgroundColor: '#141820' },
+  checkboxRowUnchecked: { borderColor: th.colors.line, backgroundColor: th.colors.surface },
   checkboxBox: {
     width: 20,
     height: 20,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#2d3748',
+    borderColor: th.colors.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
   checkboxBoxChecked: { borderColor: b.text, backgroundColor: b.fill },
-  checkboxLabel: { flex: 1, fontSize: 14, color: '#cbd5e1', lineHeight: 21 },
+  checkboxLabel: { flex: 1, fontSize: 14, color: th.colors.ink, lineHeight: 21 },
   checkboxContent: { flex: 1 },
 
   yesNoRow: { flexDirection: 'row', gap: 10 },
   yesNoButton: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
   yesNoButtonActive: { borderColor: brandTint(b.fillAlt, 0.5), backgroundColor: brandTint(b.fillAlt, 0.1) },
-  yesNoButtonInactive: { borderColor: '#1e2533', backgroundColor: '#141820' },
-  yesNoLabel: { fontSize: 14, fontWeight: '500', color: '#6b7a99' },
-  yesNoLabelActive: { color: '#e2e8f0' },
+  yesNoButtonInactive: { borderColor: th.colors.line, backgroundColor: th.colors.surface },
+  yesNoLabel: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
+  yesNoLabelActive: { color: th.colors.ink },
 
   primaryButtonWrap: {},
   primaryButton: { padding: 14, borderRadius: 12, alignItems: 'center' },
-  primaryButtonDisabled: { backgroundColor: '#1e2533' },
+  primaryButtonDisabled: { backgroundColor: th.colors.raised },
   primaryButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
-  primaryButtonTextDisabled: { color: '#4a5568', fontSize: 15, fontWeight: '600' },
+  primaryButtonTextDisabled: { color: th.colors.inkMuted, fontSize: 15, fontWeight: '600' },
 
-  backButton: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: 12, borderWidth: 1, borderColor: '#1e2533' },
-  backButtonText: { color: '#6b7a99', fontSize: 14 },
+  backButton: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: 12, borderWidth: 1, borderColor: th.colors.line },
+  backButtonText: { color: th.colors.inkMuted, fontSize: 14 },
 }));

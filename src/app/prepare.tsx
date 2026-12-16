@@ -184,15 +184,15 @@ export default function PrepareScreen() {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
+const useStyles = makeAccentStyles((b, th) => ({
+  root: { flex: 1, backgroundColor: th.colors.ground },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5 },
-  infoIcon: { fontSize: 18, color: '#8892a4' },
-  emptyCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
+  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
+  infoIcon: { fontSize: 18, color: th.colors.inkMuted },
+  emptyCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
   emptyIcon: { marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: '600', color: '#c8d0e0', marginBottom: 8 },
-  emptyBody: { fontSize: 14, color: '#6b7a99', lineHeight: 22, marginBottom: 20, textAlign: 'center' },
-  emptyHint: { fontSize: 13, color: '#8892a4' },
+  emptyTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
+  emptyBody: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 20, textAlign: 'center' },
+  emptyHint: { fontSize: 13, color: th.colors.inkMuted },
 }));

@@ -9,6 +9,7 @@ import {
   approxQuietCount, clampToWindow, defaultQuietHours, fitQuietHours, quietHoursProblem, toMinutes, type TimeRange,
 } from '@/lib/quiet-hours';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
+import { useTheme } from '@/theme/theme-context';
 
 export interface CheckInPreferencesUpdate {
   checkInsPerDay?: number;
@@ -146,6 +147,7 @@ export function TimePair({ left, right, timeFormat, limit, onChange }: {
   limit?: TimeRange;
   onChange: (side: 'left' | 'right', value: string) => void;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const [open, setOpen] = useState<'left' | 'right' | null>(null);
   const field = (side: 'left' | 'right', f: { label: string; value: string }) => (
@@ -174,27 +176,27 @@ export function TimePair({ left, right, timeFormat, limit, onChange }: {
           maximumDate={limit ? timeStringToDate(limit.end) : undefined}
           onPick={d => onChange(open, dateToTimeString(d))}
           onClose={() => setOpen(null)}
-          dividerColor="#1e2533"
+          dividerColor={th.colors.line}
         />
       )}
     </View>
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pairWrap: { gap: 8 },
   pair: { flexDirection: 'row', gap: 8 },
-  tf: { flex: 1, backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
+  tf: { flex: 1, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
   tfOpen: { borderColor: b.fillAlt },
   tfSpacer: { flex: 1 },
-  tfLabel: { fontSize: 11, color: '#6b7a99', fontWeight: '600', letterSpacing: 0.5 },
-  tfValue: { fontSize: 17, color: '#e2e8f0', fontVariant: ['tabular-nums'] },
+  tfLabel: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.5 },
+  tfValue: { fontSize: 17, color: th.colors.ink, fontVariant: ['tabular-nums'] },
 
   addQuiet: { fontSize: 15, fontWeight: '600', color: b.text, paddingVertical: 6 },
-  addQuietOff: { color: '#4a5568' },
-  quietBox: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 14, gap: 10 },
+  addQuietOff: { color: th.colors.inkMuted },
+  quietBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
   quietHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  quietTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  remove: { fontSize: 13, color: '#6b7a99' },
-  quietNote: { fontSize: 12.5, color: '#8892a4', lineHeight: 18 },
+  quietTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  remove: { fontSize: 13, color: th.colors.inkMuted },
+  quietNote: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
 }));

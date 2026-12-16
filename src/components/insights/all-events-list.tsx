@@ -4,12 +4,13 @@ import { Pressable, Text, View } from 'react-native';
 import MarkerModal from '@/components/marker-modal';
 import { CalendarIcon, PillIcon, PinIcon } from '@/components/marker-icons';
 import { parseDateString } from '@/lib/date-utils';
-import { markerColors, markerTypeLabels } from '@/lib/marker-colors';
+import { markerTypeLabels } from '@/lib/marker-colors';
 import { createMarker, deleteMarker, fetchMarkers, updateMarker } from '@/lib/queries/markers';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import { isOnline } from '@/lib/offline/connectivity';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // Every event the person has logged, in one place. Before this, events were
 // written from Today's "+ Add an event" and then only surfaced as chips on
@@ -28,7 +29,8 @@ function fmtDate(d: string): string {
 }
 
 function EventIcon({ type }: { type: InterventionMarker['marker_type'] }) {
-  const color = markerColors[type];
+  const th = useTheme();
+  const color = th.colors.inkMuted;
   if (type === 'medication') return <PillIcon color={color} />;
   if (type === 'therapy') return <CalendarIcon color={color} />;
   if (type === 'life_event') return <PinIcon color={color} />;
@@ -156,18 +158,18 @@ export default function AllEventsList({ onChanged, cycleTrackingEnabled }: Props
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sectionLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600' },
+  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600' },
   addText: { fontSize: 13, color: b.text, fontWeight: '500' },
-  empty: { fontSize: 13, color: '#6b7a99', lineHeight: 19 },
-  error: { fontSize: 12, color: '#f87171', marginBottom: 8 },
-  card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 12, paddingHorizontal: 16 },
+  empty: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  error: { fontSize: 12, color: th.colors.danger, marginBottom: 8 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  rowDivider: { borderTopWidth: 1, borderTopColor: '#1e2533' },
+  rowDivider: { borderTopWidth: 1, borderTopColor: th.colors.line },
   rowText: { flex: 1 },
-  rowLabel: { fontSize: 14, color: '#c8d0e0', lineHeight: 19 },
-  rowMeta: { fontSize: 11, color: '#8892a4', marginTop: 2 },
-  edit: { fontSize: 12, color: '#6b7a99' },
+  rowLabel: { fontSize: 14, color: th.colors.ink, lineHeight: 19 },
+  rowMeta: { fontSize: 11, color: th.colors.inkMuted, marginTop: 2 },
+  edit: { fontSize: 12, color: th.colors.inkMuted },
   moreButton: { paddingVertical: 10 },
 }));

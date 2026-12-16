@@ -9,6 +9,7 @@ import { DomainType } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import type { Theme } from '@/theme/theme';
 
 interface DomainSliderProps {
   /** Unique id/key for this slider — a DomainType for mind, a BodyDomainType for body (once ported). */
@@ -137,7 +138,7 @@ const useStyles = makeComfortStyles(makeStyles);
 // shows the ends. Comfort mode scales the anchors like everything else, so the
 // width cap lifts to 48% and the line height is derived rather than fixed,
 // letting a scaled anchor wrap to a second line instead of clipping.
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: {},
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
@@ -146,17 +147,17 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   // No textTransform: the labels are authored with their own capitalisation
   // ('End of day exhaustion', 'Joint & muscle pain'), and 'capitalize' turned
   // those into 'End Of Day Exhaustion'.
-  label: { fontSize: t.fs(16), color: '#e2e8f0', fontWeight: '500' },
-  hint: { fontSize: t.fs(12.5), color: '#8b93a0', marginTop: 2, lineHeight: t.fs(17) },
-  value: { fontSize: t.fs(22), color: '#e2e8f0', fontWeight: '600', fontVariant: ['tabular-nums'], minWidth: 28, textAlign: 'right' },
-  valueUntouched: { fontSize: t.fs(12.5), fontWeight: '400', color: '#8b93a0', fontStyle: 'italic' },
+  label: { fontSize: t.fs(16), color: th.colors.ink, fontWeight: '500' },
+  hint: { fontSize: t.fs(12.5), color: th.colors.inkMuted, marginTop: 2, lineHeight: t.fs(17) },
+  value: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', fontVariant: ['tabular-nums'], minWidth: 28, textAlign: 'right' },
+  valueUntouched: { fontSize: t.fs(12.5), fontWeight: '400', color: th.colors.inkMuted, fontStyle: 'italic' },
   trackWrap: { justifyContent: 'center', paddingVertical: 8, height: 40 },
-  trackBg: { position: 'absolute', left: 0, right: 0, height: TRACK_HEIGHT, borderRadius: TRACK_HEIGHT / 2, backgroundColor: '#232b3a', overflow: 'hidden' },
+  trackBg: { position: 'absolute', left: 0, right: 0, height: TRACK_HEIGHT, borderRadius: TRACK_HEIGHT / 2, backgroundColor: th.colors.raised, overflow: 'hidden' },
   trackFill: { height: '100%', borderRadius: TRACK_HEIGHT / 2 },
-  trackFillUntouched: { backgroundColor: '#3d4457' },
+  trackFillUntouched: { backgroundColor: th.colors.raised },
   // No zIndex: drawn under the thumb. Above it, the tick sat across the thumb
   // whenever the value matched the baseline and read as a glyph on the knob.
-  baselineTick: { position: 'absolute', top: '50%', width: 2, height: 14, marginTop: -7, marginLeft: -1, backgroundColor: '#556072', borderRadius: 1 },
+  baselineTick: { position: 'absolute', top: '50%', width: 2, height: 14, marginTop: -7, marginLeft: -1, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   // The fill and baseline tick sit under this and are decorative
   // only; both are pointerEvents="none" so nothing competes with the thumb.
   // The thumb still has to win against the enclosing ScrollView, which is what
@@ -164,8 +165,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   // component gets claimed by the scroll and the slider feels sticky.
   slider: { width: '100%', height: 40 },
   anchorRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
-  anchorText: { fontSize: t.fs(12.5), color: '#8b93a0', maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(17) },
+  anchorText: { fontSize: t.fs(12.5), color: th.colors.inkMuted, maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(17) },
   anchorTextRight: { textAlign: 'right' },
-  note: { fontSize: t.fs(12), color: '#8892a4', marginTop: 8, fontStyle: 'italic' },
+  note: { fontSize: t.fs(12), color: th.colors.inkMuted, marginTop: 8, fontStyle: 'italic' },
   });
 }

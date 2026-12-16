@@ -1,7 +1,8 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 
 import { useIsOnline } from '@/lib/offline/connectivity';
 import { discardFailed, retryFailed, useOutbox } from '@/lib/offline/outbox';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 function entries(n: number) {
   return n === 1 ? '1 entry' : `${n} entries`;
@@ -18,6 +19,7 @@ function entries(n: number) {
  * that reads as a warning. Only a rejected entry gets actions.
  */
 export default function SyncStatusBanner() {
+  const styles = useStyles();
   const online = useIsOnline();
   const { pendingCount, failedCount } = useOutbox();
 
@@ -77,15 +79,15 @@ export default function SyncStatusBanner() {
   return null;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   banner: {
     flexDirection: 'row', alignItems: 'center', gap: 16,
-    backgroundColor: '#0d1014', borderWidth: 1, borderColor: '#1b2029', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
     paddingVertical: 12, paddingHorizontal: 18, marginBottom: 16,
   },
   text: { flex: 1 },
-  title: { fontSize: 15, fontWeight: '500', color: '#97a1b4' },
-  meta: { fontSize: 13, color: '#7886a0', marginTop: 2 },
-  action: { fontSize: 14, fontWeight: '500', color: '#8b94a8' },
+  title: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },
+  meta: { fontSize: 13, color: th.colors.inkMuted, marginTop: 2 },
+  action: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
-});
+}));

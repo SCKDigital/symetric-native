@@ -8,13 +8,15 @@ import { useAuth } from '@/contexts/auth-context';
 import { trackCheckInCompleted } from '@/lib/analytics';
 import { useComfort } from '@/hooks/use-comfort';
 import { type ComfortTokens } from '@/lib/comfort-theme';
-import { getDomainColorFromProfile, DOMAIN_COPY } from '@/lib/domains';
+import { DOMAIN_COPY } from '@/lib/domains';
 import { submit } from '@/lib/offline/outbox';
 import { CheckIn, DomainType } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
+import type { Theme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-context';
 
 interface CheckInFormProps {
   checkIn: CheckIn;
@@ -61,7 +63,8 @@ export default function CheckInForm({
   quickCheckInMode = false,
   timeFormat = '12hr',
 }: CheckInFormProps) {
-  const { user, profile } = useAuth();
+  const th = useTheme();
+  const { user } = useAuth();
   const { active: comfortActive } = useComfort();
   const styles = useStyles(comfortActive);
   const accent = useAccent();
@@ -173,7 +176,7 @@ export default function CheckInForm({
                 value={values[domain]}
                 baseline={baselines[domain]}
                 onChange={value => setValues({ ...values, [domain]: value })}
-                color={getDomainColorFromProfile(domain, profile)}
+                color={th.dataColor(domain)}
               />
             </View>
           ))}
@@ -184,7 +187,7 @@ export default function CheckInForm({
             value={notes}
             onChangeText={text => setNotes(text.slice(0, 200))}
             placeholder="Note (optional)"
-            placeholderTextColor="#8b93a0"
+            placeholderTextColor={th.colors.inkMuted}
             accessibilityLabel="Note, optional"
             multiline
             maxLength={200}
@@ -199,7 +202,7 @@ export default function CheckInForm({
 
         <Pressable onPress={handleSave} disabled={saving} style={({ pressed }) => pressed && !saving && styles.pressed}>
           <View style={[styles.submitButton, saving && styles.submitButtonDisabled]}>
-            {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.submitButtonText}>{saveError ? 'Try again' : (submitButtonText ?? 'Save')}</Text>}
+            {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={styles.submitButtonText}>{saveError ? 'Try again' : (submitButtonText ?? 'Save')}</Text>}
           </View>
         </Pressable>
       </ScrollView>
@@ -209,25 +212,25 @@ export default function CheckInForm({
 
 const useStyles = makeComfortStyles(makeStyles);
 
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
-  saveError: { fontSize: t.fs(13), color: '#f87171', marginBottom: 12, lineHeight: 19 },
+  root: { flex: 1, backgroundColor: th.colors.ground },
+  saveError: { fontSize: t.fs(13), color: th.colors.danger, marginBottom: 12, lineHeight: 19 },
   content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 96 },
   header: { gap: 2, marginBottom: 12 },
-  title: { fontSize: t.fs(26), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.2 },
-  meta: { fontSize: t.fs(13), color: '#a3aab6' },
+  title: { fontSize: t.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
+  meta: { fontSize: t.fs(13), color: th.colors.inkMuted },
   rows: { marginBottom: 20 },
-  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#2a3242', paddingTop: 16, paddingBottom: 14 },
-  notesBox: { borderWidth: 1, borderColor: '#2a3242', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
-  notesInput: { color: '#e2e8f0', fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
-  notesCount: { fontSize: t.fs(12), color: '#8b93a0', textAlign: 'right', marginTop: 8 },
-  notesCountWarn: { color: '#f6ad55' },
+  row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.colors.lineStrong, paddingTop: 16, paddingBottom: 14 },
+  notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  notesInput: { color: th.colors.ink, fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
+  notesCount: { fontSize: t.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
+  notesCountWarn: { color: th.colors.ink, fontWeight: '600' },
   submitButton: { padding: 14, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center' },
-  submitButtonDisabled: { backgroundColor: '#1e2533' },
+  submitButtonDisabled: { backgroundColor: th.colors.raised },
   submitButtonText: { color: t.accentOn, fontSize: t.fs(15), fontWeight: '600' },
   pressed: { opacity: 0.85 },
-  confirmationRoot: { flex: 1, backgroundColor: '#0a0c12', alignItems: 'center', justifyContent: 'center' },
+  confirmationRoot: { flex: 1, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },
   confirmationIcon: {
     width: 40,
     height: 40,
@@ -239,7 +242,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
     justifyContent: 'center',
     marginBottom: 16,
   },
-  confirmationLogged: { fontSize: t.fs(15), color: '#a0aec0', marginBottom: 6 },
-  confirmationCount: { fontSize: t.fs(13), color: '#718096' },
+  confirmationLogged: { fontSize: t.fs(15), color: th.colors.inkMuted, marginBottom: 6 },
+  confirmationCount: { fontSize: t.fs(13), color: th.colors.inkMuted },
   });
 }

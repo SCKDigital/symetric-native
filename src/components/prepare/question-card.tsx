@@ -6,12 +6,14 @@ import { deleteQuestion, markQuestionAddressed, updateQuestion } from '@/lib/api
 import type { PrepareQuestion } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Edit/delete glyphs, traced from the web app's QuestionCard.tsx — same path
 // data, same 24-unit viewBox, same 14px render size and 2 stroke.
 function EditIcon() {
+  const th = useTheme();
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#4a5568"
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={th.colors.lineStrong}
       strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
       <Path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
@@ -20,8 +22,9 @@ function EditIcon() {
 }
 
 function DeleteIcon() {
+  const th = useTheme();
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="#4a5568"
+    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={th.colors.lineStrong}
       strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Polyline points="3 6 5 6 21 6" />
       <Path d="M19 6l-1 14H6L5 6" />
@@ -56,6 +59,7 @@ function StarIcon({ filled, color }: { filled: boolean; color: string }) {
 // separate SortableQuestionCard wrapper needed, DraggableFlatList handles
 // that role itself.
 export default function QuestionCard({ question, onChange, onDelete, onTogglePriority, drag, isActive }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
   const [editing, setEditing] = useState(false);
@@ -160,7 +164,7 @@ export default function QuestionCard({ question, onChange, onDelete, onTogglePri
       {!editing && (
         <View style={styles.bottomRow}>
           <Pressable onPress={handleTogglePriority} disabled={toggling} style={styles.priorityButton}>
-            <StarIcon filled={question.is_priority} color={question.is_priority ? accent.text : '#4a5568'} />
+            <StarIcon filled={question.is_priority} color={question.is_priority ? accent.text : th.colors.inkMuted} />
             <Text style={[styles.priorityText, question.is_priority && styles.priorityTextActive]}>
               {question.is_priority ? 'Priority' : 'Make priority'}
             </Text>
@@ -182,32 +186,32 @@ export default function QuestionCard({ question, onChange, onDelete, onTogglePri
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#1e2533' },
+const useStyles = makeAccentStyles((b, th) => ({
+  card: { paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: th.colors.line },
   cardAddressed: { opacity: 0.4 },
   cardActive: { opacity: 0.7 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   dragHandle: { paddingTop: 2, paddingBottom: 2 },
-  dragHandleText: { color: '#2d3748', fontSize: 16 },
+  dragHandleText: { color: th.colors.inkMuted, fontSize: 16 },
   checkbox: { width: 18, height: 18, borderRadius: 4, marginTop: 3, alignItems: 'center', justifyContent: 'center' },
-  checkboxEmpty: { borderWidth: 1.5, borderColor: '#2d3748' },
-  checkboxChecked: { backgroundColor: '#4a5568' },
-  checkmark: { color: '#9ca3af', fontSize: 10, fontWeight: '700' },
+  checkboxEmpty: { borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  checkboxChecked: { backgroundColor: th.colors.raised },
+  checkmark: { color: th.colors.inkMuted, fontSize: 10, fontWeight: '700' },
   textWrap: { flex: 1, minWidth: 0 },
-  questionText: { fontSize: 14, color: '#c8d0e0', lineHeight: 20 },
-  editInput: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: b.border, borderRadius: 8, padding: 8, paddingHorizontal: 10, color: '#e2e8f0', fontSize: 14, minHeight: 44, textAlignVertical: 'top' },
-  autoGenText: { fontSize: 11, color: '#8892a4', marginTop: 4 },
+  questionText: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
+  editInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: b.border, borderRadius: 8, padding: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 14, minHeight: 44, textAlignVertical: 'top' },
+  autoGenText: { fontSize: 11, color: th.colors.inkMuted, marginTop: 4 },
   actions: { flexDirection: 'row', gap: 6 },
   iconButton: { padding: 2 },
   editActions: { flexDirection: 'row', gap: 8, marginTop: 8, paddingLeft: 28 },
   saveButton: { paddingVertical: 6, paddingHorizontal: 14, backgroundColor: b.fill, borderRadius: 7 },
-  saveButtonDisabled: { backgroundColor: '#2d3748' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
-  saveButtonTextDisabled: { color: '#6b7a99' },
-  cancelText: { fontSize: 13, color: '#6b7a99' },
+  saveButtonTextDisabled: { color: th.colors.inkMuted },
+  cancelText: { fontSize: 13, color: th.colors.inkMuted },
   bottomRow: { paddingLeft: 28, marginTop: 6, flexDirection: 'row', gap: 12, alignItems: 'center' },
   priorityButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  priorityText: { fontSize: 12, color: '#8892a4' },
+  priorityText: { fontSize: 12, color: th.colors.inkMuted },
   priorityTextActive: { color: b.text },
-  deleteText: { fontSize: 12, color: '#f87171', fontWeight: '600' },
+  deleteText: { fontSize: 12, color: th.colors.danger, fontWeight: '600' },
 }));

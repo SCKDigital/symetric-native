@@ -130,16 +130,16 @@ export default function PrepareInfoSheet({ isOpen, onClose }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   overlay: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#141820', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: '#1e2533', borderBottomWidth: 0, padding: 24, paddingBottom: 48, maxHeight: '80%' },
-  handle: { width: 32, height: 3, backgroundColor: '#2d3748', borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
-  title: { fontSize: 18, fontWeight: '600', color: '#e2e8f0', marginBottom: 20 },
+  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 48, maxHeight: '80%' },
+  handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
+  title: { fontSize: 18, fontWeight: '600', color: th.colors.ink, marginBottom: 20 },
   list: { gap: 20 },
   item: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
   icon: { flexShrink: 0, paddingTop: 1 },
   itemText: { flex: 1 },
-  itemTitle: { fontSize: 14, fontWeight: '600', color: '#c8d0e0', marginBottom: 4 },
-  itemBody: { fontSize: 13, color: '#6b7a99', lineHeight: 20 },
-  footer: { fontSize: 12, color: '#8892a4', marginTop: 24, lineHeight: 18 },
+  itemTitle: { fontSize: 14, fontWeight: '600', color: th.colors.ink, marginBottom: 4 },
+  itemBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20 },
+  footer: { fontSize: 12, color: th.colors.inkMuted, marginTop: 24, lineHeight: 18 },
 }));

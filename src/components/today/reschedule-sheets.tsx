@@ -8,6 +8,7 @@ import type { CheckIn, CheckInSettings } from '@/lib/supabase';
 import { formatTime, formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { dateToTimeString, timeStringToDate } from '@/lib/date-utils';
+import { useTheme } from '@/theme/theme-context';
 
 // Ports of the web app's RescheduleListSheet and RescheduleTimePickerSheet
 // from today/TodayCards.tsx. Today's next-check-in block has always shown a
@@ -34,6 +35,7 @@ export function RescheduleListSheet({ allCheckIns, timeFormat, onSelect, onClose
   onSelect: (checkIn: CheckIn) => void;
   onClose: () => void;
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const now = new Date();
   const sorted = [...allCheckIns].sort(
@@ -58,7 +60,7 @@ export function RescheduleListSheet({ allCheckIns, timeFormat, onSelect, onClose
               </Text>
               <View style={styles.listRight}>
                 <Text style={[styles.listStatus, !editable && styles.listTimeDisabled]}>{statusLabel}</Text>
-                {editable && <ChevronRight color="#4a5568" />}
+                {editable && <ChevronRight color={th.colors.inkMuted} />}
               </View>
             </Pressable>
           );
@@ -161,26 +163,26 @@ export function RescheduleTimePickerSheet({ checkIn, settings, allCheckIns, time
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   list: { gap: 8, marginBottom: 8 },
   listRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 14, paddingHorizontal: 16,
-    backgroundColor: '#1a1f2e', borderWidth: 1, borderColor: '#2d3758', borderRadius: 12,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 12,
   },
-  listRowDisabled: { backgroundColor: '#111318', borderColor: '#1a1f2e' },
-  listTime: { fontSize: 15, fontWeight: '500', color: '#c8d0e0' },
-  listTimeDisabled: { color: '#4a5568' },
+  listRowDisabled: { backgroundColor: th.colors.surface, borderColor: th.colors.line },
+  listTime: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
+  listTimeDisabled: { color: th.colors.inkMuted },
   listRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   listStatus: { fontSize: 13, color: b.text },
 
   backRow: { paddingBottom: 14 },
   backText: { fontSize: 13, color: b.text },
   timeInput: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
     paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
-  timeInputText: { fontSize: 20, fontWeight: '600', color: '#e2e8f0' },
-  error: { fontSize: 12, color: '#f87171', marginBottom: 12 },
+  timeInputText: { fontSize: 20, fontWeight: '600', color: th.colors.ink },
+  error: { fontSize: 12, color: th.colors.danger, marginBottom: 12 },
 }));

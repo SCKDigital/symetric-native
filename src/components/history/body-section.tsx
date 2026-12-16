@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { BODY_DOMAIN_ORDER, BODY_DOMAINS, MORNING_READABLE_DOMAIN_ORDER } from '@/lib/body/constants';
-import { BODY_COLOR } from '@/lib/domains';
+
 import type { BodyColumnMode } from '@/lib/history/day-card-helpers';
 import type { BodyCheckIn as BodyCheckInRow, BodyDomainType } from '@/lib/supabase';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 interface Props {
   bodyEntry?: BodyCheckInRow;
@@ -19,6 +20,7 @@ const morningCapable = new Set(MORNING_READABLE_DOMAIN_ORDER);
 // Ported from the web app's BodySection.tsx — an HTML <table> there,
 // View/Text rows here since RN has no table primitive.
 export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLabels }: Props) {
+  const styles = useStyles();
   const rows = BODY_DOMAIN_ORDER.flatMap(domain => {
     const pm = bodyEntry?.[domain] ?? null;
     const am = columnMode === 'twice' && morningCapable.has(domain)
@@ -67,14 +69,14 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
   );
 }
 
-const styles = StyleSheet.create({
-  heading: { fontSize: 11, fontWeight: '600', color: BODY_COLOR, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
+const useStyles = makeThemeStyles(th => ({
+  heading: { fontSize: 11, fontWeight: '600', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   labelCol: { flex: 1 },
-  headerCell: { fontSize: 10, fontWeight: '600', color: '#8892a4', textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
+  headerCell: { fontSize: 10, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  rowLabel: { flex: 1, fontSize: 12, color: '#b0b8c8', paddingVertical: 5 },
-  cell: { fontSize: 12, color: '#8892a4', textAlign: 'right', width: 44, paddingVertical: 5 },
-  mutedText: { fontSize: 12, color: '#6b7a99', lineHeight: 18 },
+  rowLabel: { flex: 1, fontSize: 12, color: th.colors.ink, paddingVertical: 5 },
+  cell: { fontSize: 12, color: th.colors.inkMuted, textAlign: 'right', width: 44, paddingVertical: 5 },
+  mutedText: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18 },
   mutedTextSpaced: { marginTop: 8 },
-});
+}));

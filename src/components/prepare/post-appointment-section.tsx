@@ -8,6 +8,7 @@ import { todayDateString } from '@/lib/date-utils';
 import type { Appointment, PrepareQuestion } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   appointment: Appointment;
@@ -19,6 +20,7 @@ interface Props {
 // (react-hooks/purity), same fix as every other Date.now()/new Date() catch
 // in this port.
 export default function PostAppointmentSection({ appointment, onComplete }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const [today] = useState(() => todayDateString());
   const [notes, setNotes] = useState(appointment.notes ?? '');
@@ -67,7 +69,7 @@ export default function PostAppointmentSection({ appointment, onComplete }: Prop
         value={notes}
         onChangeText={setNotes}
         placeholder="Notes from the appointment: what was discussed, what you'll try, questions to follow up on…"
-        placeholderTextColor="#4a5568"
+        placeholderTextColor={th.colors.inkMuted}
         multiline
         numberOfLines={4}
         style={styles.notesInput}
@@ -132,31 +134,31 @@ export default function PostAppointmentSection({ appointment, onComplete }: Prop
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#2d3748', borderRadius: 16, padding: 20, marginBottom: 16 },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: '#e2e8f0', marginBottom: 12 },
-  subtitle: { fontSize: 14, color: '#8892a4', lineHeight: 21, marginBottom: 16 },
-  notesInput: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 8, padding: 12, paddingHorizontal: 14, color: '#c8d0e0', fontSize: 14, lineHeight: 21, minHeight: 96, textAlignVertical: 'top', marginBottom: 12 },
+const useStyles = makeAccentStyles((b, th) => ({
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16, padding: 20, marginBottom: 16 },
+  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
+  subtitle: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 21, marginBottom: 16 },
+  notesInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21, minHeight: 96, textAlignVertical: 'top', marginBottom: 12 },
   summaryBlock: { marginBottom: 16 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  summaryText: { fontSize: 13, color: '#6b7a99', flex: 1 },
-  summaryMuted: { color: '#4a5568' },
-  toggleText: { fontSize: 12, color: '#8892a4' },
-  archive: { marginTop: 10, padding: 12, backgroundColor: '#0f1117', borderRadius: 8, borderWidth: 1, borderColor: '#1e2533' },
-  archiveLabel: { fontSize: 12.5, fontWeight: '600', color: '#8892a4', marginBottom: 8 },
+  summaryText: { fontSize: 13, color: th.colors.inkMuted, flex: 1 },
+  summaryMuted: { color: th.colors.inkMuted },
+  toggleText: { fontSize: 12, color: th.colors.inkMuted },
+  archive: { marginTop: 10, padding: 12, backgroundColor: th.colors.surface, borderRadius: 8, borderWidth: 1, borderColor: th.colors.line },
+  archiveLabel: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted, marginBottom: 8 },
   archiveLabelSpaced: { marginTop: 12 },
-  archiveRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#1e2533' },
+  archiveRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: th.colors.line },
   archiveCheck: { color: b.text, fontSize: 12, fontWeight: '700', marginTop: 2 },
-  archiveEmptyBox: { width: 12, height: 12, borderRadius: 2, borderWidth: 1.5, borderColor: '#2d3748', marginTop: 3 },
-  archiveTextDone: { flex: 1, fontSize: 13, color: '#8892a4', lineHeight: 19 },
-  archiveTextPending: { flex: 1, fontSize: 13, color: '#8892a4', lineHeight: 19 },
+  archiveEmptyBox: { width: 12, height: 12, borderRadius: 2, borderWidth: 1.5, borderColor: th.colors.lineStrong, marginTop: 3 },
+  archiveTextDone: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  archiveTextPending: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   markDoneButton: { paddingVertical: 12, paddingHorizontal: 20, backgroundColor: brandTint(b.fill, 0.1), borderWidth: 1, borderColor: brandTint(b.fill, 0.3), borderRadius: 10, alignSelf: 'flex-start' },
   markDoneText: { fontSize: 14, fontWeight: '500', color: b.text },
   confirmRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  confirmText: { flex: 1, fontSize: 13, color: '#8892a4', lineHeight: 18 },
-  confirmCancel: { fontSize: 13, color: '#8892a4', padding: 8 },
+  confirmText: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  confirmCancel: { fontSize: 13, color: th.colors.inkMuted, padding: 8 },
   doneButton: { paddingVertical: 10, paddingHorizontal: 18, backgroundColor: b.fill, borderRadius: 8 },
-  doneButtonDisabled: { backgroundColor: '#2d3748' },
+  doneButtonDisabled: { backgroundColor: th.colors.raised },
   doneButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  doneButtonTextDisabled: { color: '#6b7a99' },
+  doneButtonTextDisabled: { color: th.colors.inkMuted },
 }));

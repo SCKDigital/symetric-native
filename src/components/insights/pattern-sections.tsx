@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 
-import { useAuth } from '@/contexts/auth-context';
 import { CircadianPattern, formatCircadianPattern } from '@/lib/circadian-detection';
 import { formatShortDate } from '@/lib/date-utils';
 import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { LagRelationship } from '@/lib/detection/lag-relationships';
 import type { RareEvent } from '@/lib/detection/rare-events';
 import FindingCard from '@/components/insights/finding-card';
-import { getDomainColorFromProfile } from '@/lib/domains';
+
 import { factorLabel, type PatternFinding } from '@/lib/pattern-findings';
 import type { DetectedCluster } from '@/lib/supabase';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * The pattern sections shared by the Mind and Body drill-downs.
@@ -54,6 +55,8 @@ export function CollapsibleRow({ label, meta, defaultOpen = false, children }: {
   defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
+  const th = useTheme();
+  const styles = useStyles();
   const [expanded, setExpanded] = useState(defaultOpen);
   return (
     <View>
@@ -64,7 +67,7 @@ export function CollapsibleRow({ label, meta, defaultOpen = false, children }: {
         style={styles.collapsibleHeader}>
         <Text style={styles.collapsibleLabel}>{label}</Text>
         {meta ? <Text style={styles.collapsibleMeta}>{meta}</Text> : null}
-        <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#6b7a99" strokeWidth={2.5}
+        <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2.5}
           strokeLinecap="round" strokeLinejoin="round" style={expanded ? styles.chevronExpanded : undefined}>
           <Polyline points="6 9 12 15 18 9" />
         </Svg>
@@ -75,11 +78,12 @@ export function CollapsibleRow({ label, meta, defaultOpen = false, children }: {
 }
 
 function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
-  const { profile } = useAuth();
+  const th = useTheme();
+  const styles = useStyles();
   const lagStr = rel.lagDays === 1 ? 'the next day' : 'two days later';
   const instanceNote = `detected in ${rel.instanceCount} of ${rel.totalPairs} instances`;
-  const predColor = getDomainColorFromProfile(rel.predictor, profile);
-  const outColor = getDomainColorFromProfile(rel.outcome, profile);
+  const predColor = th.dataColor(rel.predictor);
+  const outColor = th.dataColor(rel.outcome);
   const predDisplay = rel.predictor === 'sleep' ? 'sleep quality' : factorLabel(rel.predictor);
   const outDisplay = factorLabel(rel.outcome);
 
@@ -102,6 +106,7 @@ function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
 }
 
 function DayOfWeekPatternCard({ pat }: { pat: DayOfWeekPattern }) {
+  const styles = useStyles();
   const domLabel = factorLabel(pat.domain);
   const diffStr = pat.difference.toFixed(1);
   const hl = pat.direction === 'elevated' ? 'higher' : 'lower';
@@ -264,9 +269,10 @@ function describeRareDayEntry(e: RareDayEntry): string {
 }
 
 function RareDayGroupCard({ group }: { group: RareDayGroup }) {
-  const { profile } = useAuth();
+  const th = useTheme();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
-  const color = group.domain === CROSS_DOMAIN ? '#8892a4' : getDomainColorFromProfile(group.domain, profile);
+  const color = group.domain === CROSS_DOMAIN ? th.colors.inkMuted : th.dataColor(group.domain);
 
   return (
     <View style={styles.smallCard}>
@@ -327,6 +333,7 @@ export function RareDayGroups({ events, volatilityClusters = [], daysOfData }: {
   volatilityClusters?: DetectedCluster[];
   daysOfData: number;
 }) {
+  const styles = useStyles();
   const groups = useMemo(
     () => buildRareDayGroups(events, volatilityClusters),
     [events, volatilityClusters],
@@ -368,6 +375,7 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
   /** Body morning-vs-evening findings — a time-of-day statement, same bucket. */
   timeOfDayFindings?: PatternFinding[];
 }) {
+  const styles = useStyles();
   // A sub-2-point swing across the day is noise dressed as a finding.
   const meaningful = circadian.filter(p => p.range >= 2.0);
   const timeOfDayCount = meaningful.length + timeOfDayFindings.length;
@@ -410,47 +418,47 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
   );
 }
 
-const styles = StyleSheet.create({
-  smallCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  smallCardSentence: { fontSize: 13, color: '#c8d0e0', lineHeight: 19 },
-  smallCardBody: { fontSize: 13, color: '#c8d0e0', lineHeight: 19, marginBottom: 5 },
-  smallCardMuted: { fontSize: 12, color: '#6b7a99' },
-  smallCardSubtext: { marginTop: 4, color: '#6b7690', fontStyle: 'italic' },
+const useStyles = makeThemeStyles(th => ({
+  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
+  smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
+  smallCardMuted: { fontSize: 12, color: th.colors.inkMuted },
+  smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted, fontStyle: 'italic' },
   bold: { fontWeight: '700' },
-  rareCard: { backgroundColor: '#141820', borderWidth: 1, borderLeftWidth: 4, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  rareCardNote: { fontSize: 13, color: '#e2e8f0', lineHeight: 19, marginBottom: 5 },
-  rareCardConsequence: { fontSize: 12, color: '#8892a4', marginBottom: 6, lineHeight: 17 },
-  rareCardDates: { fontSize: 11, color: '#6b7a99' },
+  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
+  rareCardConsequence: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 17 },
+  rareCardDates: { fontSize: 11, color: th.colors.inkMuted },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collapsibleLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
-  collapsibleMeta: { fontSize: 12, color: '#8892a4' },
+  collapsibleLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
+  collapsibleMeta: { fontSize: 12, color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
-  collapsibleIntro: { fontSize: 12, color: '#8892a4', marginBottom: 4, lineHeight: 18 },
-  collapsibleFooter: { fontSize: 12, color: '#8892a4', marginTop: 4, lineHeight: 18 },
+  collapsibleIntro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
+  collapsibleFooter: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
   // No gap: the rare-day cards carry their own marginBottom, and stacking the
   // two puts a 16pt trench between every group.
   subBlock: { marginTop: 4 },
-  subLabel: { fontSize: 12, fontWeight: '600', color: '#8892a4', letterSpacing: 0.3, marginBottom: 6 },
+  subLabel: { fontSize: 12, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3, marginBottom: 6 },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   rareGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   rareGroupHeading: { flex: 1 },
-  rareGroupDetail: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#1e2533', gap: 12 },
+  rareGroupDetail: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 12 },
   rareEntryDetail: { gap: 6 },
-  rareEntryKind: { color: '#a8b2c4' },
+  rareEntryKind: { color: th.colors.ink },
   rareOccurrence: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   rareOccurrenceDot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
   rareOccurrenceText: { flex: 1 },
-  smallCardTitle: { fontSize: 14, fontWeight: '500', color: '#e2e8f0', marginBottom: 2 },
+  smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   pressed: { opacity: 0.7 },
-  collapsibleChevron: { fontSize: 14, color: '#6b7a99', lineHeight: 16 },
-  circadianCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
+  collapsibleChevron: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 16 },
+  circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
-  circadianDomain: { fontSize: 14, fontWeight: '500', color: '#e2e8f0' },
-  circadianRange: { fontSize: 12, color: '#8892a4' },
+  circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
+  circadianRange: { fontSize: 12, color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
   circadianBlock: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 10, padding: 10, paddingBottom: 8 },
-  circadianBlockName: { fontSize: 11, color: '#6b7a99', marginBottom: 4 },
-  circadianBlockValue: { fontSize: 22, fontWeight: '600', color: '#e2e8f0', lineHeight: 24 },
-  circadianBlockCount: { fontSize: 11, color: '#3d4b60', marginTop: 4 },
-  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#1e2533', fontSize: 12, color: '#6b7a99' },
-});
+  circadianBlockName: { fontSize: 11, color: th.colors.inkMuted, marginBottom: 4 },
+  circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
+  circadianBlockCount: { fontSize: 11, color: th.colors.inkMuted, marginTop: 4 },
+  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 12, color: th.colors.inkMuted },
+}));

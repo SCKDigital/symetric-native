@@ -12,7 +12,7 @@ import { useAccent } from '@/contexts/accent-context';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { deviceTimeFormat } from '@/lib/device-clock';
-import { BODY_COLOR } from '@/lib/domains';
+
 import { recordFirstCheckinsScheduledMilestone } from '@/lib/milestones';
 import { isOnline } from '@/lib/offline/connectivity';
 import { saveCheckInSettings, saveProfile, seedBaselines } from '@/lib/offline/queued-writes';
@@ -20,6 +20,7 @@ import { subscribeToPushNotifications } from '@/lib/push-notifications';
 import type { TimeRange } from '@/lib/quiet-hours';
 import { ensureTodayCheckIns } from '@/lib/scheduler';
 import { type DomainType } from '@/lib/supabase';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * First-run setup, as cards on Today rather than a wizard in front of it.
@@ -82,9 +83,10 @@ function SetupCard({ title, body, action, onPress, onSecondary, secondaryLabel, 
   secondaryLabel?: string;
   tone?: 'indigo' | 'body';
 }) {
+  const th = useTheme();
   const styles = useStyles();
   const accentTokens = useAccent();
-  const accent = tone === 'body' ? BODY_COLOR : accentTokens.text;
+  const accent = tone === 'body' ? th.data.body : accentTokens.text;
   return (
     <View style={[styles.card, { borderLeftColor: accent }]}>
       <Text style={styles.cardTitle}>{title}</Text>
@@ -450,26 +452,26 @@ function TimesSheet({ stepLabel, progress, onClose, onSaved, onError }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   stack: { gap: 12, marginBottom: 24 },
-  error: { fontSize: 13, color: '#f87171', lineHeight: 19 },
+  error: { fontSize: 13, color: th.colors.danger, lineHeight: 19 },
 
   progress: { gap: 8 },
   progressMeta: { flexDirection: 'row', justifyContent: 'space-between' },
-  progressLabel: { fontSize: 11, color: '#8892a4', fontWeight: '600', letterSpacing: 0.8 },
-  progressBar: { height: 4, borderRadius: 2, backgroundColor: '#1e2533', overflow: 'hidden' },
+  progressLabel: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.8 },
+  progressBar: { height: 4, borderRadius: 2, backgroundColor: th.colors.raised, overflow: 'hidden' },
   progressFill: { height: 4, borderRadius: 2 },
 
   card: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderLeftWidth: 3, borderRadius: 12, padding: 16, gap: 8,
   },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  cardBody: { fontSize: 13.5, color: '#8892a4', lineHeight: 20 },
+  cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
   cardActions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   cardButton: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  cardSecondary: { fontSize: 13, color: '#6b7a99' },
+  cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
 
 }));

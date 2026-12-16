@@ -51,6 +51,7 @@ import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
+import { useTheme } from '@/theme/theme-context';
 
 // Rebuilt against the web app's SettingsScreen.tsx. This screen previously
 // carried four of its controls (markers, body tracking, app lock, push) in a
@@ -142,6 +143,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
 }
 
 export default function SettingsScreen() {
+  const th = useTheme();
   const styles = useStyles();
   const comfort = useComfort();
   const appLock = useAppLockSettings();
@@ -788,7 +790,7 @@ export default function SettingsScreen() {
             icon={<XDangerIcon />} danger
             label="Delete all data and account"
             subtitle="Permanent. Cannot be undone."
-            right={<ChevronRight color="#b05050" />}
+            right={<ChevronRight color={th.colors.danger} />}
             onPress={() => setSheet('deleteAll')}
           />
         </SectionCard>
@@ -867,43 +869,43 @@ export default function SettingsScreen() {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  root: { flex: 1, backgroundColor: '#0f1117' },
+const useStyles = makeAccentStyles((b, th) => ({
+  root: { flex: 1, backgroundColor: th.colors.surface },
   page: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60 },
   pressed: { opacity: 0.7 },
-  heading: { fontSize: 28, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.5, marginBottom: 4 },
+  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5, marginBottom: 4 },
 
   loadError: {
-    backgroundColor: '#1a0e0e', borderWidth: 1, borderColor: '#3b1515',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.danger,
     borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
-  loadErrorText: { fontSize: 13, color: '#f87171' },
+  loadErrorText: { fontSize: 13, color: th.colors.danger },
 
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 14 },
-  pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: 8, backgroundColor: '#1e2333', borderWidth: 1, borderColor: '#252b3b' },
+  pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line },
   pillActive: { backgroundColor: brandTint(b.textFlat, 0.15), borderColor: brandTint(b.textFlat, 0.4) },
   pillDisabled: { opacity: 0.35 },
-  pillText: { fontSize: 12.5, fontWeight: '500', color: '#7d8399' },
+  pillText: { fontSize: 12.5, fontWeight: '500', color: th.colors.inkMuted },
   pillTextActive: { color: b.textSoft },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },
-  openSettings: { fontSize: 13, fontWeight: '600', color: '#e2e8f0', marginTop: 10 },
+  openSettings: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginTop: 10 },
 
   showMore: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: '#252b3b',
+    paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: th.colors.line,
   },
-  showMoreLabel: { fontSize: 13, color: '#8b90a4' },
-  showMoreAction: { fontSize: 13, color: '#8892a4' },
+  showMoreLabel: { fontSize: 13, color: th.colors.inkMuted },
+  showMoreAction: { fontSize: 13, color: th.colors.inkMuted },
 
-  smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: '#252b3b', borderRadius: 8 },
+  smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8 },
   smallButtonDisabled: { opacity: 0.6 },
-  smallButtonText: { fontSize: 13, fontWeight: '500', color: '#8b90a4' },
-  smallButtonTextDisabled: { color: '#555c72' },
+  smallButtonText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
+  smallButtonTextDisabled: { color: th.colors.inkMuted },
 
   signOut: {
-    marginTop: 8, paddingVertical: 14, backgroundColor: '#181c26',
-    borderWidth: 1, borderColor: '#252b3b', borderRadius: 12, alignItems: 'center',
+    marginTop: 8, paddingVertical: 14, backgroundColor: th.colors.surface,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, alignItems: 'center',
   },
-  signOutText: { fontSize: 15, color: '#8b90a4' },
+  signOutText: { fontSize: 15, color: th.colors.inkMuted },
 }));

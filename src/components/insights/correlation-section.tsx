@@ -3,14 +3,14 @@ import { Pressable, Text, View } from 'react-native';
 
 import { CollapsibleRow } from '@/components/insights/pattern-sections';
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
-import { useAuth } from '@/contexts/auth-context';
 import {
   type ConnectionRow, type CorrelationGroup, type CorrelationPair,
   groupClaimLine, groupConnections, groupEvidenceLine, groupHeadline, pairSentence,
 } from '@/lib/correlation-groups';
-import { getDomainColorFromProfile } from '@/lib/domains';
+
 import { CONFIDENCE_COPY, factorLabel } from '@/lib/pattern-findings';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // "What goes with what" — the same-day correlations, stated as blocks rather
 // than as one card per edge.
@@ -24,9 +24,9 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 // own day counts, for anyone who wants to check the working.
 
 function DomainChip({ factor }: { factor: string }) {
+  const th = useTheme();
   const styles = useStyles();
-  const { profile } = useAuth();
-  const color = getDomainColorFromProfile(factor, profile);
+  const color = th.dataColor(factor);
   return <Text style={[styles.chip, { color, borderColor: color }]}>{factorLabel(factor)}</Text>;
 }
 
@@ -75,8 +75,8 @@ function GroupCard({ group }: { group: CorrelationGroup }) {
 }
 
 function DomainChipInline({ factor }: { factor: string }) {
-  const { profile } = useAuth();
-  return <Text style={{ color: getDomainColorFromProfile(factor, profile) }}>{factorLabel(factor)}</Text>;
+  const th = useTheme();
+  return <Text style={{ color: th.dataColor(factor) }}>{factorLabel(factor)}</Text>;
 }
 
 // Not dimmed by confidence, unlike FindingCard.
@@ -127,32 +127,32 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  intro: { fontSize: 12, color: '#8892a4', marginBottom: 4, lineHeight: 18 },
+const useStyles = makeAccentStyles((b, th) => ({
+  intro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
   card: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderLeftWidth: 5, borderLeftColor: b.text, borderRadius: 12,
     padding: 16, paddingHorizontal: 18, gap: 8, marginBottom: 8,
   },
-  heading: { fontSize: 15.5, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.2, lineHeight: 21 },
+  heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     fontSize: 12, borderRadius: 8, borderWidth: 1,
     paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', lineHeight: 16,
   },
-  sub: { fontSize: 13, color: '#8892a4', lineHeight: 19 },
-  evidence: { fontSize: 12, color: '#8892a4' },
+  sub: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  evidence: { fontSize: 12, color: th.colors.inkMuted },
   toggle: { paddingTop: 2 },
   toggleText: { fontSize: 12, color: b.text },
   pressed: { opacity: 0.7 },
-  detail: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#1e2533', gap: 8 },
+  detail: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 8 },
   detailRow: { gap: 2 },
-  detailText: { fontSize: 13, color: '#c8d0e0', lineHeight: 19 },
-  detailMeta: { fontSize: 11, color: '#6b7a99' },
+  detailText: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
+  detailMeta: { fontSize: 11, color: th.colors.inkMuted },
   pairCard: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderLeftWidth: 4, borderLeftColor: b.text, borderRadius: 12,
     padding: 14, paddingHorizontal: 16, gap: 6, marginBottom: 8,
   },
-  pairSentence: { fontSize: 14, color: '#e2e8f0', lineHeight: 21 },
+  pairSentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },
 }));

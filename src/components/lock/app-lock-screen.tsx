@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import PinEntry from '@/components/lock/pin-entry';
 import { SymetricLogo } from '@/components/symetric-logo';
 import { PIN_LENGTH, verifyPin } from '@/lib/app-lock';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 // Ported from the web app's components/lock/AppLockScreen.tsx — the
 // full-screen PIN prompt shown when the app is locked. No SafeAreaView:
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export default function AppLockScreen({ pinHash, pinSalt, onUnlock }: Props) {
+  const styles = useStyles();
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -52,9 +54,9 @@ export default function AppLockScreen({ pinHash, pinSalt, onUnlock }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0c12', alignItems: 'center', justifyContent: 'center', gap: 32, padding: 24 },
+const useStyles = makeThemeStyles(th => ({
+  root: { flex: 1, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center', gap: 32, padding: 24 },
   messageBlock: { alignItems: 'center', minHeight: 40 },
-  title: { fontSize: 16, fontWeight: '600', color: '#e2e4ec' },
-  errorText: { fontSize: 13, color: '#f87171', marginTop: 6 },
-});
+  title: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
+  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 6 },
+}));

@@ -3,15 +3,13 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { HistoryIcon, InsightsIcon, PrepareIcon, SettingsIcon, TodayIcon } from '@/components/nav-icons';
-import { Colors } from '@/constants/theme';
-import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 import { trackScreen } from '@/lib/analytics';
 import { IS_DEMO } from '@/lib/supabase';
 
 // Nav chrome is matched to the web app's <nav> in App.tsx rather than to the
 // theme: indigo active, slate inactive, 10px labels that bold when selected.
 // The app tint stays the body-domain accent for everything else.
-const NAV_INACTIVE = '#4a5568';
 
 /** The demo tour floats just above this — see ABOVE_TAB_BAR in demo-tour.tsx. */
 const TAB_BAR_HEIGHT_WEB = 60;
@@ -23,8 +21,7 @@ const TAB_BAR_HEIGHT_WEB = 60;
 export default function AppTabs() {
   // Dark only, on every platform. Reading the system scheme gave a web
   // visitor in light mode a white tab bar on an app with no light theme.
-  const colors = Colors.dark;
-  const accent = useAccent();
+  const th = useTheme();
 
   // Which tab is open: the path only (no query string), and every route is
   // static, so nothing about what's on screen goes with it.
@@ -37,12 +34,12 @@ export default function AppTabs() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: accent.text,
-        tabBarInactiveTintColor: NAV_INACTIVE,
+        tabBarActiveTintColor: th.colors.ink,
+        tabBarInactiveTintColor: th.colors.inkMuted,
         tabBarLabelStyle: { fontSize: 10, letterSpacing: 0.2 },
         tabBarStyle: {
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
+          backgroundColor: th.colors.ground,
+          borderTopColor: th.colors.line,
           // The default height clips the labels' descenders on web, where
           // there is no safe-area inset to add room underneath.
           ...(Platform.OS === 'web' && { height: TAB_BAR_HEIGHT_WEB, paddingBottom: 8 }),

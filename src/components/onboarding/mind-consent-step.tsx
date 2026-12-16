@@ -62,13 +62,13 @@ export default function MindConsentStep({
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  root: { flex: 1, backgroundColor: '#0f1117' },
+const useStyles = makeAccentStyles((b, th) => ({
+  root: { flex: 1, backgroundColor: th.colors.surface },
   content: { flex: 1, maxWidth: 480, width: '100%', alignSelf: 'center', paddingHorizontal: 24, paddingTop: 40 },
-  heading: { fontSize: 24, fontWeight: '300', color: '#e2e8f0', marginBottom: 16 },
-  subheading: { fontSize: 15, color: '#94a3b8', lineHeight: 24, marginBottom: 28 },
+  heading: { fontSize: 24, fontWeight: '300', color: th.colors.ink, marginBottom: 16 },
+  subheading: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 24, marginBottom: 28 },
   checkboxGroup: { gap: 12, marginBottom: 28 },
-  legal: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 28 },
+  legal: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 28 },
   legalLink: { color: b.text, textDecorationLine: 'underline' },
   buttonRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   primaryButtonFlex: { flex: 1 },

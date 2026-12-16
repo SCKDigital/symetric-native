@@ -9,6 +9,7 @@ import { isOnline } from '@/lib/offline/connectivity';
 import { trackQuestionAdded, trackQuestionReordered } from '@/lib/analytics';
 import type { PrepareQuestion } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   appointmentId: string;
@@ -23,6 +24,7 @@ interface Props {
 // nested inside prepare.tsx's outer ScrollView. Requires
 // GestureHandlerRootView at the app root (added to _layout.tsx).
 export default function QuestionsSection({ appointmentId }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const { user } = useAuth();
   const [questions, setQuestions] = useState<PrepareQuestion[]>([]);
@@ -163,7 +165,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
               value={addText}
               onChangeText={setAddText}
               placeholder="Type a question…"
-              placeholderTextColor="#4a5568"
+              placeholderTextColor={th.colors.inkMuted}
               multiline
               numberOfLines={2}
               autoFocus
@@ -184,26 +186,26 @@ export default function QuestionsSection({ appointmentId }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
+const useStyles = makeAccentStyles((b, th) => ({
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: '#e2e8f0' },
-  countText: { fontSize: 12, color: '#6b7a99' },
-  errorBanner: { marginBottom: 12, padding: 10, paddingHorizontal: 12, backgroundColor: 'rgba(248,113,113,0.08)', borderWidth: 1, borderColor: 'rgba(248,113,113,0.2)', borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  errorText: { fontSize: 13, color: '#f87171', flex: 1 },
-  retryText: { fontSize: 13, fontWeight: '600', color: '#f87171' },
+  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
+  countText: { fontSize: 12, color: th.colors.inkMuted },
+  errorBanner: { marginBottom: 12, padding: 10, paddingHorizontal: 12, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.danger, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  errorText: { fontSize: 13, color: th.colors.danger, flex: 1 },
+  retryText: { fontSize: 13, fontWeight: '600', color: th.colors.danger },
   skeleton: { paddingVertical: 8 },
-  skeletonLine: { height: 14, backgroundColor: '#1e2533', borderRadius: 4, marginBottom: 10, opacity: 0.6 },
-  emptyText: { fontSize: 14, fontWeight: '500', color: '#8892a4', paddingVertical: 12 },
+  skeletonLine: { height: 14, backgroundColor: th.colors.raised, borderRadius: 4, marginBottom: 10, opacity: 0.6 },
+  emptyText: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted, paddingVertical: 12 },
   groupLabelPriority: { fontSize: 12.5, fontWeight: '600', color: b.text, marginTop: 8 },
-  groupLabel: { fontSize: 12.5, fontWeight: '600', color: '#8892a4', marginTop: 12 },
+  groupLabel: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted, marginTop: 12 },
   addBlock: { marginTop: 12 },
   addText: { fontSize: 13, fontWeight: '500', color: b.text },
-  addInput: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 8, padding: 10, paddingHorizontal: 12, color: '#e2e8f0', fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
+  addInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, padding: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
   addActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
   addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: 7 },
-  addButtonDisabled: { backgroundColor: '#2d3748' },
+  addButtonDisabled: { backgroundColor: th.colors.raised },
   addButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
-  addButtonTextDisabled: { color: '#6b7a99' },
-  cancelText: { fontSize: 13, color: '#6b7a99', paddingVertical: 7, paddingHorizontal: 14 },
+  addButtonTextDisabled: { color: th.colors.inkMuted },
+  cancelText: { fontSize: 13, color: th.colors.inkMuted, paddingVertical: 7, paddingHorizontal: 14 },
 }));

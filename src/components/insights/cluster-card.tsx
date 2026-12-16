@@ -1,14 +1,14 @@
 import { Pressable, Text, View, ViewStyle } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 
-import { useAuth } from '@/contexts/auth-context';
 import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
-import { DOMAIN_ORDER, domainHeadingLabel, getDomainColorFromProfile } from '@/lib/domains';
+import { DOMAIN_ORDER, domainHeadingLabel } from '@/lib/domains';
 import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Ported from the web app's components/ClusterCard.tsx. Mechanic swap: the
 // web version hand-rolls a 500ms touch-hold timer (onTouchStart/End/Move)
@@ -110,9 +110,9 @@ export function ClusterCard({
   cluster, days, baselines, contextTags, checkIns = [], expanded, onToggle, onViewTimeline, onToggleFlag,
   timezone, timeFormat,
 }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
-  const { profile } = useAuth();
   const fmt = formatShortDate;
 
   const dateRange = cluster.ongoing
@@ -162,7 +162,7 @@ export function ClusterCard({
     }))
     .slice(0, 3);
 
-  const domainColor = getDomainColorFromProfile(cluster.domains_involved?.[0] ?? '', profile);
+  const domainColor = th.dataColor(cluster.domains_involved?.[0] ?? '');
   const headingLabel = domainHeadingLabel(cluster.domains_involved ?? [], FACTOR_LABELS);
 
   return (
@@ -174,7 +174,7 @@ export function ClusterCard({
         </View>
         <View style={styles.viewPatternRow}>
           <Text style={styles.viewPatternText}>View pattern</Text>
-          <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="#6b7a99" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+          <Svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
             <Polygon points="9 18 15 12 9 6" />
           </Svg>
         </View>
@@ -249,7 +249,7 @@ export function ClusterCard({
               <View style={{ gap: 4 }}>
                 {coOccurring.slice(0, 4).map(s => (
                   <Text key={s.domain} style={styles.coOccurringLine}>
-                    <Text style={{ color: getDomainColorFromProfile(s.domain, profile), fontWeight: '500' }}>{factorLabel(s.domain)}</Text>
+                    <Text style={{ color: th.dataColor(s.domain), fontWeight: '500' }}>{factorLabel(s.domain)}</Text>
                     {' '}averaged <Text style={styles.coOccurringValue}>{s.average.toFixed(1)}</Text>
                     <Text style={styles.coOccurringMuted}> (baseline: {s.baseline})</Text>
                     {' '}- {Math.abs(s.deviation).toFixed(1)} pts {s.deviation < 0 ? 'lower' : 'higher'}
@@ -312,7 +312,7 @@ export function ClusterCard({
             </Pressable>
             <Pressable onPress={onToggleFlag} style={styles.actionButton}>
               <View style={styles.flagButtonRow}>
-                <FlagIcon color={cluster.flagged_for_report ? accent.text : '#6b7a99'} filled={!!cluster.flagged_for_report} />
+                <FlagIcon color={cluster.flagged_for_report ? accent.text : th.colors.inkMuted} filled={!!cluster.flagged_for_report} />
                 <Text style={[styles.actionButtonText, cluster.flagged_for_report && styles.actionButtonTextActive]}>
                   {cluster.flagged_for_report ? 'Flagged for report' : 'Flag for report'}
                 </Text>
@@ -325,54 +325,54 @@ export function ClusterCard({
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { backgroundColor: '#0f1523', borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: 14, padding: 16, paddingHorizontal: 18 },
+const useStyles = makeAccentStyles((b, th) => ({
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: 14, padding: 16, paddingHorizontal: 18 },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heading: { fontSize: 12, letterSpacing: 0.4, fontWeight: '600' },
   viewPatternRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
-  viewPatternText: { fontSize: 12, color: '#6b7a99' },
-  summary: { fontSize: 14, color: '#b0b8c8', lineHeight: 20 },
-  summaryMuted: { color: '#6b7a99', fontSize: 13 },
-  ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: 'rgba(245,158,11,0.12)', borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)', borderRadius: 8 },
-  ongoingText: { fontSize: 11, color: '#f59e0b', fontWeight: '500' },
+  viewPatternText: { fontSize: 12, color: th.colors.inkMuted },
+  summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
+  summaryMuted: { color: th.colors.inkMuted, fontSize: 13 },
+  ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8 },
+  ongoingText: { fontSize: 11, color: th.colors.ink, fontWeight: '500' },
   expanded: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: brandTint(b.fillAlt, 0.15), gap: 0 },
-  expandedDescription: { fontSize: 14, color: '#c8d0e0', lineHeight: 21, marginBottom: 14 },
+  expandedDescription: { fontSize: 14, color: th.colors.ink, lineHeight: 21, marginBottom: 14 },
   primaryStatsBox: { backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15), borderRadius: 10, padding: 12, paddingHorizontal: 14, marginBottom: 12 },
   primaryStatsLabel: { fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 8 },
   intradayRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
-  intradayTime: { fontSize: 13, color: '#8892a4' },
-  intradayValue: { fontSize: 13, color: '#e2e8f0', fontWeight: '700' },
-  swingLine: { fontSize: 13, color: '#c8d0e0', marginTop: 8 },
-  swingValue: { color: '#e2e8f0', fontWeight: '700' },
-  swingMuted: { color: '#8892a4' },
-  averageLine: { fontSize: 13, color: '#c8d0e0', marginBottom: 4 },
-  averageValue: { color: '#e2e8f0', fontWeight: '700' },
-  averageMuted: { color: '#8892a4' },
-  trendLine: { fontSize: 13, color: '#a0aec0' },
+  intradayTime: { fontSize: 13, color: th.colors.inkMuted },
+  intradayValue: { fontSize: 13, color: th.colors.ink, fontWeight: '700' },
+  swingLine: { fontSize: 13, color: th.colors.ink, marginTop: 8 },
+  swingValue: { color: th.colors.ink, fontWeight: '700' },
+  swingMuted: { color: th.colors.inkMuted },
+  averageLine: { fontSize: 13, color: th.colors.ink, marginBottom: 4 },
+  averageValue: { color: th.colors.ink, fontWeight: '700' },
+  averageMuted: { color: th.colors.inkMuted },
+  trendLine: { fontSize: 13, color: th.colors.inkMuted },
   coOccurringBox: { marginBottom: 12 },
-  coOccurringLabel: { fontSize: 12, color: '#8892a4', fontWeight: '600', marginBottom: 7 },
-  coOccurringLine: { fontSize: 13, color: '#b0b8c8', lineHeight: 19 },
-  coOccurringValue: { color: '#e2e8f0', fontWeight: '700' },
-  coOccurringMuted: { color: '#6b7a99' },
-  isolatedNote: { fontSize: 13, color: '#6b7a99', fontStyle: 'italic', marginBottom: 12 },
+  coOccurringLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
+  coOccurringLine: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
+  coOccurringValue: { color: th.colors.ink, fontWeight: '700' },
+  coOccurringMuted: { color: th.colors.inkMuted },
+  isolatedNote: { fontSize: 13, color: th.colors.inkMuted, fontStyle: 'italic', marginBottom: 12 },
   notesBox: { marginBottom: 12 },
-  notesLabel: { fontSize: 12, color: '#8892a4', fontWeight: '600', marginBottom: 7 },
-  noteText: { fontSize: 13, color: '#a0aec0', lineHeight: 19 },
-  noteDate: { color: '#6b7a99' },
+  notesLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
+  noteText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  noteDate: { color: th.colors.inkMuted },
   contextBox: { marginBottom: 12 },
-  contextLabel: { fontSize: 12, color: '#8892a4', fontWeight: '600', marginBottom: 7 },
+  contextLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
   contextTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  contextTag: { backgroundColor: 'rgba(148,163,184,0.1)', borderRadius: 6, paddingVertical: 3, paddingHorizontal: 8 },
-  contextTagText: { fontSize: 11, color: '#94a3b8' },
+  contextTag: { backgroundColor: th.colors.raised, borderRadius: 6, paddingVertical: 3, paddingHorizontal: 8 },
+  contextTagText: { fontSize: 11, color: th.colors.inkMuted },
   sleepBox: { backgroundColor: brandTint(b.fillAlt, 0.04), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.1), borderRadius: 10, padding: 10, paddingHorizontal: 14, marginBottom: 12 },
-  sleepLabel: { fontSize: 12, color: '#8892a4', fontWeight: '600', marginBottom: 6 },
-  sleepText: { fontSize: 13, color: '#c8d0e0' },
-  sleepValue: { color: '#e2e8f0', fontWeight: '700' },
-  sleepNote: { fontSize: 12, color: '#94a3b8', marginTop: 4, lineHeight: 17 },
-  sleepWarning: { fontSize: 12, color: '#f59e0b', marginTop: 4, lineHeight: 17 },
-  dataQualityText: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 12 },
-  dataQualityWarning: { color: '#92701e' },
+  sleepLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
+  sleepText: { fontSize: 13, color: th.colors.ink },
+  sleepValue: { color: th.colors.ink, fontWeight: '700' },
+  sleepNote: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, lineHeight: 17 },
+  sleepWarning: { fontSize: 12, color: th.colors.ink, marginTop: 4, lineHeight: 17 },
+  dataQualityText: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
+  dataQualityWarning: { color: th.colors.ink },
   actionsRow: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingTop: 6 },
   actionButton: { padding: 0 },
   actionButtonText: { fontSize: 13, color: b.text },

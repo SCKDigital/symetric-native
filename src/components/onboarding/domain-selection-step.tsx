@@ -1,6 +1,7 @@
 import { FooterRow, SelectTile, SetupScreen, SuggestRow, TileGrid, Note } from '@/components/setup/setup-kit';
-import { DOMAIN_ORDER, getDomainColor } from '@/lib/domains';
+import { DOMAIN_ORDER } from '@/lib/domains';
 import { DomainType } from '@/lib/supabase';
+import { useTheme } from '@/theme/theme-context';
 
 interface DomainSelectionStepProps {
   selectedDomains: DomainType[];
@@ -48,6 +49,7 @@ const TILE_COPY: Record<DomainType, { label: string; description: string }> = {
  * and Insights use is learned here.
  */
 export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext, onClose, stepLabel, progress, error, saving }: DomainSelectionStepProps) {
+  const th = useTheme();
   const toggle = (domain: DomainType) => {
     onUpdate(selectedDomains.includes(domain)
       ? selectedDomains.filter(d => d !== domain)
@@ -72,7 +74,7 @@ export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext,
             key={d}
             label={TILE_COPY[d].label}
             description={TILE_COPY[d].description}
-            color={getDomainColor(d)}
+            color={th.dataColor(d)}
             selected={selectedDomains.includes(d)}
             onPress={() => toggle(d)}
           />

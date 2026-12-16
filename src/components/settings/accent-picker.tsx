@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { ACCENTS, ACCENT_DESCRIPTIONS, ACCENT_LABELS, ACCENT_NAMES } from '@/constants/accents';
 import { useAccentChoice } from '@/contexts/accent-context';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 /**
  * The accent picker.
@@ -19,6 +20,7 @@ import { useAccentChoice } from '@/contexts/accent-context';
  * through the hook.
  */
 export function AccentPicker() {
+  const styles = useStyles();
   const { name, setAccent, error } = useAccentChoice();
 
   return (
@@ -74,10 +76,10 @@ export function AccentPicker() {
 // active accent. Every colour that varies is one of the three options and
 // comes from ACCENTS inline, because the picker has to show all three at
 // once regardless of which is on.
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   wrap: { paddingVertical: 14, paddingHorizontal: 16, gap: 4 },
-  label: { fontSize: 15, color: '#e2e8f0', fontWeight: '500' },
-  help: { fontSize: 13, color: '#8892a4', marginBottom: 10 },
+  label: { fontSize: 15, color: th.colors.ink, fontWeight: '500' },
+  help: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10 },
   row: { flexDirection: 'row', gap: 8 },
   swatch: {
     flex: 1,
@@ -89,7 +91,7 @@ const styles = StyleSheet.create({
     // Transparent rather than absent, so selecting one does not shift the
     // other two by the ring's width.
     borderColor: 'transparent',
-    backgroundColor: '#12151d',
+    backgroundColor: th.colors.surface,
   },
   pressed: { opacity: 0.75 },
   chip: {
@@ -99,6 +101,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { fontSize: 12, color: '#8892a4', fontWeight: '500' },
-  error: { fontSize: 12, color: '#f87171', marginTop: 8 },
-});
+  name: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '500' },
+  error: { fontSize: 12, color: th.colors.danger, marginTop: 8 },
+}));

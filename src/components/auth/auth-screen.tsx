@@ -9,6 +9,7 @@ import { clearAuthLinkProblem, useAuthLinkProblem } from '@/lib/auth-deep-link';
 import { isOnline, useIsOnline } from '@/lib/offline/connectivity';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Ported from the web app's src/components/auth/AuthScreen.tsx. Same three
 // states (landing / email / sent), same copy, same staggered landing-screen
@@ -73,6 +74,7 @@ function FormLogoHeader() {
 type Mode = 'landing' | 'email' | 'password' | 'sent';
 
 export function AuthScreen() {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
   const [mode, setMode] = useState<Mode>('landing');
@@ -150,7 +152,7 @@ export function AuthScreen() {
                 autoComplete="email"
                 keyboardType="email-address"
                 placeholder="you@example.com"
-                placeholderTextColor="#4a5568"
+                placeholderTextColor={th.colors.inkMuted}
                 style={styles.input}
                 returnKeyType="next"
               />
@@ -162,7 +164,7 @@ export function AuthScreen() {
                 autoCapitalize="none"
                 autoComplete="password"
                 secureTextEntry
-                placeholderTextColor="#4a5568"
+                placeholderTextColor={th.colors.inkMuted}
                 style={styles.input}
                 onSubmitEditing={handlePasswordSubmit}
                 returnKeyType="go"
@@ -180,7 +182,7 @@ export function AuthScreen() {
                 style={({ pressed }) => [pressed && !loading && styles.pressed]}>
                 {loading ? (
                   <View style={[styles.submitButton, styles.submitButtonDisabled]}>
-                    <ActivityIndicator color="#4a5568" />
+                    <ActivityIndicator color={th.colors.inkMuted} />
                   </View>
                 ) : (
                   <View style={[styles.submitButton, { backgroundColor: accent.fill }]}>
@@ -233,7 +235,7 @@ export function AuthScreen() {
                   autoComplete="email"
                   keyboardType="email-address"
                   placeholder="you@example.com"
-                  placeholderTextColor="#4a5568"
+                  placeholderTextColor={th.colors.inkMuted}
                   style={styles.input}
                   onSubmitEditing={handleSubmit}
                   returnKeyType="send"
@@ -257,7 +259,7 @@ export function AuthScreen() {
                   style={({ pressed }) => [pressed && !loading && styles.pressed]}>
                   {loading ? (
                     <View style={[styles.submitButton, styles.submitButtonDisabled]}>
-                      <ActivityIndicator color="#4a5568" />
+                      <ActivityIndicator color={th.colors.inkMuted} />
                     </View>
                   ) : (
                     <View style={[styles.submitButton, { backgroundColor: accent.fill }]}>
@@ -309,45 +311,45 @@ export function AuthScreen() {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  landingRoot: { flex: 1, backgroundColor: '#0a0c12' },
+const useStyles = makeAccentStyles((b, th) => ({
+  landingRoot: { flex: 1, backgroundColor: th.colors.ground },
   landingCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 36 },
   wordmarkGroup: { alignItems: 'center', gap: 12 },
-  wordmark: { fontSize: 24, fontWeight: '600', color: '#ffffff', letterSpacing: -0.5 },
-  tagline: { fontSize: 16, color: '#6b6882', maxWidth: 210, textAlign: 'center' },
+  wordmark: { fontSize: 24, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
+  tagline: { fontSize: 16, color: th.colors.inkMuted, maxWidth: 210, textAlign: 'center' },
   buttonGroup: { maxWidth: 340, width: '100%', gap: 12 },
   continueButton: { paddingVertical: 18, backgroundColor: b.signIn, borderRadius: 8, alignItems: 'center' },
   continueButtonText: { color: b.onFill, fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.88 },
-  disclaimer: { fontSize: 11, color: '#38364a', textAlign: 'center' },
+  disclaimer: { fontSize: 11, color: th.colors.inkMuted, textAlign: 'center' },
 
-  formRoot: { flex: 1, backgroundColor: '#0a0c12' },
+  formRoot: { flex: 1, backgroundColor: th.colors.ground },
   formPadding: { flex: 1, paddingHorizontal: 24 },
   formHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 40 },
-  formHeaderText: { fontSize: 18, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.3 },
+  formHeaderText: { fontSize: 18, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.3 },
   formCenter: { flex: 1, justifyContent: 'center', paddingBottom: 48, gap: 4 },
-  heading: { fontSize: 24, fontWeight: '600', color: '#e2e8f0', marginBottom: 6 },
-  subheading: { fontSize: 14, color: '#8892a4', marginBottom: 24, lineHeight: 20 },
-  label: { fontSize: 13, color: '#718096', fontWeight: '500', marginBottom: 8 },
+  heading: { fontSize: 24, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
+  subheading: { fontSize: 14, color: th.colors.inkMuted, marginBottom: 24, lineHeight: 20 },
+  label: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '500', marginBottom: 8 },
   input: {
     padding: 14,
-    backgroundColor: '#141820',
+    backgroundColor: th.colors.surface,
     borderWidth: 1,
-    borderColor: '#1e2533',
+    borderColor: th.colors.line,
     borderRadius: 10,
-    color: '#e2e8f0',
+    color: th.colors.ink,
     fontSize: 15,
     marginBottom: 16,
   },
-  errorBox: { padding: 14, backgroundColor: '#141820', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10, marginBottom: 16 },
-  errorText: { fontSize: 13, color: '#a0aec0' },
+  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10, marginBottom: 16 },
+  errorText: { fontSize: 13, color: th.colors.inkMuted },
   submitButton: { padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 8 },
-  submitButtonDisabled: { backgroundColor: '#1e2533' },
+  submitButtonDisabled: { backgroundColor: th.colors.raised },
   submitButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
   backButton: { alignItems: 'center', marginTop: 24 },
-  backButtonText: { fontSize: 12, color: '#8892a4' },
+  backButtonText: { fontSize: 12, color: th.colors.inkMuted },
   passwordLink: { alignItems: 'center', marginTop: 16 },
-  passwordLinkText: { fontSize: 11, color: '#38364a' },
-  sentBody: { fontSize: 15, color: '#718096', lineHeight: 22, marginBottom: 8 },
-  sentSubBody: { fontSize: 13, color: '#8892a4', lineHeight: 20 },
+  passwordLinkText: { fontSize: 11, color: th.colors.inkMuted },
+  sentBody: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 8 },
+  sentSubBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20 },
 }));

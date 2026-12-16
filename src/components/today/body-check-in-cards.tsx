@@ -20,6 +20,8 @@ import { trackBodyCheckInCompleted } from '@/lib/analytics';
 import { todayDateString } from '@/lib/date-utils';
 import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
+import type { Theme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-context';
 
 // Ports of the web app's BodyCheckInCard.tsx and MorningBodyCheckInCard.tsx —
 // the Today entry points into the body check-in forms. Native already had both
@@ -58,8 +60,9 @@ function nowMinutes(): number {
 }
 
 function TickIcon() {
+  const th = useTheme();
   return (
-    <Svg width={18} height={18} viewBox="0 0 16 16" fill="none" stroke="#34d399" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={18} height={18} viewBox="0 0 16 16" fill="none" stroke={th.colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Circle cx={8} cy={8} r={6.5} />
       <Polyline points="5.2 8 7.2 10 10.8 6" />
     </Svg>
@@ -245,7 +248,7 @@ export function MorningBodyCheckInCard() {
 
 const useStyles = makeComfortStyles(makeStyles);
 
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   pressed: { opacity: 0.85 },
 
@@ -258,30 +261,30 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
   cardPending: { opacity: 0.45 },
   eyebrow: { fontSize: t.fs(12), color: b.text, letterSpacing: 1.4, fontWeight: '700', marginBottom: 12 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  status: { fontSize: t.fs(22), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.4 },
+  status: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4 },
   cta: { paddingVertical: 18, borderRadius: 14, backgroundColor: b.fill, alignItems: 'center' },
   ctaSecondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: b.border },
   ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn },
   ctaTextSecondary: { color: b.textSoft },
   // Comfort mode's one-tap — same shape as check-in-cards.tsx's AsUsualButton.
   asUsual: {
-    fontSize: t.fs(15), fontWeight: '600', color: '#cbd5e0', textAlign: 'center',
+    fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, textAlign: 'center',
     paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: b.border,
   },
 
   morningCard: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#263045', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
     padding: 16, marginBottom: 12, gap: 12,
   },
   morningText: { gap: 3 },
-  morningLabel: { fontSize: t.fs(15), fontWeight: '500', color: '#e2e8f0' },
-  morningSub: { fontSize: t.fs(12), color: '#8892a4', lineHeight: 17 },
+  morningLabel: { fontSize: t.fs(15), fontWeight: '500', color: th.colors.ink },
+  morningSub: { fontSize: t.fs(12), color: th.colors.inkMuted, lineHeight: 17 },
   morningActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   morningButton: {
     paddingVertical: 9, paddingHorizontal: 18, borderRadius: 10,
     backgroundColor: brandTint(b.fillAlt, 0.15),
   },
   morningButtonText: { fontSize: t.fs(13), fontWeight: '600', color: b.textSoft },
-  morningDismiss: { fontSize: t.fs(13), color: '#64748b' },
+  morningDismiss: { fontSize: t.fs(13), color: th.colors.inkMuted },
   });
 }

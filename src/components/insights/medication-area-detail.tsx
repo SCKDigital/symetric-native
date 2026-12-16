@@ -102,19 +102,19 @@ export default function MedicationAreaDetail({ onBack, impacts, awaitingMarkers:
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   content: { padding: 20, gap: 24 },
-  emptyText: { fontSize: 14, color: '#8892a4', lineHeight: 20 },
+  emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  impactCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 12, padding: 14, paddingHorizontal: 16 },
+  impactCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
   impactHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   impactLabel: { fontSize: 12, color: b.textSoft, fontWeight: '600' },
-  impactDate: { fontSize: 11, color: '#8892a4' },
-  impactSentence: { fontSize: 13, color: '#c8d0e0', marginBottom: 4, lineHeight: 19 },
-  impactEvidence: { fontSize: 11, color: '#8892a4' },
+  impactDate: { fontSize: 11, color: th.colors.inkMuted },
+  impactSentence: { fontSize: 13, color: th.colors.ink, marginBottom: 4, lineHeight: 19 },
+  impactEvidence: { fontSize: 11, color: th.colors.inkMuted },
   section: { gap: 0 },
-  sectionLabel: { fontSize: 11, color: '#8892a4', textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 10 },
+  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 10 },
   tooEarlyList: { gap: 6 },
-  tooEarlyText: { fontSize: 13, color: '#6b7a99', lineHeight: 19 },
-  disclaimer: { fontSize: 12, color: '#8892a4', lineHeight: 18 },
+  tooEarlyText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  disclaimer: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18 },
 }));

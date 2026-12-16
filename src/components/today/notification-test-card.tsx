@@ -91,17 +91,17 @@ export default function NotificationTestCard({ onDone }: { onDone: () => void })
 }
 
 // The setup card's own look (setup-cards.tsx), so this reads as the same step.
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   card: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderLeftWidth: 3, borderLeftColor: b.text, borderRadius: 12, padding: 16, gap: 8,
   },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  cardBody: { fontSize: 13.5, color: '#8892a4', lineHeight: 20 },
-  cardError: { color: '#f87171' },
+  cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
+  cardError: { color: th.colors.danger },
   cardActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 4 },
   cardButton: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  cardSecondary: { fontSize: 13, color: '#6b7a99' },
+  cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
 }));

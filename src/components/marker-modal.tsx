@@ -4,10 +4,11 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View 
 import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { dateToString, parseDateString } from '@/lib/date-utils';
-import { markerColors, markerTypeLabels, MarkerType } from '@/lib/marker-colors';
+import { MARKER_TYPES, markerTypeLabels, MarkerType } from '@/lib/marker-colors';
 import type { CreateMarkerInput, InterventionMarker, MedicationAction } from '@/types/marker';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 const MAX_LABEL_LENGTH = 100;
 
@@ -38,6 +39,7 @@ const THERAPY_ACTIONS: { action: MedicationAction; label: string }[] = [
 // sub-view. Mechanic swap: the date field uses
 // @react-native-community/datetimepicker instead of <input type="date">.
 export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onClose, cycleTrackingEnabled = false }: MarkerModalProps) {
+  const th = useTheme();
   const styles = useStyles();
   const today = dateToString(new Date());
   const isEditing = !!marker;
@@ -157,7 +159,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
             <Text style={styles.confirmTitle}>Delete this marker?</Text>
             <Text style={styles.confirmBody}>You can always add it back later.</Text>
             <Pressable onPress={handleDelete} disabled={deleting} style={[styles.deleteButton, deleting && styles.deleteButtonDisabled]}>
-              {deleting ? <ActivityIndicator color="#fff" /> : <Text style={styles.deleteButtonText}>Delete marker</Text>}
+              {deleting ? <ActivityIndicator color={th.colors.onDanger} /> : <Text style={styles.deleteButtonText}>Delete marker</Text>}
             </Pressable>
             <Pressable onPress={() => setConfirmDelete(false)} style={styles.cancelTextButton}>
               <Text style={styles.cancelTextButtonText}>Cancel</Text>
@@ -180,11 +182,10 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>Type</Text>
                 <View style={styles.pillGrid}>
-                  {(Object.keys(markerColors) as MarkerType[])
+                  {MARKER_TYPES
                     .filter(type => type !== 'cycle_phase' || cycleTrackingEnabled)
                     .map(type => {
                       const selected = markerType === type;
-                      const color = markerColors[type];
                       return (
                         <Pressable
                           key={type}
@@ -195,8 +196,8 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                             setMarkerType(type);
                             setTypeError(null);
                           }}
-                          style={[styles.pill, styles.pillHalf, { borderColor: selected ? color : '#2d3748' }, selected && { backgroundColor: `${color}33` }]}>
-                          <Text style={[styles.pillText, selected && { color, fontWeight: '600' }]}>{markerTypeLabels[type]}</Text>
+                          style={[styles.pill, styles.pillHalf, selected ? styles.pillOn : null]}>
+                          <Text style={[styles.pillText, selected && styles.pillTextOn]}>{markerTypeLabels[type]}</Text>
                         </Pressable>
                       );
                     })}
@@ -211,9 +212,9 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                   <Text style={styles.fieldLabel}>Which phase?</Text>
                   <Pressable
                     onPress={() => selectAction('cycle_phase', selectedAction === 'day_one' ? null : 'day_one')}
-                    style={[styles.pill, { borderColor: selectedAction === 'day_one' ? '#ec4899' : '#2d3748' }, selectedAction === 'day_one' && { backgroundColor: 'rgba(236,72,153,0.13)' }]}>
-                    <View style={[styles.dot, { backgroundColor: '#ec4899' }]} />
-                    <Text style={[styles.pillText, selectedAction === 'day_one' && { color: '#ec4899', fontWeight: '600' }]}>Day 1</Text>
+                    style={[styles.pill, selectedAction === 'day_one' ? styles.pillOn : null]}>
+                    <View style={[styles.dot, { backgroundColor: selectedAction === 'day_one' ? th.colors.onBrand : th.colors.inkMuted }]} />
+                    <Text style={[styles.pillText, selectedAction === 'day_one' && styles.pillTextOn]}>Day 1</Text>
                   </Pressable>
                 </View>
               )}
@@ -225,10 +226,9 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                   <View style={styles.pillGrid}>
                     {THERAPY_ACTIONS.map(({ action, label: btnLabel }) => {
                       const active = selectedAction === action;
-                      const color = markerColors.therapy;
                       return (
-                        <Pressable key={action} onPress={() => selectAction('therapy', active ? null : action)} style={[styles.pill, styles.pillHalf, { borderColor: active ? color : '#2d3748' }, active && { backgroundColor: `${color}22` }]}>
-                          <Text style={[styles.pillText, active && { color, fontWeight: '600' }]}>{btnLabel}</Text>
+                        <Pressable key={action} onPress={() => selectAction('therapy', active ? null : action)} style={[styles.pill, styles.pillHalf, active ? styles.pillOn : null]}>
+                          <Text style={[styles.pillText, active && styles.pillTextOn]}>{btnLabel}</Text>
                         </Pressable>
                       );
                     })}
@@ -244,8 +244,8 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                     {MEDICATION_ACTIONS.map(({ action, label: btnLabel }) => {
                       const active = selectedAction === action;
                       return (
-                        <Pressable key={action} onPress={() => selectAction('medication', active ? null : action)} style={[styles.pill, styles.pillHalf, { borderColor: active ? '#f59e0b' : '#2d3748' }, active && { backgroundColor: 'rgba(245,158,11,0.15)' }]}>
-                          <Text style={[styles.pillText, active && { color: '#fbbf24', fontWeight: '600' }]}>{btnLabel}</Text>
+                        <Pressable key={action} onPress={() => selectAction('medication', active ? null : action)} style={[styles.pill, styles.pillHalf, active ? styles.pillOn : null]}>
+                          <Text style={[styles.pillText, active && styles.pillTextOn]}>{btnLabel}</Text>
                         </Pressable>
                       );
                     })}
@@ -304,7 +304,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                   value={label}
                   maxLength={MAX_LABEL_LENGTH}
                   placeholder={markerType === 'medication' ? 'e.g. Started 20mg, Increased dosage' : markerType === 'therapy' ? 'e.g. First session, Weekly CBT' : 'e.g. Job change, Moved cities'}
-                  placeholderTextColor="#4a5568"
+                  placeholderTextColor={th.colors.inkMuted}
                   onChangeText={text => {
                     setLabel(text);
                     setLabelError(null);
@@ -325,7 +325,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                   <Text style={styles.cancelButtonText}>Cancel</Text>
                 </Pressable>
                 <Pressable onPress={handleSave} disabled={saving || !canSave} style={[styles.saveButton, (saving || !canSave) && styles.saveButtonDisabled]}>
-                  {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>Save marker</Text>}
+                  {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>Save marker</Text>}
                 </Pressable>
               </View>
 
@@ -342,46 +342,48 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   overlay: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 440, maxHeight: '90%', backgroundColor: '#141820', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#1e2533' },
-  title: { fontSize: 18, fontWeight: '700', color: '#e2e8f0', letterSpacing: -0.3, marginBottom: 24 },
+  card: { width: '100%', maxWidth: 440, maxHeight: '90%', backgroundColor: th.colors.surface, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: th.colors.line },
+  title: { fontSize: 18, fontWeight: '700', color: th.colors.ink, letterSpacing: -0.3, marginBottom: 24 },
   field: { marginBottom: 20 },
-  fieldLabel: { fontSize: 13, color: '#8892a4', marginBottom: 8 },
+  fieldLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 8 },
   pillGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, borderColor: '#2d3748', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
+  pill: { paddingVertical: 10, paddingHorizontal: 8, borderRadius: 10, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
   pillHalf: { flexBasis: '48%', flexGrow: 1 },
-  pillText: { fontSize: 13, color: '#8892a4', textAlign: 'center' },
+  pillText: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'center' },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  hint: { fontSize: 12, color: '#8892a4', marginTop: 6 },
-  errorText: { fontSize: 13, color: '#f87171', marginTop: 4 },
+  hint: { fontSize: 12, color: th.colors.inkMuted, marginTop: 6 },
+  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 4 },
   quickDateRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
-  quickDatePill: { flex: 1, paddingVertical: 7, paddingHorizontal: 4, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748', backgroundColor: '#0a0c12', alignItems: 'center' },
+  quickDatePill: { flex: 1, paddingVertical: 7, paddingHorizontal: 4, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, alignItems: 'center' },
   quickDatePillActive: { borderColor: b.fillAlt, backgroundColor: brandTint(b.fillAlt, 0.15) },
-  quickDateText: { fontSize: 12, color: '#8892a4' },
+  quickDateText: { fontSize: 12, color: th.colors.inkMuted },
   quickDateTextActive: { color: b.text },
-  dateInput: { padding: 11, paddingHorizontal: 14, backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10 },
-  dateInputError: { borderColor: '#f87171' },
-  dateInputText: { fontSize: 15, color: '#e2e8f0' },
+  dateInput: { padding: 11, paddingHorizontal: 14, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10 },
+  dateInputError: { borderColor: th.colors.danger },
+  dateInputText: { fontSize: 15, color: th.colors.ink },
   pickerWrap: { marginTop: 10 },
-  textInput: { padding: 11, paddingHorizontal: 14, backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10, color: '#e2e8f0', fontSize: 15 },
-  charCount: { fontSize: 12, color: '#8892a4', marginTop: 4, textAlign: 'right' },
-  charCountWarn: { color: '#f87171' },
+  textInput: { padding: 11, paddingHorizontal: 14, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, color: th.colors.ink, fontSize: 15 },
+  charCount: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, textAlign: 'right' },
+  charCountWarn: { color: th.colors.danger },
   actionRow: { flexDirection: 'row', gap: 10 },
-  cancelButton: { flex: 1, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: '#2d3748', alignItems: 'center' },
-  cancelButtonText: { fontSize: 15, color: '#8892a4' },
+  cancelButton: { flex: 1, padding: 13, borderRadius: 12, borderWidth: 1, borderColor: th.colors.lineStrong, alignItems: 'center' },
+  cancelButtonText: { fontSize: 15, color: th.colors.inkMuted },
   saveButton: { flex: 1, padding: 13, borderRadius: 12, backgroundColor: b.fillAlt, alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: '#2d3748' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  saveButtonTextDisabled: { color: '#4a5568' },
+  saveButtonTextDisabled: { color: th.colors.inkMuted },
   deleteTextButton: { marginTop: 16, padding: 12, alignItems: 'center' },
-  deleteTextButtonText: { fontSize: 14, color: '#f87171' },
-  confirmCard: { width: '100%', maxWidth: 400, backgroundColor: '#141820', borderRadius: 20, padding: 24, borderWidth: 1, borderColor: '#1e2533' },
-  confirmTitle: { fontSize: 16, fontWeight: '600', color: '#e2e8f0', marginBottom: 8 },
-  confirmBody: { fontSize: 14, color: '#8892a4', marginBottom: 24, lineHeight: 21 },
-  deleteButton: { padding: 14, borderRadius: 12, backgroundColor: '#dc2626', alignItems: 'center', marginBottom: 8 },
-  deleteButtonDisabled: { backgroundColor: '#2d3748' },
-  deleteButtonText: { fontSize: 15, fontWeight: '600', color: '#fff' },
+  deleteTextButtonText: { fontSize: 14, color: th.colors.danger },
+  confirmCard: { width: '100%', maxWidth: 400, backgroundColor: th.colors.surface, borderRadius: 20, padding: 24, borderWidth: 1, borderColor: th.colors.line },
+  confirmTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
+  confirmBody: { fontSize: 14, color: th.colors.inkMuted, marginBottom: 24, lineHeight: 21 },
+  pillOn: { borderColor: th.colors.brand, backgroundColor: th.colors.brand },
+  pillTextOn: { color: th.colors.onBrand, fontWeight: '600' },
+  deleteButton: { padding: 14, borderRadius: 12, backgroundColor: th.colors.danger, alignItems: 'center', marginBottom: 8 },
+  deleteButtonDisabled: { backgroundColor: th.colors.raised },
+  deleteButtonText: { fontSize: 15, fontWeight: '600', color: th.colors.onDanger },
   cancelTextButton: { padding: 8, alignItems: 'center' },
-  cancelTextButtonText: { fontSize: 14, color: '#8892a4' },
+  cancelTextButtonText: { fontSize: 14, color: th.colors.inkMuted },
 }));

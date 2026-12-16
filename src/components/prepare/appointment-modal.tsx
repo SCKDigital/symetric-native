@@ -9,6 +9,7 @@ import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   appointment: Appointment | null;
@@ -37,6 +38,7 @@ function CategoryBubble({ label, active, onPress }: { label: string; active: boo
 // elsewhere in this app), so the form state's useState initializers just
 // read the initial props directly and no reset effect is needed.
 export default function AppointmentModal({ appointment, onSave, onClose }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   // today() reads the clock, so it's captured once via a lazy initializer
   // rather than called directly in the render body (react-hooks/purity).
@@ -119,7 +121,7 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
                   value={focusAreasText}
                   onChangeText={setFocusAreasText}
                   placeholder="What do you want to focus on?"
-                  placeholderTextColor="#4a5568"
+                  placeholderTextColor={th.colors.inkMuted}
                   multiline
                   numberOfLines={2}
                   style={styles.textArea}
@@ -131,7 +133,7 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
                   <Text style={styles.cancelButtonText}>Cancel</Text>
                 </Pressable>
                 <Pressable onPress={handleSave} disabled={!date || saving} style={[styles.saveButton, (!date || saving) && styles.saveButtonDisabled]}>
-                  {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveButtonText}>Save</Text>}
+                  {saving ? <ActivityIndicator color={th.colors.onBrand} /> : <Text style={styles.saveButtonText}>Save</Text>}
                 </Pressable>
               </View>
             </ScrollView>
@@ -142,31 +144,31 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#141820', borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: '#1e2533', borderBottomWidth: 0, padding: 24, paddingBottom: 40, maxHeight: '90%' },
-  handle: { width: 32, height: 3, backgroundColor: '#2d3748', borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
+  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 40, maxHeight: '90%' },
+  handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
-  title: { fontSize: 18, fontWeight: '600', color: '#e2e8f0' },
-  closeText: { color: '#8892a4', fontSize: 18 },
+  title: { fontSize: 18, fontWeight: '600', color: th.colors.ink },
+  closeText: { color: th.colors.inkMuted, fontSize: 18 },
   field: { marginBottom: 20 },
-  fieldLabel: { fontSize: 13, fontWeight: '500', color: '#8892a4', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  dateInput: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10, padding: 12, paddingHorizontal: 14 },
-  dateInputText: { fontSize: 15, color: '#e2e8f0' },
+  fieldLabel: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
+  dateInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, padding: 12, paddingHorizontal: 14 },
+  dateInputText: { fontSize: 15, color: th.colors.ink },
   pickerWrap: { marginTop: 10 },
   bubbleRow: { flexDirection: 'row', gap: 8 },
-  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8, borderWidth: 1.5, borderColor: '#2d3748' },
+  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 8, borderWidth: 1.5, borderColor: th.colors.lineStrong },
   bubbleActive: { borderColor: b.text, backgroundColor: brandTint(b.text, 0.15) },
-  bubbleText: { fontSize: 13, color: '#8892a4' },
+  bubbleText: { fontSize: 13, color: th.colors.inkMuted },
   bubbleTextActive: { color: b.text, fontWeight: '600' },
   focusLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 },
-  optionalText: { fontSize: 12, fontWeight: '400', color: '#8892a4', textTransform: 'none' },
-  hint: { fontSize: 12, color: '#8892a4', marginBottom: 8 },
-  textArea: { backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#1e2533', borderRadius: 10, padding: 12, paddingHorizontal: 14, color: '#e2e8f0', fontSize: 14, minHeight: 60, textAlignVertical: 'top' },
+  optionalText: { fontSize: 12, fontWeight: '400', color: th.colors.inkMuted, textTransform: 'none' },
+  hint: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 8 },
+  textArea: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, minHeight: 60, textAlignVertical: 'top' },
   actionRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  cancelButton: { flex: 1, padding: 14, borderRadius: 10, backgroundColor: '#1e2533', alignItems: 'center' },
-  cancelButtonText: { fontSize: 15, fontWeight: '500', color: '#8892a4' },
+  cancelButton: { flex: 1, padding: 14, borderRadius: 10, backgroundColor: th.colors.raised, alignItems: 'center' },
+  cancelButtonText: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },
   saveButton: { flex: 1, padding: 14, borderRadius: 10, backgroundColor: b.fill, alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: '#2d3748' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
 }));

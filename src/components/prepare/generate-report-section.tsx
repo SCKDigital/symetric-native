@@ -13,6 +13,7 @@ import { supabase } from '@/lib/supabase';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 function fmtDate(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -37,6 +38,7 @@ interface Props {
 // the native share sheet (expo-sharing), since there's no browser
 // downloads folder on native to drop a file into.
 export default function GenerateReportSection({ clusters, appointmentId, fromDate, toDate, rangeLabel }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const accent = useAccent();
   const { user, profile } = useAuth();
@@ -149,7 +151,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
         value={reportName}
         onChangeText={setReportName}
         placeholder="Your first name"
-        placeholderTextColor="#4a5568"
+        placeholderTextColor={th.colors.inkMuted}
         style={styles.nameInput}
       />
       <Text style={styles.fieldHint}>
@@ -247,20 +249,20 @@ function IncludeToggle({ label, hint, nested, radio, checked, onToggle }: {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  card: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: '#e2e8f0', marginBottom: 12 },
-  dateRange: { fontSize: 13, color: '#8892a4', marginBottom: 16 },
-  fieldLabel: { fontSize: 14, color: '#e2e8f0', marginBottom: 8 },
+const useStyles = makeAccentStyles((b, th) => ({
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
+  dateRange: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
+  fieldLabel: { fontSize: 14, color: th.colors.ink, marginBottom: 8 },
   nameInput: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10,
-    paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: '#e2e8f0',
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink,
   },
-  fieldHint: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginTop: 8, marginBottom: 16 },
+  fieldHint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginTop: 8, marginBottom: 16 },
   includeList: { gap: 12, marginBottom: 16 },
   includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: {
-    width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: '#2d3748',
+    width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: th.colors.lineStrong,
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: b.fill, borderColor: b.fill },
@@ -269,14 +271,14 @@ const useStyles = makeAccentStyles(b => ({
   includeRowNested: { marginLeft: 34, alignItems: 'flex-start' },
   includeRowNested2: { marginLeft: 68 },
   includeText: { flex: 1, gap: 2 },
-  includeLabel: { fontSize: 15, color: '#e2e8f0' },
-  includeHint: { fontSize: 12, color: '#6b7a99', lineHeight: 17 },
-  patternCount: { fontSize: 13, color: '#6b7a99', marginBottom: 16 },
-  statusText: { fontSize: 13, color: '#6b7a99', marginBottom: 12 },
-  errorText: { fontSize: 13, color: '#f87171', marginBottom: 12 },
+  includeLabel: { fontSize: 15, color: th.colors.ink },
+  includeHint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17 },
+  patternCount: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
+  statusText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
+  errorText: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },
   successText: { fontSize: 13, color: b.text, marginBottom: 12 },
   generateButton: { width: '100%', padding: 13, backgroundColor: b.fill, borderRadius: 10, alignItems: 'center' },
-  generateButtonDisabled: { backgroundColor: '#2d3748' },
+  generateButtonDisabled: { backgroundColor: th.colors.raised },
   generateButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   generatingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 }));

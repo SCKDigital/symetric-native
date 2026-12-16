@@ -1,35 +1,34 @@
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
-import { ACCENTS, ACCENT_NAMES, type AccentName, type AccentTokens } from '@/constants/accents';
-import { useAccentName } from '@/contexts/accent-context';
-import { comfortTokens, normalTokens, type ComfortTokens } from '@/lib/comfort-theme';
+import type { AccentTokens } from '@/constants/accents';
+import type { ComfortTokens } from '@/lib/comfort-theme';
+import { THEMES, type Theme } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-context';
+import { COLORS, THEME_NAMES, type ThemeName } from '@/theme/tokens.generated';
 
 /**
- * Style sheets that follow the chosen accent.
+ * Style sheets that follow the theme.
  *
  * ── The problem this solves ────────────────────────────────────────────────
  *
- * `StyleSheet.create({ color: BRAND.text })` reads BRAND once, when the module
- * is first imported, and keeps that value forever. 193 of the app's 224 accent
- * references were inside a module-scope create() call, so changing the accent
- * at runtime did nothing at all to them — the screens would have kept the
- * colour they were built with until the process restarted.
+ * `StyleSheet.create({ color: '#e2e8f0' })` reads its values once, when the
+ * module is first imported, and keeps them forever. A screen built that way
+ * cannot change theme until the process restarts.
  *
  * ── The approach ───────────────────────────────────────────────────────────
  *
- * Build every sheet up front, one per accent, and pick between them at render.
+ * Build every sheet up front, one per theme, and pick between them at render.
  * Three sheets per file rather than one, created once at import.
  *
- * Eager rather than lazily cached on first use. A cache keyed by accent name
- * would save two thirds of the allocations for a user who never changes their
- * colour, at the cost of writing to a module-level Map during render — which
- * is a side effect in a render body, the thing the React Compiler exists to
- * object to. StyleSheet.create is close to identity in modern React Native, so
- * what is actually being saved is a few thousand small object literals, once,
- * at startup. Not worth the exception.
+ * Eager rather than lazily cached on first use. A cache keyed by theme would
+ * save two thirds of the allocations for someone who never changes theme, at
+ * the cost of writing to a module-level Map during render, which is a side
+ * effect in a render body and the thing the React Compiler exists to object
+ * to. StyleSheet.create is close to identity in modern React Native, so what
+ * is being saved is a few thousand small object literals, once, at startup.
  *
- *     const useStyles = makeAccentStyles(b => ({
- *       link: { color: b.text },
+ *     const useStyles = makeThemeStyles(th => ({
+ *       title: { color: th.colors.ink, fontSize: th.fs(17) },
  *     }));
  *
  *     function Thing() {
@@ -39,51 +38,85 @@ import { comfortTokens, normalTokens, type ComfortTokens } from '@/lib/comfort-t
  *
  * The local has to be named `useSomething` for the rules-of-hooks lint to see
  * the call site as a hook call, which it is.
+ *
+ * ── Why three functions ────────────────────────────────────────────────────
+ *
+ * `makeThemeStyles` is the one to use. The other two are what the app's
+ * screens were written against when the chrome was a choice of four accents
+ * and comfort mode was a separate switch. They still take the old token shapes
+ * as their first arguments so those screens kept working unchanged, with the
+ * theme added as a last argument; the old shapes are now filled from the
+ * theme (see accentFor and comfortTokensFor). New code should not reach for
+ * them, and a screen that is being reworked should move to `makeThemeStyles`.
  */
 
 type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
-export function makeAccentStyles<T extends Styles>(factory: (accent: AccentTokens) => T): () => T {
-  const byAccent = {} as Record<AccentName, T>;
-  for (const name of ACCENT_NAMES) {
-    byAccent[name] = StyleSheet.create(factory(ACCENTS[name]));
-  }
-
-  return function useAccentStyles(): T {
-    return byAccent[useAccentName()];
+function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
+  const byTheme = {} as Record<ThemeName, T>;
+  for (const name of THEME_NAMES) byTheme[name] = StyleSheet.create(build(THEMES[name]));
+  return function useThemeStyles(): T {
+    return byTheme[useTheme().name];
   };
 }
 
+export function makeThemeStyles<T extends Styles>(factory: (theme: Theme) => T): () => T {
+  return perTheme(factory);
+}
+
 /**
- * The same, for the screens that also change under comfort mode.
+ * The old accent roles, filled from a theme.
  *
- * Six sheets: three accents times on and off. The factory gets the comfort
- * tokens it already took, plus the raw accent for the roles comfort mode does
- * not touch — `surface`, `fillAlt` and the rest, which stay put whether or not
- * the volume is turned down.
+ * The accent used to be a family of shades in one hue. The themes have one
+ * control colour, `brand`, and one colour for text you can press, `link`, so
+ * several old roles now land on the same token.
+ */
+const ACCENT_BY_THEME = Object.fromEntries(
+  THEME_NAMES.map(name => {
+    const c = COLORS[name];
+    const tokens: AccentTokens = {
+      fill: c.brand,
+      onFill: c.onBrand,
+      fillAlt: c.brand,
+      text: c.link,
+      textSoft: c.link,
+      textFlat: c.link,
+      border: c.line,
+      surface: c.surface,
+      signIn: c.brand,
+      // The logo tile is Tidepool's ground in every theme: the mark carries
+      // its own ground (docs/design-system/README.md, Logo).
+      tile: COLORS.tidepool.ground,
+      quiet: { fill: c.brand, onFill: c.onBrand, text: c.link, border: c.line },
+    };
+    return [name, tokens];
+  }),
+) as Record<ThemeName, AccentTokens>;
+
+export function accentFor(theme: Theme): AccentTokens {
+  return ACCENT_BY_THEME[theme.name];
+}
+
+/** The old comfort tokens, filled from a theme. Comfort mode is a theme now,
+ *  so there is no separate "comfort" set: the theme that is on already is it. */
+export function comfortTokensFor(theme: Theme): ComfortTokens {
+  const c = theme.colors;
+  return { accent: c.brand, accentOn: c.onBrand, accentText: c.link, accentBorder: c.line, scale: theme.typeScale, fs: theme.fs };
+}
+
+/** @deprecated Use makeThemeStyles. */
+export function makeAccentStyles<T extends Styles>(factory: (accent: AccentTokens, theme: Theme) => T): () => T {
+  return perTheme(theme => factory(accentFor(theme), theme));
+}
+
+/**
+ * @deprecated Use makeThemeStyles.
  *
- *     const useStyles = makeComfortStyles((t, b) => ({
- *       cta: { backgroundColor: t.accent },
- *       ctaText: { color: t.accentOn, fontSize: t.fs(17) },
- *       card: { backgroundColor: b.surface },
- *     }));
- *
- *     const styles = useStyles(comfortActive);
+ * The hook still accepts the `comfortActive` argument its callers pass, and
+ * ignores it: whether comfort mode is on is already part of which theme is on.
  */
 export function makeComfortStyles<T extends Styles>(
-  factory: (tokens: ComfortTokens, accent: AccentTokens) => T,
-): (comfortActive: boolean) => T {
-  const byAccent = {} as Record<AccentName, { normal: T; comfort: T }>;
-  for (const name of ACCENT_NAMES) {
-    const accent = ACCENTS[name];
-    byAccent[name] = {
-      normal: StyleSheet.create(factory(normalTokens(accent), accent)),
-      comfort: StyleSheet.create(factory(comfortTokens(accent), accent)),
-    };
-  }
-
-  return function useComfortStyles(comfortActive: boolean): T {
-    const sheets = byAccent[useAccentName()];
-    return comfortActive ? sheets.comfort : sheets.normal;
-  };
+  factory: (tokens: ComfortTokens, accent: AccentTokens, theme: Theme) => T,
+): (comfortActive?: boolean) => T {
+  return perTheme(theme => factory(comfortTokensFor(theme), accentFor(theme), theme));
 }

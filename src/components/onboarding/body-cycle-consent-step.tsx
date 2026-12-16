@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -8,6 +8,7 @@ import {
   OnboardingPrimaryButton,
   YesNoToggle,
 } from '@/components/onboarding/onboarding-controls';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 interface BodyCycleConsentStepProps {
   bodyInterested: boolean;
@@ -37,6 +38,7 @@ export default function BodyCycleConsentStep({
   onNext,
   onBack,
 }: BodyCycleConsentStepProps) {
+  const styles = useStyles();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -122,18 +124,18 @@ export default function BodyCycleConsentStep({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0f1117' },
+const useStyles = makeThemeStyles(th => ({
+  root: { flex: 1, backgroundColor: th.colors.surface },
   scroll: { flexGrow: 1, paddingBottom: 32 },
   content: { flex: 1, maxWidth: 480, width: '100%', alignSelf: 'center', paddingHorizontal: 24, paddingTop: 40 },
-  heading: { fontSize: 24, fontWeight: '300', color: '#e2e8f0', marginBottom: 16 },
+  heading: { fontSize: 24, fontWeight: '300', color: th.colors.ink, marginBottom: 16 },
   section: { marginBottom: 28 },
   sectionTight: { marginBottom: 20 },
-  question: { fontSize: 15, color: '#94a3b8', lineHeight: 24, marginBottom: 12 },
+  question: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 24, marginBottom: 12 },
   conditionalCheckbox: { marginTop: 12 },
-  hint: { fontSize: 12, color: '#8892a4', lineHeight: 18, marginBottom: 28 },
-  errorBox: { padding: 14, backgroundColor: '#141820', borderWidth: 1, borderColor: '#2d3748', borderRadius: 10, marginBottom: 16 },
-  errorText: { fontSize: 13, color: '#a0aec0' },
+  hint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 28 },
+  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10, marginBottom: 16 },
+  errorText: { fontSize: 13, color: th.colors.inkMuted },
   buttonRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   primaryButtonFlex: { flex: 1 },
-});
+}));

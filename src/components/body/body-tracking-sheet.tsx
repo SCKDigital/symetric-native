@@ -8,9 +8,10 @@ import { Toggle } from '@/components/settings/settings-primitives';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { bodyTimingProblem } from '@/lib/body/timing';
-import { BODY_COLOR } from '@/lib/domains';
+
 import type { TimeRange } from '@/lib/quiet-hours';
 import type { TimeFormat } from '@/lib/time-format';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   timeFormat: TimeFormat;
@@ -46,6 +47,7 @@ export default function BodyTrackingSheet({
   timeFormat, mindWindow, mindPerDay, currentAvailableFrom, currentReminderTime,
   currentMorningEnabled, currentMorningTime, startWithMorning, onSaveTiming, onClose,
 }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const [from, setFrom] = useState(currentAvailableFrom.slice(0, 5));
   const [remind, setRemind] = useState(currentReminderTime.slice(0, 5));
@@ -93,11 +95,11 @@ export default function BodyTrackingSheet({
           window={mindWindow}
           checkIns={mindPerDay}
           timeFormat={timeFormat}
-          body={{ eveningFrom: from, reminder: remind, morning: morningOn ? morningAt : null, color: BODY_COLOR }}>
+          body={{ eveningFrom: from, reminder: remind, morning: morningOn ? morningAt : null, color: th.data.body }}>
           <View style={styles.key}>
-            <KeyItem color="#262f3d" label="Mind check-ins" />
-            <KeyItem color={brandTint(BODY_COLOR, 0.55)} label="Body, evening" />
-            {morningOn && <KeyItem color={BODY_COLOR} label="Body, morning" round />}
+            <KeyItem color={th.colors.inkMuted} label="Mind check-ins" />
+            <KeyItem color={brandTint(th.data.body, 0.55)} label="Body, evening" />
+            {morningOn && <KeyItem color={th.data.body} label="Body, morning" round />}
           </View>
         </DayBar>
 
@@ -138,11 +140,11 @@ export default function BodyTrackingSheet({
   );
 }
 
-const useStyles = makeAccentStyles(() => ({
+const useStyles = makeAccentStyles((_b, th) => ({
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  block: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 14, padding: 14, gap: 10 },
+  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
-  blockTitle: { fontSize: 15, fontWeight: '600', color: '#e2e8f0' },
-  blockSub: { fontSize: 12.5, color: '#8892a4', lineHeight: 18 },
+  blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  blockSub: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
 }));

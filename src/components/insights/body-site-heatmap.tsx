@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { G, Polygon } from 'react-native-svg';
 
 import {
   BACK_LAYOUT, CENTER_X, FRONT_LAYOUT, Silhouette, hexPoints, lateralX,
 } from '@/components/body/body-map';
-import { BODY_COLOR } from '@/lib/domains';
+
 import type { BodySiteFrequency } from '@/lib/report/types';
-import type { BodyAspect, BodySide } from '@/lib/supabase';
+import type { BodyAspect, BodySide } from '@/lib/supabase';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * Read-only companion to BodyMap: the same silhouette and the same marker
@@ -39,6 +41,8 @@ function toHexAlpha(opacity: number): string {
 }
 
 export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] }) {
+  const th = useTheme();
+  const styles = useStyles();
   const [aspect, setAspect] = useState<BodyAspect>('front');
 
   // Keyed the way the layout addresses markers. computeBodySiteFrequency
@@ -72,8 +76,8 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
       <Polygon
         key={`${region}-${side ?? 'mid'}`}
         points={hexPoints(x, y, 15)}
-        fill={lit ? `${BODY_COLOR}${toHexAlpha(intensityFor(count, max))}` : 'rgba(255,255,255,0.04)'}
-        stroke={lit ? BODY_COLOR : 'rgba(255,255,255,0.12)'}
+        fill={lit ? `${th.data.body}${toHexAlpha(intensityFor(count, max))}` : th.colors.raised}
+        stroke={lit ? th.data.body : th.colors.lineStrong}
         strokeWidth={lit ? 1.5 : 1}
       />
     );
@@ -119,7 +123,7 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
       <View style={styles.legend}>
         {[...sites].sort((a, b) => b.dayCount - a.dayCount).slice(0, 6).map(s => (
           <View key={`${s.region}|${s.side ?? ''}`} style={styles.legendRow}>
-            <View style={[styles.legendSwatch, { backgroundColor: `${BODY_COLOR}${toHexAlpha(intensityFor(s.dayCount, max))}` }]} />
+            <View style={[styles.legendSwatch, { backgroundColor: `${th.data.body}${toHexAlpha(intensityFor(s.dayCount, max))}` }]} />
             <Text style={styles.legendLabel}>{s.label}</Text>
             <Text style={styles.legendCount}>{s.dayCount} day{s.dayCount !== 1 ? 's' : ''}</Text>
           </View>
@@ -135,20 +139,20 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
   );
 }
 
-const styles = StyleSheet.create({
-  empty: { fontSize: 14, color: '#8892a4', lineHeight: 20 },
-  tabGroup: { flexDirection: 'row', gap: 4, alignSelf: 'flex-start', backgroundColor: '#141820', borderRadius: 8, padding: 3, marginBottom: 8 },
+const useStyles = makeThemeStyles(th => ({
+  empty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
+  tabGroup: { flexDirection: 'row', gap: 4, alignSelf: 'flex-start', backgroundColor: th.colors.surface, borderRadius: 8, padding: 3, marginBottom: 8 },
   aspectTab: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: 6 },
-  aspectTabActive: { backgroundColor: '#232838' },
-  aspectTabText: { fontSize: 12, color: '#6b7a99' },
-  aspectTabTextActive: { color: '#c8d0e0' },
+  aspectTabActive: { backgroundColor: th.colors.raised },
+  aspectTabText: { fontSize: 12, color: th.colors.inkMuted },
+  aspectTabTextActive: { color: th.colors.ink },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: 10, color: '#8892a4', letterSpacing: 0.6 },
+  sideLabelText: { fontSize: 10, color: th.colors.inkMuted, letterSpacing: 0.6 },
   legend: { marginTop: 14, gap: 7 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   legendSwatch: { width: 10, height: 10, borderRadius: 2 },
-  legendLabel: { fontSize: 13, color: '#c8d0e0', flex: 1 },
-  legendCount: { fontSize: 12, color: '#8892a4' },
-  unplaced: { marginTop: 10, fontSize: 12, color: '#6b7a99', lineHeight: 17 },
-});
+  legendLabel: { fontSize: 13, color: th.colors.ink, flex: 1 },
+  legendCount: { fontSize: 12, color: th.colors.inkMuted },
+  unplaced: { marginTop: 10, fontSize: 12, color: th.colors.inkMuted, lineHeight: 17 },
+}));

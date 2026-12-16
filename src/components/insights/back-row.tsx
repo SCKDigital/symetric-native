@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // Ported from the web app's components/insights/BackRow.tsx — a chevron
 // button + title row, shared by every area-detail screen (BodyAreaDetail
@@ -13,10 +15,12 @@ interface Props {
 }
 
 export default function BackRow({ label, onBack }: Props) {
+  const th = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Pressable onPress={onBack} accessibilityLabel="Back to the evidence" hitSlop={8} style={styles.button}>
-        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#8892a4" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <Polyline points="15 18 9 12 15 6" />
         </Svg>
       </Pressable>
@@ -25,8 +29,8 @@ export default function BackRow({ label, onBack }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   button: { padding: 4 },
-  label: { fontSize: 20, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.4 },
-});
+  label: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.4 },
+}));

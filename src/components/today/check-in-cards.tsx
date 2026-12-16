@@ -6,6 +6,7 @@ import type { CheckIn } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
+import type { Theme } from '@/theme/theme';
 
 // Ports of ActiveCheckInCard, LateCheckInCard and PendingCheckInCard from the
 // web app's today/TodayCards.tsx.
@@ -134,7 +135,7 @@ export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeForma
 
 type Styles = ReturnType<typeof makeStyles>;
 
-function makeStyles(t: ComfortTokens, b: AccentTokens) {
+function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
     pressed: { opacity: 0.85 },
 
@@ -142,14 +143,14 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
       backgroundColor: b.surface, borderWidth: 1, borderColor: t.accentBorder, borderRadius: 24,
       paddingTop: 26, paddingHorizontal: 24, paddingBottom: 24, gap: 24,
     },
-    heroTitle: { fontSize: t.fs(22), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.4, marginBottom: 6 },
-    heroMeta: { fontSize: t.fs(15), color: '#a3aab6' },
+    heroTitle: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4, marginBottom: 6 },
+    heroMeta: { fontSize: t.fs(15), color: th.colors.inkMuted },
     heroActions: { gap: 10 },
     cta: { paddingVertical: 18, borderRadius: 14, backgroundColor: t.accent, alignItems: 'center' },
     ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn, letterSpacing: -0.2 },
-    snooze: { fontSize: t.fs(14), fontWeight: '500', color: '#a3aab6', textAlign: 'center', paddingVertical: 8 },
+    snooze: { fontSize: t.fs(14), fontWeight: '500', color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 8 },
     asUsual: {
-      fontSize: t.fs(15), fontWeight: '600', color: '#cbd5e0', textAlign: 'center',
+      fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, textAlign: 'center',
       paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: t.accentBorder,
     },
 
@@ -159,8 +160,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens) {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16,
     },
     pendingText: { flex: 1 },
-    pendingTitle: { fontSize: t.fs(17), color: '#e2e8f0', fontWeight: '600', letterSpacing: -0.2 },
-    pendingMeta: { fontSize: t.fs(13), color: '#a3aab6', marginTop: 2 },
+    pendingTitle: { fontSize: t.fs(17), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
+    pendingMeta: { fontSize: t.fs(13), color: th.colors.inkMuted, marginTop: 2 },
     resume: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: 12, backgroundColor: t.accent, flexShrink: 0 },
     resumeText: { fontSize: t.fs(14), fontWeight: '700', color: t.accentOn },
   });

@@ -16,13 +16,14 @@ import {
 } from '@/lib/body/constants';
 import * as Crypto from 'expo-crypto';
 import { loadBodyBaselines } from '@/lib/body/load-body-baselines';
-import { BODY_COLOR } from '@/lib/domains';
+
 import { addDays, parseDateString, todayDateString } from '@/lib/date-utils';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType, BodyEventType, BodySide } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { brandTint } from '@/constants/brand';
+import { useTheme } from '@/theme/theme-context';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
   if (dateStr === todayStr) return 'Today';
@@ -51,6 +52,7 @@ const PENDING_ENTRY = 'pending';
 // character tags, and a note field. Deliberately NOT ported: the optional
 // morning check-in, onboarding's body-consent step.
 export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const paddingTop = useModalTopPadding(40);
   const { user, profile } = useAuth();
@@ -388,7 +390,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                           highLabel={config.highAnchor}
                           value={values[d] ?? domainBaselines[d] ?? 5}
                           onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
-                          color={BODY_COLOR}
+                          color={th.data.body}
                           note={note2}
 
                         />
@@ -450,7 +452,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                       value={note}
                       onChangeText={t => setNote(t.slice(0, 500))}
                       placeholder="Anything else worth remembering about today?"
-                      placeholderTextColor="#4a5568"
+                      placeholderTextColor={th.colors.inkMuted}
                       multiline
                       style={styles.noteInput}
                     />
@@ -463,7 +465,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
               </View>
 
               <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, saving && styles.saveButtonDisabled]}>
-                {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={styles.saveButtonText}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
+                {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={styles.saveButtonText}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
               </Pressable>
 
               {error && <Text style={styles.errorText}>{error}</Text>}
@@ -475,48 +477,48 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
+const useStyles = makeAccentStyles((b, th) => ({
+  root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
   content: { paddingHorizontal: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  headerLabel: { fontSize: 13, fontWeight: '500', color: BODY_COLOR, textTransform: 'uppercase', letterSpacing: 0.6 },
-  closeIcon: { fontSize: 18, color: '#64748b' },
+  headerLabel: { fontSize: 13, fontWeight: '500', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.6 },
+  closeIcon: { fontSize: 18, color: th.colors.inkMuted },
   dateBlock: { marginBottom: 20 },
-  dateLabel: { fontSize: 20, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.2, marginBottom: 10 },
+  dateLabel: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, marginBottom: 10 },
   dateShortcutRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#2d3748', backgroundColor: '#0a0c12' },
+  dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground },
   dateShortcutActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  dateShortcutText: { fontSize: 12, color: '#8892a4' },
+  dateShortcutText: { fontSize: 12, color: th.colors.inkMuted },
   dateShortcutTextActive: { color: b.textSoft },
   slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
-  mapCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  mapHint: { fontSize: 13, color: '#718096', marginBottom: 14 },
-  diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: '#2d3748' },
+  mapCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  mapHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
+  diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: th.colors.lineStrong },
   diffuseButtonActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  diffuseCheckbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: '#4a5568' },
+  diffuseCheckbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: th.colors.lineStrong },
   diffuseCheckboxActive: { borderWidth: 0, backgroundColor: b.textSoft },
-  diffuseButtonText: { fontSize: 12.5, color: '#8892a4' },
+  diffuseButtonText: { fontSize: 12.5, color: th.colors.inkMuted },
   diffuseButtonTextActive: { color: b.textSoft },
-  eventsCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  eventsHint: { fontSize: 13, color: '#718096', marginBottom: 14 },
+  eventsCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  eventsHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
   eventsList: { gap: 4 },
   eventRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10, minHeight: 44 },
-  eventCheckbox: { width: 18, height: 18, borderRadius: 5, marginTop: 1, borderWidth: 1.5, borderColor: '#4a5568' },
+  eventCheckbox: { width: 18, height: 18, borderRadius: 5, marginTop: 1, borderWidth: 1.5, borderColor: th.colors.lineStrong },
   eventCheckboxChecked: { borderWidth: 0, backgroundColor: b.textSoft },
   eventText: { flex: 1 },
-  eventLabel: { fontSize: 14, color: '#cbd5e0' },
-  eventLabelTicked: { color: '#e2e8f0' },
-  eventHint: { fontSize: 12, color: '#6b7690', marginTop: 1 },
-  noteCard: { backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 16, padding: 20, marginBottom: 16 },
-  noteLabel: { fontSize: 13, color: '#718096', marginBottom: 10 },
-  noteInput: { color: '#e2e8f0', fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
-  addNoteText: { fontSize: 13, color: '#718096' },
+  eventLabel: { fontSize: 14, color: th.colors.ink },
+  eventLabelTicked: { color: th.colors.ink },
+  eventHint: { fontSize: 12, color: th.colors.inkMuted, marginTop: 1 },
+  noteCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  noteLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10 },
+  noteInput: { color: th.colors.ink, fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
+  addNoteText: { fontSize: 13, color: th.colors.inkMuted },
   saveButton: { padding: 14, borderRadius: 12, backgroundColor: b.fill, alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: '#1e2533' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  saveButtonTextDisabled: { color: '#4a5568' },
-  requiredHint: { fontSize: 13, color: '#8892a4', marginTop: 10, textAlign: 'center' },
-  errorText: { fontSize: 13, color: '#f87171', marginTop: 12, textAlign: 'center' },
+  saveButtonTextDisabled: { color: th.colors.inkMuted },
+  requiredHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, textAlign: 'center' },
+  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
 }));

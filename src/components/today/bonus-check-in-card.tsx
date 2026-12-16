@@ -8,13 +8,14 @@ import { ModalKeyboardView, useModalTopPadding } from '@/components/shared/modal
 import { useAuth } from '@/contexts/auth-context';
 import { trackCheckInCompleted } from '@/lib/analytics';
 import { RESCUE_WINDOW_MS } from '@/lib/constants';
-import { DOMAIN_COPY, getDomainColorFromProfile } from '@/lib/domains';
+import { DOMAIN_COPY } from '@/lib/domains';
 import { getMinutesRemaining, isWithinEditWindow } from '@/lib/edit-window';
 import * as Crypto from 'expo-crypto';
 import { submit } from '@/lib/offline/outbox';
 import { overlayCheckIns, pendingBonusCheckIns } from '@/lib/offline/overlays';
 import { CheckIn, DomainType, supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // Port of the web app's QuickMoodCard.tsx — the "Log a bonus mind check-in"
 // row at the foot of Today, and the slider sheet behind it. Unlike a scheduled
@@ -60,9 +61,10 @@ interface Props {
 }
 
 export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, onForceOpenHandled, onLogged, showTrigger = true }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const sheetPaddingTop = useModalTopPadding(60);
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   // Opening from outside is just another reason the sheet is visible, so it is
@@ -291,7 +293,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
                 domain={d}
                 label={DOMAIN_COPY[d]?.label ?? d}
                 value={values[d] ?? restingValue(d)}
-                color={getDomainColorFromProfile(d, profile)}
+                color={th.dataColor(d)}
                 onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
               />
             ))}
@@ -300,7 +302,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
               value={notes}
               onChangeText={setNotes}
               placeholder="Anything worth noting? (optional)"
-              placeholderTextColor="#4a5568"
+              placeholderTextColor={th.colors.inkMuted}
               multiline
               style={styles.notes}
             />
@@ -332,47 +334,47 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   // gap + flexShrink on the label: without them the label and the right-hand
   // meta ran into each other ("check-inAvailable in") on narrower phones.
   trigger: {
-    borderWidth: 1, borderColor: '#1e2533', borderRadius: 12,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
     paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12, gap: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   triggerDisabled: { opacity: 0.5 },
-  triggerText: { fontSize: 14, color: '#b8c4d8', flexShrink: 1 },
-  triggerMeta: { fontSize: 12, color: '#9aabb8', flexShrink: 0 },
+  triggerText: { fontSize: 14, color: th.colors.ink, flexShrink: 1 },
+  triggerMeta: { fontSize: 12, color: th.colors.inkMuted, flexShrink: 0 },
   triggerSaved: { fontSize: 12, color: b.text, flexShrink: 0 },
-  triggerPlus: { fontSize: 18, color: '#64748b', lineHeight: 20 },
+  triggerPlus: { fontSize: 18, color: th.colors.inkMuted, lineHeight: 20 },
 
   editRow: {
-    borderWidth: 1, borderColor: '#1e2533', borderRadius: 12,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
     paddingVertical: 12, paddingHorizontal: 16, marginTop: -4, marginBottom: 12, gap: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editRowText: { fontSize: 14, color: b.text, flexShrink: 1 },
-  editRowMeta: { fontSize: 12, color: '#6b7690', flexShrink: 0 },
+  editRowMeta: { fontSize: 12, color: th.colors.inkMuted, flexShrink: 0 },
 
-  sheet: { flex: 1, backgroundColor: '#0a0c12' },
+  sheet: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
   sheetContent: { paddingHorizontal: 20, paddingBottom: 60, gap: 8 },
   sheetLabel: { fontSize: 11, color: b.text, fontWeight: '600', letterSpacing: 0.9 },
-  sheetHeading: { fontSize: 22, fontWeight: '600', color: '#e2e8f0', marginBottom: 12 },
+  sheetHeading: { fontSize: 22, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   notes: {
-    backgroundColor: '#141820', borderWidth: 1, borderColor: '#1e2533', borderRadius: 12,
-    padding: 14, fontSize: 14, color: '#cbd5e0', minHeight: 80, marginTop: 12,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
+    padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
     textAlignVertical: 'top',
   },
-  error: { fontSize: 13, color: '#f87171', marginTop: 10 },
-  cooldownNotice: { fontSize: 13, color: '#9aabb8', marginTop: 16, lineHeight: 19 },
+  error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
+  cooldownNotice: { fontSize: 13, color: th.colors.inkMuted, marginTop: 16, lineHeight: 19 },
   submit: {
     marginTop: 20, backgroundColor: b.fill, borderRadius: 12,
     paddingVertical: 14, alignItems: 'center',
   },
-  submitDisabled: { backgroundColor: '#1e2533' },
+  submitDisabled: { backgroundColor: th.colors.raised },
   submitText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  submitTextDisabled: { color: '#4a5568' },
-  cancel: { fontSize: 14, color: '#64748b', textAlign: 'center', paddingVertical: 14 },
+  submitTextDisabled: { color: th.colors.inkMuted },
+  cancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 14 },
 }));

@@ -8,6 +8,7 @@ import { addDays, parseDateString } from '@/lib/date-utils';
 import type { Appointment } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // The day after an appointment, Today asks how it went: the same notes and
 // "mark as done" as Prepare's After your appointment card, brought to the
@@ -73,6 +74,7 @@ interface Props {
 }
 
 export default function AppointmentFollowUpCard({ userId, appointment, onClose }: Props) {
+  const th = useTheme();
   const styles = useStyles();
   const [notes, setNotes] = useState(appointment.notes ?? '');
   const [saving, setSaving] = useState(false);
@@ -111,7 +113,7 @@ export default function AppointmentFollowUpCard({ userId, appointment, onClose }
         value={notes}
         onChangeText={setNotes}
         placeholder="What was discussed, what you'll try, questions to follow up on…"
-        placeholderTextColor="#4a5568"
+        placeholderTextColor={th.colors.inkMuted}
         multiline
         numberOfLines={4}
         style={styles.notesInput}
@@ -134,7 +136,7 @@ export default function AppointmentFollowUpCard({ userId, appointment, onClose }
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: brandTint(b.fill, 0.07),
     borderWidth: 1,
@@ -146,18 +148,18 @@ const useStyles = makeAccentStyles(b => ({
     marginBottom: 16,
   },
   pressed: { opacity: 0.7 },
-  title: { fontSize: 15, fontWeight: '600', color: '#e2e8f0', marginBottom: 4 },
-  meta: { fontSize: 13, color: '#8892a4', marginBottom: 12 },
+  title: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginBottom: 4 },
+  meta: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
   notesInput: {
-    backgroundColor: '#0a0c12', borderWidth: 1, borderColor: '#2d3748', borderRadius: 8,
-    padding: 12, paddingHorizontal: 14, color: '#c8d0e0', fontSize: 14, lineHeight: 21,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8,
+    padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21,
     minHeight: 88, textAlignVertical: 'top', marginBottom: 12,
   },
-  error: { fontSize: 13, color: '#f87171', marginBottom: 10 },
+  error: { fontSize: 13, color: th.colors.danger, marginBottom: 10 },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   saveButton: { paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: 8 },
-  saveButtonDisabled: { backgroundColor: '#2d3748' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  saveTextDisabled: { color: '#6b7a99' },
-  notRequired: { fontSize: 13, color: '#6b7a99', padding: 6 },
+  saveTextDisabled: { color: th.colors.inkMuted },
+  notRequired: { fontSize: 13, color: th.colors.inkMuted, padding: 6 },
 }));

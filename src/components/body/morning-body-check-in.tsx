@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
 import DomainSlider from '@/components/checkin/domain-slider';
 import { useModalTopPadding } from '@/components/shared/modal-keyboard-view';
 import { useAuth } from '@/contexts/auth-context';
 import { trackBodyMorningCheckInCompleted } from '@/lib/analytics';
 import { BODY_DOMAINS, MORNING_READABLE_DOMAIN_ORDER, resolveMorningDomains } from '@/lib/body/constants';
-import { BODY_COLOR } from '@/lib/domains';
+
 import { useAccent } from '@/contexts/accent-context';
 import { todayDateString } from '@/lib/date-utils';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 interface Props {
   visible: boolean;
@@ -59,6 +61,8 @@ const MORNING_LABELS: Partial<Record<BodyDomainType, string>> = {
 // availability-window/dismissal logic — same "Settings entry point, no
 // Today-tab card" scoping as the evening check-in's own entry point.
 export default function MorningBodyCheckIn({ visible, onClose }: Props) {
+  const th = useTheme();
+  const styles = useStyles();
   const { user, profile } = useAuth();
   // Save is a control, so it wears the accent; the body colour identifies
   // body data on charts and must not double as a button colour.
@@ -206,7 +210,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                         highLabel={config.highAnchor}
                         value={values[d] ?? 5}
                         onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
-                        color={BODY_COLOR}
+                        color={th.data.body}
                       />
                     );
                   })}
@@ -214,7 +218,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
               </View>
 
               <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, { backgroundColor: accent.fill }, saving && styles.saveButtonDisabled]}>
-                {saving ? <ActivityIndicator color="#4a5568" /> : <Text style={[styles.saveButtonText, { color: accent.onFill }]}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
+                {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={[styles.saveButtonText, { color: accent.onFill }]}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
               </Pressable>
 
               {error && <Text style={styles.errorText}>{error}</Text>}
@@ -226,20 +230,20 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0a0c12' },
+const useStyles = makeThemeStyles(th => ({
+  root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
   content: { paddingHorizontal: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  headerLabel: { fontSize: 13, fontWeight: '500', color: BODY_COLOR, textTransform: 'uppercase', letterSpacing: 0.6 },
-  closeIcon: { fontSize: 18, color: '#64748b' },
+  headerLabel: { fontSize: 13, fontWeight: '500', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.6 },
+  closeIcon: { fontSize: 18, color: th.colors.inkMuted },
   dateBlock: { marginBottom: 20 },
-  dateLabel: { fontSize: 20, fontWeight: '600', color: '#e2e8f0', letterSpacing: -0.2, marginBottom: 6 },
-  dateSubtitle: { fontSize: 13, color: '#718096' },
+  dateLabel: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, marginBottom: 6 },
+  dateSubtitle: { fontSize: 13, color: th.colors.inkMuted },
   slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
   saveButton: { padding: 14, borderRadius: 12, alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: '#1e2533' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600' },
-  errorText: { fontSize: 13, color: '#f87171', marginTop: 12, textAlign: 'center' },
-});
+  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
+}));

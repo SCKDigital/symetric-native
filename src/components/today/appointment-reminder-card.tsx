@@ -50,7 +50,7 @@ export default function AppointmentReminderCard({ appointment }: { appointment: 
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: brandTint(b.fill, 0.07),
     borderWidth: 1,
@@ -64,6 +64,6 @@ const useStyles = makeAccentStyles(b => ({
   },
   pressed: { opacity: 0.7 },
   days: { fontSize: 13, fontWeight: '600', color: b.text, marginBottom: 3 },
-  date: { fontSize: 14, color: '#c8d0e0', marginBottom: 6 },
+  date: { fontSize: 14, color: th.colors.ink, marginBottom: 6 },
   link: { fontSize: 12, color: b.fillAlt },
 }));

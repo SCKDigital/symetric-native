@@ -8,7 +8,9 @@ import {
   type AccentTokens,
 } from '@/constants/accents';
 import { useAuth } from '@/contexts/auth-context';
+import { accentFor } from '@/lib/accent-styles';
 import { saveProfile } from '@/lib/offline/queued-writes';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * Which accent the app is wearing, for everything inside the tree.
@@ -91,7 +93,9 @@ export function AccentProvider({ children }: { children: ReactNode }) {
 /** The chosen accent's tokens. The common case — use this for inline styles,
  *  SVG props and anything passed to a native component. */
 export function useAccent(): AccentTokens {
-  return useContext(AccentContext).tokens;
+  // The chrome is the theme now, not a choice of accent: the old roles are
+  // filled from whichever theme is on. See accentFor in lib/accent-styles.ts.
+  return accentFor(useTheme());
 }
 
 /** Just the name. Cheaper for the style-sheet lookup, and what the picker

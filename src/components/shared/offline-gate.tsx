@@ -1,6 +1,7 @@
-import { Alert, StyleSheet, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 
-import { isOnline } from '@/lib/offline/connectivity';
+import { isOnline } from '@/lib/offline/connectivity';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 // What the app does with anything that can't work without the server.
 //
@@ -33,6 +34,7 @@ export function guardOnline<A extends unknown[]>(
 /** In place of something with nothing to show offline: a screen never loaded
  *  online, a chart whose data comes from the server. */
 export function OfflineUnavailable({ detail }: { detail: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{OFFLINE_TITLE}</Text>
@@ -41,11 +43,11 @@ export function OfflineUnavailable({ detail }: { detail: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   card: {
-    backgroundColor: '#0d1014', borderWidth: 1, borderColor: '#1b2029', borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 16,
   },
-  title: { fontSize: 15, fontWeight: '500', color: '#97a1b4' },
-  meta: { fontSize: 13, color: '#7886a0', marginTop: 2, lineHeight: 18 },
-});
+  title: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },
+  meta: { fontSize: 13, color: th.colors.inkMuted, marginTop: 2, lineHeight: 18 },
+}));

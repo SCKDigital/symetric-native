@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { PixelRatio, Pressable, StyleSheet, Text, View } from 'react-native';
+import { PixelRatio, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { useComfort } from '@/hooks/use-comfort';
 import { COMFORT_TOKENS } from '@/lib/comfort-theme';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { useTheme } from '@/theme/theme-context';
 
 // The tracked-symptom row and its inline chart, shared by both drill-downs.
 //
@@ -48,6 +50,7 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1 }: {
    *  a floor of 1 would draw a body reading of 0 below the axis. */
   yMin?: number;
 }) {
+  const th = useTheme();
   const { active: comfortActive } = useComfort();
   // Seeded at the old fixed 320 so the first frame matches what shipped before,
   // then corrected on layout.
@@ -92,13 +95,13 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1 }: {
       }}>
       <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
         {yTicks.map(v => (
-          <Line key={v} x1={PAD.left} y1={toSvgY(v)} x2={PAD.left + chartW} y2={toSvgY(v)} stroke="rgba(255,255,255,0.04)" strokeWidth={1} />
+          <Line key={v} x1={PAD.left} y1={toSvgY(v)} x2={PAD.left + chartW} y2={toSvgY(v)} stroke={th.colors.line} strokeWidth={1} />
         ))}
         {yTicks.map(v => (
-          <SvgText key={v} x={PAD.left - 4} y={toSvgY(v) + labelShift} fontSize={labelSize} fill="#3d4b60" textAnchor="end">{v}</SvgText>
+          <SvgText key={v} x={PAD.left - 4} y={toSvgY(v) + labelShift} fontSize={labelSize} fill={th.colors.inkMuted} textAnchor="end">{v}</SvgText>
         ))}
-        <Line x1={PAD.left} y1={baselineY} x2={PAD.left + chartW} y2={baselineY} stroke="#4a5e8a" strokeWidth={1.5} strokeDasharray="4 3" />
-        <SvgText x={PAD.left + chartW + 3} y={baselineY + labelShift} fontSize={labelSize} fill="#4a5e8a">base</SvgText>
+        <Line x1={PAD.left} y1={baselineY} x2={PAD.left + chartW} y2={baselineY} stroke={th.colors.lineStrong} strokeWidth={1.5} strokeDasharray="4 3" />
+        <SvgText x={PAD.left + chartW + 3} y={baselineY + labelShift} fontSize={labelSize} fill={th.colors.inkMuted}>base</SvgText>
         {points.length > 1 && <Path d={linePath} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />}
         {points.map((p, i) => (
           <Circle key={i} cx={toSvgX(i)} cy={toSvgY(p.y)} r={points.length > 20 ? 1.5 : 2.5} fill={color} opacity={0.9} />
@@ -146,6 +149,8 @@ export function DomainSparklineRow({
   onToggle: () => void;
   children?: React.ReactNode;
 }) {
+  const th = useTheme();
+  const styles = useStyles();
   const avg = values.length > 0 ? values.reduce((s, v) => s + v, 0) / values.length : baseline;
   const fillPct = Math.min(100, Math.max(0, (avg / 10) * 100));
   const baselinePct = Math.min(100, Math.max(0, (baseline / 10) * 100));
@@ -165,7 +170,7 @@ export function DomainSparklineRow({
         </View>
         <View style={styles.compactRowRight}>
           <Text style={styles.compactRowTrend}>{trendLabel(values, baseline)}</Text>
-          <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="#4a5568" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={isExpanded ? styles.chevronExpanded : undefined}>
+          <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.lineStrong} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={isExpanded ? styles.chevronExpanded : undefined}>
             <Polyline points="6 9 12 15 18 9" />
           </Svg>
         </View>
@@ -184,16 +189,16 @@ export function DomainSparklineRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
-  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: '#1e2533', borderLeftWidth: 4, backgroundColor: '#141820', overflow: 'hidden', marginBottom: 8 },
+  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
   compactRowLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, minWidth: 100 },
-  compactRowBar: { flex: 1, height: 6, backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 3, position: 'relative' },
+  compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
   compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3, opacity: 0.7 },
-  compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: '#4a5e8a', borderRadius: 1 },
+  compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  compactRowTrend: { fontSize: 12, color: '#6b7a99' },
-  compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.04)' },
-  compactRowNoData: { fontSize: 12, color: '#8892a4', marginTop: 10, lineHeight: 18 },
-});
+  compactRowTrend: { fontSize: 12, color: th.colors.inkMuted },
+  compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: th.colors.line },
+  compactRowNoData: { fontSize: 12, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
+}));

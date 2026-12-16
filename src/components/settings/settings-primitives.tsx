@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { useTheme } from '@/theme/theme-context';
 
 // Ports of the web SettingsScreen.tsx's own layout primitives — the grouped
 // card, its labelled sections, and the icon + label + subtitle + accessory row
@@ -27,7 +28,9 @@ export function RowDivider() {
   return <View style={styles.divider} />;
 }
 
-export function ChevronRight({ color = '#555c72' }: { color?: string }) {
+export function ChevronRight({ color: colorProp }: { color?: string }) {
+  const th = useTheme();
+  const color = colorProp ?? th.colors.inkMuted;
   return (
     <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
       <Path d="M5 2l5 5-5 5" stroke={color} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
@@ -42,17 +45,18 @@ export function Toggle({ value, onValueChange, disabled }: {
   value: boolean; onValueChange: (v: boolean) => void; disabled?: boolean;
 }) {
   const accent = useAccent();
+  const th = useTheme();
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-      trackColor={{ true: accent.fillAlt, false: '#252b3b' }}
-      thumbColor="#ffffff"
+      trackColor={{ true: accent.fillAlt, false: th.colors.lineStrong }}
+      thumbColor={value ? th.colors.onBrand : th.colors.surface}
       // react-native-web ignores thumbColor while the switch is on and paints
       // its own default teal (#009688), which put a green "on = good" knob on
       // every toggle in the web demo. These props are web-only.
-      {...(Platform.OS === 'web' ? ({ activeThumbColor: '#ffffff', activeTrackColor: accent.fillAlt } as object) : {})}
+      {...(Platform.OS === 'web' ? ({ activeThumbColor: th.colors.onBrand, activeTrackColor: accent.fillAlt } as object) : {})}
     />
   );
 }
@@ -108,11 +112,12 @@ export function SettingsRow({ icon, iconColor = 'indigo', label, subtitle, right
 
 /** The "Edit ›" accessory the web rows use on the right-hand side. */
 export function RowValue({ children, danger }: { children: React.ReactNode; danger?: boolean }) {
+  const th = useTheme();
   const styles = useStyles();
   return (
     <>
       <Text style={styles.rowValue}>{children}</Text>
-      <ChevronRight color={danger ? '#b05050' : undefined} />
+      <ChevronRight color={danger ? th.colors.danger : undefined} />
     </>
   );
 }
@@ -193,54 +198,54 @@ export function SheetCancel({ onPress, label = 'Cancel' }: { onPress: () => void
   );
 }
 
-const useStyles = makeAccentStyles(b => ({
+const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
 
   sectionLabel: {
-    fontSize: 11.5, fontWeight: '600', color: '#7d8399',
+    fontSize: 11.5, fontWeight: '600', color: th.colors.inkMuted,
     letterSpacing: 0.9, paddingTop: 20, paddingBottom: 8, paddingHorizontal: 4,
   },
-  sectionLabelDanger: { color: 'rgba(176,80,80,0.6)' },
+  sectionLabelDanger: { color: th.colors.danger },
 
   sectionCard: {
-    backgroundColor: '#181c26', borderWidth: 1, borderColor: '#252b3b',
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
     borderRadius: 14, overflow: 'hidden', marginBottom: 10,
   },
-  divider: { height: 1, backgroundColor: '#252b3b', marginHorizontal: 16 },
+  divider: { height: 1, backgroundColor: th.colors.raised, marginHorizontal: 16 },
 
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
   rowIcon: { width: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.8 },
   rowText: { flex: 1, minWidth: 0 },
-  rowLabel: { fontSize: 15, fontWeight: '500', color: '#e2e4ec' },
-  rowLabelDanger: { color: '#b05050' },
-  rowSubtitle: { fontSize: 12, color: '#8b90a4', marginTop: 2, lineHeight: 17 },
+  rowLabel: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
+  rowLabelDanger: { color: th.colors.danger },
+  rowSubtitle: { fontSize: 12, color: th.colors.inkMuted, marginTop: 2, lineHeight: 17 },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
-  rowValue: { fontSize: 14, color: '#8b90a4' },
+  rowValue: { fontSize: 14, color: th.colors.inkMuted },
 
-  inlineMessage: { fontSize: 13, color: '#94a3b8', lineHeight: 20, marginTop: 8 },
-  inlineMessageError: { color: '#f87171' },
+  inlineMessage: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginTop: 8 },
+  inlineMessageError: { color: th.colors.danger },
 
   toast: {
     position: 'absolute', bottom: 100, alignSelf: 'center',
-    backgroundColor: '#1e2533', borderWidth: 1, borderColor: '#2d3748',
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong,
     borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16,
   },
-  toastText: { fontSize: 13, color: '#e2e4ec' },
+  toastText: { fontSize: 13, color: th.colors.ink },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.65)' },
   sheet: {
-    backgroundColor: '#141820', borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: th.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingTop: 12, paddingHorizontal: 24, paddingBottom: 48, maxHeight: '85%',
   },
-  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#2d3748', alignSelf: 'center', marginBottom: 24 },
-  sheetTitle: { fontSize: 16, fontWeight: '600', color: '#e2e4ec', marginBottom: 6 },
-  sheetDescription: { fontSize: 13, color: '#8b90a4', lineHeight: 20, marginBottom: 20 },
+  sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.colors.raised, alignSelf: 'center', marginBottom: 24 },
+  sheetTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
+  sheetDescription: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginBottom: 20 },
 
   sheetButton: { marginTop: 8, paddingVertical: 14, borderRadius: 12, backgroundColor: b.fill, alignItems: 'center' },
-  sheetButtonDanger: { backgroundColor: '#7f1d1d' },
-  sheetButtonDisabled: { backgroundColor: '#1e2533' },
+  sheetButtonDanger: { backgroundColor: th.colors.danger },
+  sheetButtonDisabled: { backgroundColor: th.colors.raised },
   sheetButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  sheetButtonTextDisabled: { color: '#4a5568' },
-  sheetCancel: { fontSize: 14, color: '#8b90a4', textAlign: 'center', paddingTop: 14 },
+  sheetButtonTextDisabled: { color: th.colors.inkMuted },
+  sheetCancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingTop: 14 },
 }));

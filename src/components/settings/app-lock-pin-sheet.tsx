@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
 import PinEntry from '@/components/lock/pin-entry';
 import { PIN_LENGTH, verifyPin } from '@/lib/app-lock';
+import { makeThemeStyles } from '@/lib/accent-styles';
 
 // Ported from the web app's components/settings/AppLockPinSheet.tsx — the
 // enable/disable/change-PIN flow. Mechanic swap: web's useDragToDismiss
@@ -30,6 +31,7 @@ const STEP_COPY: Record<Step, { title: string; subtitle?: string }> = {
 };
 
 export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, onClose, onSetPin, onDisable }: Props) {
+  const styles = useStyles();
   const [step, setStep] = useState<Step>(mode === 'enable' ? 'new' : 'verify');
   const [pin, setPin] = useState('');
   const [firstPin, setFirstPin] = useState('');
@@ -91,14 +93,14 @@ export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeThemeStyles(th => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' },
-  sheet: { width: '100%', backgroundColor: '#141820', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: '#2d3748', marginBottom: 24 },
-  title: { fontSize: 16, fontWeight: '600', color: '#e2e8f0' },
-  subtitle: { fontSize: 13, color: '#718096', marginTop: 4 },
-  errorText: { fontSize: 13, color: '#f87171', marginTop: 8, minHeight: 16 },
+  sheet: { width: '100%', backgroundColor: th.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
+  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.colors.raised, marginBottom: 24 },
+  title: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
+  subtitle: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },
+  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 8, minHeight: 16 },
   pinEntryWrap: { marginTop: 16, marginBottom: 8 },
   cancelButton: { paddingTop: 16 },
-  cancelButtonText: { fontSize: 14, color: '#8b90a4' },
-});
+  cancelButtonText: { fontSize: 14, color: th.colors.inkMuted },
+}));
