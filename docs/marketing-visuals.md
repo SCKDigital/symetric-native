@@ -102,6 +102,18 @@ detector found (Concentration with Energy; Brain fog against Concentration),
 and the month film's "N days missed" headline is whatever the count is (six, after
 missed days were added to the sample data: `MISSED_DAYS` in `aisha-data.ts`).
 
+**Board films.** `BoardFilm` turns any artboard on the App Store canvas into
+an 8-second video by revealing its blocks in order; it changes no copy and no
+number. All 35 boards on the canvas's page 4 ("Aisha variants") were rendered
+this way to `scripts/data-film/out/boards/`. This is the quick route: a film
+per board with generic motion. A hand-built film (like `NinetyDays`) is still
+the way to make the data itself move.
+
+**The check-in film** (24 Nov). `CheckIn` is a recording of the app doing one
+check-in, start to finish, with a phone frame, a finger dot and three
+captions added. It is made by `record-checkin.mjs` driving the web demo, so
+it needs `npm run build:demo` first; see the README.
+
 The films show **+1.8, 13 of 13 weeks** (the full 90 days, matching the
 sample report). The canvases show **+2.1, 4 of 4 weeks** (the app's 30-day
 Insights figure). Both are true for their window; pick one per piece and do
