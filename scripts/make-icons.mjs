@@ -4,8 +4,12 @@
 // literally "expo-symbol 2.svg" plus a grid.png on Expo's default blue, and
 // the PNGs are a blue chevron. None of it is this app's logo.
 //
-// Geometry, gradient and path are read from components/symetric-logo.tsx so
-// the icon and the in-app mark cannot drift apart.
+// The S, its placement and the five ribbons are read from the component's own
+// files (symetric-logo.tsx, symetric-logo-ribbons.ts) and the colours from the
+// generated theme tokens, so the icon and the in-app mark cannot drift apart.
+//
+//   node scripts/make-icons.mjs              writes assets/images
+//   ICON_OUT=some/dir node scripts/make-icons.mjs   writes elsewhere, to look first
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -13,60 +17,42 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const NATIVE = 'C:/Users/Sam/Symetric/symetric-native';
-const OUT = `${NATIVE}/assets/images`;
+const OUT = process.env.ICON_OUT ?? `${NATIVE}/assets/images`;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const logo = readFileSync(`${NATIVE}/src/components/symetric-logo.tsx`, 'utf8');
-const accents = readFileSync(`${NATIVE}/src/constants/accents.ts`, 'utf8');
+const ribbons = readFileSync(`${NATIVE}/src/components/symetric-logo-ribbons.ts`, 'utf8');
+const tokens = readFileSync(`${NATIVE}/src/theme/tokens.generated.ts`, 'utf8');
 
 const MARK_PATH = logo.match(/const MARK_PATH =\s*'([^']+)'/)[1];
 const TRANSFORM = logo.match(/transform="(translate\([^"]+\))"/)[1];
-const STOPS = [...logo.matchAll(/offset="(\d+)%" stopColor="(#[0-9A-Fa-f]{6})"/g)]
-  .map(m => `<stop offset="${m[1]}%" stop-color="${m[2]}"/>`).join('');
-const GRAD = logo.match(/<LinearGradient[^>]*x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)"/);
+// The five ribbons, top to bottom, each in its domain's Tidepool colour.
+const RIBBON_DOMAINS = ribbons.match(/RIBBON_DOMAINS = \[([^\]]+)\]/)[1].split(',').map(x => x.trim().replace(/'/g, ''));
+const RIBBON_PATHS = [...ribbons.match(/RIBBON_PATHS = \[([\s\S]*?)\] as const/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+if (RIBBON_PATHS.length !== RIBBON_DOMAINS.length) throw new Error('ribbon paths and domains do not match');
+const tidepoolBlock = name => tokens.split(`export const ${name}`)[1].split('\n  tidepool: {\n')[1].split('\n  },')[0];
+const tokenIn = (block, key) => block.match(new RegExp(`\\b${key}: '(#[0-9A-Fa-f]{6})'`))[1];
+const DATA = tidepoolBlock('PUBLISHED_DATA_COLORS');
+const RIBBONS = RIBBON_PATHS.map((d, i) => `<path d="${d}" fill="${tokenIn(DATA, RIBBON_DOMAINS[i])}"/>`).join('');
+/** The S cut from the ribbons. `id` keeps the clip path unique per svg. */
+const ribbonS = id => `<clipPath id="${id}"><path d="${MARK_PATH}"/></clipPath><g clip-path="url(#${id})">${RIBBONS}</g>`;
 
 // ── The launcher tile ──────────────────────────────────────────────────────
 //
-// The DEFAULT accent's `tile`, read out of constants/accents.ts. A runtime
-// preference cannot reach a PNG, so the home screen wears whatever ships.
-//
-// It used to be the accent's `fill`, on the reasoning that an almost-black
-// icon disappears against a dark wallpaper. That reasoning does not survive
-// the move to porcelain, and measuring it showed the old rule was costing
-// more than it bought. The mark is a gradient of seven light, saturated
-// domain colours, so what it needs is a DARK ground:
-//
-//   tile                      worst gradient stop   best
-//   porcelain fill  #E7E2D9          1.29:1        2.11:1   <- unreadable
-//   teal fill       #0F6E56          2.28:1        3.72:1   <- what shipped
-//   porcelain tile  #2A251C          5.34:1        8.71:1
-//
-// On the near-white fill the S is barely there. The trade is separation from
-// a dark wallpaper (1.4:1 against pure black, against the teal's 3.4:1), and
-// it is worth taking: both platforms mask and shade the icon themselves, a
-// pure-black wallpaper is the worst case rather than the common one, and an
-// icon you cannot read is worse than one that sits quietly. This also makes
-// the launcher icon and the in-app lockup the same tile for the first time.
-//
-// Pinned to porcelain's tile by name. This used to follow DEFAULT_ACCENT, but
-// when slate became the in-app default (2026-11-14) the launcher icon was
-// deliberately kept as it was: the icon is a brand decision of its own, and
-// changing it changes the store listing. To repaint it, change this name.
-const ICON_ACCENT = 'porcelain';
-// Sliced rather than matched: the block is delimited by its own indentation,
-// and a regex for that is harder to read than the two splits it replaces.
-const ACCENT_BLOCK = accents.split(`\n  ${ICON_ACCENT}: {\n`)[1];
-if (!ACCENT_BLOCK) throw new Error(`no accent block for '${ICON_ACCENT}' in accents.ts`);
-const FILL = ACCENT_BLOCK.split('\n  },')[0].match(/tile: '(#[0-9A-Fa-f]{6})'/)[1];
+// Tidepool's ground, read from the theme tokens. The launcher icon, splash and
+// store art are always the Tidepool version, whatever theme a person has on
+// (docs/design-system/README.md, Logo): a runtime preference cannot reach a
+// PNG, and the icon is a brand decision of its own. Every ribbon reads at
+// least 7.0:1 on it.
+const FILL = tokenIn(tidepoolBlock('COLORS'), 'ground');
 
 /** The mark alone, on a transparent ground, filling `scale` of the canvas. */
 function markSvg(size, scale) {
   const span = 1024 * scale;
   const offset = (1024 - span) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
-    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${GRAD[1]}" y1="${GRAD[2]}" x2="${GRAD[3]}" y2="${GRAD[4]}">${STOPS}</linearGradient></defs>
     <g transform="translate(${offset},${offset}) scale(${scale})">
-      <g transform="${TRANSFORM}"><path d="${MARK_PATH}" fill="url(#g)"/></g>
+      <g transform="${TRANSFORM}">${ribbonS('s')}</g>
     </g>
   </svg>`;
 }
@@ -75,10 +61,9 @@ function tileSvg(size, radius, scale) {
   const span = 1024 * scale;
   const offset = (1024 - span) / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
-    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${GRAD[1]}" y1="${GRAD[2]}" x2="${GRAD[3]}" y2="${GRAD[4]}">${STOPS}</linearGradient></defs>
     <rect width="1024" height="1024" rx="${radius}" fill="${FILL}"/>
     <g transform="translate(${offset},${offset}) scale(${scale})">
-      <g transform="${TRANSFORM}"><path d="${MARK_PATH}" fill="url(#g)"/></g>
+      <g transform="${TRANSFORM}">${ribbonS('s')}</g>
     </g>
   </svg>`;
 }
@@ -116,7 +101,7 @@ function shoot(svg, w, h, outPath, transparent) {
   console.log(`  ${outPath.split('/').pop().padEnd(32)} ${w}x${h}`);
 }
 
-console.log(`mark + gradient read from symetric-logo.tsx; tile ${FILL} read from accents.ts\n`);
+console.log(`S and ribbons read from the component; tile ${FILL} read from the theme tokens\n`);
 
 // Universal icon, and the iOS fallback. 22% corner radius matches the mark's own tile.
 shoot(tileSvg(1024, 225.28, 1.41), 1024, 1024, `${OUT}/icon.png`, false);        // 10% margin top/bottom
@@ -146,7 +131,8 @@ shoot(markSvg(228, 1.4), 228, 228, `${OUT}/splash-icon.png`, true);             
 // edge headroom than a flat icon needs — Apple's own guidance is to leave
 // extra margin here specifically, not to fill the frame the way icon.png
 // safely can.
-const ios = `${NATIVE}/assets/expo.icon`;
+// Follows ICON_OUT too, so a look-first run leaves the real bundle alone.
+const ios = process.env.ICON_OUT ? `${OUT}/expo.icon` : `${NATIVE}/assets/expo.icon`;
 mkdirSync(`${ios}/Assets`, { recursive: true });
 writeFileSync(`${ios}/Assets/symetric-mark.svg`, markSvg(1024, 1.05));
 
