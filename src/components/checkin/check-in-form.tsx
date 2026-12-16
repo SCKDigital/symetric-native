@@ -22,6 +22,7 @@ import { RADIUS } from '@/theme/tokens.generated';
 import NumbersCheckIn from '@/components/checkin/numbers-check-in';
 import PrimaryButton from '@/components/shared/primary-button';
 import { useCheckInStyle } from '@/lib/check-in-style';
+import { SupportNowLink } from '@/components/shared/support-now';
 
 interface CheckInFormProps {
   checkIn: CheckIn;
@@ -230,6 +231,9 @@ export default function CheckInForm({
         {saveError && <Text style={styles.saveError}>{saveError}</Text>}
 
         <PrimaryButton large label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} saving={saving} />
+        <View style={styles.foot}>
+          <SupportNowLink />
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -251,6 +255,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   notesInput: { color: th.colors.ink, fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
   notesCount: { fontSize: t.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   notesCountWarn: { color: th.colors.ink, fontWeight: '600' },
+  foot: { marginTop: 20 },
   confirmationRoot: { flex: 1, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },
   confirmationIcon: {
     width: 40,

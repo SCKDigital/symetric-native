@@ -9,6 +9,7 @@ import type { DomainValues } from '@/lib/offline/commands';
 import type { DomainType } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE, SPACE, TYPE } from '@/theme/tokens.generated';
+import { SupportNowLink } from '@/components/shared/support-now';
 
 /**
  * The "Numbers" check-in: one question per card.
@@ -156,7 +157,10 @@ export default function NumbersCheckIn({
               </Pressable>
             )}
           </View>
-        </ScrollView>
+          <View style={styles.foot}>
+          <SupportNowLink />
+        </View>
+      </ScrollView>
       </KeyboardAvoidingView>
     );
   }
@@ -232,6 +236,9 @@ export default function NumbersCheckIn({
             </Text>
           </Pressable>
         )}
+        <View style={styles.foot}>
+          <SupportNowLink />
+        </View>
       </ScrollView>
     </View>
   );
@@ -276,5 +283,6 @@ const useStyles = makeThemeStyles(th => ({
   notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingHorizontal: 14, paddingVertical: 12 },
   notesInput: { color: th.colors.ink, fontSize: th.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
   notesCount: { fontSize: th.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
+  foot: { marginTop: 16 },
   saveError: { fontSize: th.fs(13), color: th.colors.danger, lineHeight: th.fs(19) },
 }));

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import DomainChips from '@/components/checkin/domain-chips';
 import DomainSlider from '@/components/checkin/domain-slider';
 import BodyMap, { type PainSite } from '@/components/body/body-map';
 import CharacterTags from '@/components/body/character-tags';
@@ -21,8 +22,11 @@ import { addDays, parseDateString, todayDateString } from '@/lib/date-utils';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType, BodyEventType, BodySide } from '@/lib/supabase';
-import { makeAccentStyles } from '@/lib/accent-styles';
-import { brandTint } from '@/constants/brand';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { clearBodyDraft, readBodyDraft, writeBodyDraft } from '@/lib/body/check-in-draft';
+import { useCheckInStyle } from '@/lib/check-in-style';
+import { ChoiceChip } from '@/components/shared/choice-chip';
+import { SupportNowLink } from '@/components/shared/support-now';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import PrimaryButton from '@/components/shared/primary-button';
@@ -87,6 +91,16 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [savedOffline, setSavedOffline] = useState(false);
+  const checkInStyle = useCheckInStyle();
+  // A half-done entry is kept on the phone (lib/body/check-in-draft.ts).
+  // `dirtyRef` is set by the person's own changes, so that opening the form
+  // and loading what is already saved does not itself count as a draft.
+  const dirtyRef = useRef(false);
+  const [restoredDraft, setRestoredDraft] = useState(false);
+  // Bumped by "Start over" to load the day again without the draft.
+  const [reloadKey, setReloadKey] = useState(0);
+  const markDirty = () => { dirtyRef.current = true; };
 
   // profile.body_domains_active's DB default/history can still carry the
   // legacy 'exertion' value (see BODY_DOMAIN_ORDER's comment) — filtering
@@ -221,6 +235,28 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         }
       }
 
+      // A draft is what the person last saw in this form, so it wins over the
+      // saved entry it was started from.
+      const draft = await readBodyDraft(user.id, selectedDate);
+      if (cancelled) return;
+      dirtyRef.current = false;
+      setRestoredDraft(!!draft);
+      if (draft) {
+        setValues(draft.values);
+        setPainDiffuse(draft.painDiffuse);
+        setPainSites(draft.painSites as PainSite[]);
+        setPainCharacter(draft.painCharacter);
+        setBreathlessnessCharacter(draft.breathlessnessCharacter);
+        setNote(draft.note);
+        setNoteExpanded(!!draft.note);
+        nextTicked.clear();
+        for (const type of draft.tickedEvents) nextTicked.add(type);
+        for (const k of Object.keys(nextSites) as BodyEventType[]) delete nextSites[k];
+        for (const k of Object.keys(nextCharacter) as BodyEventType[]) delete nextCharacter[k];
+        for (const [type, sites] of Object.entries(draft.eventSites)) nextSites[type as BodyEventType] = sites as EventSite[];
+        for (const [type, tags] of Object.entries(draft.eventCharacter)) nextCharacter[type as BodyEventType] = tags;
+      }
+
       setTickedEvents(nextTicked);
       setExistingEventIds(nextIds);
       setEventSites(nextSites);
@@ -229,7 +265,24 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     })();
 
     return () => { cancelled = true; };
-  }, [user, visible, selectedDate]);
+  }, [user, visible, selectedDate, reloadKey]);
+
+  // Keep the draft current as the form changes. Only after a change the
+  // person made, and never while the day is still loading.
+  useEffect(() => {
+    if (!user || !visible || loading || !dirtyRef.current) return;
+    writeBodyDraft(user.id, selectedDate, {
+      values, painDiffuse, painSites, painCharacter, breathlessnessCharacter, note,
+      tickedEvents: [...tickedEvents], eventSites, eventCharacter,
+    });
+  }, [user, visible, loading, selectedDate, values, painDiffuse, painSites, painCharacter, breathlessnessCharacter, note, tickedEvents, eventSites, eventCharacter]);
+
+  const startOver = () => {
+    if (!user) return;
+    clearBodyDraft(user.id, selectedDate);
+    dirtyRef.current = false;
+    setReloadKey(k => k + 1);
+  };
 
   const showBodyMap = (values.pain_mechanical ?? 0) > 0 || (values.joint_instability ?? 0) > 0;
   const showPainCharacter = (values.pain_mechanical ?? 0) > 0 || (values.pain_widespread ?? 0) > 0;
@@ -242,6 +295,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   const isEarlyLog = selectedDate === today && new Date().getHours() < BODY_EARLY_LOG_HOUR;
 
   const toggleEvent = (type: BodyEventType) => {
+    markDirty();
     setTickedEvents(prev => {
       const next = new Set(prev);
       if (next.has(type)) {
@@ -326,12 +380,19 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     const domainCount = activeDomains.filter(d => values[d] !== undefined).length;
     trackBodyCheckInCompleted(domainCount, tickedEvents.size, retro);
 
+    clearBodyDraft(user.id, selectedDate);
+    dirtyRef.current = false;
+    setRestoredDraft(false);
+    const queued = result.status === 'queued';
     setSaving(false);
     setSaved(true);
+    setSavedOffline(queued);
+    // Long enough to read: a line of text when it was kept on the phone.
     setTimeout(() => {
       setSaved(false);
+      setSavedOffline(false);
       onClose();
-    }, 700);
+    }, queued ? 2500 : 1200);
   };
 
   if (!user) return null;
@@ -350,95 +411,127 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
           scrollEnabled={scrollEnabled}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets>
+          {/* A plain title, as the mind check-in has. The body colour marks
+              body measurements (the dot beside each rating), not headings. */}
           <View style={styles.header}>
-            <Text style={styles.headerLabel}>Body check-in</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
-              <Text style={styles.closeIcon}>✕</Text>
+            <Text style={styles.title} accessibilityRole="header">Body check-in</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              <Text style={styles.closeText}>Close</Text>
             </Pressable>
           </View>
 
           <View style={styles.dateBlock}>
             <Text style={styles.dateLabel}>{friendlyDate(selectedDate, today)}</Text>
-            <View style={styles.dateShortcutRow}>
-              {dateShortcuts.map(({ label, value }) => {
-                const isSelected = selectedDate === value;
-                return (
-                  <Pressable key={value} onPress={() => setSelectedDate(value)} style={[styles.dateShortcut, isSelected && styles.dateShortcutActive]}>
-                    <Text style={[styles.dateShortcutText, isSelected && styles.dateShortcutTextActive]}>{label}</Text>
-                  </Pressable>
-                );
-              })}
+            <View style={styles.dateShortcutRow} accessibilityRole="radiogroup">
+              {dateShortcuts.map(({ label, value }) => (
+                <ChoiceChip key={value} role="radio" label={label} selected={selectedDate === value} onPress={() => { dirtyRef.current = false; setSelectedDate(value); }} />
+              ))}
             </View>
           </View>
 
           {!loading && (
             <>
-              <View style={styles.slidersCard}>
-                <View style={styles.slidersGroup}>
-                  {activeDomains.map(d => {
-                    const config = BODY_DOMAINS[d];
-                    const note2 = isEarlyLog && BODY_EARLY_LOG_SENSITIVE_DOMAINS.includes(d)
-                      ? "The day isn't over yet. You can come back and edit this later."
-                      : undefined;
-                    return (
-                      <View key={d}>
+              {restoredDraft && (
+                <View style={styles.draftNote}>
+                  <Text style={styles.draftNoteText}>Picked up where you left off. Nothing is saved until you press Save.</Text>
+                  <Pressable onPress={startOver} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+                    <Text style={styles.textActionLabel}>Start over</Text>
+                  </Pressable>
+                </View>
+              )}
+
+              <View style={styles.ratings}>
+                {activeDomains.map(d => {
+                  const config = BODY_DOMAINS[d];
+                  const note2 = isEarlyLog && BODY_EARLY_LOG_SENSITIVE_DOMAINS.includes(d)
+                    ? "The day isn't over yet. You can come back and edit this later."
+                    : undefined;
+                  const shown = values[d] ?? domainBaselines[d] ?? 5;
+                  const change = (v: number) => { markDirty(); setValues(prev => ({ ...prev, [d]: v })); };
+                  return (
+                    <View key={d}>
+                      {checkInStyle === 'numbers' ? (
+                        <DomainChips
+                          label={config.label}
+                          hint={config.hint}
+                          lowLabel={config.lowAnchor}
+                          highLabel={config.highAnchor}
+                          value={shown}
+                          baseline={domainBaselines[d]}
+                          onChange={change}
+                          color={th.data.body}
+                          note={note2}
+                        />
+                      ) : (
                         <DomainSlider
-              onSlidingStart={() => setScrollEnabled(false)}
-              onSlidingComplete={() => setScrollEnabled(true)}
+                          onSlidingStart={() => setScrollEnabled(false)}
+                          onSlidingComplete={() => setScrollEnabled(true)}
                           domain={d}
                           label={config.label}
                           hint={config.hint}
                           lowLabel={config.lowAnchor}
                           highLabel={config.highAnchor}
-                          value={values[d] ?? domainBaselines[d] ?? 5}
-                          onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
+                          value={shown}
+                          onChange={change}
                           color={th.data.body}
                           note={note2}
-
                         />
-                        {d === painCharacterAnchor && showPainCharacter && (
-                          <CharacterTags options={PAIN_CHARACTER_TAGS} selected={painCharacter} onChange={setPainCharacter} />
-                        )}
-                        {d === 'breathlessness' && showBreathlessnessCharacter && (
-                          <CharacterTags options={BREATHLESSNESS_CHARACTER_TAGS} selected={breathlessnessCharacter} onChange={setBreathlessnessCharacter} />
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
+                      )}
+                      {d === painCharacterAnchor && showPainCharacter && (
+                        <CharacterTags options={PAIN_CHARACTER_TAGS} selected={painCharacter} onChange={tags => { markDirty(); setPainCharacter(tags); }} />
+                      )}
+                      {d === 'breathlessness' && showBreathlessnessCharacter && (
+                        <CharacterTags options={BREATHLESSNESS_CHARACTER_TAGS} selected={breathlessnessCharacter} onChange={tags => { markDirty(); setBreathlessnessCharacter(tags); }} />
+                      )}
+                    </View>
+                  );
+                })}
               </View>
 
               {showBodyMap && (
-                <View style={styles.mapCard}>
-                  <Text style={styles.mapHint}>Where does it hurt or feel unstable?</Text>
-                  <BodyMap sites={painSites} onChange={setPainSites} />
-                  <Pressable onPress={() => setPainDiffuse(prev => !prev)} style={[styles.diffuseButton, painDiffuse && styles.diffuseButtonActive]}>
-                    <View style={[styles.diffuseCheckbox, painDiffuse && styles.diffuseCheckboxActive]} />
-                    <Text style={[styles.diffuseButtonText, painDiffuse && styles.diffuseButtonTextActive]}>Diffuse: can’t pin it anywhere</Text>
+                <View style={styles.card}>
+                  <Text style={styles.cardTitle}>Where does it hurt or feel unstable?</Text>
+                  <BodyMap sites={painSites} onChange={sites => { markDirty(); setPainSites(sites); }} />
+                  <Pressable
+                    onPress={() => { markDirty(); setPainDiffuse(prev => !prev); }}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: painDiffuse }}
+                    style={({ pressed }) => [styles.checkRow, styles.checkRowSeparate, pressed && styles.pressed]}>
+                    <View style={[styles.checkbox, painDiffuse && styles.checkboxOn]}>
+                      {painDiffuse && <Text style={styles.checkboxTick}>✓</Text>}
+                    </View>
+                    <Text style={styles.checkLabel}>All over: can’t pin it anywhere</Text>
                   </Pressable>
                 </View>
               )}
 
-              <View style={styles.eventsCard}>
-                <Text style={styles.eventsHint}>Anything happen today?</Text>
-                <View style={styles.eventsList}>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>Anything happen {selectedDate === today ? 'today' : 'that day'}?</Text>
+                <View>
                   {BODY_EVENT_ORDER.map(type => {
                     const config = BODY_EVENTS[type];
                     const ticked = tickedEvents.has(type);
                     return (
                       <View key={type}>
-                        <Pressable onPress={() => toggleEvent(type)} style={styles.eventRow}>
-                          <View style={[styles.eventCheckbox, ticked && styles.eventCheckboxChecked]} />
-                          <View style={styles.eventText}>
-                            <Text style={[styles.eventLabel, ticked && styles.eventLabelTicked]}>{config.label}</Text>
-                            {config.hint && <Text style={styles.eventHint}>{config.hint}</Text>}
+                        <Pressable
+                          onPress={() => toggleEvent(type)}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: ticked }}
+                          accessibilityLabel={config.hint ? `${config.label}. ${config.hint}` : config.label}
+                          style={({ pressed }) => [styles.checkRow, pressed && styles.pressed]}>
+                          <View style={[styles.checkbox, ticked && styles.checkboxOn]}>
+                            {ticked && <Text style={styles.checkboxTick}>✓</Text>}
+                          </View>
+                          <View style={styles.checkText}>
+                            <Text style={styles.checkLabel}>{config.label}</Text>
+                            {config.hint && <Text style={styles.checkHint}>{config.hint}</Text>}
                           </View>
                         </Pressable>
                         {ticked && config.sitePrompt && (
-                          <EventSitePicker eventType={type} sites={eventSites[type] ?? []} onChange={s => setEventSites(prev => ({ ...prev, [type]: s }))} />
+                          <EventSitePicker eventType={type} sites={eventSites[type] ?? []} onChange={sites => { markDirty(); setEventSites(prev => ({ ...prev, [type]: sites })); }} />
                         )}
                         {ticked && config.characterPrompt && (
-                          <CharacterTags options={REACTION_CHARACTER_TAGS} selected={eventCharacter[type] ?? []} onChange={tags => setEventCharacter(prev => ({ ...prev, [type]: tags }))} />
+                          <CharacterTags options={REACTION_CHARACTER_TAGS} selected={eventCharacter[type] ?? []} onChange={tags => { markDirty(); setEventCharacter(prev => ({ ...prev, [type]: tags })); }} />
                         )}
                       </View>
                     );
@@ -446,29 +539,35 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                 </View>
               </View>
 
-              <View style={styles.noteCard}>
-                {noteExpanded ? (
-                  <>
-                    <Text style={styles.noteLabel}>Note</Text>
-                    <TextInput
-                      value={note}
-                      onChangeText={t => setNote(t.slice(0, 500))}
-                      placeholder="Anything else worth remembering about today?"
-                      placeholderTextColor={th.colors.inkMuted}
-                      multiline
-                      style={styles.noteInput}
-                    />
-                  </>
-                ) : (
-                  <Pressable onPress={() => setNoteExpanded(true)}>
-                    <Text style={styles.addNoteText}>+ Add a note</Text>
-                  </Pressable>
-                )}
+              {noteExpanded ? (
+                <View style={styles.noteBox}>
+                  <TextInput
+                    value={note}
+                    onChangeText={t => { markDirty(); setNote(t.slice(0, 500)); }}
+                    placeholder="Anything else worth remembering?"
+                    placeholderTextColor={th.colors.inkMuted}
+                    accessibilityLabel="Note, optional"
+                    multiline
+                    style={styles.noteInput}
+                  />
+                </View>
+              ) : (
+                <Pressable onPress={() => setNoteExpanded(true)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, styles.addNote, pressed && styles.pressed]}>
+                  <Text style={styles.textActionLabel}>Add a note</Text>
+                </Pressable>
+              )}
+
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+              <PrimaryButton large label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
+
+              {savedOffline && (
+                <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
+              )}
+
+              <View style={styles.foot}>
+                <SupportNowLink />
               </View>
-
-              <PrimaryButton large label={saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
-
-              {error && <Text style={styles.errorText}>{error}</Text>}
             </>
           )}
         </ScrollView>
@@ -477,44 +576,40 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
+const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
-  content: { paddingHorizontal: 20, paddingBottom: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  headerLabel: { fontSize: 13, fontWeight: '500', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.6 },
-  closeIcon: { fontSize: 18, color: th.colors.inkMuted },
-  dateBlock: { marginBottom: 20 },
-  dateLabel: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, marginBottom: 10 },
-  dateShortcutRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  dateShortcut: { paddingVertical: 7, paddingHorizontal: 10, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground },
-  dateShortcutActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  dateShortcutText: { fontSize: 12, color: th.colors.inkMuted },
-  dateShortcutTextActive: { color: b.textSoft },
-  slidersCard: { marginBottom: 20 },
-  slidersGroup: { gap: 28 },
-  mapCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  mapHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
-  diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', borderWidth: 1, borderColor: th.colors.lineStrong },
-  diffuseButtonActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  diffuseCheckbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: th.colors.lineStrong },
-  diffuseCheckboxActive: { borderWidth: 0, backgroundColor: b.textSoft },
-  diffuseButtonText: { fontSize: 12.5, color: th.colors.inkMuted },
-  diffuseButtonTextActive: { color: b.textSoft },
-  eventsCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  eventsHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
-  eventsList: { gap: 4 },
-  eventRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10, minHeight: 44 },
-  eventCheckbox: { width: 18, height: 18, borderRadius: 5, marginTop: 1, borderWidth: 1.5, borderColor: th.colors.lineStrong },
-  eventCheckboxChecked: { borderWidth: 0, backgroundColor: b.textSoft },
-  eventText: { flex: 1 },
-  eventLabel: { fontSize: 14, color: th.colors.ink },
-  eventLabelTicked: { color: th.colors.ink },
-  eventHint: { fontSize: 12, color: th.colors.inkMuted, marginTop: 1 },
-  noteCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  noteLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10 },
-  noteInput: { color: th.colors.ink, fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
-  addNoteText: { fontSize: 13, color: th.colors.inkMuted },
-  requiredHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, textAlign: 'center' },
-  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
+  content: { paddingHorizontal: 20, paddingBottom: 64 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
+  title: { fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
+  close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
+  closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  dateBlock: { marginBottom: 24, gap: 10 },
+  dateLabel: { fontSize: th.fs(15), lineHeight: th.fs(20), color: th.colors.inkMuted },
+  dateShortcutRow: { flexDirection: 'row', gap: SIZE.gap, flexWrap: 'wrap' },
+  draftNote: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20, padding: 14, borderRadius: RADIUS.field, backgroundColor: th.colors.raised },
+  draftNoteText: { flex: 1, fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink },
+  ratings: { gap: 32, marginBottom: 28 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16, gap: 12 },
+  cardTitle: { fontSize: th.fs(16), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  // A tick box and its words, as one target at least 44px tall.
+  checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.control, paddingVertical: 6 },
+  checkRowSeparate: { marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: th.colors.line },
+  // Off: an empty outlined box. On: filled, with a tick. The tick carries the
+  // state as well as the fill.
+  checkbox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  checkboxOn: { borderColor: th.colors.brand, backgroundColor: th.colors.brand },
+  checkboxTick: { fontSize: 15, lineHeight: 18, fontWeight: '700', color: th.colors.onBrand },
+  checkText: { flex: 1 },
+  checkLabel: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.ink, flexShrink: 1 },
+  checkHint: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted, marginTop: 1 },
+  noteBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 16 },
+  noteInput: { color: th.colors.ink, fontSize: th.fs(15), lineHeight: th.fs(21), minHeight: 66, textAlignVertical: 'top', padding: 0 },
+  textAction: { minHeight: SIZE.target, justifyContent: 'center' },
+  addNote: { alignSelf: 'flex-start', marginBottom: 12 },
+  textActionLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, marginBottom: 12 },
+  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
+  foot: { marginTop: 20 },
+  pressed: { opacity: 0.6 },
 }));

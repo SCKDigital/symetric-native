@@ -69,7 +69,6 @@ export function FooterRow({ note, label, onPress, disabled, busy, onBack }: {
   onBack?: () => void;
 }) {
   const styles = useStyles();
-  const off = disabled || busy;
   return (
     <View style={styles.footerRow}>
       {onBack && (
@@ -78,7 +77,7 @@ export function FooterRow({ note, label, onPress, disabled, busy, onBack }: {
         </Pressable>
       )}
       <Text style={styles.footerNote}>{note ?? ''}</Text>
-      <PrimaryButton label={busy ? 'Saving…' : label} onPress={onPress} disabled={off} />
+      <SharedPrimaryButton large label={label} onPress={onPress} disabled={disabled} saving={busy} />
     </View>
   );
 }

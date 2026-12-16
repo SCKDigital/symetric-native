@@ -9,10 +9,10 @@ import {
 import { BODY_MAP_REGIONS, type BodySiteOption } from '@/lib/body/constants';
 
 import type { BodyAspect, BodySide } from '@/lib/supabase';
-import { brandTint } from '@/constants/brand';
-import { makeAccentStyles } from '@/lib/accent-styles';
+import { ChoiceChip, RemovableChip } from '@/components/shared/choice-chip';
+import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 export interface PainSite {
   region: string;
@@ -86,12 +86,7 @@ export function Silhouette({ aspect }: { aspect: BodyAspect }) {
 }
 
 function SiteChip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  const styles = useStyles();
-  return (
-    <Pressable onPress={onPress} style={[styles.siteChip, selected && styles.siteChipSelected]}>
-      <Text style={[styles.siteChipText, selected && styles.siteChipTextSelected]}>{label}</Text>
-    </Pressable>
-  );
+  return <ChoiceChip label={label} selected={selected} onPress={onPress} />;
 }
 
 // Ported from the web app's BodyMap.tsx — the interactive front/back
@@ -154,19 +149,18 @@ export default function BodyMap({ sites, onChange }: Props) {
 
   return (
     <View>
+      {/* Two two-way switches: which side of the body, and whether to pick
+          from the drawing or from a list of words. The list does everything
+          the drawing does, for anyone the small shapes are hard to hit. */}
       <View style={styles.tabRow}>
-        <View style={styles.tabGroup}>
+        <View style={styles.tabGroup} accessibilityRole="radiogroup">
           {(['front', 'back'] as const).map(a => (
-            <Pressable key={a} onPress={() => setAspect(a)} style={[styles.aspectTab, aspect === a && styles.aspectTabActive]}>
-              <Text style={[styles.aspectTabText, aspect === a && styles.aspectTabTextActive]}>{a === 'front' ? 'Front' : 'Back'}</Text>
-            </Pressable>
+            <ChoiceChip key={a} role="radio" label={a === 'front' ? 'Front' : 'Back'} selected={aspect === a} onPress={() => setAspect(a)} />
           ))}
         </View>
-        <View style={styles.tabGroup}>
+        <View style={styles.tabGroup} accessibilityRole="radiogroup">
           {(['map', 'list'] as const).map(m => (
-            <Pressable key={m} onPress={() => setMode(m)} style={[styles.modeTab, mode === m && styles.modeTabActive]}>
-              <Text style={[styles.modeTabText, mode === m && styles.modeTabTextActive]}>{m === 'map' ? 'Map' : 'List'}</Text>
-            </Pressable>
+            <ChoiceChip key={m} role="radio" label={m === 'map' ? 'Map' : 'List'} selected={mode === m} onPress={() => setMode(m)} />
           ))}
         </View>
       </View>
@@ -226,11 +220,9 @@ export default function BodyMap({ sites, onChange }: Props) {
 
           {sideOptions.length > 0 && (
             <>
-              <View style={styles.sideSelectRow}>
+              <View style={styles.sideSelectRow} accessibilityRole="radiogroup">
                 {(['L', 'R'] as const).map(side => (
-                  <Pressable key={side} onPress={() => setListSide(side)} style={[styles.sideSelectTab, listSide === side && styles.sideSelectTabActive]}>
-                    <Text style={[styles.sideSelectText, listSide === side && styles.sideSelectTextActive]}>{side === 'L' ? 'Left' : 'Right'}</Text>
-                  </Pressable>
+                  <ChoiceChip key={side} role="radio" label={side === 'L' ? 'Left' : 'Right'} selected={listSide === side} onPress={() => setListSide(side)} />
                 ))}
               </View>
               <View style={styles.chipRow}>
@@ -245,49 +237,47 @@ export default function BodyMap({ sites, onChange }: Props) {
 
       <View style={styles.otherBlock}>
         {otherExpanded ? (
-          <View style={styles.otherRow}>
-            <View style={styles.otherSideGroup}>
-              {(['L', 'R'] as const).map(side => (
-                <Pressable key={side} onPress={() => setOtherSide(prev => (prev === side ? null : side))} style={[styles.otherSideButton, otherSide === side && styles.otherSideButtonActive]}>
-                  <Text style={[styles.otherSideButtonText, otherSide === side && styles.otherSideButtonTextActive]}>{side}</Text>
-                </Pressable>
-              ))}
-            </View>
+          <View style={styles.otherForm}>
             <TextInput
               value={otherText}
               onChangeText={setOtherText}
               onSubmitEditing={addOtherSite}
               placeholder="Describe where"
               placeholderTextColor={th.colors.inkMuted}
+              accessibilityLabel="Somewhere else: describe where"
               maxLength={60}
               style={styles.otherInput}
             />
-            <Pressable onPress={addOtherSite} disabled={!otherText.trim()} style={[styles.otherAddButton, !otherText.trim() && styles.otherAddButtonDisabled]}>
-              <Text style={[styles.otherAddButtonText, !otherText.trim() && styles.otherAddButtonTextDisabled]}>+</Text>
-            </Pressable>
+            <View style={styles.otherRow}>
+              {(['L', 'R'] as const).map(side => (
+                <ChoiceChip key={side} label={side === 'L' ? 'Left' : 'Right'} selected={otherSide === side} onPress={() => setOtherSide(prev => (prev === side ? null : side))} />
+              ))}
+              <View style={styles.otherSpacer} />
+              <ChoiceChip label="Add" role="radio" selected={false} disabled={!otherText.trim()} onPress={addOtherSite} accessibilityLabel="Add this place" />
+            </View>
           </View>
         ) : (
-          <Pressable onPress={() => setOtherExpanded(true)}>
-            <Text style={styles.otherToggleText}>+ Somewhere else</Text>
+          <Pressable onPress={() => setOtherExpanded(true)} accessibilityRole="button" style={({ pressed }) => [styles.otherToggle, pressed && styles.pressed]}>
+            <Text style={styles.otherToggleText}>Somewhere else</Text>
           </Pressable>
         )}
       </View>
 
       {sites.length > 0 && (
         <View style={styles.selectedBlock}>
-          <Text style={styles.selectedLabel}>Selected</Text>
+          <Text style={styles.selectedLabel}>Chosen. Tap one to remove it.</Text>
           <View style={styles.chipRow}>
             {sites.map(site => {
               const optLabel = BODY_MAP_REGIONS[site.aspect].find(r => r.region === site.region)?.label ?? site.region;
-              const label = site.side ? `${site.side} ${optLabel}` : optLabel;
+              const label = site.side ? `${site.side === 'L' ? 'Left' : 'Right'} ${optLabel.toLowerCase()}` : optLabel;
               return (
-                <View key={`${site.aspect}-${site.region}-${site.side ?? ''}`} style={styles.selectedTag}>
-                  <Text style={styles.selectedTagText}>{label}</Text>
-                  <Text style={styles.selectedTagAspect}>{site.aspect}</Text>
-                  <Pressable onPress={() => removeSite(site)} hitSlop={6}>
-                    <Text style={styles.selectedTagRemove}>✕</Text>
-                  </Pressable>
-                </View>
+                <RemovableChip
+                  key={`${site.aspect}-${site.region}-${site.side ?? ''}`}
+                  label={label}
+                  detail={site.aspect}
+                  onRemove={() => removeSite(site)}
+                  removeLabel={`Remove ${label}, ${site.aspect}`}
+                />
               );
             })}
           </View>
@@ -297,48 +287,23 @@ export default function BodyMap({ sites, onChange }: Props) {
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
-  tabRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  tabGroup: { flexDirection: 'row', gap: 6 },
-  aspectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: th.colors.lineStrong },
-  aspectTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  aspectTabText: { fontSize: 12.5, color: th.colors.inkMuted },
-  aspectTabTextActive: { color: b.textSoft, fontWeight: '600' },
-  modeTab: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: th.colors.lineStrong },
-  modeTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  modeTabText: { fontSize: 12, color: th.colors.inkMuted },
-  modeTabTextActive: { color: b.textSoft, fontWeight: '600' },
+const useStyles = makeThemeStyles(th => ({
+  tabRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: SIZE.gap, marginBottom: 12 },
+  tabGroup: { flexDirection: 'row', gap: SIZE.gap },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: 10, color: th.colors.inkMuted, letterSpacing: 0.6 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  sideLabelText: { fontSize: th.fs(12), color: th.colors.inkMuted, letterSpacing: 0.4 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SIZE.gap },
   chipRowSpaced: { marginBottom: 14 },
-  siteChip: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
-  siteChipSelected: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  siteChipText: { fontSize: 12.5, color: th.colors.inkMuted },
-  siteChipTextSelected: { color: b.textSoft, fontWeight: '600' },
-  sideSelectRow: { flexDirection: 'row', gap: 6, marginBottom: 10 },
-  sideSelectTab: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: th.colors.lineStrong },
-  sideSelectTabActive: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  sideSelectText: { fontSize: 12.5, color: th.colors.inkMuted },
-  sideSelectTextActive: { color: th.data.body, fontWeight: '600' },
-  otherBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
-  otherRow: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  otherSideGroup: { flexDirection: 'row', gap: 4, flexShrink: 0 },
-  otherSideButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },
-  otherSideButtonActive: { borderWidth: 1.5, borderColor: th.data.body, backgroundColor: `${th.data.body}22` },
-  otherSideButtonText: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted },
-  otherSideButtonTextActive: { color: th.data.body },
-  otherInput: { flex: 1, minWidth: 0, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 13 },
-  otherAddButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: th.data.body, backgroundColor: `${th.data.body}22`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  otherAddButtonDisabled: { borderColor: th.colors.lineStrong, backgroundColor: 'transparent' },
-  otherAddButtonText: { fontSize: 18, fontWeight: '600', color: th.data.body, lineHeight: 20 },
-  otherAddButtonTextDisabled: { color: th.colors.inkMuted },
-  otherToggleText: { fontSize: 13, color: th.colors.inkMuted },
-  selectedBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
-  selectedLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: RADIUS.pill, backgroundColor: `${th.data.body}22` },
-  selectedTagText: { fontSize: 12, fontWeight: '500', color: th.data.body },
-  selectedTagAspect: { fontSize: 12, color: th.data.body, opacity: 0.6 },
-  selectedTagRemove: { fontSize: 11, color: th.data.body, padding: 2 },
+  sideSelectRow: { flexDirection: 'row', gap: SIZE.gap, marginBottom: 12 },
+  otherBlock: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line },
+  otherForm: { gap: 10, paddingTop: 4 },
+  otherRow: { flexDirection: 'row', alignItems: 'center', gap: SIZE.gap },
+  otherSpacer: { flex: 1 },
+  otherInput: { minHeight: SIZE.control, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 10, paddingHorizontal: 14, color: th.colors.ink, fontSize: th.fs(15) },
+  otherToggle: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
+  otherToggleText: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.link },
+  selectedBlock: { marginTop: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 10 },
+  selectedLabel: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  pressed: { opacity: 0.6 },
 }));

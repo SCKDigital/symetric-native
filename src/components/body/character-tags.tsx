@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
-import { brandTint } from '@/constants/brand';
-import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS } from '@/theme/tokens.generated';
+import { Text, View } from 'react-native';
+
+import { ChoiceChip } from '@/components/shared/choice-chip';
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   options: string[];
@@ -10,11 +11,13 @@ interface Props {
 }
 
 /**
- * Descriptive, non-scored multi-select chips — same tap-to-toggle pill
- * treatment as EventSitePicker's site chips. No limit on selections, nothing
- * required. Never render an interpretation of the selection here — this is
- * plain descriptive context, not a screening tool. Ported from the web
- * app's CharacterTags.tsx.
+ * Descriptive, non-scored words for how something felt. Any number can be
+ * picked and none is required. Never render an interpretation of the
+ * selection here: this is plain descriptive context, not a screening tool.
+ *
+ * It belongs to the question above it, which it shows by sitting in a
+ * `raised` box under that question. (It used to be marked with a bar down its
+ * left edge; the design system does not use left-border blocks.)
  */
 export default function CharacterTags({ options, selected, onChange }: Props) {
   const styles = useStyles();
@@ -26,25 +29,16 @@ export default function CharacterTags({ options, selected, onChange }: Props) {
     <View style={styles.root}>
       <Text style={styles.label}>What did it feel like? (optional)</Text>
       <View style={styles.row}>
-        {options.map(tag => {
-          const active = selected.includes(tag);
-          return (
-            <Pressable key={tag} onPress={() => toggle(tag)} style={[styles.chip, active && styles.chipActive]}>
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{tag}</Text>
-            </Pressable>
-          );
-        })}
+        {options.map(tag => (
+          <ChoiceChip key={tag} label={tag} selected={selected.includes(tag)} onPress={() => toggle(tag)} />
+        ))}
       </View>
     </View>
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
-  root: { marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: th.colors.lineStrong },
-  label: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 8 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { paddingVertical: 7, paddingHorizontal: 11, minHeight: 32, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
-  chipActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  chipText: { fontSize: 12.5, color: th.colors.inkMuted },
-  chipTextActive: { color: b.textSoft, fontWeight: '600' },
+const useStyles = makeThemeStyles(th => ({
+  root: { marginTop: 12, padding: 14, borderRadius: RADIUS.field, borderWidth: 1, borderColor: th.colors.line, gap: 10 },
+  label: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: SIZE.gap },
 }));

@@ -14,6 +14,11 @@ import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import PrimaryButton from '@/components/shared/primary-button';
+import DomainChips from '@/components/checkin/domain-chips';
+import { SupportNowLink } from '@/components/shared/support-now';
+import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
+import { useCheckInStyle } from '@/lib/check-in-style';
+import { SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   visible: boolean;
@@ -84,6 +89,21 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [savedOffline, setSavedOffline] = useState(false);
+  const checkInStyle = useCheckInStyle();
+  // Each morning domain's own typical value: where an untouched rating rests
+  // and what is saved for it, as in the evening check-in. The form never
+  // shows a number it does not save.
+  const [baselines, setBaselines] = useState<MorningValues>({});
+  const morningKey = morningDomains.join(',');
+  useEffect(() => {
+    if (!user || !visible) return;
+    let cancelled = false;
+    loadMorningBodyBaselines(user.id, selectedDate, morningKey ? (morningKey.split(',') as BodyDomainType[]) : []).then(next => {
+      if (!cancelled) setBaselines(next);
+    });
+    return () => { cancelled = true; };
+  }, [user, visible, selectedDate, morningKey]);
 
   useEffect(() => {
     if (!user || !visible) return;
@@ -145,7 +165,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
       morning_logged_at: new Date().toISOString(),
     };
     for (const d of morningDomains) {
-      payload[`morning_${d}`] = values[d] ?? null;
+      payload[`morning_${d}`] = values[d] ?? baselines[d] ?? 5;
     }
 
     // Through the outbox. Keyed on the day rather than the row id, so it
@@ -163,12 +183,15 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
     const domainCount = morningDomains.filter(d => values[d] !== undefined).length;
     trackBodyMorningCheckInCompleted(domainCount, false);
 
+    const queued = result.status === 'queued';
     setSaving(false);
     setSaved(true);
+    setSavedOffline(queued);
     setTimeout(() => {
       setSaved(false);
+      setSavedOffline(false);
       onClose();
-    }, 700);
+    }, queued ? 2500 : 1200);
   };
 
   if (!user) return null;
@@ -178,45 +201,61 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
       <View style={styles.root}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} showsVerticalScrollIndicator={false} scrollEnabled={scrollEnabled}>
           <View style={styles.header}>
-            <Text style={styles.headerLabel}>Morning body check-in</Text>
-            <Pressable onPress={onClose} hitSlop={8}>
-              <Text style={styles.closeIcon}>✕</Text>
+            <Text style={styles.title} accessibilityRole="header">Morning body check-in</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              <Text style={styles.closeText}>Close</Text>
             </Pressable>
           </View>
-
-          <View style={styles.dateBlock}>
-            <Text style={styles.dateLabel}>Today</Text>
-            <Text style={styles.dateSubtitle}>How you woke up, separate from your end of day check-in.</Text>
-          </View>
+          <Text style={styles.subtitle}>How you woke up, separate from your end of day check-in.</Text>
 
           {!loading && (
             <>
-              <View style={styles.slidersCard}>
-                <View style={styles.slidersGroup}>
-                  {morningDomains.map(d => {
-                    const config = BODY_DOMAINS[d];
-                    return (
-                      <DomainSlider
-              onSlidingStart={() => setScrollEnabled(false)}
-              onSlidingComplete={() => setScrollEnabled(true)}
-                        key={d}
-                        domain={`morning_${d}`}
-                        label={MORNING_LABELS[d] ?? config.label}
-                        hint={MORNING_HINTS[d] ?? config.hint}
-                        lowLabel={config.lowAnchor}
-                        highLabel={config.highAnchor}
-                        value={values[d] ?? 5}
-                        onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
-                        color={th.data.body}
-                      />
-                    );
-                  })}
-                </View>
+              <View style={styles.ratings}>
+                {morningDomains.map(d => {
+                  const config = BODY_DOMAINS[d];
+                  const shown = values[d] ?? baselines[d] ?? 5;
+                  const change = (v: number) => setValues(prev => ({ ...prev, [d]: v }));
+                  return checkInStyle === 'numbers' ? (
+                    <DomainChips
+                      key={d}
+                      label={MORNING_LABELS[d] ?? config.label}
+                      hint={MORNING_HINTS[d] ?? config.hint}
+                      lowLabel={config.lowAnchor}
+                      highLabel={config.highAnchor}
+                      value={shown}
+                      baseline={baselines[d]}
+                      onChange={change}
+                      color={th.data.body}
+                    />
+                  ) : (
+                    <DomainSlider
+                      onSlidingStart={() => setScrollEnabled(false)}
+                      onSlidingComplete={() => setScrollEnabled(true)}
+                      key={d}
+                      domain={`morning_${d}`}
+                      label={MORNING_LABELS[d] ?? config.label}
+                      hint={MORNING_HINTS[d] ?? config.hint}
+                      lowLabel={config.lowAnchor}
+                      highLabel={config.highAnchor}
+                      value={shown}
+                      onChange={change}
+                      color={th.data.body}
+                    />
+                  );
+                })}
               </View>
 
-              <PrimaryButton large label={saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
+              {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-              {error && <Text style={styles.errorText}>{error}</Text>}
+              <PrimaryButton large label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
+
+              {savedOffline && (
+                <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
+              )}
+
+              <View style={styles.foot}>
+                <SupportNowLink />
+              </View>
             </>
           )}
         </ScrollView>
@@ -228,14 +267,15 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
-  content: { paddingHorizontal: 20, paddingBottom: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  headerLabel: { fontSize: 13, fontWeight: '500', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.6 },
-  closeIcon: { fontSize: 18, color: th.colors.inkMuted },
-  dateBlock: { marginBottom: 20 },
-  dateLabel: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, marginBottom: 6 },
-  dateSubtitle: { fontSize: 13, color: th.colors.inkMuted },
-  slidersCard: { marginBottom: 20 },
-  slidersGroup: { gap: 28 },
-  errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
+  content: { paddingHorizontal: 20, paddingBottom: 64 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 },
+  title: { flex: 1, fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
+  close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
+  closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  subtitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 24 },
+  ratings: { gap: 32, marginBottom: 28 },
+  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, marginBottom: 12 },
+  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
+  foot: { marginTop: 20 },
+  pressed: { opacity: 0.6 },
 }));

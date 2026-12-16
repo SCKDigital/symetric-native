@@ -146,6 +146,6 @@ const useStyles = makeAccentStyles((_b, th) => ({
   block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
-  blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
-  blockSub: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
+  blockTitle: { fontSize: th.fs(16), fontWeight: '600', color: th.colors.ink },
+  blockSub: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20) },
 }));

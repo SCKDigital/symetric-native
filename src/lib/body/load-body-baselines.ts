@@ -37,3 +37,29 @@ export async function loadBodyBaselines(userId: string, beforeDate: string): Pro
   if (beforeDate === todayDateString()) writeCache(userId, 'bodyBaselines', baselines);
   return baselines;
 }
+
+/**
+ * The same, for the morning check-in's own columns (`morning_fatigue` and so
+ * on): each morning domain's rolling baseline over the 90 days before
+ * `beforeDate`. Morning readings are a separate measurement from the evening
+ * ones of the same name, so they have their own typical value.
+ */
+export async function loadMorningBodyBaselines(userId: string, beforeDate: string, domains: BodyDomainType[]): Promise<BodyBaselines> {
+  const { data, error } = await supabase
+    .from('body_checkins').select('*')
+    .eq('user_id', userId)
+    .gte('entry_date', addDays(beforeDate, -90))
+    .lt('entry_date', beforeDate)
+    .order('entry_date', { ascending: true });
+
+  if (error) return (await readCache<BodyBaselines>(userId, 'bodyMorningBaselines')) ?? {};
+
+  const rows = (data ?? []) as Record<string, unknown>[];
+  const baselines: BodyBaselines = {};
+  for (const d of domains) {
+    const history = rows.map(r => r[`morning_${d}`]).filter((v): v is number => typeof v === 'number');
+    baselines[d] = Math.round(rollingBodyBaseline(history));
+  }
+  writeCache(userId, 'bodyMorningBaselines', baselines);
+  return baselines;
+}

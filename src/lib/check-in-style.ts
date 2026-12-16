@@ -1,6 +1,7 @@
-// How the mind check-in asks its questions: every domain on one screen as
-// sliders, or one question at a time as numbers (the design system's
-// QuestionCard). Both save the same values.
+// How check-ins take an answer: by dragging a slider, or by tapping a number.
+// The mind check-in's numbers style is one question at a time (the design
+// system's QuestionCard); the body check-ins keep one screen and swap each
+// slider for a row of number chips. Both styles save the same values.
 //
 // ── Why this is kept on the phone, not on the profile ──────────────────────
 //
@@ -30,8 +31,8 @@ export const CHECK_IN_STYLE_LABELS: Record<CheckInStyle, string> = {
 };
 
 export const CHECK_IN_STYLE_DESCRIPTIONS: Record<CheckInStyle, string> = {
-  sliders: 'Every area on one screen',
-  numbers: 'One question at a time',
+  sliders: 'Drag to answer',
+  numbers: 'Tap a number to answer',
 };
 
 const KEY = 'symetric:checkInStyle';

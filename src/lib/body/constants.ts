@@ -279,7 +279,7 @@ export const BODY_EVENTS: Record<BodyEventType, BodyEventConfig> = {
   subluxation: {
     key: 'subluxation',
     label: 'A joint went out',
-    hint: 'Sublux or full dislocation',
+    hint: 'Partly or fully out of place',
     sitePrompt: true,
   },
   presyncope: {

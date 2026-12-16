@@ -54,6 +54,7 @@ import { sendTestNotification } from '@/lib/test-notification';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import { CHECK_IN_STYLE_DESCRIPTIONS, CHECK_IN_STYLE_LABELS, setCheckInStyle, useCheckInStyle } from '@/lib/check-in-style';
+import { SupportNowSheet } from '@/components/shared/support-now';
 
 // Rebuilt against the web app's SettingsScreen.tsx. This screen previously
 // carried four of its controls (markers, body tracking, app lock, push) in a
@@ -147,6 +148,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
 export default function SettingsScreen() {
   const th = useTheme();
   const checkInStyle = useCheckInStyle();
+  const [supportOpen, setSupportOpen] = useState(false);
   const styles = useStyles();
   const comfort = useComfort();
   const appLock = useAppLockSettings();
@@ -797,6 +799,20 @@ export default function SettingsScreen() {
         </SectionCard>
 
         {/* ── Account ─────────────────────────────────────────────────────── */}
+        {/* ── Support ─────────────────────────────────────────────────────── */}
+        {/* Always here, and never opened by a score: see the Support guide. */}
+        <SectionLabel>Support</SectionLabel>
+        <SectionCard>
+          <SettingsRow
+            icon={<DocumentIcon />}
+            label="Support now"
+            subtitle="People who can help right now"
+            right={<ChevronRight />}
+            onPress={() => setSupportOpen(true)}
+          />
+        </SectionCard>
+        {supportOpen && <SupportNowSheet visible onClose={() => setSupportOpen(false)} />}
+
         <SectionLabel danger>Account</SectionLabel>
         <SectionCard>
           <SettingsRow
