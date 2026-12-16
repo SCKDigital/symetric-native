@@ -142,6 +142,7 @@ export function buildReportDocument(params: {
   .coverage-fill { height: 7pt; background: ${colors.brand}; }
   .coverage-text { font-size: ${fontSize.tiny}pt; color: ${colors.muted}; line-height: 1.3; margin: 3pt 0 0; }
   .page-headline-block { margin: 0 0 12pt; }
+  .feature-chart { margin-top: 10pt; }
   .page-headline { font-weight: bold; font-size: 17pt; line-height: 1.2; letter-spacing: -0.2pt; color: ${colors.heading}; margin: 0 0 4pt; }
   .page-headline-basis { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.4; margin: 0; }
   .page-headline-tier { font-weight: bold; color: ${colors.heading}; margin-right: 8pt; white-space: nowrap; }

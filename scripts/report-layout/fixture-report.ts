@@ -158,7 +158,7 @@ const page1Input = {
 const fixtureFindings = buildUnifiedFindings(page1Input);
 
 const bodyOverviewInput = {
-      headline: buildPageHeadline(fixtureFindings, 'body'),
+      headline: buildPageHeadline(fixtureFindings, 'body', { chartDomains: bodyDomains, dates, markers: chartMarkers, trends: bodyTrends, clusters } as never),
       dateFrom,
       eventProximity: Array.from({ length: 6 }, (_, i) => ({
         markerDate: dates[12], markerType: 'medication', markerLabel: 'Increased to 40mg Fluoxitine',
@@ -179,7 +179,7 @@ const bodyOverviewInput = {
 const pages = [
   ...buildPage1Pages(page1Input).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })),
   ...buildPage2Pages({
-    headline: buildPageHeadline(fixtureFindings, 'mind'),
+    headline: buildPageHeadline(fixtureFindings, 'mind', { chartDomains: mindDomains, dates, markers: chartMarkers, trends: mindTrends, clusters } as never),
     notesSection, chartMarkers, flaggedClusters: clusters, dates,
     interventionImpacts, rareEvents, patternEvolution, sparklinesInline: mindSparklines.inline,
   } as never).map(bodyHtml => ({ sectionTitle: 'Mind Overview', bodyHtml })),

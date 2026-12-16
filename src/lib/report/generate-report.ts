@@ -539,7 +539,9 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   }));
 
   const page2Pages = buildPage2Pages({
-    headline: buildPageHeadline(unifiedFindings, 'mind'),
+    headline: buildPageHeadline(unifiedFindings, 'mind', {
+      chartDomains: coords.chartDomains, dates: coords.dates, markers: coords.chartMarkers, trends: mindTrends, clusters: flaggedClusters,
+    }),
     notesSection: periodNotesSection,
     chartMarkers: coords.chartMarkers,
     sparklinesInline: mindSparklines.inline,
@@ -588,7 +590,9 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   });
 
   const bodyOverviewPages = hasBodyContent ? buildBodyOverviewPages({
-    headline: buildPageHeadline(unifiedFindings, 'body'),
+    headline: buildPageHeadline(unifiedFindings, 'body', {
+      chartDomains: bodyChartDomains, dates: coords.dates, markers: coords.chartMarkers, trends: bodyTrends, clusters: bodyFlaggedClusters,
+    }),
     dateFrom,
     eventProximity: detectEventProximity(
       (bodyEventsRaw ?? []) as unknown as { event_date: string; event_type: string }[],
