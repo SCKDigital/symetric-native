@@ -257,7 +257,9 @@ Deno.serve(async (req: Request) => {
         scheduled_at: new Date(t).toISOString(),
         scheduled_date: localDate,
         expires_at: new Date(calculateExpiryTime(t, timesMs[index + 1] ?? null)).toISOString(),
-        is_full_log: false,
+        // No is_full_log: 20260820000004_drop_unused_schema dropped the column,
+        // and writing it made every insert here fail from 2026-08-20 until
+        // 2026-12-16. Check-ins then existed only once the app was opened.
         status: "pending",
       }));
 
