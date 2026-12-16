@@ -12,3 +12,7 @@ preview, and `assets/Logos/` holds the Ribbon S.
 None of this is in the app yet. `src/lib/domains.ts`, `src/constants/accents.ts`,
 `src/components/symetric-logo.tsx` and `docs/brand.md` still describe the
 previous system.
+
+Added here and in the artifact later on 16 December: the `danger` and
+`on-danger` tokens, and the rule that Comfort mode is always Mineral. The app
+reads its tokens from this folder through `scripts/build-theme.mjs`.

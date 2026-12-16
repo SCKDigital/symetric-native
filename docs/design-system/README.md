@@ -48,7 +48,8 @@ The token set has three themes. Build every screen against tokens and all three 
   3. **Filtered data.** One function: keep each Tidepool hue, scale chroma ×0.80, and map lightness L62–79 onto L24–46 (clamped at both ends). Every domain stays within 1° of its Tidepool hue. The colours are darker and heavier than Tidepool's because they must reach 4.5:1 on a pale ground.
   4. **Links are always underlined.** `link` is only ΔE 21.4 from `ink`, so the underline carries it.
   5. **Type is not enlarged.** Shoreline is about light, not size; Comfort mode remains the larger-type setting.
-- **The person chooses the theme; the app never switches on its own.** Tidepool is the default for everyone, and Comfort mode or Shoreline applies only when someone picks it in Settings. The app ignores the phone's light/dark setting, so the screen never brightens at night unasked.
+- **The person chooses; the app never switches on its own.** Tidepool is the default for everyone, and Shoreline applies only when someone picks it in Settings. The app ignores the phone's light/dark setting, so the screen never brightens at night unasked.
+- **Comfort mode is always Mineral.** It is a state, not a third look to pick: a standing preference, or a window armed for a rough day. While it is on it replaces whichever theme was chosen, Shoreline included, and the chosen theme returns when it ends.
 - The PDF report, the app icon, store screenshots and all marketing use Tidepool only.
 - Switch themes over `duration-settle` with `ease-out`.
 
@@ -60,6 +61,7 @@ UI tokens, per theme (exact values in Tokens):
 - `ink` is body text and headings. `ink-muted` is secondary text and anchors, never fainter than 6:1 on a card. Nothing that people read sits below `ink-muted`.
 - `brand` (pale lemon; bone-lemon in Comfort mode; deep teal in Shoreline, with lemon as `on-brand`) is for the primary button, the selected chip and the focus ring, with `on-brand` for text on it. It is chrome only.
 - `link` is for links and text actions.
+- `danger` (reef coral) is for error text and destructive actions, with `on-danger` for text on it. It is the only red in the system and never a measurement. Warnings and status notes don't get a colour of their own: write them in `ink` or `ink-muted`.
 - `line` is decorative hairlines. `line-strong` is any border that defines a control (at least 3:1 on every surface).
 - **Fills are flat.** Nothing in the brand is a gradient, the logo included.
 - Use colour by role, not proportion. Most of any screen is `ground` and `surface`, with one `brand` action and the person's data as the only colour.

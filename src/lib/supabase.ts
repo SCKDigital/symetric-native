@@ -198,6 +198,12 @@ export interface Profile {
    *  back to the default rather than render undefined tokens, which is what
    *  toAccentName() in constants/accents.ts is for. */
   accent?: string | null;
+  /** Which theme the app wears when comfort mode is off: 'tidepool' (the
+   *  default) or 'shoreline'. A bare string for the same reason as accent: an
+   *  older build meeting a value it does not know falls back in
+   *  toBaseThemeName() (src/theme/theme.ts). Comfort mode is not a value here;
+   *  it wins over this choice while it is on. */
+  theme?: string | null;
   haptic_feedback_enabled: boolean;
   symptom_summary_enabled: boolean;  // WP4: off by default, requires product/clinical sign-off
   report_display_name?: string | null; // optional name/nickname for the clinical report header

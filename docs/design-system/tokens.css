@@ -12,6 +12,8 @@
   --on-brand: #071518;
   --brand-press: #ddd59c;
   --link: #e3d68a;
+  --danger: #fc827c;
+  --on-danger: #071518;
   --unknown-factor: #8fa3a1;
   --data-mood: #a090ff;
   --data-energy: #a2d66e;
@@ -40,6 +42,8 @@
   --on-brand: #14120f;
   --brand-press: #c4b894;
   --link: #c9bb91;
+  --danger: #ee8b7e;
+  --on-danger: #14120f;
   --unknown-factor: #a39c90;
   --data-mood: #b392d8;
   --data-energy: #b6ca7a;
@@ -68,6 +72,8 @@
   --on-brand: #f4edb8;
   --brand-press: #0b2a2f;
   --link: #1a4f5a;
+  --danger: #a2232c;
+  --on-danger: #fafcfa;
   --unknown-factor: #5e6c6a;
   --data-mood: #3e3986;
   --data-energy: #51782c;

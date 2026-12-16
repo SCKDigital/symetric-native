@@ -13,6 +13,7 @@ import AppLockScreen from '@/components/lock/app-lock-screen';
 import Onboarding from '@/components/onboarding/onboarding';
 import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
 import { AccentProvider } from '@/contexts/accent-context';
+import { AppThemeProvider } from '@/theme/theme-context';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { trySetSessionFromUrl } from '@/lib/auth-deep-link';
 import { clearShareFiles } from '@/lib/share-files';
@@ -51,7 +52,9 @@ export default function RootLayout() {
       <ThemeProvider value={DarkTheme}>
         <AuthProvider>
           <AccentProvider>
-            <AuthGate />
+            <AppThemeProvider>
+              <AuthGate />
+            </AppThemeProvider>
           </AccentProvider>
         </AuthProvider>
       </ThemeProvider>

@@ -58,6 +58,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "build:demo": "node scripts/build-demo.mjs",
+    "build:theme": "node scripts/build-theme.mjs",
+    "check:theme": "node --no-warnings scripts/check-theme.mjs",
     "eas-build-pre-install": "node scripts/check-autolinking.mjs"
   },
   "private": true,
