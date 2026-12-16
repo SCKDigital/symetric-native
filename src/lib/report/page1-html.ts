@@ -1,5 +1,5 @@
 import { parseDateString } from '@/lib/date-utils';
-import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
+import { flowPages, PAGE_BODY_BUDGET_PT, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
 import { numberLineAxisSvg, numberLineKeyHtml, numberLineRowSvg, NUMBER_LINE_AXIS_PT, NUMBER_LINE_ROW_PT } from '@/lib/report/number-lines-svg';
 import { periodTrendText, windowLabel, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
 import {
@@ -87,6 +87,9 @@ function moved(trend: PeriodTrend | undefined): number {
   return trend ? Math.abs(trend.recent - trend.earlier) : 0;
 }
 
+/** How far past the usual page budget the summary may fill. See buildPage1Pages. */
+const SUMMARY_EXTRA_PT = 18;
+
 const TOP_FINDINGS = 3;
 /** How many measures the first page shows under "Biggest changes". */
 const BIGGEST_CHANGES = 6;
@@ -169,25 +172,18 @@ export function buildPage1Pages(data: Page1Data): string[] {
     <p class="kicker">Symptom record · prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(userName ?? 'Patient')}</span></div>
     <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))} · ${daySpan(dateFrom, dateTo)} days</p>
-    ${rangeLabel ? `<p class="report-period">${esc(rangeLabel)}</p>` : ''}`,
-    heightPt: fitted(64) + (rangeLabel ? 18 : 0),
-  };
-
-  // How complete the record is, on the first page: a clinician weighing these
-  // findings needs to know how much data stands behind them before reading on.
-  const completenessText = `${completedCheckIns} of ${totalScheduled} check-ins completed. Week by week, and when they were missed, is under Data Quality.${methodologyPageNum != null ? ` Method on page ${methodologyPageNum}.` : ''}`;
-  const completenessSection: FlowSection = {
-    title: 'How complete is this record?',
-    rows: [{
-      html: `<div class="coverage-row">
-        <span class="coverage-pct">${pct}%</span>
-        <div class="coverage-main">
-          <div class="coverage-bar"><div class="coverage-fill" style="width:${Math.max(0, Math.min(100, pct))}%;"></div></div>
-          <p class="coverage-text">${esc(completenessText)}</p>
-        </div>
-      </div>`,
-      heightPt: fitted(18) + textHeightPt(completenessText, theme.fontSize.small, CONTENT_WIDTH - 80),
-    }],
+    ${rangeLabel ? `<p class="report-period">${esc(rangeLabel)}</p>` : ''}
+    <div class="coverage-row">
+      <span class="coverage-pct">${pct}%</span>
+      <div class="coverage-main">
+        <div class="coverage-bar"><div class="coverage-fill" style="width:${Math.max(0, Math.min(100, pct))}%;"></div></div>
+        <p class="coverage-text">${completedCheckIns} of ${totalScheduled} check-ins completed${methodologyPageNum != null ? ` &middot; week by week under Data Quality &middot; method on page ${methodologyPageNum}` : ''}</p>
+      </div>
+    </div>`,
+    // How complete the record is sits in the header, so it is on the first
+    // page whatever else is: a clinician weighing these findings needs to know
+    // how much data stands behind them before reading on.
+    heightPt: fitted(64) + (rangeLabel ? 18 : 0) + 36,
   };
 
   // The measures that moved most, as number lines. Every measure is set out
@@ -202,9 +198,14 @@ export function buildPage1Pages(data: Page1Data): string[] {
   const biggestSection: FlowSection = {
     title: 'Biggest changes',
     titleAside: windowDays > 0 ? `${windowLabel('first', windowDays)} against ${windowLabel('last', windowDays)}` : undefined,
-    open: { html: numberLineAxisSvg(), heightPt: NUMBER_LINE_AXIS_PT },
-    rows: biggest.map(x => ({ html: numberLineRowSvg(x.domain, x.baseline, x.trend), heightPt: NUMBER_LINE_ROW_PT })),
-    footer: { html: numberLineKeyHtml(windowDays > 0 ? cap(windowLabel('first', windowDays)) : 'Earlier', windowDays > 0 ? cap(windowLabel('last', windowDays)) : 'Recent'), heightPt: fitted(16) },
+    // One row, so the scale, the lines and their key never part company at a
+    // page break: the block moves to the next page whole or not at all.
+    rows: biggest.length === 0 ? [] : [{
+      html: numberLineAxisSvg()
+        + biggest.map(x => numberLineRowSvg(x.domain, x.baseline, x.trend)).join('')
+        + numberLineKeyHtml(windowDays > 0 ? cap(windowLabel('first', windowDays)) : 'Earlier', windowDays > 0 ? cap(windowLabel('last', windowDays)) : 'Recent'),
+      heightPt: NUMBER_LINE_AXIS_PT + biggest.length * NUMBER_LINE_ROW_PT + 16,
+    }],
   };
 
   const confidenceKey = {
@@ -261,7 +262,12 @@ export function buildPage1Pages(data: Page1Data): string[] {
     else othersSection.empty = note;
   }
 
-  return flowPages([topSection, questionsSection, biggestSection, completenessSection, othersSection, ...buildDomainSummarySections(data)], lead);
+  // A little over the usual budget. The row heights on this page are estimated
+  // cautiously, and at the usual budget the first page stopped at 70% of a
+  // sheet with "Biggest changes" pushed overleaf. Measured on the sample
+  // report and on the maximal fixture under all three fonts
+  // (scripts/report-layout).
+  return flowPages([topSection, questionsSection, biggestSection, othersSection, ...buildDomainSummarySections(data)], lead, PAGE_BODY_BUDGET_PT + SUMMARY_EXTRA_PT);
 }
 
 /**

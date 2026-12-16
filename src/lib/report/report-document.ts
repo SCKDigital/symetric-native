@@ -124,12 +124,12 @@ export function buildReportDocument(params: {
   .pattern-card-num { font-weight: bold; font-size: ${fontSize.body + 5}pt; line-height: 1.1; width: 20pt; flex-shrink: 0; padding-top: 5pt; color: ${colors.heading}; }
   .number-line-key { display: flex; flex-wrap: wrap; gap: 2pt 16pt; margin-top: 5pt; font-size: ${fontSize.tiny}pt; color: ${colors.muted}; }
   .number-line-key > span { white-space: nowrap; }
-  .coverage-row { display: flex; align-items: center; gap: 12pt; }
-  .coverage-pct { font-weight: bold; font-size: ${fontSize.patientName - 8}pt; color: ${colors.heading}; width: 62pt; flex-shrink: 0; }
+  .coverage-row { display: flex; align-items: center; gap: 10pt; margin: 2pt 0 10pt; }
+  .coverage-pct { font-weight: bold; font-size: ${fontSize.patientName - 12}pt; color: ${colors.heading}; width: 50pt; flex-shrink: 0; }
   .coverage-main { flex: 1; }
-  .coverage-bar { height: 9pt; background: ${colors.band}; }
-  .coverage-fill { height: 9pt; background: ${colors.brand}; }
-  .coverage-text { font-size: ${fontSize.small}pt; color: ${colors.body}; line-height: 1.4; margin: 5pt 0 0; }
+  .coverage-bar { height: 7pt; background: ${colors.band}; }
+  .coverage-fill { height: 7pt; background: ${colors.brand}; }
+  .coverage-text { font-size: ${fontSize.tiny}pt; color: ${colors.muted}; line-height: 1.3; margin: 3pt 0 0; }
   .discuss-item { display: flex; align-items: flex-start; gap: 8pt; margin-bottom: 2pt; }
   .discuss-bullet { display: inline-flex; align-items: center; justify-content: center; width: 16pt; height: 16pt; border-radius: 8pt; background: ${colors.heading}; color: #fff; font-weight: bold; font-size: 9pt; flex-shrink: 0; }
   .discuss-text { flex: 1; font-size: ${fontSize.body}pt; color: ${colors.heading}; line-height: 1.4; }

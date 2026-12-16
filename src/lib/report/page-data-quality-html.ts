@@ -1,6 +1,8 @@
 import type { WeeklyCompletion } from '@/lib/report/weekly-completion';
 import { TIME_BLOCK_LABELS, type MissedByTimeOfDay, type OneTapSummary } from '@/lib/report/how-collected';
 import { esc } from '@/lib/report/esc';
+import { SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
+import { theme } from '@/lib/report/theme';
 
 const LOW_COMPLETION_THRESHOLD = 60; // % - weeks below this get a callout
 
@@ -13,37 +15,54 @@ function fmtWeekStart(dateStr: string): string {
   return `${fmtD} - ${fmtE}`;
 }
 
-function oneTable(weeks: WeeklyCompletion[]): string {
-  const rows = weeks.map(w => {
-    const low = w.pct < LOW_COMPLETION_THRESHOLD && w.scheduled > 0;
-    return `<tr>
-      <td class="col-week">${esc(fmtWeekStart(w.weekStart))}</td>
-      <td class="col-sched">${w.scheduled}</td>
-      <td class="col-comp">${w.completed}</td>
-      <td class="col-pct" style="font-weight:${low ? 'bold' : 'normal'};">${w.pct}%</td>
-      <td class="col-comp">${w.oneTap > 0 ? w.oneTap : ''}</td>
-      <td class="col-note">${low ? 'v low coverage' : ''}</td>
-    </tr>`;
-  }).join('');
-
-  return `<table class="completion-table">
-    <thead><tr><th class="col-week">Week</th><th class="col-sched">Scheduled</th><th class="col-comp">Completed</th><th class="col-pct">%</th><th class="col-comp">One-tap</th><th class="col-note"></th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
+function fmtWeekShort(dateStr: string): string {
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
-// Two columns of weeks rather than one long list — the landscape page has
-// the width for it, and a weekly table is naturally splittable (earlier
-// weeks left, later weeks right) in a way a correlation list isn't.
-function buildCompletionTableHtml(weeks: WeeklyCompletion[]): string {
+/**
+ * A bar per week: how much of what was scheduled got done.
+ *
+ * It was a table, set in two columns to fit a landscape page. On a portrait
+ * page that ran too tall, and a column of percentages is slower to read than
+ * the shape of the period. A week under the threshold is drawn hollow, so it
+ * stands out by its fill and survives a black-and-white printer; the dashed
+ * line is the threshold itself. Each bar carries its percentage, and its
+ * count of check-ins done out of those scheduled sits under the date.
+ */
+function buildCompletionChartHtml(weeks: WeeklyCompletion[]): string {
   if (weeks.length === 0) return `<p class="empty-muted">No check-in data for this window.</p>`;
-  if (weeks.length <= 7) return oneTable(weeks);
 
-  const mid = Math.ceil(weeks.length / 2);
-  return `<div class="two-col">
-    <div class="chart-col">${oneTable(weeks.slice(0, mid))}</div>
-    <div class="chart-col">${oneTable(weeks.slice(mid))}</div>
-  </div>`;
+  const W = SPARKLINE_WIDTH, H = 176; // CSS pixels, as the other charts
+  const padL = 40, padT = 22, padB = 36;
+  const slot = (W - padL) / weeks.length;
+  const y = (pct: number) => padT + (H - padT - padB) * (1 - Math.min(100, Math.max(0, pct)) / 100);
+  // On a long report the dates under the bars would collide: label every
+  // second or third week, and keep every bar's percentage.
+  const labelEvery = Math.ceil(weeks.length / 15);
+  const { colors } = theme;
+
+  let out = '';
+  for (const pct of [0, LOW_COMPLETION_THRESHOLD, 100]) {
+    const isThreshold = pct === LOW_COMPLETION_THRESHOLD;
+    out += `<line x1="${padL}" y1="${y(pct).toFixed(1)}" x2="${W}" y2="${y(pct).toFixed(1)}" stroke="${isThreshold ? colors.heading : colors.border}" stroke-width="${isThreshold ? 0.9 : 0.7}"${isThreshold ? ' stroke-dasharray="4 3"' : ''} />`;
+    out += `<text x="${padL - 6}" y="${(y(pct) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="${colors.muted}">${pct}%</text>`;
+  }
+  weeks.forEach((w, i) => {
+    const low = w.pct < LOW_COMPLETION_THRESHOLD && w.scheduled > 0;
+    const x = padL + i * slot + Math.min(6, slot * 0.15);
+    const barW = slot - 2 * Math.min(6, slot * 0.15);
+    const cx = padL + i * slot + slot / 2;
+    out += `<rect x="${x.toFixed(1)}" y="${y(w.pct).toFixed(1)}" width="${barW.toFixed(1)}" height="${(y(0) - y(w.pct)).toFixed(1)}" fill="${low ? '#ffffff' : colors.brand}" stroke="${colors.brand}" stroke-width="1.4" />`;
+    out += `<text x="${cx.toFixed(1)}" y="${(y(w.pct) - 5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${low ? 'bold' : 'normal'}" fill="${colors.heading}">${w.pct}</text>`;
+    if (i % labelEvery === 0) {
+      out += `<text x="${cx.toFixed(1)}" y="${H - 19}" text-anchor="middle" font-size="11" fill="${colors.muted}">${esc(fmtWeekShort(w.weekStart))}</text>`;
+      out += `<text x="${cx.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" fill="${colors.muted}">${w.completed}/${w.scheduled}</text>`;
+    }
+  });
+
+  const swatch = (hollow: boolean) => `<svg width="9pt" height="9pt" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-1pt; margin-right:3pt;"><rect x="1" y="1" width="10" height="10" fill="${hollow ? '#ffffff' : colors.brand}" stroke="${colors.brand}" stroke-width="1.6" /></svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;">${out}</svg>
+    <div class="number-line-key"><span>${swatch(false)}${LOW_COMPLETION_THRESHOLD}% or more of the week's check-ins done</span><span>${swatch(true)}Under ${LOW_COMPLETION_THRESHOLD}%</span><span>Week starting; done / scheduled beneath</span></div>`;
 }
 
 function buildLowCompletionCalloutHtml(weeks: WeeklyCompletion[]): string {
@@ -134,7 +153,7 @@ export function buildDataQualityHtml(data: DataQualityData): string {
   return `
     <div class="section-gap">
       <p class="section-label">Mind check-in completion: ${completedCheckIns} of ${totalScheduled} (${overallPct}%)</p>
-      ${buildCompletionTableHtml(weeklyCompletion)}
+      ${buildCompletionChartHtml(weeklyCompletion)}
     </div>
 
     ${buildLowCompletionCalloutHtml(weeklyCompletion)}
