@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useAccent } from '@/contexts/accent-context';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
 
 // The website demo's guided tour (IS_DEMO builds only — see _layout.tsx). One
 // card per tab, floating above the tab bar. It follows the visitor rather than
@@ -40,8 +41,8 @@ const STEPS = [
   },
 ];
 
-// Clears the web tab bar (see TAB_BAR_HEIGHT_WEB in app-tabs.tsx) with a gap.
-const ABOVE_TAB_BAR = 76;
+// Clears the tab bar with a gap.
+const ABOVE_TAB_BAR = TAB_BAR_HEIGHT + 12;
 
 export function DemoTour() {
   const styles = useStyles();

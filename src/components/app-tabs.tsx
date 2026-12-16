@@ -1,29 +1,18 @@
 import { Tabs, usePathname } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
 
-import { HistoryIcon, InsightsIcon, PrepareIcon, SettingsIcon, TodayIcon } from '@/components/nav-icons';
-import { sansFor } from '@/theme/fonts';
-import { useTheme } from '@/theme/theme-context';
+import { TabBar } from '@/components/tab-bar';
 import { trackScreen } from '@/lib/analytics';
 import { IS_DEMO } from '@/lib/supabase';
-
-// Nav chrome is matched to the web app's <nav> in App.tsx rather than to the
-// theme: indigo active, slate inactive, 10px labels that bold when selected.
-// The app tint stays the body-domain accent for everything else.
-
-/** The demo tour floats just above this — see ABOVE_TAB_BAR in demo-tour.tsx. */
-const TAB_BAR_HEIGHT_WEB = 60;
 
 // Standard expo-router Tabs rather than the (still-unstable) NativeTabs API —
 // five screens matching the web app's Screen union in App.tsx (today / history
 // / insights / prepare / settings). Body and cycle tracking live inside History,
 // Insights and the report, not as tabs of their own.
+//
+// The bar itself is components/tab-bar.tsx: the destinations as words in a
+// capsule, coloured by the theme.
 export default function AppTabs() {
-  // Dark only, on every platform. Reading the system scheme gave a web
-  // visitor in light mode a white tab bar on an app with no light theme.
-  const th = useTheme();
-
   // Which tab is open: the path only (no query string), and every route is
   // static, so nothing about what's on screen goes with it.
   const pathname = usePathname();
@@ -33,45 +22,32 @@ export default function AppTabs() {
 
   return (
     <Tabs
+      tabBar={props => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: th.colors.ink,
-        tabBarInactiveTintColor: th.colors.inkMuted,
-        tabBarLabelStyle: { fontSize: 10, letterSpacing: 0.2, fontFamily: sansFor('500') },
-        tabBarStyle: {
-          backgroundColor: th.colors.ground,
-          borderTopColor: th.colors.line,
-          // The default height clips the labels' descenders on web, where
-          // there is no safe-area inset to add room underneath.
-          ...(Platform.OS === 'web' && { height: TAB_BAR_HEIGHT_WEB, paddingBottom: 8 }),
-        },
       }}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Today',
-          tabBarIcon: ({ color }) => <TodayIcon color={color} />,
         }}
       />
       <Tabs.Screen
         name="history"
         options={{
           title: 'History',
-          tabBarIcon: ({ color }) => <HistoryIcon color={color} />,
         }}
       />
       <Tabs.Screen
         name="insights"
         options={{
           title: 'Insights',
-          tabBarIcon: ({ color }) => <InsightsIcon color={color} />,
         }}
       />
       <Tabs.Screen
         name="prepare"
         options={{
           title: 'Prepare',
-          tabBarIcon: ({ color }) => <PrepareIcon color={color} />,
         }}
       />
       <Tabs.Screen
@@ -81,7 +57,6 @@ export default function AppTabs() {
           // Hidden in the website demo: account, notifications, app lock and
           // data export are all things a sample account can't meaningfully do.
           href: IS_DEMO ? null : undefined,
-          tabBarIcon: ({ color }) => <SettingsIcon color={color} />,
         }}
       />
 
