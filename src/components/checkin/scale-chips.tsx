@@ -91,7 +91,7 @@ const useStyles = makeThemeStyles(th => {
     typicalDot: { width: 4, height: 4, borderRadius: 2, marginTop: 3, backgroundColor: th.colors.inkMuted },
     typicalDotHidden: { opacity: 0 },
     anchors: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 6 },
-    anchor: { flex: 1, fontSize: th.fs(12.5), lineHeight: th.fs(16), color: th.colors.inkMuted },
+    anchor: { flex: 1, fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
     anchorHigh: { textAlign: 'right' },
   };
 });

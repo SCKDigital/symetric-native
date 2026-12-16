@@ -203,7 +203,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
 
   sectionLabel: {
-    fontSize: 11.5, fontWeight: '600', color: th.colors.inkMuted,
+    fontSize: 13, fontWeight: '600', color: th.colors.inkMuted,
     letterSpacing: 0.9, paddingTop: 20, paddingBottom: 8, paddingHorizontal: 4,
   },
   sectionLabelDanger: { color: th.colors.danger },
@@ -219,7 +219,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   rowText: { flex: 1, minWidth: 0 },
   rowLabel: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
   rowLabelDanger: { color: th.colors.danger },
-  rowSubtitle: { fontSize: 12, color: th.colors.inkMuted, marginTop: 2, lineHeight: 17 },
+  rowSubtitle: { fontSize: 13, color: th.colors.inkMuted, marginTop: 2, lineHeight: 18 },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 },
   rowValue: { fontSize: 14, color: th.colors.inkMuted },
 

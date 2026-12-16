@@ -84,7 +84,7 @@ export default function HistoryScreen() {
         )}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>No check-ins yet</Text>
+            <Text style={styles.emptyText}>Your record starts with your first check-in.</Text>
           </View>
         }
       />
@@ -111,7 +111,7 @@ export default function HistoryScreen() {
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
-  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5, marginBottom: 12 },
+  heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 12 },
   empty: { paddingTop: 60, alignItems: 'center' },
   emptyText: { fontSize: 14, color: th.colors.inkMuted },
 }));

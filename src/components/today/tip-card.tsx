@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import AppLockPinSheet from '@/components/settings/app-lock-pin-sheet';
-import { useAccent } from '@/contexts/accent-context';
 import { useAppLockSettings } from '@/hooks/use-app-lock-settings';
 import type { Comfort } from '@/hooks/use-comfort';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
@@ -12,7 +11,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { PIN_LENGTH } from '@/lib/app-lock';
 
 import type { TipId } from '@/lib/tips/deck';
-import { useTheme, useThemeChoice } from '@/theme/theme-context';
+import { useThemeChoice } from '@/theme/theme-context';
 import { ThemeSwatches } from '@/components/settings/theme-picker';
 import type { BaseThemeName } from '@/theme/theme';
 import { RADIUS, SIZE, THEME_LABELS } from '@/theme/tokens.generated';
@@ -107,9 +106,7 @@ const COPY: Record<TipId, Copy> = {
 };
 
 export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInNow }: Props) {
-  const th = useTheme();
   const styles = useStyles();
-  const accent = useAccent();
   const themeChoice = useThemeChoice();
   const appLock = useAppLockSettings();
   const [previewingComfort, setPreviewingComfort] = useState(false);
@@ -123,7 +120,6 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   if (!tip) return null;
 
   const copy = COPY[tip];
-  const edge = copy.tone === 'body' ? th.data.body : accent.text;
 
   const primary = async () => {
     setError(null);
@@ -170,8 +166,8 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   const secondaryLabel = previewing ? 'Undo' : (copy.secondary ?? 'Not now');
 
   return (
-    <View style={[styles.card, { borderLeftColor: edge }]}>
-      <Text style={[styles.eyebrow, { color: edge }]}>{previewing ? 'PREVIEW' : copy.eyebrow}</Text>
+    <View style={styles.card}>
+      <Text style={styles.eyebrow}>{previewing ? 'PREVIEW' : copy.eyebrow}</Text>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
 
@@ -216,9 +212,9 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
 const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderRadius: RADIUS.tile, padding: 16, gap: 8, marginBottom: 24,
+    borderRadius: RADIUS.tile, padding: 16, gap: 8, marginBottom: 24,
   },
-  eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9 },
+  eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9, color: th.colors.inkMuted },
   title: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   body: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
   error: { fontSize: 13, color: th.colors.danger, lineHeight: 19 },
@@ -228,7 +224,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     borderRadius: 9, borderWidth: 2, borderColor: 'transparent', backgroundColor: th.colors.surface,
   },
   chip: { width: 36, height: 24, borderRadius: 7 },
-  swatchName: { fontSize: 11.5, color: th.colors.inkMuted, fontWeight: '500' },
+  swatchName: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '500' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   button: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   buttonText: { fontSize: 14, fontWeight: '600', color: b.onFill },

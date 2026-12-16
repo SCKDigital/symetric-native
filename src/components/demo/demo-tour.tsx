@@ -89,7 +89,7 @@ export function DemoTour() {
   return (
     <View ref={cardRef} style={[styles.card, { borderColor: accent.border, backgroundColor: accent.surface }]}>
       <View style={styles.header}>
-        <Text style={[styles.counter, { color: accent.text }]}>{index + 1} of {STEPS.length}</Text>
+        <Text style={styles.counter}>A quick look around</Text>
         <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityLabel="Close the tour">
           <Text style={styles.close}>✕</Text>
         </Pressable>
@@ -121,7 +121,7 @@ const useStyles = makeThemeStyles(th => ({
     shadowOffset: { width: 0, height: 8 },
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  counter: { fontSize: 11, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase' },
+  counter: { fontSize: 13, color: th.colors.inkMuted },
   close: { fontSize: 14, color: th.colors.inkMuted },
   title: { fontSize: 17, fontWeight: '700', color: th.colors.ink },
   body: { fontSize: 14, lineHeight: 20, color: th.colors.inkMuted },

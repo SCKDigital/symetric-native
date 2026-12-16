@@ -271,14 +271,14 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: th.colors.inkMuted },
+  editButtonMeta: { fontSize: t.fs(13), color: th.colors.inkMuted },
 
   expanded: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile,
     padding: 18, marginBottom: 12,
   },
   question: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 14 },
-  hoursLabel: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 6 },
+  hoursLabel: { fontSize: t.fs(13), color: th.colors.inkMuted, marginBottom: 6 },
   hoursInput: {
     backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: th.colors.ink, marginBottom: 14,

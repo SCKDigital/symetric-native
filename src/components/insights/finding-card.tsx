@@ -16,41 +16,44 @@ import { RADIUS } from '@/theme/tokens.generated';
 // and no confidence grade at all. Moving between the two screens read like
 // moving between two apps. This is the single card both now use.
 //
-// Confidence is carried twice on purpose: as the word, and as the card's
-// opacity via CONFIDENCE_COPY.barFraction. The dimming is what makes the
-// hierarchy legible at a glance; the word is what makes it legible to someone
-// who cannot perceive the dimming, and the grade is clinical information in a
-// health app, so it does not get encoded in appearance alone.
+// Confidence is carried twice on purpose: as the word, and as one to three
+// filled dots beside it (the design system's FindingCard: "a confidence word
+// with a shape", never a colour or a percentage). The card used to dim with
+// lower confidence instead, which took its text under the contrast floor, and
+// carried a coloured left edge, which the design system rules out. The
+// measurement's colour is now the small dot before the sentence.
 
 interface Props {
   finding: PatternFinding;
-  /** The section's top-ranked finding: larger type, heavier rail, no dimming. */
+  /** The section's top-ranked finding: larger type. */
   lead?: boolean;
-  /** Rail colour. Defaults to the body accent. */
+  /** The measurement's data colour, shown as a dot. Defaults to body. */
   accent?: string;
 }
 
-function opacityFor(grade: Grade, lead: boolean): number {
-  return lead ? 1 : CONFIDENCE_COPY[grade].barFraction;
-}
+const DOTS: Record<Grade, number> = { solid: 3, partial: 2, limited: 1 };
 
 export default function FindingCard({ finding, lead = false, accent: accentProp }: Props) {
   const th = useTheme();
   const accent = accentProp ?? th.data.body;
   const styles = useStyles();
   return (
-    <View
-      style={[
-        styles.card,
-        lead && styles.cardLead,
-        { borderLeftColor: accent, opacity: opacityFor(finding.grade, lead) },
-      ]}>
-      <Text style={[styles.sentence, lead && styles.sentenceLead]}>
-        <HighlightedSentence sentence={finding.sentence} highlights={finding.sentenceHighlights} />
-      </Text>
-      <Text style={styles.evidence}>
-        {finding.evidenceLine} · {CONFIDENCE_COPY[finding.grade].short}
-      </Text>
+    <View style={[styles.card, lead && styles.cardLead]}>
+      <View style={styles.sentenceRow}>
+        <View style={[styles.dot, lead && styles.dotLead, { backgroundColor: accent }]} />
+        <Text style={[styles.sentence, lead && styles.sentenceLead]}>
+          <HighlightedSentence sentence={finding.sentence} highlights={finding.sentenceHighlights} />
+        </Text>
+      </View>
+      <Text style={styles.evidence}>{finding.evidenceLine}</Text>
+      <View style={styles.confidence} accessible accessibilityLabel={'Confidence: ' + CONFIDENCE_COPY[finding.grade].short}>
+        <View style={styles.dots}>
+          {[1, 2, 3].map(n => (
+            <View key={n} style={[styles.confidenceDot, n <= DOTS[finding.grade] && styles.confidenceDotOn]} />
+          ))}
+        </View>
+        <Text style={styles.evidence}>{CONFIDENCE_COPY[finding.grade].short}</Text>
+      </View>
     </View>
   );
 }
@@ -60,14 +63,20 @@ const useStyles = makeThemeStyles(th => ({
     backgroundColor: th.colors.surface,
     borderWidth: 1,
     borderColor: th.colors.line,
-    borderLeftWidth: 4,
     borderRadius: RADIUS.tile,
     padding: 14,
     paddingHorizontal: 16,
     gap: 6,
   },
-  cardLead: { borderLeftWidth: 5, padding: 16, paddingHorizontal: 18, gap: 8 },
-  sentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },
-  sentenceLead: { fontSize: 15.5, lineHeight: 23, fontWeight: '600' },
-  evidence: { fontSize: 12, color: th.colors.inkMuted },
+  cardLead: { padding: 16, paddingHorizontal: 18, gap: 8 },
+  sentenceRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  dot: { width: 9, height: 9, borderRadius: 4.5, marginTop: 7 },
+  dotLead: { marginTop: 8 },
+  sentence: { flex: 1, fontSize: th.fs(15), color: th.colors.ink, lineHeight: th.fs(22) },
+  sentenceLead: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600' },
+  evidence: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  confidence: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dots: { flexDirection: 'row', gap: 3 },
+  confidenceDot: { width: 7, height: 7, borderRadius: 3.5, borderWidth: 1, borderColor: th.colors.inkMuted },
+  confidenceDotOn: { backgroundColor: th.colors.inkMuted },
 }));

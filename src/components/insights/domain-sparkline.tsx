@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DomainLabel } from '@/components/shared/domain-label';
 import { PixelRatio, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
@@ -158,13 +159,13 @@ export function DomainSparklineRow({
   const points: SparkPoint[] = values.map((y, x) => ({ x, y }));
 
   return (
-    <View style={[styles.compactRow, { borderLeftColor: color }]}>
+    <View style={styles.compactRow}>
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"
         accessibilityState={{ expanded: isExpanded }}
         style={styles.compactRowHeader}>
-        <Text style={[styles.compactRowLabel, { color }]}>{label}</Text>
+        <View style={styles.compactRowLabelWrap}><DomainLabel color={color} style={styles.compactRowLabel}>{label}</DomainLabel></View>
         <View style={styles.compactRowBar}>
           <View style={[styles.compactRowFill, { width: `${fillPct}%`, backgroundColor: color }]} />
           <View style={[styles.compactRowBaselineTick, { left: `${baselinePct}%` }]} />
@@ -192,14 +193,15 @@ export function DomainSparklineRow({
 
 const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
-  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
+  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
-  compactRowLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, minWidth: 100 },
+  compactRowLabelWrap: { minWidth: 116 },
+  compactRowLabel: { fontSize: th.fs(13), fontWeight: '600' },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
   compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3, opacity: 0.7 },
   compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  compactRowTrend: { fontSize: 12, color: th.colors.inkMuted },
+  compactRowTrend: { fontSize: 13, color: th.colors.inkMuted },
   compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: th.colors.line },
-  compactRowNoData: { fontSize: 12, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
+  compactRowNoData: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
 }));

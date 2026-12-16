@@ -10,10 +10,9 @@ import type { BodyDomainType } from '@/lib/supabase';
 import { useComfort } from '@/hooks/use-comfort';
 import { type ComfortTokens } from '@/lib/comfort-theme';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
-import { brandTint } from '@/constants/brand';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
-import { BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER } from '@/lib/body/constants';
+import { BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER, DEFAULT_MORNING_DOMAINS } from '@/lib/body/constants';
 import { loadBodyBaselines } from '@/lib/body/load-body-baselines';
 import { rollingBodyBaseline } from '@/lib/detection/body-baseline';
 import { trackBodyCheckInCompleted } from '@/lib/analytics';
@@ -159,8 +158,8 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
   // look for it and it isn't there.
   if (nowMinutes() < parseTimeToMinutes(availableFrom)) {
     return (
-      <View style={[styles.card, styles.cardPending]}>
-        <Text style={styles.eyebrow}>BODY CHECK-IN</Text>
+      <View style={styles.card}>
+        <Text style={styles.eyebrow}>Body check-in</Text>
         <Text style={styles.status}>Opens at {formatWindowTime(availableFrom, timeFormat)}</Text>
       </View>
     );
@@ -168,8 +167,8 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
 
   return (
     <>
-      <View style={[styles.card, loggedToday && styles.cardDone]}>
-        <Text style={styles.eyebrow}>BODY CHECK-IN</Text>
+      <View style={styles.card}>
+        <Text style={styles.eyebrow}>Body check-in</Text>
         <View style={styles.statusRow}>
           {loggedToday && <TickIcon />}
           <Text style={styles.status}>{loggedToday ? 'Logged' : 'Now open'}</Text>
@@ -185,6 +184,7 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
           <Pressable
             onPress={logAsUsual}
             disabled={loggingAsUsual}
+            accessibilityRole="button"
             style={({ pressed }) => [pressed && styles.pressed]}>
             <Text style={styles.asUsual}>{loggingAsUsual ? 'Logging…' : 'Nothing unusual today'}</Text>
           </Pressable>
@@ -205,6 +205,8 @@ export function MorningBodyCheckInCard() {
 
   const enabled = profile?.body_morning_enabled ?? false;
   const morningTime = profile?.body_morning_time ?? '08:00';
+  const morningDomains = profile?.body_morning_domains?.length ? profile.body_morning_domains : DEFAULT_MORNING_DOMAINS;
+  const morningNames = morningDomains.map(d => BODY_DOMAINS[d]?.label).filter(Boolean).join(', ');
 
   const refreshLoggedState = useCallback(async () => {
     if (!user || !enabled) return;
@@ -230,13 +232,13 @@ export function MorningBodyCheckInCard() {
       <View style={styles.morningCard}>
         <View style={styles.morningText}>
           <Text style={styles.morningLabel}>Morning check-in</Text>
-          <Text style={styles.morningSub}>Fatigue, pain, and dizziness, before the day starts</Text>
+          <Text style={styles.morningSub}>{morningNames}, before the day starts</Text>
         </View>
         <View style={styles.morningActions}>
           <Pressable onPress={() => setOpen(true)} style={({ pressed }) => [styles.morningButton, pressed && styles.pressed]}>
             <Text style={styles.morningButtonText}>Log</Text>
           </Pressable>
-          <Pressable onPress={() => setDismissed(true)}>
+          <Pressable onPress={() => setDismissed(true)} accessibilityRole="button" style={styles.morningDismissBtn}>
             <Text style={styles.morningDismiss}>Not today</Text>
           </Pressable>
         </View>
@@ -258,19 +260,17 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     borderWidth: 1, borderColor: b.border, borderRadius: RADIUS.card,
     paddingTop: 32, paddingHorizontal: 28, paddingBottom: 28, gap: 24,
   },
-  cardDone: { opacity: 0.55 },
-  cardPending: { opacity: 0.45 },
-  eyebrow: { fontSize: t.fs(12), color: b.text, letterSpacing: 1.4, fontWeight: '700', marginBottom: 12 },
+  eyebrow: { fontSize: t.fs(13), color: th.colors.inkMuted },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4 },
   cta: { paddingVertical: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
-  ctaSecondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: b.border },
+  ctaSecondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: th.colors.lineStrong },
   ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn },
-  ctaTextSecondary: { color: b.textSoft },
+  ctaTextSecondary: { color: th.colors.ink },
   // Comfort mode's one-tap — same shape as check-in-cards.tsx's AsUsualButton.
   asUsual: {
     fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, textAlign: 'center',
-    paddingVertical: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: b.border,
+    paddingVertical: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong,
   },
 
   morningCard: {
@@ -278,14 +278,15 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     padding: 16, marginBottom: 12, gap: 12,
   },
   morningText: { gap: 3 },
-  morningLabel: { fontSize: t.fs(15), fontWeight: '500', color: th.colors.ink },
-  morningSub: { fontSize: t.fs(12), color: th.colors.inkMuted, lineHeight: 17 },
+  morningLabel: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink },
+  morningSub: { fontSize: t.fs(13), color: th.colors.inkMuted, lineHeight: t.fs(18) },
   morningActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   morningButton: {
     paddingVertical: 9, paddingHorizontal: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center',
-    backgroundColor: brandTint(b.fillAlt, 0.15),
+    backgroundColor: b.fill,
   },
-  morningButtonText: { fontSize: t.fs(13), fontWeight: '600', color: b.textSoft },
-  morningDismiss: { fontSize: t.fs(13), color: th.colors.inkMuted },
+  morningButtonText: { fontSize: t.fs(15), fontWeight: '700', color: t.accentOn },
+  morningDismissBtn: { minHeight: SIZE.target, justifyContent: 'center' },
+  morningDismiss: { fontSize: t.fs(14), fontWeight: '600', color: b.text },
   });
 }

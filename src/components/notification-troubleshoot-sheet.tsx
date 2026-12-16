@@ -77,7 +77,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   step: { flexDirection: 'row', gap: 12 },
   stepNumber: {
     width: 22, height: 22, borderRadius: 11, overflow: 'hidden', textAlign: 'center', lineHeight: 22,
-    fontSize: 12, fontWeight: '700', color: b.onFill, backgroundColor: b.fill,
+    fontSize: 13, fontWeight: '700', color: b.onFill, backgroundColor: b.fill,
   },
   stepText: { flex: 1, gap: 3 },
   stepTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },

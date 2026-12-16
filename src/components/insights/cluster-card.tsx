@@ -1,4 +1,5 @@
-import { Pressable, Text, View, ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
 import Svg, { Polygon } from 'react-native-svg';
 
 import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
@@ -167,10 +168,10 @@ export function ClusterCard({
   const headingLabel = domainHeadingLabel(cluster.domains_involved ?? [], FACTOR_LABELS);
 
   return (
-    <Pressable onPress={onToggle} onLongPress={onToggleFlag} style={[styles.card, { borderLeftColor: domainColor } as ViewStyle]}>
+    <Pressable onPress={onToggle} onLongPress={onToggleFlag} style={styles.card}>
       <View style={styles.headerRow}>
         <View style={styles.headerLeft}>
-          <Text style={[styles.heading, { color: domainColor }]}>{headingLabel}</Text>
+          <DomainLabel color={domainColor} style={styles.heading}>{headingLabel}</DomainLabel>
           {cluster.flagged_for_report && <FlagIcon color={accent.fillAlt} filled />}
         </View>
         <View style={styles.viewPatternRow}>
@@ -197,7 +198,7 @@ export function ClusterCard({
 
           {primaryStats && primaryDomain && (
             <View style={styles.primaryStatsBox}>
-              <Text style={[styles.primaryStatsLabel, { color: domainColor }]}>{factorLabel(primaryDomain)}</Text>
+              <View style={styles.primaryStatsLabelWrap}><DomainLabel color={domainColor} style={styles.primaryStatsLabel}>{factorLabel(primaryDomain)}</DomainLabel></View>
               {cluster.cluster_type === 'intraday_volatility' ? (
                 intradayCheckIns.length >= 2 ? (
                   <View>
@@ -250,7 +251,7 @@ export function ClusterCard({
               <View style={{ gap: 4 }}>
                 {coOccurring.slice(0, 4).map(s => (
                   <Text key={s.domain} style={styles.coOccurringLine}>
-                    <Text style={{ color: th.dataColor(s.domain), fontWeight: '500' }}>{factorLabel(s.domain)}</Text>
+                    <Text style={NAME_IN_SENTENCE}>{factorLabel(s.domain)}</Text>
                     {' '}averaged <Text style={styles.coOccurringValue}>{s.average.toFixed(1)}</Text>
                     <Text style={styles.coOccurringMuted}> (baseline: {s.baseline})</Text>
                     {' '}- {Math.abs(s.deviation).toFixed(1)} pts {s.deviation < 0 ? 'lower' : 'higher'}
@@ -294,7 +295,7 @@ export function ClusterCard({
               <Text style={styles.sleepText}>
                 Average sleep quality: <Text style={styles.sleepValue}>{Number(cluster.avg_sleep_during_pattern).toFixed(1)}</Text> out of 9
               </Text>
-              {cluster.improved_with_sleep && <Text style={styles.sleepNote}>This symptom improved as sleep quality got better</Text>}
+              {cluster.improved_with_sleep && <Text style={styles.sleepNote}>This moved back toward typical as sleep scores rose</Text>}
               {cluster.high_despite_poor_sleep && <Text style={styles.sleepWarning}>ⓘ Energy stayed high even when sleep quality was low</Text>}
             </View>
           )}
@@ -302,7 +303,7 @@ export function ClusterCard({
           {cluster.data_points_used != null && (
             <Text style={styles.dataQualityText}>
               Based on {cluster.data_points_used} check-in{cluster.data_points_used !== 1 ? 's' : ''} over this period
-              {cluster.data_quality === 'partial' && <Text style={styles.dataQualityWarning}> · Some check-ins were missed during this time</Text>}
+              {cluster.data_quality === 'partial' && <Text style={styles.dataQualityWarning}> · Some days in this stretch have no check-in</Text>}
               {cluster.data_quality === 'limited' && <Text style={styles.dataQualityWarning}> · Limited data, so this may be incomplete</Text>}
             </Text>
           )}
@@ -327,20 +328,21 @@ export function ClusterCard({
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18 },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  heading: { fontSize: 12, letterSpacing: 0.4, fontWeight: '600' },
+  heading: { fontSize: th.fs(13), fontWeight: '600' },
   viewPatternRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
-  viewPatternText: { fontSize: 12, color: th.colors.inkMuted },
+  viewPatternText: { fontSize: 13, color: th.colors.inkMuted },
   summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   summaryMuted: { color: th.colors.inkMuted, fontSize: 13 },
   ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
-  ongoingText: { fontSize: 11, color: th.colors.ink, fontWeight: '500' },
+  ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
   expanded: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: brandTint(b.fillAlt, 0.15), gap: 0 },
   expandedDescription: { fontSize: 14, color: th.colors.ink, lineHeight: 21, marginBottom: 14 },
   primaryStatsBox: { backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15), borderRadius: 10, padding: 12, paddingHorizontal: 14, marginBottom: 12 },
-  primaryStatsLabel: { fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 8 },
+  primaryStatsLabelWrap: { marginBottom: 8 },
+  primaryStatsLabel: { fontSize: th.fs(13), fontWeight: '600' },
   intradayRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
   intradayTime: { fontSize: 13, color: th.colors.inkMuted },
   intradayValue: { fontSize: 13, color: th.colors.ink, fontWeight: '700' },
@@ -352,27 +354,27 @@ const useStyles = makeAccentStyles((b, th) => ({
   averageMuted: { color: th.colors.inkMuted },
   trendLine: { fontSize: 13, color: th.colors.inkMuted },
   coOccurringBox: { marginBottom: 12 },
-  coOccurringLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
+  coOccurringLabel: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
   coOccurringLine: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
   coOccurringValue: { color: th.colors.ink, fontWeight: '700' },
   coOccurringMuted: { color: th.colors.inkMuted },
-  isolatedNote: { fontSize: 13, color: th.colors.inkMuted, fontStyle: 'italic', marginBottom: 12 },
+  isolatedNote: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
   notesBox: { marginBottom: 12 },
-  notesLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
+  notesLabel: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
   noteText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   noteDate: { color: th.colors.inkMuted },
   contextBox: { marginBottom: 12 },
-  contextLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
+  contextLabel: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
   contextTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   contextTag: { backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 8 },
-  contextTagText: { fontSize: 11, color: th.colors.inkMuted },
+  contextTagText: { fontSize: 13, color: th.colors.inkMuted },
   sleepBox: { backgroundColor: brandTint(b.fillAlt, 0.04), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.1), borderRadius: 10, padding: 10, paddingHorizontal: 14, marginBottom: 12 },
-  sleepLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
+  sleepLabel: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
   sleepText: { fontSize: 13, color: th.colors.ink },
   sleepValue: { color: th.colors.ink, fontWeight: '700' },
-  sleepNote: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, lineHeight: 17 },
-  sleepWarning: { fontSize: 12, color: th.colors.ink, marginTop: 4, lineHeight: 17 },
-  dataQualityText: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
+  sleepNote: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
+  sleepWarning: { fontSize: 13, color: th.colors.ink, marginTop: 4, lineHeight: 18 },
+  dataQualityText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
   dataQualityWarning: { color: th.colors.ink },
   actionsRow: { flexDirection: 'row', alignItems: 'center', gap: 20, paddingTop: 6 },
   actionButton: { padding: 0 },

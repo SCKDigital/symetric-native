@@ -50,7 +50,7 @@
       [
         "expo-notifications",
         {
-          "color": "#C8B79A",
+          "color": "#F4EDB8",
           "defaultChannel": "default",
           "mode": "production"
         }

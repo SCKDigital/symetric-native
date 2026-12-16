@@ -282,7 +282,7 @@ const useStyles = makeThemeStyles(th => ({
   pillText: { fontSize: th.fs(13), lineHeight: th.fs(18), fontWeight: '600', color: th.colors.ink, fontVariant: ['tabular-nums'] },
   notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingHorizontal: 14, paddingVertical: 12 },
   notesInput: { color: th.colors.ink, fontSize: th.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
-  notesCount: { fontSize: th.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
+  notesCount: { fontSize: th.fs(13), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   foot: { marginTop: 16 },
   saveError: { fontSize: th.fs(13), color: th.colors.danger, lineHeight: th.fs(19) },
 }));

@@ -754,7 +754,7 @@ export default function SettingsScreen() {
           <RowDivider />
           <SettingsRow
             icon={<RefreshIcon />} label="Reset baselines"
-            subtitle="Recalculate what's normal for you"
+            subtitle="Recalculate what's typical for you"
             right={<ChevronRight />} onPress={() => setSheet('resetBaseline')}
           />
           {/* Promised by the privacy policy (§14). Counts how the app is used,
@@ -902,7 +902,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   root: { flex: 1, backgroundColor: th.colors.surface },
   page: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60 },
   pressed: { opacity: 0.7 },
-  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5, marginBottom: 4 },
+  heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 4 },
 
   loadError: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.danger,
@@ -914,7 +914,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line },
   pillActive: { backgroundColor: brandTint(b.textFlat, 0.15), borderColor: brandTint(b.textFlat, 0.4) },
   pillDisabled: { opacity: 0.35 },
-  pillText: { fontSize: 12.5, fontWeight: '500', color: th.colors.inkMuted },
+  pillText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
   pillTextActive: { color: b.textSoft },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },

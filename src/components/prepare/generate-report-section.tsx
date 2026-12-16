@@ -293,7 +293,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink,
   },
-  fieldHint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginTop: 8, marginBottom: 16 },
+  fieldHint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginTop: 8, marginBottom: 16 },
   includeList: { gap: 12, marginBottom: 16 },
   includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: {
@@ -307,7 +307,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   includeRowNested2: { marginLeft: 68 },
   includeText: { flex: 1, gap: 2 },
   includeLabel: { fontSize: 15, color: th.colors.ink },
-  includeHint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17 },
+  includeHint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   patternCount: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
   statusText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
   errorText: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },

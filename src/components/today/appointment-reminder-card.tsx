@@ -55,8 +55,6 @@ const useStyles = makeAccentStyles((b, th) => ({
     backgroundColor: brandTint(b.fill, 0.07),
     borderWidth: 1,
     borderColor: brandTint(b.fill, 0.2),
-    borderLeftWidth: 3,
-    borderLeftColor: b.text,
     borderRadius: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,
@@ -65,5 +63,5 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   days: { fontSize: 13, fontWeight: '600', color: b.text, marginBottom: 3 },
   date: { fontSize: 14, color: th.colors.ink, marginBottom: 6 },
-  link: { fontSize: 12, color: b.fillAlt },
+  link: { fontSize: 13, color: b.fillAlt },
 }));

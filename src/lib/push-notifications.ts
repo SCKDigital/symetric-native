@@ -5,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { supabase } from '@/lib/supabase';
-import { BRAND } from '@/constants/brand';
+import { COLORS } from '@/theme/tokens.generated';
 
 // Ported from the web app's src/hooks/usePushNotifications.ts — but this is
 // a mechanic swap, not a line-for-line port. Web subscribes to the browser's
@@ -132,7 +132,7 @@ export async function ensureAndroidNotificationChannel(): Promise<void> {
     // preference the user has not made yet -- and it is the notification LED,
     // which is not worth deleting and recreating a channel over (that would
     // reset the user's own per-channel sound and importance choices).
-    lightColor: BRAND.text,
+    lightColor: COLORS.tidepool.brand,
   });
 }
 

@@ -1043,8 +1043,8 @@ export default function InsightsScreen() {
         ListEmptyComponent={
           nothingDetected ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyHeading}>Not enough data yet</Text>
-              <Text style={styles.emptyBody}>Patterns appear here once there’s enough check-in history to detect them.</Text>
+              <Text style={styles.emptyHeading}>Nothing to read yet, and nothing’s wrong.</Text>
+              <Text style={styles.emptyBody}>The first patterns usually appear after about a month of check-ins.</Text>
             </View>
           ) : null
         }
@@ -1056,7 +1056,7 @@ export default function InsightsScreen() {
 const useStyles = makeAccentStyles((b, th) => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
-  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5, marginBottom: 20 },
+  heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 20 },
   // Slate, not indigo — matches the web app's section labels on this screen.
   sectionLabel: { fontSize: 16, color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   section: { marginBottom: 24 },
@@ -1084,8 +1084,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20 },
   smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   smallCardBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted, fontStyle: 'italic' },
-  rangeTooShort: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18, marginTop: 10 },
+  smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted },
+  rangeTooShort: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginTop: 10 },
   rareGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   rareGroupHeading: { flex: 1 },
   rareGroupDetail: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 12 },
@@ -1102,7 +1102,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },
   cardDomains: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
-  cardRange: { fontSize: 12, color: th.colors.inkMuted },
+  cardRange: { fontSize: 13, color: th.colors.inkMuted },
   cardType: { fontSize: 13, color: th.colors.inkMuted, textTransform: 'capitalize' },
   empty: { paddingTop: 60, alignItems: 'center', paddingHorizontal: 32, gap: 8 },
   emptyHeading: { fontSize: 16, fontWeight: '600', color: th.colors.ink },

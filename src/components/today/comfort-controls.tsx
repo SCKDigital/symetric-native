@@ -179,5 +179,5 @@ const useStyles = makeAccentStyles((b, th) => ({
   turnOff: { paddingVertical: 16, alignItems: 'center', marginTop: 8 },
   turnOffText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
 
-  footnote: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17, marginTop: 16, marginBottom: 4 },
+  footnote: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginTop: 16, marginBottom: 4 },
 }));

@@ -82,7 +82,7 @@ export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, 
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           <Text style={styles.errorText}>{error ?? ''}</Text>
           <View style={styles.pinEntryWrap}>
-            <PinEntry length={PIN_LENGTH} value={pin} onChange={handleChange} shake={!!error} />
+            <PinEntry length={PIN_LENGTH} value={pin} onChange={handleChange} />
           </View>
           <Pressable onPress={onClose} style={styles.cancelButton}>
             <Text style={styles.cancelButtonText}>Cancel</Text>

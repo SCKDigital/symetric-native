@@ -142,8 +142,6 @@ const useStyles = makeAccentStyles((b, th) => ({
     backgroundColor: brandTint(b.fill, 0.07),
     borderWidth: 1,
     borderColor: brandTint(b.fill, 0.2),
-    borderLeftWidth: 3,
-    borderLeftColor: b.text,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,

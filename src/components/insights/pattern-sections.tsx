@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 
@@ -79,24 +80,21 @@ export function CollapsibleRow({ label, meta, defaultOpen = false, children }: {
 }
 
 function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
-  const th = useTheme();
   const styles = useStyles();
   const lagStr = rel.lagDays === 1 ? 'the next day' : 'two days later';
   const instanceNote = `detected in ${rel.instanceCount} of ${rel.totalPairs} instances`;
-  const predColor = th.dataColor(rel.predictor);
-  const outColor = th.dataColor(rel.outcome);
   const predDisplay = rel.predictor === 'sleep' ? 'sleep quality' : factorLabel(rel.predictor);
   const outDisplay = factorLabel(rel.outcome);
 
   let sentence: React.ReactNode;
   if (rel.predictor === 'sleep') {
     sentence = rel.direction === 'positive'
-      ? <>Better sleep tends to be followed by higher <Text style={{ color: outColor }}>{outDisplay}</Text> {lagStr}</>
-      : <>Lower <Text style={{ color: predColor }}>{predDisplay}</Text> tends to be followed by higher <Text style={{ color: outColor }}>{outDisplay}</Text> {lagStr}</>;
+      ? <>Higher sleep scores tend to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>
+      : <>Lower <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> tends to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>;
   } else if (rel.direction === 'positive') {
-    sentence = <>When <Text style={{ color: predColor }}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={{ color: outColor }}>{outDisplay}</Text> tends to be <Text style={styles.bold}>elevated</Text> {lagStr}</>;
+    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>elevated</Text> {lagStr}</>;
   } else {
-    sentence = <>When <Text style={{ color: predColor }}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={{ color: outColor }}>{outDisplay}</Text> tends to <Text style={styles.bold}>drop</Text> {lagStr}</>;
+    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to <Text style={styles.bold}>drop</Text> {lagStr}</>;
   }
 
   return (
@@ -283,7 +281,7 @@ function RareDayGroupCard({ group }: { group: RareDayGroup }) {
         accessibilityState={{ expanded: open }}
         style={({ pressed }) => [styles.rareGroupHeader, pressed && styles.pressed]}>
         <View style={styles.rareGroupHeading}>
-          <Text style={[styles.smallCardTitle, { color }]}>{group.label}</Text>
+          <DomainLabel color={color} style={styles.smallCardTitle}>{group.label}</DomainLabel>
           {group.entries.map(e => (
             <Text key={e.key} style={styles.smallCardBody}>{describeRareDayEntry(e)}</Text>
           ))}
@@ -423,23 +421,23 @@ const useStyles = makeThemeStyles(th => ({
   smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
   smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  smallCardMuted: { fontSize: 12, color: th.colors.inkMuted },
-  smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted, fontStyle: 'italic' },
+  smallCardMuted: { fontSize: 13, color: th.colors.inkMuted },
+  smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted },
   bold: { fontWeight: '700' },
-  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  rareCardConsequence: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 17 },
-  rareCardDates: { fontSize: 11, color: th.colors.inkMuted },
+  rareCardConsequence: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 18 },
+  rareCardDates: { fontSize: 13, color: th.colors.inkMuted },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   collapsibleLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
-  collapsibleMeta: { fontSize: 12, color: th.colors.inkMuted },
+  collapsibleMeta: { fontSize: 13, color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
-  collapsibleIntro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
-  collapsibleFooter: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
+  collapsibleIntro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
+  collapsibleFooter: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
   // No gap: the rare-day cards carry their own marginBottom, and stacking the
   // two puts a 16pt trench between every group.
   subBlock: { marginTop: 4 },
-  subLabel: { fontSize: 12, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3, marginBottom: 6 },
+  subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3, marginBottom: 6 },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   rareGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   rareGroupHeading: { flex: 1 },
@@ -455,11 +453,11 @@ const useStyles = makeThemeStyles(th => ({
   circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
-  circadianRange: { fontSize: 12, color: th.colors.inkMuted },
+  circadianRange: { fontSize: 13, color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
-  circadianBlock: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 10, padding: 10, paddingBottom: 8 },
-  circadianBlockName: { fontSize: 11, color: th.colors.inkMuted, marginBottom: 4 },
+  circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: 10, padding: 10, paddingBottom: 8 },
+  circadianBlockName: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4 },
   circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
-  circadianBlockCount: { fontSize: 11, color: th.colors.inkMuted, marginTop: 4 },
-  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 12, color: th.colors.inkMuted },
+  circadianBlockCount: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },
+  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 13, color: th.colors.inkMuted },
 }));

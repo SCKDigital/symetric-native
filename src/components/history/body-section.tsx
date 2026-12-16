@@ -70,13 +70,13 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
 }
 
 const useStyles = makeThemeStyles(th => ({
-  heading: { fontSize: 11, fontWeight: '600', color: th.data.body, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
+  heading: { fontSize: 11, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   labelCol: { flex: 1 },
-  headerCell: { fontSize: 10, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
+  headerCell: { fontSize: 11, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  rowLabel: { flex: 1, fontSize: 12, color: th.colors.ink, paddingVertical: 5 },
-  cell: { fontSize: 12, color: th.colors.inkMuted, textAlign: 'right', width: 44, paddingVertical: 5 },
-  mutedText: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18 },
+  rowLabel: { flex: 1, fontSize: 13, color: th.colors.ink, paddingVertical: 5 },
+  cell: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'right', width: 44, paddingVertical: 5 },
+  mutedText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   mutedTextSpaced: { marginTop: 8 },
 }));

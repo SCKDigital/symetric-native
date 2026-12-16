@@ -263,7 +263,7 @@ export default function BodyAreaDetail({
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Where it shows up</Text>
-        <Text style={styles.daysLoggedText}>Pain, instability and event sites across the selected range. Brighter means logged on more days.</Text>
+        <Text style={styles.daysLoggedText}>Pain, instability and event sites across the selected range. Stronger colour means logged on more days.</Text>
         <BodySiteHeatmap sites={siteFrequency} />
       </View>
 
@@ -307,15 +307,15 @@ const useStyles = makeThemeStyles(th => ({
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  daysLoggedText: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 10, lineHeight: 17 },
-  domainCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.body, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
+  daysLoggedText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10, lineHeight: 18 },
+  domainCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
   dayRow: { flexDirection: 'row', gap: 12, paddingVertical: 7, borderTopWidth: 1, borderTopColor: th.colors.line },
-  dayDate: { fontSize: 12, color: th.colors.inkMuted, width: 54, paddingTop: 1 },
+  dayDate: { fontSize: 13, color: th.colors.inkMuted, width: 54, paddingTop: 1 },
   dayBody: { flex: 1, gap: 5 },
   notableList: { marginTop: 12, gap: 2 },
   dayValue: { fontSize: 13, color: th.colors.ink },
-  dayNote: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 17, fontStyle: 'italic' },
-  dayNoteEmpty: { fontSize: 12, color: th.colors.inkMuted, fontStyle: 'italic' },
+  dayNote: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  dayNoteEmpty: { fontSize: 13, color: th.colors.inkMuted },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { fontSize: 11, color: th.colors.inkMuted, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
+  tag: { fontSize: 13, color: th.colors.inkMuted, backgroundColor: th.colors.raised, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
 }));

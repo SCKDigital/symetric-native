@@ -148,9 +148,9 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   // ('End of day exhaustion', 'Joint & muscle pain'), and 'capitalize' turned
   // those into 'End Of Day Exhaustion'.
   label: { fontSize: t.fs(16), color: th.colors.ink, fontWeight: '500' },
-  hint: { fontSize: t.fs(12.5), color: th.colors.inkMuted, marginTop: 2, lineHeight: t.fs(17) },
+  hint: { fontSize: t.fs(13), color: th.colors.inkMuted, marginTop: 2, lineHeight: t.fs(18) },
   value: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', fontVariant: ['tabular-nums'], minWidth: 28, textAlign: 'right' },
-  valueUntouched: { fontSize: t.fs(12.5), fontWeight: '400', color: th.colors.inkMuted, fontStyle: 'italic' },
+  valueUntouched: { fontSize: t.fs(13), fontWeight: '400', color: th.colors.inkMuted },
   trackWrap: { justifyContent: 'center', paddingVertical: 8, height: 40 },
   trackBg: { position: 'absolute', left: 0, right: 0, height: TRACK_HEIGHT, borderRadius: TRACK_HEIGHT / 2, backgroundColor: th.colors.raised, overflow: 'hidden' },
   trackFill: { height: '100%', borderRadius: TRACK_HEIGHT / 2 },
@@ -165,8 +165,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   // component gets claimed by the scroll and the slider feels sticky.
   slider: { width: '100%', height: 40 },
   anchorRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
-  anchorText: { fontSize: t.fs(12.5), color: th.colors.inkMuted, maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(17) },
+  anchorText: { fontSize: t.fs(13), color: th.colors.inkMuted, maxWidth: t.scale > 1 ? '48%' : '45%', lineHeight: t.fs(18) },
   anchorTextRight: { textAlign: 'right' },
-  note: { fontSize: t.fs(12), color: th.colors.inkMuted, marginTop: 8, fontStyle: 'italic' },
+  note: { fontSize: t.fs(13), color: th.colors.inkMuted, marginTop: 8 },
   });
 }

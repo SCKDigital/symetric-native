@@ -57,9 +57,9 @@ export default function MindSection({ completedCheckIns, profile }: MindSectionP
 const useStyles = makeAccentStyles((b, th) => ({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   headerLabel: { fontSize: 11, color: b.text, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.9 },
-  headerTime: { fontSize: 11, color: th.colors.inkMuted },
+  headerTime: { fontSize: 13, color: th.colors.inkMuted },
   rows: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  rowLabel: { fontSize: 12, color: th.colors.ink, width: 82, flexShrink: 0 },
-  rowRange: { fontSize: 12, color: th.colors.inkMuted, marginLeft: 'auto', flexShrink: 0, fontVariant: ['tabular-nums'] },
+  rowLabel: { fontSize: 13, color: th.colors.ink, width: 82, flexShrink: 0 },
+  rowRange: { fontSize: 13, color: th.colors.inkMuted, marginLeft: 'auto', flexShrink: 0, fontVariant: ['tabular-nums'] },
 }));

@@ -189,7 +189,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
+  heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68 },
   infoIcon: { fontSize: 18, color: th.colors.inkMuted },
   emptyCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
   emptyIcon: { marginBottom: 12 },

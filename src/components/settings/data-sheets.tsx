@@ -360,7 +360,7 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
   return (
     <SheetShell
       title="Reset baselines"
-      description="Recalculates what counts as normal for you from your last 30 days of check-ins. Your check-ins themselves are untouched."
+      description="Recalculates what counts as typical for you from your last 30 days of check-ins. Your check-ins themselves are untouched."
       onClose={onClose}>
       {current && current.length > 0 && (
         <View style={styles.baselineList}>
@@ -387,8 +387,8 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
 
 const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 12, color: th.colors.danger, marginBottom: 12, lineHeight: 18 },
-  hint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
+  error: { fontSize: 13, color: th.colors.danger, marginBottom: 12, lineHeight: 18 },
+  hint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
   fieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
 
   segmented: {

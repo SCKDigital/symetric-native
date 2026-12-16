@@ -253,7 +253,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.colors.lineStrong, paddingTop: 16, paddingBottom: 14 },
   notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
   notesInput: { color: th.colors.ink, fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
-  notesCount: { fontSize: t.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
+  notesCount: { fontSize: t.fs(13), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   notesCountWarn: { color: th.colors.ink, fontWeight: '600' },
   foot: { marginTop: 20 },
   confirmationRoot: { flex: 1, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },

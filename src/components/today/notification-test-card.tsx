@@ -95,7 +95,7 @@ export default function NotificationTestCard({ onDone }: { onDone: () => void })
 const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderLeftColor: b.text, borderRadius: RADIUS.tile, padding: 16, gap: 8,
+     borderRadius: RADIUS.tile, padding: 16, gap: 8,
   },
   cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },

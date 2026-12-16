@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DomainLabel } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -56,7 +57,7 @@ function DomainStatCard({ domain, baselines, avgInCluster }: {
   return (
     <View style={styles.statCard}>
       <View style={styles.statCardHeader}>
-        <Text style={[styles.statCardDomain, { color: th.dataColor(domain) }]}>{factorLabel(domain)}</Text>
+        <DomainLabel color={th.dataColor(domain)} style={styles.statCardDomain}>{factorLabel(domain)}</DomainLabel>
         <Text style={styles.statCardBaseline}>baseline {baseline}</Text>
       </View>
       {deviation !== null && deviationAbs !== null && dir && (
@@ -240,7 +241,7 @@ export default function PatternDetailScreen({
 
       <View style={styles.headingBlock}>
         <View style={styles.headingTagRow}>
-          <Text style={[styles.headingTag, { color: domainColor }]}>{headingLabel}</Text>
+          <DomainLabel color={domainColor} style={styles.headingTag}>{headingLabel}</DomainLabel>
         </View>
         <Text style={styles.headingDate}>{dateRange}</Text>
         {overallMin !== null && overallMax !== null && (
@@ -369,27 +370,27 @@ const useStyles = makeAccentStyles((b, th) => ({
   backText: { fontSize: 14, color: th.colors.inkMuted },
   headingBlock: { marginBottom: 28 },
   headingTagRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  headingTag: { fontSize: 12, letterSpacing: 0.4, fontWeight: '600' },
+  headingTag: { fontSize: th.fs(13), fontWeight: '600' },
   headingDate: { fontSize: 20, fontWeight: '600', color: th.colors.ink, lineHeight: 27, letterSpacing: -0.4, marginBottom: 8 },
   swungText: { fontSize: 14, color: th.colors.ink, lineHeight: 21, marginBottom: 8 },
   swungValue: { color: th.colors.ink, fontWeight: '600' },
   durationRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   durationText: { fontSize: 14, color: th.colors.inkMuted },
   ongoingPill: { paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
-  ongoingText: { fontSize: 11, color: th.colors.ink, fontWeight: '500' },
+  ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
   notesBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderRadius: RADIUS.field, padding: 14, paddingHorizontal: 16, marginBottom: 20 },
   notesLabel: { fontSize: 11, color: b.text, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 6 },
   notesText: { fontSize: 14, color: th.colors.ink, lineHeight: 22 },
   contextRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 24 },
   contextTag: { backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 10 },
-  contextTagText: { fontSize: 12, color: th.colors.inkMuted },
+  contextTagText: { fontSize: 13, color: th.colors.inkMuted },
   sections: { gap: 20 },
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
   list: { gap: 14 },
   statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20 },
   statCardHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 4 },
   statCardDomain: { fontSize: 15, fontWeight: '600' },
-  statCardBaseline: { fontSize: 11, color: th.colors.inkMuted, fontFamily: 'DM Mono' },
+  statCardBaseline: { fontSize: 13, color: th.colors.inkMuted, fontVariant: ['tabular-nums'] },
   statCardBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   statCardValue: { color: th.colors.ink, fontWeight: '500' },
   breakdownCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
@@ -397,12 +398,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   breakdownRowBorder: { borderBottomWidth: 1, borderBottomColor: th.colors.line },
   breakdownDate: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
   breakdownValueRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  breakdownRange: { fontSize: 13, color: th.colors.ink, fontFamily: 'DM Mono' },
-  breakdownSwing: { fontSize: 12, color: th.colors.inkMuted },
+  breakdownRange: { fontSize: 13, color: th.colors.ink, fontVariant: ['tabular-nums'] },
+  breakdownSwing: { fontSize: 13, color: th.colors.inkMuted },
   metaCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, gap: 10 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 },
   metaLabel: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
-  metaValue: { fontSize: 13, color: th.colors.ink, textAlign: 'right', fontFamily: 'DM Mono' },
+  metaValue: { fontSize: 13, color: th.colors.ink, textAlign: 'right', fontVariant: ['tabular-nums'] },
   flagButton: { padding: 14, paddingHorizontal: 20, backgroundColor: 'transparent', borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', alignItems: 'center' },
   flagButtonActive: { backgroundColor: b.fillAlt, borderColor: b.fillAlt },
   flagButtonText: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },

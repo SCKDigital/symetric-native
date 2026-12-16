@@ -292,7 +292,7 @@ const useStyles = makeThemeStyles(th => ({
   tabGroup: { flexDirection: 'row', gap: SIZE.gap },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: th.fs(12), color: th.colors.inkMuted, letterSpacing: 0.4 },
+  sideLabelText: { fontSize: th.fs(13), color: th.colors.inkMuted, letterSpacing: 0.4 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SIZE.gap },
   chipRowSpaced: { marginBottom: 14 },
   sideSelectRow: { flexDirection: 'row', gap: SIZE.gap, marginBottom: 12 },

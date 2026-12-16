@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { NAME_IN_SENTENCE } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 
 import { CollapsibleRow } from '@/components/insights/pattern-sections';
@@ -76,8 +77,7 @@ function GroupCard({ group }: { group: CorrelationGroup }) {
 }
 
 function DomainChipInline({ factor }: { factor: string }) {
-  const th = useTheme();
-  return <Text style={{ color: th.dataColor(factor) }}>{factorLabel(factor)}</Text>;
+  return <Text style={NAME_IN_SENTENCE}>{factorLabel(factor)}</Text>;
 }
 
 // Not dimmed by confidence, unlike FindingCard.
@@ -129,30 +129,30 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  intro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
+  intro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 5, borderLeftColor: b.text, borderRadius: RADIUS.tile,
+     borderRadius: RADIUS.tile,
     padding: 16, paddingHorizontal: 18, gap: 8, marginBottom: 8,
   },
   heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    fontSize: 12, borderRadius: 8, borderWidth: 1,
+    fontSize: 13, borderRadius: 8, borderWidth: 1,
     paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', lineHeight: 16,
   },
   sub: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  evidence: { fontSize: 12, color: th.colors.inkMuted },
+  evidence: { fontSize: 13, color: th.colors.inkMuted },
   toggle: { paddingTop: 2 },
-  toggleText: { fontSize: 12, color: b.text },
+  toggleText: { fontSize: 13, color: b.text },
   pressed: { opacity: 0.7 },
   detail: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 8 },
   detailRow: { gap: 2 },
   detailText: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
-  detailMeta: { fontSize: 11, color: th.colors.inkMuted },
+  detailMeta: { fontSize: 13, color: th.colors.inkMuted },
   pairCard: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 4, borderLeftColor: b.text, borderRadius: RADIUS.tile,
+     borderRadius: RADIUS.tile,
     padding: 14, paddingHorizontal: 16, gap: 6, marginBottom: 8,
   },
   pairSentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },
