@@ -10,7 +10,7 @@ import {
 } from '@/lib/quiet-hours';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 export interface CheckInPreferencesUpdate {
   checkInsPerDay?: number;
@@ -30,8 +30,6 @@ interface CheckInPreferencesStepProps {
   onUpdate: (updates: CheckInPreferencesUpdate) => void;
   onNext: () => void;
   onClose: () => void;
-  stepLabel: string;
-  progress: number;
   saving?: boolean;
 }
 
@@ -49,7 +47,7 @@ const MIN_WINDOW_MINUTES = 360;
  * window, and narrowing the window shrinks them to fit. See lib/quiet-hours.ts.
  */
 export default function CheckInPreferencesStep({
-  checkInsPerDay, windowStart, windowEnd, timeFormat, quiet, onUpdate, onNext, onClose, stepLabel, progress, saving,
+  checkInsPerDay, windowStart, windowEnd, timeFormat, quiet, onUpdate, onNext, onClose, saving,
 }: CheckInPreferencesStepProps) {
   const styles = useStyles();
   const window = { start: windowStart, end: windowEnd };
@@ -70,8 +68,7 @@ export default function CheckInPreferencesStep({
 
   return (
     <SetupScreen
-      stepLabel={stepLabel}
-      progress={progress}
+      stepLabel="Setting up"
       title="When are you usually awake?"
       lede="We'll only check in between these times."
       onClose={onClose}
@@ -106,7 +103,7 @@ export default function CheckInPreferencesStep({
         <View style={styles.quietBox}>
           <View style={styles.quietHead}>
             <Text style={styles.quietTitle}>Quiet hours</Text>
-            <Pressable onPress={() => onUpdate({ quiet: null })} hitSlop={8} accessibilityRole="button">
+            <Pressable onPress={() => onUpdate({ quiet: null })} accessibilityRole="button" style={styles.removeBtn}>
               <Text style={styles.remove}>Remove</Text>
             </Pressable>
           </View>
@@ -126,8 +123,8 @@ export default function CheckInPreferencesStep({
           {quietProblem && <Note tone="error">{quietProblem}</Note>}
         </View>
       ) : (
-        <Pressable onPress={() => onUpdate({ quiet: defaultQuietHours(window) })} disabled={!windowOk} accessibilityRole="button" hitSlop={6}>
-          <Text style={[styles.addQuiet, !windowOk && styles.addQuietOff]}>+ Add quiet hours</Text>
+        <Pressable onPress={() => onUpdate({ quiet: defaultQuietHours(window) })} disabled={!windowOk} accessibilityRole="button" style={styles.addQuietBtn}>
+          <Text style={[styles.addQuiet, !windowOk && styles.addQuietOff]}>Add quiet hours</Text>
         </Pressable>
       )}
     </SetupScreen>
@@ -157,7 +154,7 @@ export function TimePair({ left, right, timeFormat, limit, onChange }: {
       accessibilityRole="button"
       accessibilityLabel={`${f.label}, ${formatWindowTime(f.value, timeFormat)}`}
       style={[styles.tf, open === side && styles.tfOpen]}>
-      <Text style={styles.tfLabel}>{f.label.toUpperCase()}</Text>
+      <Text style={styles.tfLabel}>{f.label}</Text>
       <Text style={styles.tfValue}>{formatWindowTime(f.value, timeFormat)}</Text>
     </Pressable>
   );
@@ -187,17 +184,19 @@ export function TimePair({ left, right, timeFormat, limit, onChange }: {
 const useStyles = makeAccentStyles((b, th) => ({
   pairWrap: { gap: 8 },
   pair: { flexDirection: 'row', gap: 8 },
-  tf: { flex: 1, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12, gap: 2 },
-  tfOpen: { borderColor: b.fillAlt },
+  tf: { flex: 1, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 8, paddingHorizontal: 14, gap: 2 },
+  tfOpen: { borderColor: th.colors.brand, borderWidth: 2 },
   tfSpacer: { flex: 1 },
-  tfLabel: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.5 },
-  tfValue: { fontSize: 17, color: th.colors.ink, fontVariant: ['tabular-nums'] },
+  tfLabel: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  tfValue: { fontSize: th.fs(17), color: th.colors.ink, fontVariant: ['tabular-nums'] },
 
-  addQuiet: { fontSize: 15, fontWeight: '600', color: b.text, paddingVertical: 6 },
+  addQuietBtn: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
+  removeBtn: { minHeight: SIZE.target, justifyContent: 'center' },
+  addQuiet: { fontSize: th.fs(15), fontWeight: '600', color: b.text },
   addQuietOff: { color: th.colors.inkMuted },
   quietBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   quietHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  quietTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
-  remove: { fontSize: 13, color: th.colors.inkMuted },
-  quietNote: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
+  quietTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
+  remove: { fontSize: th.fs(14), fontWeight: '600', color: b.text },
+  quietNote: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
 }));

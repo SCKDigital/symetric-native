@@ -7,7 +7,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { cycleDayForDate, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import { createMarker } from '@/lib/queries/markers';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 const WEEKS = 6;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -27,7 +27,10 @@ const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.get
  * The marker it saves is identical to the form's (cycle_phase, day_one,
  * "Day 1"), so nothing that reads markers changes.
  */
-export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
+export function CycleDayOneScreen({ onSaved, onClose, onOptOut, turningOn }: {
+  /** True when this is the Today offer being accepted: cycle tracking is off
+   *  and saving a Day 1 is what turns it on, so the consent sentence shows. */
+  turningOn?: boolean;
   onSaved: () => void;
   onClose: () => void;
   onOptOut: () => void;
@@ -53,7 +56,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
       await createMarker({ marker_type: 'cycle_phase', marker_date: picked, label: 'Day 1', medication_action: 'day_one' });
       onSaved();
     } catch {
-      setError('Could not save that. Try again.');
+      setError('That didn’t save. Your date is still here. Try again.');
       setSaving(false);
     }
   };
@@ -64,7 +67,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
     const days = Array.from({ length: 7 }, (_, i) => addDays(start, w * 7 + i));
     const opens = days.find(d => d.getMonth() !== month && (w === 0 || d.getDate() === 1));
     if (opens) month = opens.getMonth();
-    weeks.push({ label: opens ? MONTHS[opens.getMonth()].toUpperCase() : null, days });
+    weeks.push({ label: opens ? MONTHS[opens.getMonth()] : null, days });
   }
 
   const pickedDate = picked ? parseDateString(picked) : null;
@@ -114,7 +117,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
         ))}
       </View>
 
-      <Pressable onPress={() => setEarlierOpen(true)} accessibilityRole="button" hitSlop={6}>
+      <Pressable onPress={() => setEarlierOpen(true)} accessibilityRole="button" style={styles.earlierBtn}>
         <Text style={styles.earlier}>Earlier than this?</Text>
       </Pressable>
       {earlierOpen && (
@@ -146,6 +149,11 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
       )}
 
       <Text style={styles.why}>Only you see this. It adds day counts to History and your report.</Text>
+      {turningOn && (
+        <Text style={styles.why}>
+          Saving turns cycle tracking on. You consent to Symetric collecting and storing the date of Day 1 of your cycle, and any additional data you provide, for the purposes of record keeping and finding patterns.
+        </Text>
+      )}
       {error && <Note tone="error">{error}</Note>}
     </SetupScreen>
   );
@@ -154,20 +162,21 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
 const useStyles = makeAccentStyles((b, th) => ({
   cal: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 10, gap: 2 },
   row: { flexDirection: 'row' },
-  dow: { flex: 1, textAlign: 'center', fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', paddingBottom: 2 },
-  month: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '700', letterSpacing: 0.8, paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },
-  cell: { flex: 1, alignItems: 'center', paddingVertical: 1 },
-  day: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  dow: { flex: 1, textAlign: 'center', fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '600', paddingBottom: 2 },
+  month: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '600', paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },
+  cell: { flex: 1, alignItems: 'center' },
+  day: { width: SIZE.target, height: SIZE.target, borderRadius: SIZE.target / 2, alignItems: 'center', justifyContent: 'center' },
   today: { borderWidth: 1.5, borderColor: th.colors.lineStrong },
   dayOn: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },
   dayText: { fontSize: 15, color: th.colors.ink, fontVariant: ['tabular-nums'] },
   dayFuture: { color: th.colors.inkMuted, opacity: 0.5 },
   dayTextOn: { color: th.colors.onBrand, fontWeight: '700' },
-  earlier: { fontSize: 14, fontWeight: '600', color: b.text, paddingVertical: 2 },
+  earlierBtn: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
+  earlier: { fontSize: th.fs(14), fontWeight: '600', color: b.text },
   result: { borderRadius: 14, padding: 14, gap: 3, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, minHeight: 64, justifyContent: 'center' },
   resultEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: th.colors.line },
   resultTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   resultBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   resultHint: { fontSize: 13, color: th.colors.inkMuted },
-  why: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
+  why: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
 }));

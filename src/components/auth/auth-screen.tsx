@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SampleRibbons } from '@/components/auth/sample-ribbons';
+import PrimaryButton from '@/components/shared/primary-button';
 import { SymetricLogo } from '@/components/symetric-logo';
+import { openSampleReport } from '@/lib/legal-links';
 import { useAuth } from '@/contexts/auth-context';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import { clearAuthLinkProblem, useAuthLinkProblem } from '@/lib/auth-deep-link';
@@ -12,50 +15,35 @@ import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
-// Ported from the web app's src/components/auth/AuthScreen.tsx. Same three
-// states (landing / email / sent), same copy, same staggered landing-screen
-// fade-in timings. Differences are all platform mechanics: RN Animated
-// instead of CSS transitions, KeyboardAvoidingView so the keyboard doesn't
-// cover the email field.
+// Three states: landing, email, sent. Sign-in is the magic link only,
+// explained in one sentence on the email form.
 
-function useStaggeredFade(delaysMs: [number, number, number]) {
-  const [values] = useState(() => delaysMs.map(() => new Animated.Value(0)));
-
-  useEffect(() => {
-    const timers = delaysMs.map((delay, i) =>
-      setTimeout(() => {
-        Animated.timing(values[i], { toValue: 1, duration: 900, useNativeDriver: true }).start();
-      }, delay),
-    );
-    return () => timers.forEach(clearTimeout);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return values;
-}
-
+/**
+ * The first screen: the promise she came for, in the homepage's own words,
+ * over ribbons of the sample data (first-run guide). One button, one text
+ * action, and nothing that has to finish animating before she can press it.
+ */
 function LandingView({ onContinue }: { onContinue: () => void }) {
   const styles = useStyles();
-  const [wordmark, tagline, buttons] = useStaggeredFade([2300, 2600, 2900]);
-
   return (
-    <View style={styles.landingRoot}>
-      <View style={styles.landingCenter}>
-        <SymetricLogo size={130} animate />
-
-        <View style={styles.wordmarkGroup}>
-          <Animated.Text style={[styles.wordmark, { opacity: wordmark }]}>symetric</Animated.Text>
-          <Animated.Text style={[styles.tagline, { opacity: tagline }]}>See the whole picture.</Animated.Text>
+    <SafeAreaView style={styles.landingRoot} edges={['top', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.landingContent}>
+        <View style={styles.formHeader}>
+          <SymetricLogo size={48} />
+          <Text style={styles.formHeaderText}>symetric</Text>
         </View>
-
-        <Animated.View style={[styles.buttonGroup, { opacity: buttons }]}>
-          <Pressable onPress={onContinue} style={({ pressed }) => [styles.continueButton, pressed && styles.pressed]}>
-            <Text style={styles.continueButtonText}>Continue with email</Text>
-          </Pressable>
-          <Text style={styles.disclaimer}>Your data is yours. It’s stored securely and never shared.</Text>
-        </Animated.View>
+        <Text style={styles.promise} accessibilityRole="header">
+          Hand your clinician the last three months, not the last three days.
+        </Text>
+        <SampleRibbons />
+      </ScrollView>
+      <View style={styles.landingFooter}>
+        <PrimaryButton large label="Start" onPress={onContinue} />
+        <Pressable onPress={openSampleReport} accessibilityRole="link" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+          <Text style={styles.textActionText}>Read the sample report</Text>
+        </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -314,29 +302,27 @@ export function AuthScreen() {
 
 const useStyles = makeAccentStyles((b, th) => ({
   landingRoot: { flex: 1, backgroundColor: th.colors.ground },
-  landingCenter: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 36 },
-  wordmarkGroup: { alignItems: 'center', gap: 12 },
-  wordmark: { fontSize: 24, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
-  tagline: { fontSize: 16, color: th.colors.inkMuted, maxWidth: 210, textAlign: 'center' },
-  buttonGroup: { maxWidth: 340, width: '100%', gap: 12 },
-  continueButton: { paddingVertical: 18, backgroundColor: b.signIn, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
-  continueButtonText: { color: b.onFill, fontSize: 16, fontWeight: '600' },
-  pressed: { opacity: 0.88 },
-  disclaimer: { fontSize: 11, color: th.colors.inkMuted, textAlign: 'center' },
+  landingContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: 24 },
+  // The design system's hero, at its phone size: 30px with 0.96 leading.
+  promise: { fontSize: th.fs(30), lineHeight: th.fs(30), fontWeight: '800', letterSpacing: -1.05, color: th.colors.ink, marginBottom: 32 },
+  landingFooter: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 4 },
+  textAction: { minHeight: SIZE.target, justifyContent: 'center', alignItems: 'center' },
+  textActionText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  pressed: { opacity: 0.7 },
 
   formRoot: { flex: 1, backgroundColor: th.colors.ground },
   formPadding: { flex: 1, paddingHorizontal: 24 },
   formHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 16, marginBottom: 40 },
   formHeaderText: { fontSize: 18, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.3 },
   formCenter: { flex: 1, justifyContent: 'center', paddingBottom: 48, gap: 4 },
-  heading: { fontSize: 24, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
+  heading: { fontSize: th.fs(24), lineHeight: th.fs(28), fontWeight: '800', color: th.colors.ink, marginBottom: 6 },
   subheading: { fontSize: 14, color: th.colors.inkMuted, marginBottom: 24, lineHeight: 20 },
   label: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '500', marginBottom: 8 },
   input: {
     padding: 14,
     backgroundColor: th.colors.surface,
     borderWidth: 1,
-    borderColor: th.colors.line,
+    borderColor: th.colors.lineStrong,
     borderRadius: RADIUS.field,
     color: th.colors.ink,
     fontSize: 15,
@@ -347,10 +333,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   submitButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   submitButtonDisabled: { backgroundColor: th.colors.raised },
   submitButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
-  backButton: { alignItems: 'center', marginTop: 24 },
-  backButtonText: { fontSize: 12, color: th.colors.inkMuted },
-  passwordLink: { alignItems: 'center', marginTop: 16 },
-  passwordLinkText: { fontSize: 11, color: th.colors.inkMuted },
+  backButton: { alignItems: 'center', justifyContent: 'center', minHeight: SIZE.target, marginTop: 12 },
+  backButtonText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  passwordLink: { alignItems: 'center', justifyContent: 'center', minHeight: SIZE.target, marginTop: 8 },
+  passwordLinkText: { fontSize: th.fs(13), color: th.colors.inkMuted },
   sentBody: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 8 },
   sentSubBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20 },
 }));

@@ -5,6 +5,7 @@ import { resolveActiveDomains } from '@/lib/domains';
 import { overlayCheckInSettings } from '@/lib/offline/overlays';
 import { pendingPayloads } from '@/lib/offline/outbox';
 import { readThrough } from '@/lib/offline/read-through';
+import { loadOffers, offerDue } from '@/lib/setup-offers';
 import { supabase } from '@/lib/supabase';
 import type { TimeFormat } from '@/lib/time-format';
 
@@ -44,6 +45,11 @@ export interface SetupCardState {
   /** Only ever true when cycle tracking was opted into at consent. Optional:
    *  it backfills Day-N context rather than enabling anything. */
   needsCycleDayOne: boolean;
+  /** Body tracking, offered once on Today after the first check-in to someone
+   *  who was never asked (lib/setup-offers.ts). */
+  offerBody: boolean;
+  /** Cycle Day 1, offered the same way, after the body offer is answered. */
+  offerCycle: boolean;
   /** Whether the old "Lock it, or quieten it" setup card is still unanswered.
    *  The card is gone (those offers are tips now, tip-card.tsx); this is read
    *  only so people who already answered it don't get the lock and comfort
@@ -74,6 +80,8 @@ const EMPTY: Omit<SetupCardState, 'refresh'> = {
   needsTimes: false,
   needsBodySetup: false,
   needsCycleDayOne: false,
+  offerBody: false,
+  offerCycle: false,
   needsPreferences: false,
   anyOutstanding: false,
   anyCardVisible: false,
@@ -95,6 +103,7 @@ export function useSetupCards(): SetupCardState {
     // queued-writes.ts) drops off through the overlay below.
     const asResult = <T,>(p: Promise<T>) =>
       p.then(data => ({ data, error: null }), (error: unknown) => ({ data: null, error }));
+    const offers = await loadOffers(user.id);
     const [settingsRes, cycleMarkerRes] = await Promise.all([
       asResult(readThrough('setup.settings', async () => {
         const r = await supabase
@@ -141,6 +150,10 @@ export function useSetupCards(): SetupCardState {
       && !hasCycleMarker
       && !profile.cycle_day_one_prompt_ack_at;
     const needsPreferences = !settings?.setup_preferences_ack_at;
+    // An offer is only for something that is still off. Turning it on in
+    // Settings meanwhile answers it.
+    const offerBody = profile.body_tracking_enabled !== true && offerDue(offers, 'body');
+    const offerCycle = profile.cycle_tracking_enabled !== true && offerDue(offers, 'cycle');
 
     setState({
       loading: false,
@@ -149,12 +162,16 @@ export function useSetupCards(): SetupCardState {
       needsTimes,
       needsBodySetup,
       needsCycleDayOne,
+      offerBody,
+      offerCycle,
       needsPreferences,
+      // The offers count: one card at a time means a tip waits behind them.
       anyOutstanding:
-        needsNotifications || needsMindDomains || needsTimes || needsBodySetup || needsCycleDayOne,
+        needsNotifications || needsMindDomains || needsTimes || needsBodySetup || needsCycleDayOne
+        || offerBody || offerCycle,
       anyCardVisible:
         needsNotifications || needsMindDomains || needsTimes || needsBodySetup
-        || needsCycleDayOne,
+        || needsCycleDayOne || offerBody || offerCycle,
       timeFormat: (settings?.time_format as TimeFormat | undefined) ?? '12hr',
       windowStart: (settings?.window_start as string | undefined)?.slice(0, 5) ?? EMPTY.windowStart,
       windowEnd: (settings?.window_end as string | undefined)?.slice(0, 5) ?? EMPTY.windowEnd,

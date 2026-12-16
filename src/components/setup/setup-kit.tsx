@@ -14,8 +14,9 @@ import SharedPrimaryButton from '@/components/shared/primary-button';
 
 /**
  * The pieces every first-run setup screen is built from (2026-11-14 redesign):
- * one question per screen, a step label with a close button, a progress line,
- * and a footer that never scrolls away.
+ * one question per screen, a plain label saying which setup this is, a Close,
+ * and a footer that never scrolls away. No step counter and no progress bar:
+ * the first-run guide rules out anything that counts steps left.
  *
  * SafeAreaView rather than a padded ScrollView is deliberate. The old body
  * sheet padded its ScrollView's content, so once it scrolled the content slid
@@ -23,36 +24,32 @@ import SharedPrimaryButton from '@/components/shared/primary-button';
  */
 
 
-export function SetupScreen({ stepLabel, progress, progressColor, title, lede, onClose, footer, children }: {
-  /** e.g. "Step 1 of 3", "Body · 2 of 2", "Cycle · optional". */
-  stepLabel: string;
-  /** 0 to 1. Omit for a screen that isn't part of a numbered sequence. */
-  progress?: number;
-  /** Defaults to the accent; Body passes its amber. */
-  progressColor?: string;
+export function SetupScreen({ stepLabel, title, lede, onClose, footer, children }: {
+  /** Which setup this is, in words: "Body tracking", "Cycle · optional".
+   *  Never a count of steps. Omit on the consent screens. */
+  stepLabel?: string;
   title: string;
   lede?: string;
-  onClose: () => void;
+  /** Omit where there is nothing to close back to (the consent screens). */
+  onClose?: () => void;
   footer: ReactNode;
   children: ReactNode;
 }) {
   const styles = useStyles();
-  const accent = useAccent();
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <View style={styles.top}>
-        <Text style={styles.stepLabel}>{stepLabel.toUpperCase()}</Text>
-        <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
-          <Text style={styles.close}>×</Text>
-        </Pressable>
-      </View>
-      {progress !== undefined && (
-        <View style={styles.bar}>
-          <View style={[styles.barFill, { width: `${Math.round(progress * 100)}%`, backgroundColor: progressColor ?? accent.text }]} />
+      {(stepLabel || onClose) && (
+        <View style={styles.top}>
+          <Text style={styles.stepLabel}>{stepLabel ?? ''}</Text>
+          {onClose && (
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.closeBtn, pressed && styles.pressed]}>
+              <Text style={styles.close}>Close</Text>
+            </Pressable>
+          )}
         </View>
       )}
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.title} accessibilityRole="header">{title}</Text>
         {lede ? <Text style={styles.lede}>{lede}</Text> : null}
         {children}
       </ScrollView>
@@ -120,10 +117,11 @@ export function TileGrid({ children }: { children: ReactNode }) {
 }
 
 /**
- * A choice tile. Its circle is outlined in the item's own colour before it is
- * picked and fills with a tick after, so the colour key is learned while
- * choosing. The circle sits inline before the label; a corner tick overlapped
- * long names like "Social depletion".
+ * A choice tile. The item's own chart colour appears only as the small dot
+ * before its name, which is how the colour key is learned while choosing.
+ * Being picked is shown in chrome: a brand tick, a stronger edge and a rounder
+ * corner. A data colour never fills or outlines the tile, because that would
+ * make a choice look like a measurement.
  */
 export function SelectTile({ label, description, color, selected, onPress }: {
   label: string; description?: string; color: string; selected: boolean; onPress: () => void;
@@ -136,20 +134,17 @@ export function SelectTile({ label, description, color, selected, onPress }: {
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       accessibilityLabel={description ? `${label}. ${description}` : label}
-      style={({ pressed }) => [
-        styles.tile,
-        selected && { borderColor: color, backgroundColor: brandTint(color, 0.1) },
-        pressed && styles.pressed,
-      ]}>
+      style={({ pressed }) => [styles.tile, selected && styles.tileOn, pressed && styles.pressed]}>
       <View style={styles.tileHead}>
-        <View style={[styles.tick, { borderColor: color }, selected && { backgroundColor: color }]}>
+        <View style={[styles.dotKey, { backgroundColor: color }]} />
+        <Text style={styles.tileLabel}>{label}</Text>
+        <View style={[styles.tick, selected && styles.tickOn]}>
           {selected && (
             <Svg width={10} height={10} viewBox="0 0 12 12" fill="none">
               <Path d="M2 6l2.5 2.5L10 3.5" stroke={th.colors.onBrand} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
           )}
         </View>
-        <Text style={styles.tileLabel}>{label}</Text>
       </View>
       {description ? <Text style={styles.tileDesc}>{description}</Text> : null}
     </Pressable>
@@ -295,42 +290,73 @@ export function Note({ children, tone = 'plain' }: { children: ReactNode; tone?:
   return <Text style={[styles.note, tone === 'error' && styles.noteError]}>{children}</Text>;
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
-  root: { flex: 1, backgroundColor: th.colors.ground },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22, paddingTop: 8 },
-  stepLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.8 },
-  close: { fontSize: 26, color: th.colors.inkMuted, lineHeight: 28 },
-  bar: { height: 3, marginHorizontal: 22, marginTop: 10, backgroundColor: th.colors.raised, borderRadius: 2, overflow: 'hidden' },
-  barFill: { height: 3, borderRadius: 2 },
-  content: { paddingHorizontal: 22, paddingTop: 22, paddingBottom: 24, gap: 14 },
-  title: { fontSize: 25, fontWeight: '600', color: th.colors.ink, lineHeight: 31, letterSpacing: -0.3 },
-  lede: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 22, marginTop: -6 },
+/**
+ * A statement to agree to: a tick box and the words, as one 48px-or-taller
+ * target. Used by the consent screens, where the wording is the legal text.
+ */
+export function ConsentRow({ checked, onToggle, children }: { checked: boolean; onToggle: () => void; children: string }) {
+  const th = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      style={({ pressed }) => [styles.consent, checked && styles.consentOn, pressed && styles.pressed]}>
+      <View style={[styles.tick, styles.consentTick, checked && styles.tickOn]}>
+        {checked && (
+          <Svg width={10} height={10} viewBox="0 0 12 12" fill="none">
+            <Path d="M2 6l2.5 2.5L10 3.5" stroke={th.colors.onBrand} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        )}
+      </View>
+      <Text style={styles.consentText}>{children}</Text>
+    </Pressable>
+  );
+}
 
-  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 22, paddingTop: 12, paddingBottom: 8, gap: 6 },
+const useStyles = makeAccentStyles((b, th) => ({
+  consent: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: SIZE.control, padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field },
+  consentOn: { backgroundColor: th.colors.raised, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile },
+  consentTick: { marginTop: 1 },
+  consentText: { flex: 1, fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.ink },
+  root: { flex: 1, backgroundColor: th.colors.ground },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 4, minHeight: SIZE.target },
+  stepLabel: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  closeBtn: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
+  close: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 24, gap: 14 },
+  title: { fontSize: th.fs(24), fontWeight: '800', color: th.colors.ink, lineHeight: th.fs(28), letterSpacing: -0.24 },
+  lede: { fontSize: th.fs(15), color: th.colors.inkMuted, lineHeight: th.fs(22), marginTop: -6 },
+
+  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 6 },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  footerNote: { flex: 1, fontSize: 13, color: th.colors.inkMuted },
-  back: { fontSize: 15, color: th.colors.inkMuted, paddingVertical: 8 },
-  optOut: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 8 },
+  footerNote: { flex: 1, fontSize: th.fs(13), color: th.colors.inkMuted },
+  back: { fontSize: th.fs(15), color: th.colors.link, fontWeight: '600', paddingVertical: 12 },
+  optOut: { fontSize: th.fs(14), color: th.colors.link, textAlign: 'center', paddingVertical: 13 },
   pressed: { opacity: 0.7 },
 
   suggest: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 12 },
   suggestText: { flex: 1, gap: 2 },
-  suggestTitle: { fontSize: 14, fontWeight: '600', color: th.colors.ink },
-  suggestDetail: { fontSize: 13, color: th.colors.inkMuted },
-  mini: { borderWidth: 1, borderColor: b.fillAlt, borderRadius: 9, paddingVertical: 8, paddingHorizontal: 12 },
-  miniText: { fontSize: 13, fontWeight: '600', color: th.colors.ink },
+  suggestTitle: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.ink },
+  suggestDetail: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  mini: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 16 },
+  miniText: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink },
 
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { flexBasis: '47%', flexGrow: 1, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, paddingVertical: 11, paddingHorizontal: 11, gap: 4 },
+  tile: { flexBasis: '47%', flexGrow: 1, minHeight: SIZE.control, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 12, gap: 4 },
+  tileOn: { backgroundColor: th.colors.raised, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  tick: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  tileLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: th.colors.ink, lineHeight: 19 },
-  tileDesc: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 17, paddingLeft: 26 },
+  dotKey: { width: 9, height: 9, borderRadius: 4.5 },
+  tick: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  tickOn: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },
+  tileLabel: { flex: 1, fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, lineHeight: th.fs(20) },
+  tileDesc: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18), paddingLeft: 17 },
 
   seg: { flexDirection: 'row', gap: 8 },
   segBtn: { flex: 1, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 11, alignItems: 'center' },
   segBtnOn: { backgroundColor: b.fill, borderColor: b.fillAlt },
-  segText: { fontSize: 15, color: th.colors.inkMuted },
+  segText: { fontSize: th.fs(15), color: th.colors.inkMuted },
   segTextOn: { color: b.onFill, fontWeight: '600' },
 
   dayCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
@@ -347,7 +373,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   pin: { position: 'absolute', top: 2, width: 2, height: 30, marginLeft: -1 },
   morning: { position: 'absolute', top: 10, width: 14, height: 14, marginLeft: -7, borderRadius: 7, borderWidth: 2, borderColor: th.colors.surface },
   ticks: { flexDirection: 'row', justifyContent: 'space-between' },
-  tickText: { fontSize: 11, color: th.colors.inkMuted },
+  tickText: { fontSize: th.fs(13), color: th.colors.inkMuted },
 
   dim: { flex: 1, backgroundColor: 'rgba(5,6,10,0.72)', justifyContent: 'center', paddingHorizontal: 28 },
   dialog: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 22, gap: 10, alignItems: 'center' },
@@ -356,6 +382,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   dialogBody: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', lineHeight: 20, marginBottom: 6 },
 
   fieldLabel: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginTop: 4 },
-  note: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  note: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
   noteError: { color: th.colors.danger },
 }));

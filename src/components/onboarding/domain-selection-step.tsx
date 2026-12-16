@@ -1,4 +1,4 @@
-import { FooterRow, SelectTile, SetupScreen, SuggestRow, TileGrid, Note } from '@/components/setup/setup-kit';
+import { FooterRow, SelectTile, SetupScreen, TileGrid, Note } from '@/components/setup/setup-kit';
 import { DOMAIN_ORDER } from '@/lib/domains';
 import { DomainType } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-context';
@@ -8,9 +8,6 @@ interface DomainSelectionStepProps {
   onUpdate: (domains: DomainType[]) => void;
   onNext: () => void;
   onClose: () => void;
-  /** e.g. "Step 1 of 3". */
-  stepLabel: string;
-  progress: number;
   /** A save failure from the caller. */
   error?: string | null;
   saving?: boolean;
@@ -18,8 +15,9 @@ interface DomainSelectionStepProps {
 
 const MIN_DOMAINS = 2;
 
-/** The three the old copy recommended in a sentence; now a button. */
-const SUGGESTED: DomainType[] = ['mood', 'energy', 'anxiety'];
+/** Picked to start with, so the screen opens as a choice to adjust rather
+ *  than a blank form (first-run guide: "a sensible few preselected"). */
+export const STARTING_DOMAINS: DomainType[] = ['mood', 'energy', 'anxiety'];
 
 /**
  * Short enough for a half-width tile. The full sentences in DOMAIN_COPY stay
@@ -43,12 +41,12 @@ const TILE_COPY: Record<DomainType, { label: string; description: string }> = {
  * cards, with Continue under the last one, and told people "this is the only
  * time you'll need to do this" one sentence before saying they could add more
  * in Settings. Now: one true line, all eight as two columns of tiles that fit
- * without scrolling, a one-tap suggestion, and Continue always in view.
+ * without scrolling, three already picked, and Continue always in view.
  *
- * Each tile's circle is the domain's own chart colour, so the key that History
+ * Each tile's dot is the domain's own chart colour, so the key that History
  * and Insights use is learned here.
  */
-export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext, onClose, stepLabel, progress, error, saving }: DomainSelectionStepProps) {
+export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext, onClose, error, saving }: DomainSelectionStepProps) {
   const th = useTheme();
   const toggle = (domain: DomainType) => {
     onUpdate(selectedDomains.includes(domain)
@@ -61,13 +59,11 @@ export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext,
 
   return (
     <SetupScreen
-      stepLabel={stepLabel}
-      progress={progress}
+      stepLabel="Setting up"
       title="What do you want to keep an eye on?"
-      lede="Pick at least 2. You can change these any time."
+      lede="Pick 2 to 8. Three are picked to start with. Change them any time."
       onClose={onClose}
       footer={<FooterRow note={note} label="Continue" onPress={onNext} disabled={n < MIN_DOMAINS} busy={saving} />}>
-      <SuggestRow title="Not sure? Start with three" detail="Mood, Energy and Anxiety" onUse={() => onUpdate(SUGGESTED)} />
       <TileGrid>
         {DOMAIN_ORDER.map(d => (
           <SelectTile

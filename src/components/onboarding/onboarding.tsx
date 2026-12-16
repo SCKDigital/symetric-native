@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import AgeVerificationStep from '@/components/onboarding/age-verification-step';
-import BodyCycleConsentStep from '@/components/onboarding/body-cycle-consent-step';
 import MindConsentStep from '@/components/onboarding/mind-consent-step';
 import { useAuth } from '@/contexts/auth-context';
 import { trackOnboardingAbandoned, trackOnboardingCompleted, trackOnboardingStarted, trackOnboardingStepCompleted } from '@/lib/analytics';
+import { adoptNumbersForNewAccount } from '@/lib/check-in-style';
 import { isOnline } from '@/lib/offline/connectivity';
+import { startOffers } from '@/lib/setup-offers';
 import { supabase } from '@/lib/supabase';
 
 export type OnboardingData = {
@@ -13,29 +14,23 @@ export type OnboardingData = {
   ageConfirmed: boolean;
   mindNotHealthServiceAck: boolean;
   mindDataConsent: boolean;
-  bodyInterested: boolean;
-  bodyConsent: boolean;
-  cycleInterested: boolean;
-  cycleConsent: boolean;
 };
 
-// Ported from the web app's Onboarding.tsx — same 3-step gate, same
-// record-consent edge function call to finalize (unchanged: it's a plain
-// fetch under the hood, no browser API involved). Domain selection, baseline
-// questions, and check-in scheduling are a separate flow (MindSetup, deferred
-// to the Today tab after this completes) — not part of this gate, same as
-// the web app.
+// The gate in front of the app: only what is required (first-run guide).
 //
 // Step map:
 // 1 AgeVerification — DOB + 18+ confirmation, hard-blocks under 18
-// 2 MindConsent — disclosure + data-collection consent, both required
-// 3 BodyCycleConsent — independent yes/no + conditional consent for Body and Cycle;
-//   also performs the final save (sets profiles.onboarding_complete=true).
+// 2 MindConsent — disclosure + data-collection consent, both required; also
+//   performs the final save (sets profiles.onboarding_complete=true).
+//
+// What to track, when, and the first check-in follow as cards on Today
+// (components/today/setup-cards.tsx). Body and cycle tracking were a third
+// screen here until December 2026; they are now offered on Today after the
+// first check-in, so this gate records both as off (lib/setup-offers.ts).
 
 const STEP_NAMES: Record<number, string> = {
   1: 'age_verification',
   2: 'mind_consent',
-  3: 'body_cycle_consent',
 };
 
 export default function Onboarding() {
@@ -45,10 +40,6 @@ export default function Onboarding() {
     ageConfirmed: false,
     mindNotHealthServiceAck: false,
     mindDataConsent: false,
-    bodyInterested: false,
-    bodyConsent: false,
-    cycleInterested: false,
-    cycleConsent: false,
   });
   const { user, refreshProfile } = useAuth();
   const [startedAt] = useState(() => Date.now());
@@ -103,8 +94,8 @@ export default function Onboarding() {
         age_confirmed_18: data.ageConfirmed,
         mind_not_health_service_ack: data.mindNotHealthServiceAck,
         mind_data_consent: data.mindDataConsent,
-        body_tracking_enabled: data.bodyInterested,
-        cycle_tracking_enabled: data.cycleInterested,
+        body_tracking_enabled: false,
+        cycle_tracking_enabled: false,
       },
     });
 
@@ -120,8 +111,14 @@ export default function Onboarding() {
     }
 
     completedRef.current = true;
-    trackOnboardingStepCompleted(3, STEP_NAMES[3]);
+    trackOnboardingStepCompleted(2, STEP_NAMES[2]);
     trackOnboardingCompleted(Math.round((Date.now() - startedAt) / 1000));
+
+    // A new account gets the body and cycle offers later, and starts on the
+    // Numbers check-in. Both are kept on the phone, so they are set before the
+    // profile refresh swaps this screen for the app.
+    await startOffers(user.id);
+    adoptNumbersForNewAccount();
 
     await refreshProfile();
   };
@@ -137,24 +134,10 @@ export default function Onboarding() {
     );
   }
 
-  if (currentStep === 2) {
-    return (
-      <MindConsentStep
-        mindNotHealthServiceAck={data.mindNotHealthServiceAck}
-        mindDataConsent={data.mindDataConsent}
-        onUpdate={updates => updateData(updates)}
-        onNext={nextStep}
-        onBack={prevStep}
-      />
-    );
-  }
-
   return (
-    <BodyCycleConsentStep
-      bodyInterested={data.bodyInterested}
-      bodyConsent={data.bodyConsent}
-      cycleInterested={data.cycleInterested}
-      cycleConsent={data.cycleConsent}
+    <MindConsentStep
+      mindNotHealthServiceAck={data.mindNotHealthServiceAck}
+      mindDataConsent={data.mindDataConsent}
       onUpdate={updates => updateData(updates)}
       onNext={completeOnboarding}
       onBack={prevStep}

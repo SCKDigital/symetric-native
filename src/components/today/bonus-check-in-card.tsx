@@ -1,14 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import DomainChips from '@/components/checkin/domain-chips';
 import DomainSlider from '@/components/checkin/domain-slider';
 import EditCheckInModal from '@/components/checkin/edit-check-in-modal';
 import { ModalKeyboardView, useModalTopPadding } from '@/components/shared/modal-keyboard-view';
 import { useAuth } from '@/contexts/auth-context';
 import { trackCheckInCompleted } from '@/lib/analytics';
 import { RESCUE_WINDOW_MS } from '@/lib/constants';
-import { DOMAIN_COPY } from '@/lib/domains';
+import { useCheckInStyle } from '@/lib/check-in-style';
+import { DOMAIN_COPY, SLIDER_LABELS } from '@/lib/domains';
 import { getMinutesRemaining, isWithinEditWindow } from '@/lib/edit-window';
 import * as Crypto from 'expo-crypto';
 import { submit } from '@/lib/offline/outbox';
@@ -16,7 +18,9 @@ import { overlayCheckIns, pendingBonusCheckIns } from '@/lib/offline/overlays';
 import { CheckIn, DomainType, supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS } from '@/theme/tokens.generated';
+import PrimaryButton from '@/components/shared/primary-button';
+import { SupportNowLink } from '@/components/shared/support-now';
 
 // Port of the web app's QuickMoodCard.tsx — the "Log a bonus mind check-in"
 // row at the foot of Today, and the slider sheet behind it. Unlike a scheduled
@@ -59,10 +63,15 @@ interface Props {
    *  "Check in now" card already does the same job. The sheet and the edit
    *  row still work, because "Check in now" opens this component's sheet. */
   showTrigger?: boolean;
+  /** True until a check-in has ever been completed. The sheet is then her
+   *  first check-in, opened from setup: it says so, carries the one privacy
+   *  sentence, and marks no typical value, because no baseline exists yet. */
+  first?: boolean;
 }
 
-export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, onForceOpenHandled, onLogged, showTrigger = true }: Props) {
+export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, onForceOpenHandled, onLogged, showTrigger = true, first = false }: Props) {
   const th = useTheme();
+  const checkInStyle = useCheckInStyle();
   const styles = useStyles();
   const sheetPaddingTop = useModalTopPadding(60);
   const { user } = useAuth();
@@ -285,10 +294,27 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
       <Modal visible={sheetVisible} animationType="slide" onRequestClose={closeModal}>
         <ModalKeyboardView fullScreen style={styles.sheet}>
           <ScrollView contentContainerStyle={[styles.sheetContent, { paddingTop: sheetPaddingTop }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-            <Text style={styles.sheetLabel}>BONUS MIND CHECK-IN</Text>
-            <Text style={styles.sheetHeading}>How are you right now?</Text>
+            <Text style={styles.sheetLabel}>{first ? 'Your first check-in' : 'Bonus mind check-in'}</Text>
+            <Text style={styles.sheetHeading} accessibilityRole="header">How are you right now?</Text>
+            {first && (
+              <Text style={styles.privacy}>
+                Stored in your own encrypted account. Patterns are worked out on this phone, and no AI reads your entries.
+              </Text>
+            )}
 
-            {domains.map(d => (
+            {domains.map(d => checkInStyle === 'numbers' ? (
+              <DomainChips
+                key={d}
+                label={DOMAIN_COPY[d]?.label ?? d}
+                value={values[d] ?? restingValue(d)}
+                // No typical mark on the first one: there is no baseline yet.
+                baseline={first ? undefined : baselines?.[d]}
+                color={th.dataColor(d)}
+                lowLabel={SLIDER_LABELS[d]?.low}
+                highLabel={SLIDER_LABELS[d]?.high}
+                onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
+              />
+            ) : (
               <DomainSlider
                 key={d}
                 domain={d}
@@ -319,15 +345,13 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
               </Text>
             )}
 
-            <Pressable
-              onPress={handleSubmit}
-              disabled={saving || isOnCooldown}
-              style={({ pressed }) => [styles.submit, (saving || isOnCooldown) && styles.submitDisabled, pressed && !isOnCooldown && styles.pressed]}>
-              <Text style={[styles.submitText, (saving || isOnCooldown) && styles.submitTextDisabled]}>{saving ? 'Saving...' : 'Done'}</Text>
-            </Pressable>
-            <Pressable onPress={closeModal} disabled={saving}>
+            <View style={styles.submitWrap}>
+              <PrimaryButton large label="Save" onPress={handleSubmit} disabled={isOnCooldown} saving={saving} />
+            </View>
+            <Pressable onPress={closeModal} disabled={saving} accessibilityRole="button" style={styles.cancelBtn}>
               <Text style={styles.cancel}>Cancel</Text>
             </Pressable>
+            <SupportNowLink />
           </ScrollView>
         </ModalKeyboardView>
       </Modal>
@@ -346,8 +370,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   },
   triggerDisabled: { opacity: 0.5 },
   triggerText: { fontSize: 14, color: th.colors.ink, flexShrink: 1 },
-  triggerMeta: { fontSize: 12, color: th.colors.inkMuted, flexShrink: 0 },
-  triggerSaved: { fontSize: 12, color: b.text, flexShrink: 0 },
+  triggerMeta: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
+  triggerSaved: { fontSize: 13, color: b.text, flexShrink: 0 },
   triggerPlus: { fontSize: 18, color: th.colors.inkMuted, lineHeight: 20 },
 
   editRow: {
@@ -356,13 +380,14 @@ const useStyles = makeAccentStyles((b, th) => ({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editRowText: { fontSize: 14, color: b.text, flexShrink: 1 },
-  editRowMeta: { fontSize: 12, color: th.colors.inkMuted, flexShrink: 0 },
+  editRowMeta: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
 
   sheet: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
-  sheetContent: { paddingHorizontal: 20, paddingBottom: 60, gap: 8 },
-  sheetLabel: { fontSize: 11, color: b.text, fontWeight: '600', letterSpacing: 0.9 },
-  sheetHeading: { fontSize: 22, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
+  sheetContent: { paddingHorizontal: 20, paddingBottom: 60, gap: 16 },
+  sheetLabel: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  sheetHeading: { fontSize: th.fs(24), lineHeight: th.fs(27), fontWeight: '800', color: th.colors.ink, marginTop: -8 },
+  privacy: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
   notes: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field,
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
@@ -370,12 +395,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   },
   error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
   cooldownNotice: { fontSize: 13, color: th.colors.inkMuted, marginTop: 16, lineHeight: 19 },
-  submit: {
-    marginTop: 20, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center',
-    paddingVertical: 14, alignItems: 'center',
-  },
-  submitDisabled: { backgroundColor: th.colors.raised },
-  submitText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  submitTextDisabled: { color: th.colors.inkMuted },
-  cancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 14 },
+  submitWrap: { marginTop: 4 },
+  cancelBtn: { minHeight: 44, justifyContent: 'center' },
+  cancel: { fontSize: th.fs(15), fontWeight: '600', color: b.text, textAlign: 'center' },
 }));

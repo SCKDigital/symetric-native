@@ -344,7 +344,12 @@ function TodayHome() {
         {header}
         <ComfortBanner comfort={comfort} timeFormat={timeFormat} onTurnOff={comfort.disarm} />
 
-        <SetupCards state={setupCards} onChanged={() => { setupCards.refresh(); refresh(); }} />
+        <SetupCards
+          state={setupCards}
+          onChanged={() => { setupCards.refresh(); refresh(); }}
+          hasCheckedIn={hasEverCompletedCheckIn}
+          onCheckInNow={() => setOpenBonus(true)}
+        />
 
         {/* One tip per app open, from the day after sign-up, once setup is
             done. Never above a snoozed check-in, or in comfort mode. */}
@@ -448,17 +453,8 @@ function TodayHome() {
           <Text style={styles.windowClosed}>(Editing window closed)</Text>
         )}
 
-        {/* First-run only. "Log a bonus mind check-in" below does the same job
-            for everyone else, and this card was still claiming the first
-            check-in hadn't happened after three bonus ones — those carry no
-            scheduled_date, so completedCount never counted them. Gated on
-            "has never completed anything" instead of "none today". */}
-        {!setupCards.anyOutstanding && !setupCards.loading && !hasEverCompletedCheckIn && !activeCheckIn && (
-          <Pressable onPress={() => setOpenBonus(true)} style={({ pressed }) => [styles.checkInNow, pressed && styles.pressed]}>
-            <Text style={styles.checkInNowTitle}>Check in now</Text>
-            <Text style={styles.checkInNowBody}>Your first scheduled check-in may be hours away. You don&apos;t have to wait for it.</Text>
-          </Pressable>
-        )}
+        {/* The first check-in is a setup step now, offered by SetupCards
+            straight after what and when (first-run guide). */}
 
         {user && followUpAppointment && (
           <AppointmentFollowUpCard
@@ -477,6 +473,7 @@ function TodayHome() {
           forceOpen={openBonus}
           onForceOpenHandled={() => setOpenBonus(false)}
           onLogged={refresh}
+          first={!hasEverCompletedCheckIn}
           showTrigger={checkedInBeforeThisOpen === true}
         />
 
@@ -572,8 +569,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
-  editButtonMeta: { fontSize: t.fs(11), color: th.colors.inkMuted },
-  windowClosed: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 16 },
+  editButtonMeta: { fontSize: t.fs(13), color: th.colors.inkMuted },
+  windowClosed: { fontSize: t.fs(13), color: th.colors.inkMuted, marginBottom: 16 },
 
   checkInNow: {
     backgroundColor: brandTint(b.fill, 0.10), borderWidth: 1, borderColor: brandTint(b.fill, 0.28),

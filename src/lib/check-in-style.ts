@@ -11,12 +11,13 @@
 // in a build without the database moving first. The cost is that it does not
 // follow someone to a new phone; they pick it again in Settings.
 //
-// ── Why sliders is the default ─────────────────────────────────────────────
+// ── Sliders for existing accounts, Numbers for new ones ────────────────────
 //
-// The numbers check-in had not been used on a phone when it was written. A
-// new check-in nobody has held should be something a person chooses, not
-// something the daily habit changes into overnight. To make it the default,
-// change DEFAULT_CHECK_IN_STYLE; nothing else depends on which it is.
+// Someone already checking in with sliders keeps them: the daily habit should
+// not change into something else overnight, so the default for a phone with
+// nothing stored stays sliders. A new account starts on Numbers (the
+// first-run guide), which adoptNumbersForNewAccount records when the consent
+// screens finish. Either can be changed in Settings.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
@@ -65,6 +66,18 @@ const read = () => current;
 
 export function useCheckInStyle(): CheckInStyle {
   return useSyncExternalStore(subscribe, read, read);
+}
+
+/**
+ * Starts a brand-new account on Numbers. Only when nothing has been chosen on
+ * this phone, so signing in again on a phone that already has a choice keeps it.
+ */
+export function adoptNumbersForNewAccount() {
+  AsyncStorage.getItem(KEY)
+    .then(stored => {
+      if (stored !== 'sliders' && stored !== 'numbers') setCheckInStyle('numbers');
+    })
+    .catch(() => {});
 }
 
 export function setCheckInStyle(next: CheckInStyle) {

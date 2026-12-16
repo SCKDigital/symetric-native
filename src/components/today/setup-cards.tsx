@@ -2,15 +2,15 @@ import { useRef, useState } from 'react';
 import { Modal, Platform, Pressable, Text, View } from 'react-native';
 
 import CheckInPreferencesStep from '@/components/onboarding/check-in-preferences-step';
-import DomainSelectionStep from '@/components/onboarding/domain-selection-step';
+import DomainSelectionStep, { STARTING_DOMAINS } from '@/components/onboarding/domain-selection-step';
 import { BodySetupFlow } from '@/components/setup/body-setup-flow';
 import { CycleDayOneScreen } from '@/components/setup/cycle-day-one-screen';
 import { ConfirmDialog } from '@/components/setup/setup-kit';
+import PrimaryButton from '@/components/shared/primary-button';
 import NotificationTestCard from '@/components/today/notification-test-card';
 import { useAuth } from '@/contexts/auth-context';
-import { useAccent } from '@/contexts/accent-context';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
-import { makeAccentStyles } from '@/lib/accent-styles';
+import { makeThemeStyles } from '@/lib/accent-styles';
 import { deviceTimeFormat } from '@/lib/device-clock';
 
 import { recordFirstCheckinsScheduledMilestone } from '@/lib/milestones';
@@ -19,40 +19,33 @@ import { saveCheckInSettings, saveProfile, seedBaselines } from '@/lib/offline/q
 import { subscribeToPushNotifications } from '@/lib/push-notifications';
 import type { TimeRange } from '@/lib/quiet-hours';
 import { ensureTodayCheckIns } from '@/lib/scheduler';
+import { closeOffer, deferOffer, type OfferKind } from '@/lib/setup-offers';
 import { type DomainType } from '@/lib/supabase';
-import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 /**
  * First-run setup, as cards on Today rather than a wizard in front of it.
  *
- * Onboarding stops after consent. Everything the app needs before it can
- * check in is asked here, inside the app, with the app visible behind it.
+ * The gate stops after age and consent. Everything else is asked here, inside
+ * the app, one card at a time, in the order the first-run guide sets
+ * (docs/design-system/guides/06-first-run.md):
  *
- * ── One card at a time (2026-11-14) ────────────────────────────────────────
+ *   1. What to track.
+ *   2. When to check in.
+ *   3. The first check-in, straight away. Nothing else stands in front of it.
+ *   4. Reminders. Asked only after she has seen a check-in, and followed by a
+ *      test notification and "Did it arrive?" (notification-test-card.tsx).
+ *   5. Body tracking, then cycle Day 1, each offered once with "Not now" and
+ *      "I don't want to track this" (lib/setup-offers.ts).
  *
- * This used to stack every outstanding card at once: up to five equal cards
- * with five equal buttons, so nothing said where to start, and the last ones
- * fell below the fold. Now Today shows only the next step, under a
- * "Getting started · 1 of 3" line, and finishing it brings up the one after.
+ * There is no step counter and no progress bar. The guide rules out anything
+ * that counts steps left; only the next thing is shown.
  *
- * The order is what to track, then when, then reminders, then body and cycle
- * for whoever opted in at consent. Reminders used to come first, because
- * without them nothing says a check-in is due; they still come before any
- * check-in is scheduled to be due, since today's check-ins are only scheduled
- * once both domains and hours exist (see scheduleTodayIfReady).
+ * Today's check-ins are scheduled once both what and when exist (see
+ * scheduleTodayIfReady), which does not depend on reminders being on.
  *
- * Body and cycle each end with a way out ("I don't want to track my body"),
- * which turns that tracking off exactly as the Settings switch does and says
- * so in a confirmation.
- *
- * Turning reminders on is followed by a test notification and "Did it
- * arrive?" (notification-test-card.tsx), so a phone that silently drops them
- * is found now rather than after a missed day.
- *
- * Nothing else is asked on day one. App lock, comfort mode and the accent
- * used to follow as a last "Lock it, or quieten it" card; they are now tips,
- * shown one per app open from the next day (tip-card.tsx).
+ * App lock, comfort mode and the theme are tips from the next day
+ * (tip-card.tsx), not setup.
  *
  * No baseline questions. The app works its own baselines out from the first
  * fortnight of check-ins. Choosing domains seeds a neutral row per domain
@@ -64,9 +57,14 @@ interface Props {
   state: SetupCardState;
   /** Re-runs the card query and Today's own data after any card completes. */
   onChanged: () => void;
+  /** Whether a check-in has ever been completed. Until one has, the first
+   *  check-in is the next step after what and when. */
+  hasCheckedIn: boolean;
+  /** Opens the check-in sheet for the first check-in. */
+  onCheckInNow: () => void;
 }
 
-type Step = 'domains' | 'times' | 'notifications' | 'body' | 'cycle';
+type Step = 'domains' | 'times' | 'first' | 'notifications' | 'body' | 'cycle' | 'bodyOffer' | 'cycleOffer';
 type Sheet = null | 'domains' | 'times' | 'body' | 'cycle';
 type OptOut = 'body' | 'cycle';
 
@@ -75,40 +73,34 @@ const OPT_OUT_COPY: Record<OptOut, { title: string; field: 'body_tracking_enable
   cycle: { title: 'You won’t be asked about cycle tracking from now on.', field: 'cycle_tracking_enabled' },
 };
 
-function SetupCard({ title, body, action, onPress, onSecondary, secondaryLabel, tone = 'indigo' }: {
+/** One step: what it is, one sentence, one action, and up to two text ways out. */
+function SetupCard({ title, body, action, onPress, busy, links }: {
   title: string;
   body: string;
   action: string;
   onPress: () => void;
-  onSecondary?: () => void;
-  secondaryLabel?: string;
-  tone?: 'indigo' | 'body';
+  busy?: boolean;
+  links?: { label: string; onPress: () => void }[];
 }) {
-  const th = useTheme();
   const styles = useStyles();
-  const accentTokens = useAccent();
-  const accent = tone === 'body' ? th.data.body : accentTokens.text;
   return (
-    <View style={[styles.card, { borderLeftColor: accent }]}>
-      <Text style={styles.cardTitle}>{title}</Text>
+    <View style={styles.card}>
+      <Text style={styles.cardTitle} accessibilityRole="header">{title}</Text>
       <Text style={styles.cardBody}>{body}</Text>
       <View style={styles.cardActions}>
-        <Pressable onPress={onPress} style={({ pressed }) => [styles.cardButton, pressed && styles.pressed]}>
-          <Text style={styles.cardButtonText}>{action}</Text>
-        </Pressable>
-        {onSecondary && secondaryLabel && (
-          <Pressable onPress={onSecondary} style={({ pressed }) => pressed && styles.pressed}>
-            <Text style={styles.cardSecondary}>{secondaryLabel}</Text>
+        <PrimaryButton label={action} onPress={onPress} saving={busy} savingLabel="Working" />
+        {links?.map(link => (
+          <Pressable key={link.label} onPress={link.onPress} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+            <Text style={styles.linkText}>{link.label}</Text>
           </Pressable>
-        )}
+        ))}
       </View>
     </View>
   );
 }
 
-export default function SetupCards({ state, onChanged }: Props) {
+export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNow }: Props) {
   const styles = useStyles();
-  const accent = useAccent();
   const { user, profile, refreshProfile } = useAuth();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [busy, setBusy] = useState(false);
@@ -120,28 +112,28 @@ export default function SetupCards({ state, onChanged }: Props) {
   // iOS can't present a modal while another is still animating away, so the
   // confirmation waits for the sheet's onDismiss there.
   const pendingConfirm = useRef<OptOut | null>(null);
+  // True for the rest of this visit once the first check-in is made here, so
+  // the line that closes it ("Logged. That's all it takes.") can be shown.
+  const [startedWithoutCheckIn] = useState(!hasCheckedIn);
+  const justLogged = startedWithoutCheckIn && hasCheckedIn;
 
-  // ── The steps, in order ───────────────────────────────────────────────────
-  const steps: { key: Step; outstanding: boolean }[] = [
+  // ── The steps, in order. Only the first outstanding one is shown. ─────────
+  const order: { key: Step; outstanding: boolean }[] = [
     { key: 'domains', outstanding: state.needsMindDomains },
     { key: 'times', outstanding: state.needsTimes },
+    { key: 'first', outstanding: !hasCheckedIn },
     { key: 'notifications', outstanding: state.needsNotifications },
-    ...(profile?.body_tracking_enabled ? [{ key: 'body' as const, outstanding: state.needsBodySetup }] : []),
-    ...(profile?.cycle_tracking_enabled
-      ? [{ key: 'cycle' as const, outstanding: state.needsCycleDayOne }]
-      : []),
+    { key: 'body', outstanding: state.needsBodySetup },
+    { key: 'cycle', outstanding: state.needsCycleDayOne },
+    { key: 'bodyOffer', outstanding: state.offerBody },
+    { key: 'cycleOffer', outstanding: state.offerCycle },
   ];
-  // A cycle step already answered by an existing Day 1 still counts as done.
-  const total = steps.length;
-  const current = steps.find(s => s.outstanding)?.key ?? null;
-  const done = steps.filter(s => !s.outstanding).length;
-  const stepLabel = `Step ${done + 1} of ${total}`;
-  const progress = total ? done / total : 1;
+  const current = state.loading ? null : order.find(s => s.outstanding)?.key ?? null;
 
   const markAcked = async (patch: Record<string, unknown>) => {
     if (!user) return;
     const { error: e } = await saveCheckInSettings(user.id, patch);
-    if (e) { setError('Could not save that. Try again.'); return; }
+    if (e) { setError('That didn’t save. Try again.'); return; }
     onChanged();
   };
 
@@ -170,7 +162,7 @@ export default function SetupCards({ state, onChanged }: Props) {
     // Turning reminders on registers this phone with Expo's push service, so
     // it genuinely needs a connection. "Not now" is just a setting, and queues.
     if (enable && !isOnline()) {
-      setError('Unavailable offline. Turning reminders on needs a connection.');
+      setError('Turning reminders on needs a connection. Everything else still works offline.');
       return;
     }
     setBusy(true);
@@ -219,10 +211,10 @@ export default function SetupCards({ state, onChanged }: Props) {
     // baselines.source is the baseline_source enum in production — only
     // 'onboarding', 'rolling_median' and 'manual_reset' exist.
     const { error: baselineError } = await seedBaselines(user.id, pickedDomains, 5, 'onboarding');
-    if (baselineError) { setError('Could not set up your baselines. Try again.'); setBusy(false); return; }
+    if (baselineError) { setError('That didn’t save. Your choices are still here. Try again.'); setBusy(false); return; }
 
     const { error: settingsError } = await saveCheckInSettings(user.id, { active_domains: pickedDomains });
-    if (settingsError) { setError('Could not save your domains. Try again.'); setBusy(false); return; }
+    if (settingsError) { setError('That didn’t save. Your choices are still here. Try again.'); setBusy(false); return; }
 
     await scheduleTodayIfReady(!state.needsTimes);
     setBusy(false);
@@ -230,15 +222,16 @@ export default function SetupCards({ state, onChanged }: Props) {
     onChanged();
   };
 
-  // ── Opting out of body or cycle ───────────────────────────────────────────
-  // The same switch as Settings › Body tracking / Cycle tracking. Turning it
-  // off is what retires the card: use-setup-cards only asks while it's on.
-  // Anything already logged is kept.
+  // ── Body and cycle: ways out ──────────────────────────────────────────────
+  // "I don't want to track this" is the same switch as Settings › Body
+  // tracking / Cycle tracking, and closes the offer for good. Anything already
+  // logged is kept.
   const optOut = async (kind: OptOut) => {
     if (!user) return;
     const { error: e } = await saveProfile(user.id, { [OPT_OUT_COPY[kind].field]: false });
-    if (e) { setError('Could not save that. Try again.'); return; }
-    if (Platform.OS === 'ios') pendingConfirm.current = kind;
+    if (e) { setError('That didn’t save. Try again.'); return; }
+    await closeOffer(user.id, kind);
+    if (sheet !== null && Platform.OS === 'ios') pendingConfirm.current = kind;
     else setConfirm(kind);
     setSheet(null);
     await refreshProfile();
@@ -250,42 +243,38 @@ export default function SetupCards({ state, onChanged }: Props) {
       pendingConfirm.current = null;
     }
   };
+  /** "Not now" on an offer: once more on a later day, then never. */
+  const notNow = async (kind: OfferKind) => {
+    if (!user) return;
+    await deferOffer(user.id, kind);
+    onChanged();
+  };
+  /** An offer taken up: it is answered, whatever happens to the feature later. */
+  const accepted = async (kind: OfferKind) => {
+    if (user) await closeOffer(user.id, kind);
+    setSheet(null);
+    await refreshProfile();
+    onChanged();
+  };
 
-  const cardsReady = !state.loading && state.anyCardVisible;
-  // The test stands in for the reminders step, so the header keeps that
-  // step's number rather than jumping ahead while it's on screen.
-  const testIndex = steps.findIndex(s => s.key === 'notifications');
-  const showTest = testingNotifications && testIndex >= 0;
-  const shownIndex = showTest ? testIndex : done;
-  const showSteps = showTest || (cardsReady && current !== null);
+  const showTest = testingNotifications;
+  const showing = showTest || current !== null;
 
   return (
-    <View style={showSteps ? styles.stack : undefined}>
-      {showSteps && (
-        <>
-          <View style={styles.progress}>
-            <View style={styles.progressMeta}>
-              <Text style={styles.progressLabel}>GETTING STARTED</Text>
-              <Text style={styles.progressLabel}>{shownIndex + 1} OF {total}</Text>
-            </View>
-            <View style={styles.progressBar}>
-              <View style={[styles.progressFill, { width: `${Math.round(((shownIndex + 0.5) / total) * 100)}%`, backgroundColor: accent.text }]} />
-            </View>
-          </View>
-          {error && <Text style={styles.error}>{error}</Text>}
+    <View style={showing ? styles.stack : undefined}>
+      {showing && justLogged && <Text style={styles.logged}>Logged. That’s all it takes.</Text>}
+      {showing && error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
 
-          {showTest && <NotificationTestCard onDone={() => setTestingNotifications(false)} />}
-        </>
-      )}
+      {showTest && <NotificationTestCard onDone={() => setTestingNotifications(false)} />}
 
-      {showSteps && !showTest && (
+      {!showTest && (
         <>
           {current === 'domains' && (
             <SetupCard
               title="What do you want to track?"
               body="Pick 2 to 8. Your check-ins only ever ask about these."
-              action="Choose domains"
-              onPress={() => { setPickedDomains([]); setError(null); setSheet('domains'); }}
+              action="Choose what to track"
+              onPress={() => { setPickedDomains(STARTING_DOMAINS); setError(null); setSheet('domains'); }}
             />
           )}
 
@@ -298,23 +287,31 @@ export default function SetupCards({ state, onChanged }: Props) {
             />
           )}
 
+          {current === 'first' && (
+            <SetupCard
+              title="Your first check-in"
+              body="Takes about 30 seconds. You don’t have to wait for a scheduled one."
+              action="Check in now"
+              onPress={() => { setError(null); onCheckInNow(); }}
+            />
+          )}
+
           {current === 'notifications' && (
             <SetupCard
-              title="Turn on reminders"
-              body="Symetric nudges you at different times during your chosen hours, so we need to be able to send you notifications."
-              action={busy ? 'Working…' : 'Turn on'}
+              title="Turn on reminders?"
+              body="Check-ins come at different times in your hours, so a reminder is how you know one is ready. Reminders only ever say “Check-in ready.”"
+              action="Turn on"
+              busy={busy}
               onPress={() => handleNotifications(true)}
-              onSecondary={() => handleNotifications(false)}
-              secondaryLabel="Not now"
+              links={[{ label: 'Not now', onPress: () => handleNotifications(false) }]}
             />
           )}
 
           {current === 'body' && (
             <SetupCard
-              tone="body"
               title="Set up body tracking"
               body="Choose which physical symptoms to track, and when to be asked."
-              action="Set up Body"
+              action="Set up body tracking"
               onPress={() => { setError(null); setSheet('body'); }}
             />
           )}
@@ -323,8 +320,34 @@ export default function SetupCards({ state, onChanged }: Props) {
             <SetupCard
               title="Know when your last period started?"
               body="Recording it means day counts work straight away, instead of waiting for your next one."
-              action="Add it"
+              action="Add the date"
               onPress={() => { setError(null); setSheet('cycle'); }}
+            />
+          )}
+
+          {current === 'bodyOffer' && (
+            <SetupCard
+              title="Track body symptoms too?"
+              body="Fatigue, pain, dizziness and more, asked once each evening. Body check-ins can be left out of a report."
+              action="Set up body tracking"
+              onPress={() => { setError(null); setSheet('body'); }}
+              links={[
+                { label: 'Not now', onPress: () => notNow('body') },
+                { label: 'I don’t want to track this', onPress: () => optOut('body') },
+              ]}
+            />
+          )}
+
+          {current === 'cycleOffer' && (
+            <SetupCard
+              title="Have a cycle you want on your record?"
+              body="You add the first day of each period, once a month. History and your report then show the day count."
+              action="Add my last Day 1"
+              onPress={() => { setError(null); setSheet('cycle'); }}
+              links={[
+                { label: 'Not now', onPress: () => notNow('cycle') },
+                { label: 'I don’t want to track this', onPress: () => optOut('cycle') },
+              ]}
             />
           )}
         </>
@@ -338,8 +361,6 @@ export default function SetupCards({ state, onChanged }: Props) {
           onUpdate={setPickedDomains}
           onNext={saveDomains}
           onClose={() => setSheet(null)}
-          stepLabel={stepLabel}
-          progress={progress}
           error={error}
           saving={busy}
         />
@@ -347,8 +368,6 @@ export default function SetupCards({ state, onChanged }: Props) {
 
       <Modal visible={sheet === 'times'} animationType="slide" onRequestClose={() => setSheet(null)}>
         <TimesSheet
-          stepLabel={stepLabel}
-          progress={progress}
           onClose={() => setSheet(null)}
           onSaved={async () => {
             await scheduleTodayIfReady(!state.needsMindDomains);
@@ -362,11 +381,13 @@ export default function SetupCards({ state, onChanged }: Props) {
       <Modal visible={sheet === 'body'} animationType="slide" onRequestClose={() => setSheet(null)} onDismiss={onSheetDismissed}>
         {sheet === 'body' && (
           <BodySetupFlow
+            // The offer: body tracking is off, and finishing setup turns it on.
+            turningOn={profile?.body_tracking_enabled !== true}
             timeFormat={state.timeFormat}
             mindWindow={{ start: state.windowStart, end: state.windowEnd }}
             mindPerDay={state.checkInsPerDay}
             onClose={() => setSheet(null)}
-            onDone={() => { setSheet(null); onChanged(); }}
+            onDone={() => accepted('body')}
             onOptOut={() => optOut('body')}
           />
         )}
@@ -375,8 +396,19 @@ export default function SetupCards({ state, onChanged }: Props) {
       <Modal visible={sheet === 'cycle'} animationType="slide" onRequestClose={() => setSheet(null)} onDismiss={onSheetDismissed}>
         {sheet === 'cycle' && (
           <CycleDayOneScreen
+            turningOn={profile?.cycle_tracking_enabled !== true}
             onClose={() => setSheet(null)}
-            onSaved={() => { setSheet(null); onChanged(); }}
+            onSaved={async () => {
+              // The offer: saving a Day 1 is what turns cycle tracking on.
+              if (user && profile?.cycle_tracking_enabled !== true) {
+                const { error: e } = await saveProfile(user.id, {
+                  cycle_tracking_enabled: true,
+                  cycle_consent_recorded_at: new Date().toISOString(),
+                });
+                if (e) setError('Your date saved, but cycle tracking couldn’t be turned on. Turn it on in Settings.');
+              }
+              await accepted('cycle');
+            }}
             onOptOut={() => optOut('cycle')}
           />
         )}
@@ -401,8 +433,8 @@ export default function SetupCards({ state, onChanged }: Props) {
  * settings.tsx's handleToggleDND — dnd_start_time and dnd_end_time are
  * nullable and the edge function reads them as a pair.
  */
-function TimesSheet({ stepLabel, progress, onClose, onSaved, onError }: {
-  stepLabel: string; progress: number; onClose: () => void; onSaved: () => void | Promise<void>; onError: (m: string) => void;
+function TimesSheet({ onClose, onSaved, onError }: {
+  onClose: () => void; onSaved: () => void | Promise<void>; onError: (m: string) => void;
 }) {
   const { user } = useAuth();
   // Seeded as a confirm, not a blank form: three a day between 09:00 and 21:00.
@@ -426,7 +458,7 @@ function TimesSheet({ stepLabel, progress, onClose, onSaved, onError }: {
       dnd_end_time: quiet ? `${quiet.end}:00` : null,
       setup_times_confirmed_at: new Date().toISOString(),
     });
-    if (error) { onError('Could not save your hours. Try again.'); setSaving(false); return; }
+    if (error) { onError('That didn’t save. Your hours are still here. Try again.'); setSaving(false); return; }
     await onSaved();
     setSaving(false);
   };
@@ -446,33 +478,22 @@ function TimesSheet({ stepLabel, progress, onClose, onSaved, onError }: {
       }}
       onNext={save}
       onClose={onClose}
-      stepLabel={stepLabel}
-      progress={progress}
       saving={saving}
     />
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
+const useStyles = makeThemeStyles(th => ({
   stack: { gap: 12, marginBottom: 24 },
-  error: { fontSize: 13, color: th.colors.danger, lineHeight: 19 },
+  logged: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  error: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19), backgroundColor: th.colors.raised, borderRadius: RADIUS.field, padding: 12 },
 
-  progress: { gap: 8 },
-  progressMeta: { flexDirection: 'row', justifyContent: 'space-between' },
-  progressLabel: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.8 },
-  progressBar: { height: 4, borderRadius: 2, backgroundColor: th.colors.raised, overflow: 'hidden' },
-  progressFill: { height: 4, borderRadius: 2 },
-
-  card: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderRadius: RADIUS.tile, padding: 16, gap: 8,
-  },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
-  cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
-  cardActions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
-  cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
+  // No coloured left edge: cards stand off the ground by their surface alone.
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, gap: 8 },
+  cardTitle: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  cardBody: { fontSize: th.fs(15), color: th.colors.inkMuted, lineHeight: th.fs(22) },
+  cardActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: SIZE.gap, marginTop: 4 },
+  link: { minHeight: SIZE.target, justifyContent: 'center' },
+  linkText: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.link },
   pressed: { opacity: 0.7 },
-
 }));

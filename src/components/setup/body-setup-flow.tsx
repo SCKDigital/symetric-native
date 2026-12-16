@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TimePair } from '@/components/onboarding/check-in-preferences-step';
 import {
   DayBar, FooterRow, Note, OptOutLink, SelectTile, SetupScreen, SuggestRow, TileGrid,
 } from '@/components/setup/setup-kit';
 import { Toggle } from '@/components/settings/settings-primitives';
+import { ChoiceChip } from '@/components/shared/choice-chip';
 import { useAuth } from '@/contexts/auth-context';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
@@ -53,7 +54,11 @@ const REQUIRED = CHECKIN_BODY_DOMAIN_ORDER.filter(d => BODY_DOMAINS[d].required)
  * Nothing is written until Done, in one profile update, so closing half way
  * leaves the setup card exactly as it was.
  */
-export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onClose, onOptOut }: {
+export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onClose, onOptOut, turningOn }: {
+  /** True when this is the Today offer being accepted: body tracking is off,
+   *  and finishing setup is what turns it on. The consent sentence is shown on
+   *  the first screen, and Done records it. */
+  turningOn?: boolean;
   timeFormat: TimeFormat;
   mindWindow: TimeRange;
   mindPerDay: number;
@@ -108,9 +113,10 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
       body_morning_time: morningAt,
       body_morning_domains: morningChosen,
       body_setup_complete: true,
+      ...(turningOn ? { body_tracking_enabled: true, body_consent_recorded_at: new Date().toISOString() } : {}),
     });
     if (e) {
-      setError('Could not save your body settings. Try again.');
+      setError('That didn’t save. Your choices are still here. Try again.');
       setBusy(false);
       return;
     }
@@ -125,9 +131,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
     const n = picks.length;
     return (
       <SetupScreen
-        stepLabel="Body · 1 of 2"
-        progress={0.5}
-        progressColor={th.data.body}
+        stepLabel="Body tracking"
         title="Which body symptoms do you want to track?"
         lede="Asked once each evening. Pick any you live with."
         onClose={onClose}
@@ -156,15 +160,18 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
             <Text style={styles.fixedStrong}>{REQUIRED.map(d => BODY_DOMAINS[d].label).join(', ')}</Text> is always asked.
           </Text>
         </View>
+        {turningOn && (
+          <Note>
+            Finishing this turns body tracking on. You consent to Symetric collecting and storing information on the physical domains you select, and any additional data you provide, for the purposes of record keeping and finding patterns.
+          </Note>
+        )}
       </SetupScreen>
     );
   }
 
   return (
     <SetupScreen
-      stepLabel="Body · 2 of 2"
-      progress={1}
-      progressColor={th.data.body}
+      stepLabel="Body tracking"
       title="When should we ask?"
       onClose={onClose}
       footer={(
@@ -218,17 +225,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
               {morningOptions.map(d => {
                 const on = morningChosen.includes(d);
                 const off = !on && morningChosen.length >= MORNING_DOMAIN_LIMIT;
-                return (
-                  <Pressable
-                    key={d}
-                    onPress={() => toggleMorning(d)}
-                    disabled={off}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on, disabled: off }}
-                    style={[styles.chip, on && styles.chipOn, off && styles.chipOff]}>
-                    <Text style={[styles.chipText, on && styles.chipTextOn]}>{BODY_DOMAINS[d].label}</Text>
-                  </Pressable>
-                );
+                return <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={on} disabled={off} onPress={() => toggleMorning(d)} />;
               })}
             </View>
           </>
@@ -254,26 +251,21 @@ export function KeyItem({ color, label, round }: { color: string; label: string;
 
 const useStyles = makeAccentStyles((b, th) => ({
   fixed: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 },
-  fixedDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: brandTint(th.data.body, 0.45) },
-  fixedText: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  fixedDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: th.data.body },
+  fixedText: { flex: 1, fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
   fixedStrong: { color: th.colors.ink, fontWeight: '600' },
 
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keySwatch: { width: 12, height: 7, borderRadius: 4 },
   keyRound: { width: 8, height: 8 },
-  keyText: { fontSize: 11.5, color: th.colors.inkMuted },
+  keyText: { fontSize: th.fs(13), color: th.colors.inkMuted },
 
   block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
-  blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
-  blockSub: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
+  blockTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
+  blockSub: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
 
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  chip: { borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.ground, borderRadius: RADIUS.pill, paddingVertical: 7, paddingHorizontal: 11 },
-  chipOn: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
-  chipOff: { opacity: 0.35 },
-  chipText: { fontSize: 13, color: th.colors.inkMuted },
-  chipTextOn: { color: b.textSoft },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 }));

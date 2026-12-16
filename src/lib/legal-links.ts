@@ -11,6 +11,14 @@ export const TERMS_OF_USE_URL = 'https://symetric.app/terms';
  *  the website breaks this link. */
 export const ANALYTICS_POLICY_URL = 'https://symetric.app/privacy#14-analytics';
 
+/** The sample report page: a made-up person's three months, no sign-up. The
+ *  first screen's "Read the sample report" opens it. */
+export const SAMPLE_REPORT_URL = 'https://symetric.app/report';
+
+export function openSampleReport() {
+  return WebBrowser.openBrowserAsync(SAMPLE_REPORT_URL);
+}
+
 export function openPrivacyPolicy() {
   return WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL);
 }
