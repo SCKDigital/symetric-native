@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import DomainSlider from '@/components/checkin/domain-slider';
 import BodyMap, { type PainSite } from '@/components/body/body-map';
@@ -25,6 +25,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { brandTint } from '@/constants/brand';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import PrimaryButton from '@/components/shared/primary-button';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
   if (dateStr === todayStr) return 'Today';
@@ -465,9 +466,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                 )}
               </View>
 
-              <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, saving && styles.saveButtonDisabled]}>
-                {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={styles.saveButtonText}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
-              </Pressable>
+              <PrimaryButton large label={saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
 
               {error && <Text style={styles.errorText}>{error}</Text>}
             </>
@@ -516,10 +515,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   noteLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10 },
   noteInput: { color: th.colors.ink, fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
   addNoteText: { fontSize: 13, color: th.colors.inkMuted },
-  saveButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: th.colors.raised },
-  saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  saveButtonTextDisabled: { color: th.colors.inkMuted },
   requiredHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, textAlign: 'center' },
   errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
 }));

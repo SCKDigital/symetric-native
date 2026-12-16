@@ -10,6 +10,7 @@ import { approxCheckInTimes, toMinutes, type TimeRange } from '@/lib/quiet-hours
 import type { TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import SharedPrimaryButton from '@/components/shared/primary-button';
 
 /**
  * The pieces every first-run setup screen is built from (2026-11-14 redesign):
@@ -85,16 +86,7 @@ export function FooterRow({ note, label, onPress, disabled, busy, onBack }: {
 export function PrimaryButton({ label, onPress, disabled, wide }: {
   label: string; onPress: () => void; disabled?: boolean; wide?: boolean;
 }) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.cta, wide && styles.ctaWide, disabled && styles.ctaDisabled, pressed && !disabled && styles.pressed]}>
-      <Text style={[styles.ctaText, disabled && styles.ctaTextDisabled]}>{label}</Text>
-    </Pressable>
-  );
+  return <SharedPrimaryButton label={label} onPress={onPress} disabled={disabled} large={wide} />;
 }
 
 /** "I don't want to track my cycle", under a screen's primary button. */
@@ -319,11 +311,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   footerNote: { flex: 1, fontSize: 13, color: th.colors.inkMuted },
   back: { fontSize: 15, color: th.colors.inkMuted, paddingVertical: 8 },
-  cta: { backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 13, paddingHorizontal: 24, alignItems: 'center' },
-  ctaWide: { alignSelf: 'stretch' },
-  ctaDisabled: { backgroundColor: th.colors.raised },
-  ctaText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  ctaTextDisabled: { color: th.colors.inkMuted },
   optOut: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 8 },
   pressed: { opacity: 0.7 },
 

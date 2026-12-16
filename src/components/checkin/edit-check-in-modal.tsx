@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import DomainSlider from '@/components/checkin/domain-slider';
 import { ModalKeyboardView, useModalTopPadding } from '@/components/shared/modal-keyboard-view';
@@ -9,7 +9,8 @@ import { submit } from '@/lib/offline/outbox';
 import { CheckIn, DomainType } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS } from '@/theme/tokens.generated';
+import PrimaryButton from '@/components/shared/primary-button';
 
 // Port of the web app's EditCheckInModal.tsx — correcting a check-in inside
 // the ten-minute window. Note what it does NOT write: completed_at stays
@@ -105,9 +106,9 @@ export default function EditCheckInModal({ checkIn, activeDomains, baselines, on
 
           {saveError && <Text style={styles.error}>{saveError}</Text>}
 
-          <Pressable onPress={handleSave} disabled={saving} style={({ pressed }) => [styles.submit, pressed && styles.pressed]}>
-            <Text style={styles.submitText}>{saving ? 'Saving...' : 'Save changes'}</Text>
-          </Pressable>
+          <View style={styles.submitWrap}>
+            <PrimaryButton large label="Save changes" onPress={handleSave} saving={saving} />
+          </View>
           <Pressable onPress={onClose} disabled={saving}>
             <Text style={styles.cancel}>Cancel</Text>
           </Pressable>
@@ -130,7 +131,6 @@ const useStyles = makeAccentStyles((b, th) => ({
     textAlignVertical: 'top',
   },
   error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
-  submit: { marginTop: 20, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 14, alignItems: 'center' },
-  submitText: { fontSize: 15, fontWeight: '600', color: b.onFill },
+  submitWrap: { marginTop: 20 },
   cancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 14 },
 }));

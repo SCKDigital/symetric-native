@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
 import DomainSlider from '@/components/checkin/domain-slider';
 import { useModalTopPadding } from '@/components/shared/modal-keyboard-view';
@@ -7,14 +7,13 @@ import { useAuth } from '@/contexts/auth-context';
 import { trackBodyMorningCheckInCompleted } from '@/lib/analytics';
 import { BODY_DOMAINS, MORNING_READABLE_DOMAIN_ORDER, resolveMorningDomains } from '@/lib/body/constants';
 
-import { useAccent } from '@/contexts/accent-context';
 import { todayDateString } from '@/lib/date-utils';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import PrimaryButton from '@/components/shared/primary-button';
 
 interface Props {
   visible: boolean;
@@ -65,9 +64,6 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   const th = useTheme();
   const styles = useStyles();
   const { user, profile } = useAuth();
-  // Save is a control, so it wears the accent; the body colour identifies
-  // body data on charts and must not double as a button colour.
-  const accent = useAccent();
   const paddingTop = useModalTopPadding(40);
   // What this person asked to be asked. Resolved rather than read straight off
   // the profile — see resolveMorningDomains for why it is intersected with the
@@ -218,9 +214,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                 </View>
               </View>
 
-              <Pressable onPress={handleSave} disabled={saving} style={[styles.saveButton, { backgroundColor: accent.fill }, saving && styles.saveButtonDisabled]}>
-                {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={[styles.saveButtonText, { color: accent.onFill }]}>{saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'}</Text>}
-              </Pressable>
+              <PrimaryButton large label={saved ? 'Saved' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
 
               {error && <Text style={styles.errorText}>{error}</Text>}
             </>
@@ -243,8 +237,5 @@ const useStyles = makeThemeStyles(th => ({
   dateSubtitle: { fontSize: 13, color: th.colors.inkMuted },
   slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
-  saveButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
-  saveButtonDisabled: { backgroundColor: th.colors.raised },
-  saveButtonText: { fontSize: 15, fontWeight: '600' },
   errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },
 }));
