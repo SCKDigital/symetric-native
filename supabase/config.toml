@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.site-forms]
 verify_jwt = false
+
+[functions.instagram-publish]
+verify_jwt = false

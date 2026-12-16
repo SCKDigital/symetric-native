@@ -1,0 +1,44 @@
+{
+  "cadence": {
+    "days": ["tue", "fri"],
+    "time": "18:30",
+    "timezone": "Australia/Melbourne"
+  },
+  "posts": [
+    {
+      "slug": "ninety-days",
+      "film": "ninety-days",
+      "caption": "Ninety days of check-ins, drawn one stripe at a time. {{totals.checkIns}} of them. Most of it looks like noise, until one weekday stands out: sensory overwhelm ran {{finding.gap}} points higher on Wednesdays, in {{finding.weeksHeld}} of {{finding.weeksTotal}} weeks.\n\nSymetric finds patterns like this and puts them in a report you can hand to your clinician.\n\nSample data. Aisha is a design persona, not a real person."
+    },
+    {
+      "slug": "wednesdays",
+      "film": "wednesdays",
+      "caption": "Why are Wednesdays harder? It is a difficult question to answer from memory, and an easy one to answer from {{totals.days}} days of twenty-second check-ins.\n\nSample data."
+    },
+    {
+      "slug": "paper",
+      "film": "paper",
+      "caption": "The point of the check-ins is the page. A report built from your own records, every figure shown with its count, ready to mark up and take to an appointment.\n\nSample data."
+    },
+    {
+      "slug": "pairs",
+      "film": "pairs",
+      "caption": "Some things move together. In this sample, concentration and energy rose and fell on the same days, across {{connections.0.sampleSize}} days of check-ins. Symetric shows the link and how many days it rests on. What it means is a conversation for you and your clinician.\n\nSample data."
+    },
+    {
+      "slug": "month",
+      "film": "month",
+      "caption": "A month of check-ins as a calendar. {{month.missed}} days are blank, and they stay blank. No streaks, nothing to make up. The pattern is still there.\n\nSample data."
+    },
+    {
+      "slug": "number",
+      "film": "number",
+      "caption": "+{{finding.gap}}. That is how much higher sensory overwhelm ran on Wednesdays, across {{finding.weeksTotal}} weeks of check-ins. One number, and the ninety days it came from.\n\nSample data."
+    },
+    {
+      "slug": "notes",
+      "film": "notes",
+      "caption": "Notes from a hard week are easy to lose. Two findings from the same weeks, each with its count, are easier to bring to an appointment.\n\nThe notes in this film are a dramatisation. The findings come from sample data."
+    }
+  ]
+}

@@ -41,3 +41,7 @@ Marketing images and films are drawn in code from the sample dataset and the
 app's own colour file (`scripts/data-film/`, Remotion). Before making any
 marketing visual, read `docs/marketing-visuals.md`: it records the chosen
 direction, what was turned down, and the rules every piece keeps.
+
+The films are queued for Instagram by `scripts/instagram/` and published by
+the `instagram-publish` edge function. Nothing posts without an explicit
+approve step. Read `docs/instagram-scheduler.md` before touching either.

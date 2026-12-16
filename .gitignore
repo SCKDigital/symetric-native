@@ -56,3 +56,9 @@ dist-web/
 # Marketing films: rendered output and the generated data step
 scripts/data-film/out/
 scripts/data-film/src/data.generated.json
+
+# Instagram queue script: holds the service role key, local only
+scripts/instagram/.env
+scripts/data-film/src/boards.generated.json
+scripts/data-film/src/checkin.generated.json
+scripts/data-film/public/checkin/
