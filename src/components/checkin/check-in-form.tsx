@@ -1,6 +1,6 @@
 import { brandTint } from '@/constants/brand';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import DomainSlider from '@/components/checkin/domain-slider';
@@ -9,6 +9,7 @@ import { trackCheckInCompleted } from '@/lib/analytics';
 import { useComfort } from '@/hooks/use-comfort';
 import { type ComfortTokens } from '@/lib/comfort-theme';
 import { DOMAIN_COPY } from '@/lib/domains';
+import type { DomainValues } from '@/lib/offline/commands';
 import { submit } from '@/lib/offline/outbox';
 import { CheckIn, DomainType } from '@/lib/supabase';
 import type { AccentTokens } from '@/constants/accents';
@@ -17,7 +18,10 @@ import { useAccent } from '@/contexts/accent-context';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS } from '@/theme/tokens.generated';
+import NumbersCheckIn from '@/components/checkin/numbers-check-in';
+import PrimaryButton from '@/components/shared/primary-button';
+import { useCheckInStyle } from '@/lib/check-in-style';
 
 interface CheckInFormProps {
   checkIn: CheckIn;
@@ -69,6 +73,7 @@ export default function CheckInForm({
   const { active: comfortActive } = useComfort();
   const styles = useStyles(comfortActive);
   const accent = useAccent();
+  const checkInStyle = useCheckInStyle();
   // Sliders live inside this ScrollView. A horizontal drag that starts with
   // any vertical component gets claimed by the scroll, which is what made the
   // sliders feel sticky — worst on the last domain, where there is the most
@@ -91,7 +96,7 @@ export default function CheckInForm({
   const [doneCount, setDoneCount] = useState(0);
   const [savedOffline, setSavedOffline] = useState(false);
 
-  const handleSave = async () => {
+  const handleSave = async (toSave: DomainValues = values) => {
     if (!user) return;
     setSaving(true);
     setSaveError(null);
@@ -100,7 +105,7 @@ export default function CheckInForm({
         status: 'completed',
         completed_at: new Date().toISOString(),
         notes: notes || undefined,
-        ...values,
+        ...toSave,
       };
       // Through the outbox: sent now if the server can be reached, kept on the
       // phone and sent later if not. Only "the server said no" is an error
@@ -110,7 +115,7 @@ export default function CheckInForm({
         checkInId: checkIn.id,
         completedAt: updateData.completed_at!,
         notes: updateData.notes,
-        values,
+        values: toSave,
       });
       if (result.status === 'rejected') {
         console.error('[CheckInForm] save rejected:', result.error);
@@ -118,7 +123,7 @@ export default function CheckInForm({
         setSaving(false);
         return;
       }
-      trackCheckInCompleted(activeDomains.length);
+      trackCheckInCompleted(Object.keys(toSave).length);
 
       if (onCompleted) {
         onCompleted({ ...checkIn, ...updateData });
@@ -154,6 +159,29 @@ export default function CheckInForm({
     );
   }
 
+  const title = quickCheckInMode ? 'Quick mind check-in' : 'Mind check-in';
+  const meta = describeSlot(quickCheckInMode ? undefined : checkIn.scheduled_at, timeFormat);
+
+  // One question at a time, when that is the style chosen in Settings. An
+  // edit of a saved check-in stays on sliders: it opens with every value
+  // already given, which is what one screen of sliders shows best.
+  if (checkInStyle === 'numbers' && !initialValues) {
+    return (
+      <NumbersCheckIn
+        title={title}
+        meta={meta}
+        domains={activeDomains}
+        baselines={baselines}
+        notes={notes}
+        onNotesChange={setNotes}
+        saving={saving}
+        saveError={saveError}
+        saveLabel={submitButtonText ?? 'Save'}
+        onSave={handleSave}
+      />
+    );
+  }
+
   return (
     // 'padding' on Android too — see auth-screen.tsx.
     <KeyboardAvoidingView style={styles.root} behavior="padding">
@@ -162,8 +190,8 @@ export default function CheckInForm({
           under an uppercase eyebrow, with the note in a second, darker card. */}
       <ScrollView contentContainerStyle={styles.content} scrollEnabled={scrollEnabled}>
         <View style={styles.header}>
-          <Text style={styles.title}>{quickCheckInMode ? 'Quick mind check-in' : 'Mind check-in'}</Text>
-          <Text style={styles.meta}>{describeSlot(quickCheckInMode ? undefined : checkIn.scheduled_at, timeFormat)}</Text>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.meta}>{meta}</Text>
         </View>
 
         <View style={styles.rows}>
@@ -201,11 +229,7 @@ export default function CheckInForm({
 
         {saveError && <Text style={styles.saveError}>{saveError}</Text>}
 
-        <Pressable onPress={handleSave} disabled={saving} style={({ pressed }) => pressed && !saving && styles.pressed}>
-          <View style={[styles.submitButton, saving && styles.submitButtonDisabled]}>
-            {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={styles.submitButtonText}>{saveError ? 'Try again' : (submitButtonText ?? 'Save')}</Text>}
-          </View>
-        </Pressable>
+        <PrimaryButton large label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} saving={saving} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -227,10 +251,6 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   notesInput: { color: th.colors.ink, fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
   notesCount: { fontSize: t.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   notesCountWarn: { color: th.colors.ink, fontWeight: '600' },
-  submitButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: t.accent, alignItems: 'center' },
-  submitButtonDisabled: { backgroundColor: th.colors.raised },
-  submitButtonText: { color: t.accentOn, fontSize: t.fs(15), fontWeight: '600' },
-  pressed: { opacity: 0.85 },
   confirmationRoot: { flex: 1, backgroundColor: th.colors.ground, alignItems: 'center', justifyContent: 'center' },
   confirmationIcon: {
     width: 40,

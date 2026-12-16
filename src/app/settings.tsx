@@ -53,6 +53,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { CHECK_IN_STYLE_DESCRIPTIONS, CHECK_IN_STYLE_LABELS, setCheckInStyle, useCheckInStyle } from '@/lib/check-in-style';
 
 // Rebuilt against the web app's SettingsScreen.tsx. This screen previously
 // carried four of its controls (markers, body tracking, app lock, push) in a
@@ -145,6 +146,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
 
 export default function SettingsScreen() {
   const th = useTheme();
+  const checkInStyle = useCheckInStyle();
   const styles = useStyles();
   const comfort = useComfort();
   const appLock = useAppLockSettings();
@@ -499,6 +501,16 @@ export default function SettingsScreen() {
             label="Mind check-ins per day"
             right={<RowValue>{checkInSettings?.check_ins_per_day ?? '-'}</RowValue>}
             onPress={() => setSheet('frequency')}
+          />
+          <RowDivider />
+          {/* Sliders or one question at a time. Kept on this phone: see
+              lib/check-in-style.ts. Two options, so a tap switches. */}
+          <SettingsRow
+            icon={<BrainIcon />}
+            label="Check-in style"
+            subtitle={`${CHECK_IN_STYLE_DESCRIPTIONS[checkInStyle]}. Tap to switch.`}
+            right={<RowValue>{CHECK_IN_STYLE_LABELS[checkInStyle]}</RowValue>}
+            onPress={() => setCheckInStyle(checkInStyle === 'sliders' ? 'numbers' : 'sliders')}
           />
         </SectionCard>
 
