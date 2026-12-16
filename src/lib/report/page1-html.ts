@@ -229,7 +229,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
 
   const questionsSection: FlowSection = {
     title: 'Patient wants to discuss',
-    open: questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 14 } : undefined,
+    open: questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 26 } : undefined,
     close: questions.length > 0 ? '</div>' : undefined,
     rows: questions.map((q, i) => ({
       html: `

@@ -2,6 +2,7 @@
 // layout can be measured by a real engine instead of estimated by arithmetic.
 import * as fs from 'fs';
 
+import { buildBasicReportPages } from '@/lib/report/basic-report';
 import { buildReportDocument } from '@/lib/report/report-document';
 import { buildPage1Pages } from '@/lib/report/page1-html';
 import { buildPage2Pages, SPARKLINE_EXPLAINER_HTML } from '@/lib/report/page2-html';
@@ -150,8 +151,26 @@ const page1Input = {
       bodyFlaggedClusters: clusters, bodyPatternEvolution: patternEvolution, bodyRareEvents: rareEvents,
 } as never;
 
+const bodyOverviewInput = {
+      dateFrom,
+      eventProximity: Array.from({ length: 6 }, (_, i) => ({
+        markerDate: dates[12], markerType: 'medication', markerLabel: 'Increased to 40mg Fluoxitine',
+        eventType: ['reaction', 'subluxation', 'presyncope', 'palpitations', 'reaction', 'subluxation'][i], before: 1, after: 5, change: 4, windowDays: 21,
+      })) as never[],
+      sparklinesInline: bodySparklines.inline,
+      bodyEventOccurrences: Array.from({ length: 24 }, (_, i) => ({
+        date: dates[89 - i * 3], eventType: 'reaction', label: 'Reaction', detail: 'flushing', context: 'Went out for lunch, hot room, felt it start in the face.',
+      })) as never[],
+      bodySiteFrequency: Array.from({ length: 14 }, (_, i) => ({
+        region: 'shoulder', side: i % 2 ? 'R' : 'L', label: `${i % 2 ? 'R' : 'L'} shoulder`, dayCount: 30 - i * 2,
+        source: 'pain', firstSeen: dates[(i * 6) % 80], lastSeen: dates[80],
+      })) as never[],
+      bodyFlaggedClusters: clusters, dates,
+      bodyRareEvents: rareEvents, bodyPatternEvolution: patternEvolution,
+    } as never;
+
 const pages = [
-  ...buildPage1Pages(page1Input).map(bodyHtml => ({ sectionTitle: 'Executive Summary', bodyHtml })),
+  ...buildPage1Pages(page1Input).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })),
   ...buildPage2Pages({
     notesSection, chartMarkers, flaggedClusters: clusters, dates,
     interventionImpacts, rareEvents, patternEvolution, sparklinesInline: mindSparklines.inline,
@@ -180,23 +199,7 @@ const pages = [
         instanceRate: 0.82, instanceCount: 41, totalPairs: 50,
       }],
     } as never).map(bodyHtml => ({ sectionTitle: 'Sleep', bodyHtml })),
-  ...buildBodyOverviewPages({
-      dateFrom,
-      eventProximity: Array.from({ length: 6 }, (_, i) => ({
-        markerDate: dates[12], markerType: 'medication', markerLabel: 'Increased to 40mg Fluoxitine',
-        eventType: ['reaction', 'subluxation', 'presyncope', 'palpitations', 'reaction', 'subluxation'][i], before: 1, after: 5, change: 4, windowDays: 21,
-      })) as never[],
-      sparklinesInline: bodySparklines.inline,
-      bodyEventOccurrences: Array.from({ length: 24 }, (_, i) => ({
-        date: dates[89 - i * 3], eventType: 'reaction', label: 'Reaction', detail: 'flushing', context: 'Went out for lunch, hot room, felt it start in the face.',
-      })) as never[],
-      bodySiteFrequency: Array.from({ length: 14 }, (_, i) => ({
-        region: 'shoulder', side: i % 2 ? 'R' : 'L', label: `${i % 2 ? 'R' : 'L'} shoulder`, dayCount: 30 - i * 2,
-        source: 'pain', firstSeen: dates[(i * 6) % 80], lastSeen: dates[80],
-      })) as never[],
-      bodyFlaggedClusters: clusters, dates,
-      bodyRareEvents: rareEvents, bodyPatternEvolution: patternEvolution,
-    } as never).map(bodyHtml => ({ sectionTitle: 'Body Overview', bodyHtml })),
+  ...buildBodyOverviewPages(bodyOverviewInput).map(bodyHtml => ({ sectionTitle: 'Body Overview', bodyHtml })),
   ...bodySparklines.pages.map(bodyHtml => ({ sectionTitle: 'Body Charts', bodyHtml })),
   ...buildCharacterPages(buildCharacterEntries(characterRows)).map(bodyHtml => ({ sectionTitle: 'Symptom Character', bodyHtml })),
   ...buildContextConnectionsPages({
@@ -238,6 +241,13 @@ const pages = [
     } as never),
   },
   { sectionTitle: 'Methodology', bodyHtml: buildMethodologyHtml(dateFrom, dateTo) },
+  // The basic report, appended so the same run measures it. Its pages are
+  // numbered on after the comprehensive ones here; in the app it is its own PDF.
+  ...buildBasicReportPages({
+    page1: page1Input, dates, chartMarkers, interventionImpacts, sleepMedianHours: 7.5,
+    mind: { chartDomains: mindDomains, chartHasEnoughData: true, flaggedClusters: clusters, rareEvents },
+    body: { ...(bodyOverviewInput as object), chartDomains: bodyDomains, chartHasEnoughData: true, lineColor: '#523216' },
+  } as never).map(p => ({ ...p, sectionTitle: `Basic: ${p.sectionTitle}` })),
 ];
 
 const html = buildReportDocument({ pages, generationDate: '20 September 2026', dateFrom, dateTo });

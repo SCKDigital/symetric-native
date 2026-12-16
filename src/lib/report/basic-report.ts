@@ -16,7 +16,7 @@ import { buildUnifiedFindings, tierGlyphHtml, type UnifiedFinding } from '@/lib/
 import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 import type { DetectedCluster } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
-import { fitted } from './page-geometry';
+import { CONTENT_HEIGHT_PT, fitted } from './page-geometry';
 
 // The basic report: a summary sheet, at most two sheets of mind and at most
 // two of body. The comprehensive report lists everything; this one is fitted
@@ -89,9 +89,9 @@ function chartPage(params: {
   // Same fit as layOutSparklines' (page2-findings-html.ts), for n charts.
   const extraPt = Math.max(0, markerRowCount(chartMarkers, dates.length) - 1) * MARKER_ROW_PT
     + markerKeyHeightPt(chartMarkers, dates);
-  // 480, not the chart pages' 498: these hold more charts, each with its
-  // own header, and filled a sheet to 99-100% under Noto Sans at 498.
-  const heightPt = (480 - 105.3 - extraPt) / n - 18.7;
+  // A little under the chart pages' own budget: these hold more charts, each
+  // with its own header.
+  const heightPt = (CONTENT_HEIGHT_PT - 30 - (fitted(105.3) + 22) - extraPt) / n - fitted(18.7);
   const height = Math.max(22, Math.min(110, Math.floor(heightPt / 0.75)));
   return buildDomainSparklineSectionHtml({ ...params, height, showMarkerKey: true });
 }
@@ -152,12 +152,13 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
   const fmtFull = (d: string) => parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const lead: FlowRow = {
     html: `
+    <p class="kicker">Symptom record &middot; prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(page1.userName ?? 'Patient')}</span></div>
-    ${page1.rangeLabel ? `<p class="report-period">Report period: ${esc(page1.rangeLabel)}</p>` : ''}
-    <p class="subtitle">${esc(fmtFull(page1.dateFrom))} - ${esc(fmtFull(page1.dateTo))} &middot; Basic report: a summary. Every entry is in the comprehensive report.</p>
+    <p class="subtitle">${esc(fmtFull(page1.dateFrom))} - ${esc(fmtFull(page1.dateTo))}</p>
+    <p class="report-period">${page1.rangeLabel ? `${esc(page1.rangeLabel)} &middot; ` : ''}Basic report: a summary. Every entry is in the comprehensive report.</p>
     <div class="completion-line"><span>${page1.completedCheckIns} of ${page1.totalScheduled} check-ins completed (${pct}%) this period</span></div>
     <p class="deferred-note" style="margin-bottom:6pt;">${esc(METHOD_NOTE)}</p>`,
-    heightPt: fitted(82) + (page1.rangeLabel ? 18 : 0) + textHeightPt(METHOD_NOTE) + 6,
+    heightPt: fitted(96) + textHeightPt(METHOD_NOTE) + 6,
   };
   const confidenceKey: FlowRow = {
     html: `
@@ -179,16 +180,18 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
   });
   pages.push(...fitPages([
     {
-      title: 'Patterns detected this period',
-      rows: top.map(f => ({
-        html: patternCardHtml(f),
-        heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
+      title: 'In brief',
+      rows: top.map((f, i) => ({
+        html: patternCardHtml(f, i),
+        heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.body + 1, CONTENT_WIDTH - 100) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 30),
       })),
       open: top.length > 0 ? confidenceKey : undefined,
       empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
     },
     {
       title: 'Patient wants to discuss',
+      open: page1.questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 26 } : undefined,
+      close: page1.questions.length > 0 ? '</div>' : undefined,
       rows: page1.questions.map((q, i) => ({
         html: `<div class="discuss-item"><span class="discuss-bullet">${i + 1}</span><span class="discuss-text">${esc(q.question_text)}</span></div>`,
         heightPt: Math.max(16, textHeightPt(q.question_text, theme.fontSize.body, CONTENT_WIDTH - 30)) + 3,
