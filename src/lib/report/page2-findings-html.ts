@@ -1,10 +1,10 @@
 import { higherIsWorse } from '@/lib/domain-polarity';
 import { interventionImpactFindings } from '@/lib/pattern-findings';
-import { patternEvolutionHeadline, patternEvolutionStatLine } from '@/lib/report/chart-utils';
+import { patternEvolutionStatLine } from '@/lib/report/chart-utils';
 import type { ChartDomain, ChartMarker } from '@/lib/report/chart-coordinates';
 import { textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
 import { periodTrendText, type DomainTrends } from '@/lib/report/period-trend';
-import { rareEventNote } from '@/lib/report/report-findings';
+import { rareEventNote, evolutionPhrase } from '@/lib/report/report-findings';
 import { renderSparklineSvg, sparklineMarkerXFraction, SPARKLINE_HEIGHT, SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
 import { CONTENT_WIDTH, DOMAIN_LABELS, MARKER_TYPE_LABELS, printDataColor, theme } from '@/lib/report/theme';
 import type { InterventionImpact } from '@/lib/detection/intervention-impact';
@@ -429,7 +429,7 @@ export function buildRareEventsSection(rareEvents: RareEvent[], patternEvolution
 
   const evoRows = patternEvolution.map(pe => {
     const domain = DOMAIN_LABELS[pe.domain] ?? pe.domain;
-    const title = `${domain} - ${patternEvolutionHeadline(pe)}`;
+    const title = `${domain} ${evolutionPhrase(pe)}`;
     const stat = `${patternEvolutionStatLine(pe)}.`;
     return {
       html: `<div class="rare-row">

@@ -3,6 +3,8 @@
 import * as fs from 'fs';
 
 import { buildBasicReportPages } from '@/lib/report/basic-report';
+import { buildPageHeadline } from '@/lib/report/page-headline';
+import { buildUnifiedFindings } from '@/lib/report/report-findings';
 import { buildReportDocument } from '@/lib/report/report-document';
 import { buildPage1Pages } from '@/lib/report/page1-html';
 import { buildPage2Pages, SPARKLINE_EXPLAINER_HTML } from '@/lib/report/page2-html';
@@ -151,7 +153,11 @@ const page1Input = {
       bodyFlaggedClusters: clusters, bodyPatternEvolution: patternEvolution, bodyRareEvents: rareEvents,
 } as never;
 
+// Each section opens with the finding it is about, as in the app.
+const fixtureFindings = buildUnifiedFindings(page1Input);
+
 const bodyOverviewInput = {
+      headline: buildPageHeadline(fixtureFindings, 'body'),
       dateFrom,
       eventProximity: Array.from({ length: 6 }, (_, i) => ({
         markerDate: dates[12], markerType: 'medication', markerLabel: 'Increased to 40mg Fluoxitine',
@@ -172,6 +178,7 @@ const bodyOverviewInput = {
 const pages = [
   ...buildPage1Pages(page1Input).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })),
   ...buildPage2Pages({
+    headline: buildPageHeadline(fixtureFindings, 'mind'),
     notesSection, chartMarkers, flaggedClusters: clusters, dates,
     interventionImpacts, rareEvents, patternEvolution, sparklinesInline: mindSparklines.inline,
   } as never).map(bodyHtml => ({ sectionTitle: 'Mind Overview', bodyHtml })),
@@ -203,6 +210,7 @@ const pages = [
   ...bodySparklines.pages.map(bodyHtml => ({ sectionTitle: 'Body Charts', bodyHtml })),
   ...buildCharacterPages(buildCharacterEntries(characterRows)).map(bodyHtml => ({ sectionTitle: 'Symptom Character', bodyHtml })),
   ...buildContextConnectionsPages({
+      headline: buildPageHeadline(fixtureFindings, 'timing'),
       grouping, dayOfWeekPatterns: [], circadianPatterns: [], domainConnections,
       cycleProximity: BODY.slice(0, 5).map(domain => ({
         domain, nearMean: 6.8, otherMean: 4.6, difference: 2.2, nearDays: 14, otherDays: 62, cycles: 2,

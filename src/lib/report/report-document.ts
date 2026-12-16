@@ -130,6 +130,10 @@ export function buildReportDocument(params: {
   .coverage-bar { height: 7pt; background: ${colors.band}; }
   .coverage-fill { height: 7pt; background: ${colors.brand}; }
   .coverage-text { font-size: ${fontSize.tiny}pt; color: ${colors.muted}; line-height: 1.3; margin: 3pt 0 0; }
+  .page-headline-block { margin: 0 0 12pt; }
+  .page-headline { font-weight: bold; font-size: 17pt; line-height: 1.2; letter-spacing: -0.2pt; color: ${colors.heading}; margin: 0 0 4pt; }
+  .page-headline-basis { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.4; margin: 0; }
+  .page-headline-tier { font-weight: bold; color: ${colors.heading}; margin-right: 8pt; white-space: nowrap; }
   .discuss-item { display: flex; align-items: flex-start; gap: 8pt; margin-bottom: 2pt; }
   .discuss-bullet { display: inline-flex; align-items: center; justify-content: center; width: 16pt; height: 16pt; border-radius: 8pt; background: ${colors.heading}; color: #fff; font-weight: bold; font-size: 9pt; flex-shrink: 0; }
   .discuss-text { flex: 1; font-size: ${fontSize.body}pt; color: ${colors.heading}; line-height: 1.4; }

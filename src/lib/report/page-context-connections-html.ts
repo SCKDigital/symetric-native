@@ -1,7 +1,7 @@
 import { buildCircadianBarChartSvg, buildDayOfWeekBarChartSvg } from '@/lib/report/bar-charts-svg';
 import { CORRELATION_MIN_ABS_R, CORRELATION_MIN_OVERLAP } from '@/lib/detection/compute-connection';
 import { CONTENT_WIDTH, DOMAIN_LABELS, theme } from '@/lib/report/theme';
-import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
+import { flowPages, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import {
   groupClaimLine, groupEvidenceLine, groupHeadline, pairSentence,
   type CorrelationGroup, type CorrelationGrouping,
@@ -16,6 +16,7 @@ import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DomainConnection } from '@/lib/report/chart-coordinates';
 import { esc } from '@/lib/report/esc';
 import { fitted } from './page-geometry';
+import { forClinician } from '@/lib/report/report-findings';
 
 function fmtAvg(n: number | null | undefined): string {
   if (n == null) return '-';
@@ -37,6 +38,9 @@ function findStrongestTimePattern(dowPatterns: DayOfWeekPattern[], circadianPatt
 }
 
 interface ContextConnectionsData {
+  /** The finding this section is about, set as the heading that opens its
+   *  first page. See page-headline.ts. */
+  headline?: FlowRow;
   dayOfWeekPatterns: DayOfWeekPattern[];
   circadianPatterns: CircadianPattern[];
   /** The detector's own persisted connections, grouped — mind AND body, the
@@ -195,7 +199,7 @@ function groupBlock(group: CorrelationGroup): string {
  *  of their own. Together they measured 102% of a sheet on the sample
  *  report, spilling onto an unnumbered page. */
 export function buildContextConnectionsPages(data: ContextConnectionsData): string[] {
-  const { dayOfWeekPatterns, circadianPatterns, grouping, domainConnections, cycleProximity, preDayOne, cycleIntervals, checkedNotFound } = data;
+  const { dayOfWeekPatterns, circadianPatterns, grouping, domainConnections, cycleProximity, preDayOne, cycleIntervals, checkedNotFound, headline } = data;
   const strongest = findStrongestTimePattern(dayOfWeekPatterns, circadianPatterns);
 
   let timePatternsHtml: string;
@@ -247,7 +251,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
   const standaloneHtml = grouping != null && grouping.pairs.length > 0
     ? `<p class="group-standalone-label">On their own</p>
        ${grouping.pairs.map(pair => `<div class="group-standalone">
-         <span class="standalone-text">${esc(pairSentence(pair))}</span>
+         <span class="standalone-text">${esc(forClinician(pairSentence(pair)))}</span>
          <span class="standalone-meta">${pair.sampleSize} days &middot; ${esc(CONFIDENCE_COPY[pair.grade].short)}</span>
        </div>`).join('')}`
     : '';
@@ -284,7 +288,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
     + textHeightPt(groupClaimLine(g), theme.fontSize.small, halfWidth - 24)
     + textHeightPt(groupEvidenceLine(g), theme.fontSize.tiny, halfWidth - 24), 0);
   const pairsPt = grouping != null && grouping.pairs.length > 0
-    ? 20 + grouping.pairs.reduce((sum, pair) => sum + 4 + textHeightPt(pairSentence(pair), theme.fontSize.small, (groupsPt > 0 ? halfWidth : CONTENT_WIDTH) - 80), 0)
+    ? 20 + grouping.pairs.reduce((sum, pair) => sum + 4 + textHeightPt(forClinician(pairSentence(pair)), theme.fontSize.small, (groupsPt > 0 ? halfWidth : CONTENT_WIDTH) - 80), 0)
     : 0;
   const connectionsPt = hasGrouped
     ? groupsPt + pairsPt + 30
@@ -294,6 +298,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
   // follow on the same sheet when there is room. On a sheet of their own the
   // time patterns and connections left half of it blank.
   return flowPages([
+    ...(headline ? [{ rows: [headline] }] : []),
     { title: 'Time-based patterns', rows: [{ html: timePatternsHtml, heightPt: strongest == null ? 16 : 300 }] },
     { title: 'What moves with what', rows: [{ html: connectionsHtml, heightPt: connectionsPt }] },
     ...buildCycleSections({ proximity: cycleProximity, preDayOne, intervals: cycleIntervals }),

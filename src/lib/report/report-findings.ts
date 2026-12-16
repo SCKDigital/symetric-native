@@ -83,12 +83,25 @@ function tierFromGrade(g: Grade): Tier {
   return 'early';
 }
 
+/**
+ * A sentence written for the person ("Your Dizziness tends to…"), reworded
+ * for the clinician reading about them. The app's Insights screen and the
+ * report share these sentences; only the report is read by someone else.
+ */
+export function forClinician(sentence: string): string {
+  return sentence
+    .replace(/^Your ([a-z])/i, (_, c: string) => c.toUpperCase())
+    .replace(/\byour\b/g, 'their')
+    .replace(/\bYour\b/g, 'Their')
+    .replace(/\byou\b/g, 'they');
+}
+
 function toUnified(idPrefix: string, kind: string, f: PatternFinding, shownElsewhere: boolean): UnifiedFinding {
   return {
     shownElsewhere,
     id: `${idPrefix}:${f.id}`,
     tier: tierFromGrade(f.grade),
-    headline: f.sentence,
+    headline: forClinician(f.sentence),
     statLine: f.evidenceLine,
     sortKey: f.effectSize,
     domains: f.sentenceHighlights.map(h => h.factor),
@@ -143,6 +156,37 @@ function rareEventLabel(t: string): string {
   }
 }
 
+/** A detected episode as a sentence: what happened, to which domains, for how
+ *  long. plainPatternHeadline's "Domain - label" form is still what the
+ *  timeline rows and the `kind` are built from. */
+function episodeSentence(cluster: DetectedCluster, days: number): string {
+  const list = (cluster.domains_involved ?? []).map(d => DOMAIN_LABELS[d] ?? d);
+  const domains = list.length === 0 ? 'Several domains'
+    : list.length <= 2 ? list.join(' and ')
+    : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  const span = `for ${days} day${days !== 1 ? 's' : ''}`;
+  switch (cluster.cluster_type) {
+    case 'sustained_deviation':
+      return cluster.direction === 'elevated' ? `${domains} stayed above baseline ${span}`
+        : cluster.direction === 'depressed' ? `${domains} stayed below baseline ${span}`
+        : `${domains} stayed away from baseline ${span}`;
+    case 'intraday_volatility': return `${domains} varied widely within the day ${span}`;
+    case 'rapid_cycling': return `${domains} swung above and below baseline ${span}`;
+    case 'baseline_shift': return `${domains} settled at a new level`;
+    default: return `${domains}: a pattern was detected over ${days} day${days !== 1 ? 's' : ''}`;
+  }
+}
+
+/** How a domain changed over the period, as the end of a sentence. */
+export function evolutionPhrase(pe: PatternEvolution): string {
+  const worsening = pe.direction === 'worsening';
+  switch (pe.evolution_type) {
+    case 'baseline_shift': return worsening ? 'worsened over the period' : pe.direction === 'improving' ? 'improved over the period' : 'changed over the period';
+    case 'volatility_change': return worsening ? 'became more variable from day to day' : 'became steadier from day to day';
+    default: return worsening ? 'became less predictable' : 'became more predictable';
+  }
+}
+
 export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding[] {
   const findings: UnifiedFinding[] = [];
 
@@ -154,8 +198,8 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     findings.push({
       id: `cluster:${c.id}`,
       tier: dataQualityToTier(c.data_quality),
-      headline: plainPatternHeadline(c),
-      statLine: `${days} days · from ${startFmt} · ${qLabel} data coverage`,
+      headline: episodeSentence(c, days),
+      statLine: `from ${startFmt} · ${qLabel} data coverage`,
       sortKey: c.severity_score ?? 0,
       domains: c.domains_involved ?? [],
       kind: plainPatternHeadline(c).split(' - ')[1] ?? 'Pattern detected',
@@ -171,7 +215,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
       id: `connection:${i}`,
       tier: 'moderate',
       // Reader direction, not the raw coefficient sign — see domainPolarity.
-      headline: `${domA} & ${domB} - ${movesTogetherForReader(c.domainA, c.domainB, c.direction === 'positive') ? 'move together' : 'move inversely'}`,
+      headline: `${domA} and ${domB} ${movesTogetherForReader(c.domainA, c.domainB, c.direction === 'positive') ? 'rise and fall together' : 'move in opposite directions'}`,
       statLine: `${c.n} overlapping check-ins · above correlation threshold`,
       sortKey: c.n,
       domains: [c.domainA, c.domainB],
@@ -188,7 +232,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     findings.push({
       id: `lag:${i}`,
       tier: r.instanceRate >= 0.75 ? 'moderate' : 'early',
-      headline: `${pred} predicts ${outc} ${r.lagDays} day${r.lagDays !== 1 ? 's' : ''} later`,
+      headline: `${outc} tends to follow ${pred} ${r.lagDays === 1 ? 'a day' : `${r.lagDays} days`} later`,
       statLine: `${rate}% of occasions · ${r.instanceCount} of ${r.totalPairs} day-pairs`,
       sortKey: r.instanceRate * 100,
       domains: [r.predictor as string, r.outcome as string],
@@ -202,8 +246,8 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     const domLbl = DOMAIN_LABELS[p.domain] ?? p.domain;
     const dir = p.direction === 'elevated' ? 'higher' : 'lower';
     const headline = p.type === 'weekday_weekend'
-      ? `${domLbl} - weekday vs weekend difference`
-      : `${domLbl} - ${p.dayName}s consistently ${dir}`;
+      ? `${domLbl} differs between weekdays and weekends`
+      : `${domLbl} is ${dir} on ${p.dayName}s`;
     findings.push({
       id: `dow:${i}`,
       tier: dataQualityToTier(p.dataQuality),
@@ -222,7 +266,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     findings.push({
       id: `circ:${i}`,
       tier: p.range >= 2.5 ? 'moderate' : 'early',
-      headline: `${domLbl} - time-of-day variation (${p.highest_block} vs ${p.lowest_block})`,
+      headline: `${domLbl} varies by time of day (highest in the ${String(p.highest_block).toLowerCase()}, lowest in the ${String(p.lowest_block).toLowerCase()})`,
       statLine: `${p.range.toFixed(1)} pt range · ${p.total_checkins} check-ins`,
       sortKey: p.range,
       domains: [p.domain],
@@ -238,7 +282,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     findings.push({
       id: `rare:${i}`,
       tier: highSeverity ? 'moderate' : 'early',
-      headline: `${doms} - ${rareEventLabel(ev.event_type)}`,
+      headline: `${doms}: ${rareEventLabel(ev.event_type)}`,
       statLine: rareEventNote(ev),
       sortKey: ev.frequency * 10,
       domains: ev.affected_domains as string[],
@@ -253,7 +297,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     findings.push({
       id: `evo:${i}`,
       tier: dataQualityToTier(pe.data_quality),
-      headline: `${dom} - ${patternEvolutionHeadline(pe)}`,
+      headline: `${dom} ${evolutionPhrase(pe)}`,
       statLine: patternEvolutionStatLine(pe),
       sortKey: pe.change_magnitude,
       domains: [pe.domain],
@@ -269,7 +313,11 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
   for (const f of interventionImpactFindings(data.interventionImpacts)) {
     const impact = impactByFindingId.get(f.id);
     const kind = impact ? `Event effect: ${impact.marker_label}, ${fmtShortDay(impact.marker_date)}` : 'Event effect';
-    findings.push(toUnified('med', kind, f, true)); // under its timeline entry
+    const finding = toUnified('med', kind, f, true); // under its timeline entry
+    // The event's label is whatever the patient typed. In quotation marks it
+    // reads as their words inside the sentence, not as the report's.
+    if (impact?.marker_label) finding.headline = finding.headline.replace(impact.marker_label, `“${impact.marker_label}”`);
+    findings.push(finding);
   }
 
   // 10 — Body patterns (deviations, evolution, rare events, time-of-day,
@@ -300,6 +348,10 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
       findings.push(toUnified('body', `Cross-domain impact: after ${BODY_EVENTS[impact.eventType]?.label ?? impact.eventType}`, f, false));
     }
   }
+
+  // One convention: a finding is a sentence without its full stop, whichever
+  // detector wrote it. Some arrived with one and some without.
+  for (const f of findings) f.headline = f.headline.replace(/\.\s*$/, '');
 
   findings.sort((a, b) => {
     const ta = TIER_ORDER[a.tier], tb = TIER_ORDER[b.tier];

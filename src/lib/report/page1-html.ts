@@ -116,7 +116,7 @@ export function combineTimeOfDay(findings: UnifiedFinding[]): UnifiedFinding {
     ...best,
     id: 'time-of-day-combined',
     headline: `Time-of-day differences in ${findings.length} domains`,
-    statLine: findings.map(f => `${f.headline.replace(' - time-of-day variation', '')}: ${f.statLine}`).join('; '),
+    statLine: findings.map(f => `${f.headline.replace(' varies by time of day', '')}: ${f.statLine}`).join('; '),
     domains: findings.flatMap(f => f.domains),
   };
 }

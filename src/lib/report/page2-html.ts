@@ -1,13 +1,16 @@
 import type { InterventionImpact } from '@/lib/detection/intervention-impact';
 import type { PatternEvolution } from '@/lib/detection/pattern-evolution';
 import type { RareEvent } from '@/lib/detection/rare-events';
-import { flowPages, type FlowSection } from '@/lib/report/flow-pages';
+import { flowPages, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import { buildEpisodeTimelineSection, buildRareEventsSection } from '@/lib/report/page2-findings-html';
 import type { ChartMarker } from '@/lib/report/chart-coordinates';
 import type { DetectedCluster } from '@/lib/supabase';
 import { fitted } from './page-geometry';
 
 interface Page2Data {
+  /** The finding this section is about, set as the heading that opens its
+   *  first page. See page-headline.ts. */
+  headline?: FlowRow;
   chartMarkers: ChartMarker[];
   flaggedClusters: DetectedCluster[];
   dates: string[];
@@ -32,7 +35,7 @@ interface Page2Data {
 export function buildPage2Pages(data: Page2Data): string[] {
   const {
     chartMarkers, flaggedClusters, dates, interventionImpacts,
-    rareEvents, patternEvolution, sparklinesInline, notesSection,
+    rareEvents, patternEvolution, sparklinesInline, notesSection, headline,
   } = data;
 
   const sections: FlowSection[] = [
@@ -41,7 +44,10 @@ export function buildPage2Pages(data: Page2Data): string[] {
     ...(notesSection ? [notesSection] : []),
   ];
 
-  return flowPages(sections, sparklinesInline ? { html: sparklinesInline, heightPt: fitted(60) } : undefined);
+  const inline = sparklinesInline ? { html: sparklinesInline, heightPt: fitted(60) } : undefined;
+  // The headline opens the page, above anything else that leads it.
+  const lead = headline && inline ? { html: headline.html + inline.html, heightPt: headline.heightPt + inline.heightPt } : headline ?? inline;
+  return flowPages(sections, lead);
 }
 
 /** Follows the sparklines onto whichever page they end up on — see

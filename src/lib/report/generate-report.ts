@@ -45,6 +45,8 @@ import { summariseMissedByTimeOfDay, summariseOneTap } from '@/lib/report/how-co
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType, DetectedCluster, PrepareQuestion } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
+import { buildPageHeadline } from '@/lib/report/page-headline';
+import { buildUnifiedFindings } from '@/lib/report/report-findings';
 
 // expo-print makes a US Letter page (612 x 792) unless told otherwise. The CSS
 // @page rule in report-document.ts asks for A4 as well, for the engines that
@@ -494,6 +496,8 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   };
 
   const page1Pages = buildPage1Pages(page1Input);
+  // The same findings, in the same order, choose each section's headline.
+  const unifiedFindings = buildUnifiedFindings(page1Input);
 
   // Days this report already draws attention to, so a note written on one of
   // them is shown before the rest — a note beside a flagged episode is the
@@ -518,6 +522,7 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   }));
 
   const page2Pages = buildPage2Pages({
+    headline: buildPageHeadline(unifiedFindings, 'mind'),
     notesSection: periodNotesSection,
     chartMarkers: coords.chartMarkers,
     sparklinesInline: mindSparklines.inline,
@@ -566,6 +571,7 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   });
 
   const bodyOverviewPages = hasBodyContent ? buildBodyOverviewPages({
+    headline: buildPageHeadline(unifiedFindings, 'body'),
     dateFrom,
     eventProximity: detectEventProximity(
       (bodyEventsRaw ?? []) as unknown as { event_date: string; event_type: string }[],
@@ -602,6 +608,7 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   );
 
   const contextConnectionsPages = buildContextConnectionsPages({
+    headline: buildPageHeadline(unifiedFindings, 'timing'),
     cycleProximity,
     preDayOne,
     cycleIntervals,

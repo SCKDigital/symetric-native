@@ -1,7 +1,7 @@
 import type { PatternEvolution } from '@/lib/detection/pattern-evolution';
 import type { RareEvent } from '@/lib/detection/rare-events';
 import { buildEpisodeTimelineSection, buildRareEventsSection } from '@/lib/report/page2-findings-html';
-import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
+import { flowPages, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import { BODY_MAP_HEIGHT_PT, buildBodyMapHtml } from '@/lib/report/body-map-svg';
 import { BODY_EVENTS } from '@/lib/body/constants';
 import { CONTENT_WIDTH, MARKER_TYPE_LABELS, theme } from '@/lib/report/theme';
@@ -13,6 +13,9 @@ import { esc } from '@/lib/report/esc';
 import { fitted } from './page-geometry';
 
 export interface BodyOverviewData {
+  /** The finding this section is about, set as the heading that opens its
+   *  first page. See page-headline.ts. */
+  headline?: FlowRow;
   bodyEventOccurrences: BodyEventOccurrence[];
   bodySiteFrequency: BodySiteFrequency[];
   bodyFlaggedClusters: DetectedCluster[];
@@ -90,10 +93,11 @@ export function buildBodyOverviewPages(data: BodyOverviewData): string[] {
   const s = buildBodyOverviewSections(data);
   // Map first: it is the page's one picture, and placed after the event
   // table it was pushed to the next sheet, leaving half a page blank.
-  return flowPages(
-    [s.map, s.sites, s.events, s.episodes, s.proximity, s.rare],
-    data.sparklinesInline ? { html: data.sparklinesInline, heightPt: fitted(60) } : undefined,
-  );
+  const inline = data.sparklinesInline ? { html: data.sparklinesInline, heightPt: fitted(60) } : undefined;
+  const { headline } = data;
+  // The headline opens the page, above anything else that leads it.
+  const lead = headline && inline ? { html: headline.html + inline.html, heightPt: headline.heightPt + inline.heightPt } : headline ?? inline;
+  return flowPages([s.map, s.sites, s.events, s.episodes, s.proximity, s.rare], lead);
 }
 
 /** The Body Overview's sections, for this page and the basic report's. */
