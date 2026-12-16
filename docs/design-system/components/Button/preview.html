@@ -1,0 +1,24 @@
+<!-- @dsCard group="Actions" height=300 subtitle="Sizes, pressed, disabled, saving, text and icon actions" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Button — preview</title></head>
+<body>
+<div class="sy-pad sy-stack" style="max-width:380px">
+  <button class="sy-btn sy-btn-primary sy-btn-lg sy-btn-block" type="button">Save</button>
+  <div class="sy-row">
+    <button class="sy-btn sy-btn-primary" type="button">Read the sample report</button>
+    <button class="sy-btn sy-btn-secondary" type="button">Try the demo</button>
+  </div>
+  <div class="sy-row">
+    <button class="sy-btn sy-btn-primary is-pressed" type="button">Pressed</button>
+    <button class="sy-btn sy-btn-primary" type="button" aria-disabled="true">Save</button>
+    <button class="sy-btn sy-btn-primary" type="button" aria-busy="true"><span class="sy-spinner" aria-hidden="true"></span>Saving</button>
+  </div>
+  <div class="sy-row">
+    <button class="sy-btn sy-btn-secondary sy-btn-compact" type="button">Edit</button>
+    <button class="sy-text-action" type="button">Skip this one</button>
+    <button class="sy-icon-btn" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+</body>
+</html>

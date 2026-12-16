@@ -1,0 +1,123 @@
+/* Symetric Brand — generated from tokens.json */
+:root, [data-theme="tidepool"] {
+  --ground: #071518;
+  --surface: #0d2125;
+  --raised: #142c31;
+  --glass: #142c31c7;
+  --line: #1f3b41;
+  --line-strong: #557a80;
+  --ink: #e7f2ef;
+  --ink-muted: #9fb9b6;
+  --brand: #f4edb8;
+  --on-brand: #071518;
+  --brand-press: #ddd59c;
+  --link: #e3d68a;
+  --unknown-factor: #8fa3a1;
+  --data-mood: #a090ff;
+  --data-energy: #a2d66e;
+  --data-anxiety: #f5a23a;
+  --data-concentration: #62d4cb;
+  --data-irritability: #f47cbc;
+  --data-social-depletion: #cdb0f5;
+  --data-sensory-overwhelm: #eac65c;
+  --data-motivation: #5be4a3;
+  --data-sleep: #74a8e6;
+  --data-body: #b07e57;
+  --focus-ring: 0 0 0 2px #071518, 0 0 0 4px #F4EDB8;
+  --card-lift: none;
+  --glass-lift: inset 0 1px 0 #FFFFFF1A, 0 8px 24px #00000066;
+}
+[data-theme="comfort"] {
+  --ground: #14120f;
+  --surface: #1e1b17;
+  --raised: #29251f;
+  --glass: #29251fc7;
+  --line: #3a342c;
+  --line-strong: #807461;
+  --ink: #e3dacb;
+  --ink-muted: #b0a796;
+  --brand: #daceac;
+  --on-brand: #14120f;
+  --brand-press: #c4b894;
+  --link: #c9bb91;
+  --unknown-factor: #a39c90;
+  --data-mood: #b392d8;
+  --data-energy: #b6ca7a;
+  --data-anxiety: #eca255;
+  --data-concentration: #94c8b9;
+  --data-irritability: #e887ab;
+  --data-social-depletion: #d2add6;
+  --data-sensory-overwhelm: #e7bf6e;
+  --data-motivation: #92d69f;
+  --data-sleep: #99a4c8;
+  --data-body: #b38360;
+  --focus-ring: 0 0 0 2px #14120F, 0 0 0 4px #DACEAC;
+  --card-lift: none;
+  --glass-lift: inset 0 1px 0 #FFFFFF14, 0 8px 24px #00000059;
+}
+[data-theme="shoreline"] {
+  --ground: #eef3f0;
+  --surface: #fafcfa;
+  --raised: #e2ebe7;
+  --glass: #fafcfad1;
+  --line: #d2ddd9;
+  --line-strong: #6f8a8c;
+  --ink: #0a2125;
+  --ink-muted: #3e5a5d;
+  --brand: #123a40;
+  --on-brand: #f4edb8;
+  --brand-press: #0b2a2f;
+  --link: #1a4f5a;
+  --unknown-factor: #5e6c6a;
+  --data-mood: #3e3986;
+  --data-energy: #51782c;
+  --data-anxiety: #834f01;
+  --data-concentration: #187872;
+  --data-irritability: #7f275a;
+  --data-social-depletion: #705c8d;
+  --data-sensory-overwhelm: #826b1a;
+  --data-motivation: #027d50;
+  --data-sleep: #1c4c77;
+  --data-body: #523216;
+  --focus-ring: 0 0 0 2px #EEF3F0, 0 0 0 4px #123A40;
+  --card-lift: 0 0 0 1px #D2DDD9, 0 1px 2px #0A21250F, 0 6px 16px #0A21250A;
+  --glass-lift: inset 0 1px 0 #FFFFFFB3, 0 8px 24px #0A21251F;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-chip: 15px;
+  --radius-chip-on: 21px;
+  --radius-tile: 22px;
+  --radius-card: 30px;
+  --radius-field: 16px;
+  --radius-pill: 9999px;
+  --size-target: 44px;
+  --size-control: 48px;
+  --size-control-lg: 56px;
+  --size-gap: 8px;
+  --duration-quick: 160ms;
+  --duration-settle: 280ms;
+  --duration-draw: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --comfort-type-scale: 1.15;
+  --font-display: "Bricolage Grotesque", Figtree, system-ui, sans-serif;
+  --font-sans: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-report: Roboto, "Noto Sans", Helvetica, Arial, sans-serif;
+}
+.hero { font-family: var(--font-display); font-size: 64px; line-height: 0.96; font-weight: 800; letter-spacing: -0.035em; }
+.screen-title { font-family: var(--font-display); font-size: 34px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; }
+.question { font-family: var(--font-display); font-size: 24px; line-height: 27px; font-weight: 800; letter-spacing: -0.01em; }
+.stat { font-family: var(--font-display); font-size: 32px; line-height: 32px; font-weight: 800; letter-spacing: -0.03em; }
+.section { font-family: var(--font-sans); font-size: 17px; line-height: 22px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 15px; line-height: 22px; font-weight: 400; }
+.button { font-family: var(--font-sans); font-size: 15px; line-height: 20px; font-weight: 700; }
+.chip { font-family: var(--font-sans); font-size: 15.5px; line-height: 20px; font-weight: 600; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; }
+.report-body { font-family: var(--font-report); font-size: 11px; line-height: 15px; font-weight: 400; }

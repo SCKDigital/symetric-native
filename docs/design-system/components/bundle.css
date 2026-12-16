@@ -1,0 +1,166 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap");
+
+/* Symetric components. Every value comes from tokens.css; Comfort mode's 1.15x type is applied here. */
+html, body { margin: 0; background: var(--ground); }
+body { font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+/* Previews paint their own theme ground, so a card is always seen against the ground it sits on in the app. */
+.sy-pad { padding: var(--space-4) var(--space-5); background: var(--ground); min-height: 100%; box-sizing: border-box; }
+.sy-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.sy-stack { display: flex; flex-direction: column; gap: var(--space-3); }
+
+/* Buttons: three sizes, never under size-target */
+.sy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--size-control); padding: 0 22px; font: 700 15px/20px var(--font-sans); border: 0; border-radius: var(--radius-pill); cursor: pointer; transition: border-radius var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.sy-btn-lg { min-height: var(--size-control-lg); font-size: 16px; padding: 0 26px; }
+.sy-btn-compact { min-height: 40px; padding: 0 16px; font-size: 14px; position: relative; }
+.sy-btn-compact::after { content: ""; position: absolute; inset: -2px 0; } /* hit area reaches size-target */
+.sy-btn:focus-visible, .sy-chip:focus-visible, .sy-tab:focus-visible, .sy-icon-btn:focus-visible, .sy-text-action:focus-visible, .sy-field textarea:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.sy-btn-primary { background: var(--brand); color: var(--on-brand); }
+.sy-btn-primary:active, .sy-btn-primary.is-pressed { background: var(--brand-press); border-radius: var(--radius-field); }
+.sy-btn-secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.sy-btn-secondary:active, .sy-btn-secondary.is-pressed { background: var(--raised); border-radius: var(--radius-field); }
+.sy-btn[aria-disabled="true"] { background: var(--raised); color: var(--ink-muted); box-shadow: none; cursor: default; }
+.sy-btn-block { display: flex; width: 100%; }
+.sy-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sy-spin 0.9s linear infinite; }
+@keyframes sy-spin { to { transform: rotate(360deg); } }
+.sy-text-action { display: inline-flex; align-items: center; justify-content: center; min-height: var(--size-target); padding: 0 12px; font: 600 14px/18px var(--font-sans); color: var(--link); background: none; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
+.sy-text-action:active { background: var(--raised); }
+.sy-icon-btn { width: var(--size-target); height: var(--size-target); border-radius: 50%; border: 0; background: var(--raised); color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; }
+.sy-icon-btn svg { width: 18px; height: 18px; }
+.sy-link { color: var(--link); text-underline-offset: 3px; }
+[data-theme="comfort"] .sy-link, [data-theme="shoreline"] .sy-link { text-decoration: underline; }
+
+/* 1-10 scale: chips are size-control tall with a size-gap between them */
+.sy-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--size-gap); }
+.sy-chip { position: relative; height: var(--size-control); border: 0; border-radius: var(--radius-chip); background: var(--raised); color: var(--ink); font: 600 15.5px/20px var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: border-radius var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
+.sy-chip[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); border-radius: var(--radius-chip-on); }
+.sy-chip.is-typical::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink-muted); }
+.sy-anchors { display: flex; justify-content: space-between; font: 400 12.5px/16px var(--font-sans); color: var(--ink-muted); margin-top: 2px; }
+
+/* Cards: lighter than the ground in the dark themes; edged with card-lift in Shoreline. Inner radius = card radius - padding. */
+.sy-card { background: var(--surface); box-shadow: var(--card-lift); border-radius: var(--radius-card); padding: 20px var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: 14px; max-width: 360px; }
+.sy-qlabel { display: flex; align-items: center; gap: 8px; font: 500 13px/18px var(--font-sans); color: var(--ink-muted); }
+.sy-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.sy-question { font: 800 24px/27px var(--font-display); letter-spacing: -0.01em; margin: 0; color: var(--ink); text-wrap: balance; }
+.sy-card-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 2px; }
+.sy-typnote { display: flex; align-items: center; gap: 7px; font: 400 12.5px/16px var(--font-sans); color: var(--ink-muted); margin: -2px 0 0; }
+.sy-typnote i { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-muted); flex: none; }
+
+/* Answered pills: 32px visible, size-target to tap */
+.sy-answered { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); background: none; border: 0; font: 600 13px/18px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--ink); cursor: pointer; }
+.sy-answered::after { content: ""; position: absolute; inset: -6px 0; }
+
+/* Text field (the check-in note) */
+.sy-field { display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.sy-field label { font: 600 13px/18px var(--font-sans); color: var(--ink); }
+.sy-field textarea { min-height: 52px; resize: none; background: var(--surface); color: var(--ink); border: 0; box-shadow: inset 0 0 0 1.5px var(--line-strong); border-radius: var(--radius-field); padding: 14px 16px; font: 400 15px/22px var(--font-sans); }
+.sy-field textarea::placeholder { color: var(--ink-muted); }
+.sy-field .sy-count { align-self: flex-end; font: 400 12px/16px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* Titles */
+.sy-screen-title { font: 800 34px/36px var(--font-display); letter-spacing: -0.02em; margin: 0; }
+.sy-caption { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); margin: 4px 0 0; }
+.sy-label { font: 600 11px/14px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* Tab bar: floating glass, fixed (never hides on scroll), every tab size-target tall */
+.sy-tabbar { display: flex; justify-content: space-between; align-items: center; gap: 2px; padding: 6px; border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); box-shadow: var(--glass-lift); max-width: 380px; }
+.sy-tab { flex: 1; min-height: var(--size-target); font: 600 12.5px/16px var(--font-sans); color: var(--ink-muted); background: none; border: 0; padding: 0 6px; border-radius: var(--radius-pill); cursor: pointer; white-space: nowrap; }
+.sy-tab[aria-current="page"] { color: var(--ink); font-weight: 700; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.sy-behind { position: relative; border-radius: var(--radius-card); overflow: hidden; }
+.sy-behind .sy-tabbar { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-4); }
+
+/* Stat tiles (marketing): a bento row of equal height */
+.sy-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); align-items: stretch; }
+.sy-tile { background: var(--surface); box-shadow: var(--card-lift); border-radius: var(--radius-tile); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+.sy-stat { font: 800 32px/32px var(--font-display); letter-spacing: -0.03em; color: var(--ink); }
+.sy-tile p { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); text-wrap: pretty; }
+@media (max-width: 520px) { .sy-tiles { grid-template-columns: minmax(0, 1fr); } }
+
+/* Ribbons */
+.sy-ribbons { display: block; width: 100%; height: auto; }
+.sy-ribbons-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sy-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 12.5px/16px var(--font-sans); color: var(--ink); }
+.sy-key span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Comfort mode: type x1.15 (comfort-type-scale), and controls grow with it */
+[data-theme="comfort"] .sy-btn { font-size: 17.25px; line-height: 23px; }
+[data-theme="comfort"] .sy-btn-lg { font-size: 18.4px; min-height: 60px; }
+[data-theme="comfort"] .sy-text-action, [data-theme="comfort"] .sy-qlabel, [data-theme="comfort"] .sy-caption, [data-theme="comfort"] .sy-answered, [data-theme="comfort"] .sy-field label { font-size: 15px; line-height: 21px; }
+[data-theme="comfort"] .sy-tile p, [data-theme="comfort"] .sy-field textarea { font-size: 16.1px; line-height: 23px; }
+[data-theme="comfort"] .sy-chip { font-size: 17.75px; height: 52px; }
+[data-theme="comfort"] .sy-anchors, [data-theme="comfort"] .sy-typnote { font-size: 14.4px; line-height: 19px; }
+[data-theme="comfort"] .sy-question { font-size: 27.5px; line-height: 31px; }
+[data-theme="comfort"] .sy-screen-title { font-size: 39px; line-height: 41px; }
+[data-theme="comfort"] .sy-tab { font-size: 14.4px; min-height: 48px; }
+[data-theme="comfort"] .sy-key { font-size: 14.25px; line-height: 18px; }
+[data-theme="comfort"] .sy-stat { font-size: 36.75px; line-height: 37px; }
+
+@media (prefers-reduced-motion: reduce) { .sy-btn, .sy-chip { transition: none; } .sy-spinner { animation-duration: 2.4s; } }
+
+/* ---- Behaviour components: support, guarantee, findings, states, reminders, breaks ---- */
+.sy-section { font: 600 17px/22px var(--font-sans); margin: 0; color: var(--ink); }
+.sy-body { font: 400 15px/22px var(--font-sans); color: var(--ink); margin: 0; }
+.sy-muted { color: var(--ink-muted); }
+
+/* List of rows: every row at least 60px tall */
+.sy-list { background: var(--surface); box-shadow: var(--card-lift); border-radius: var(--radius-tile); overflow: hidden; display: flex; flex-direction: column; max-width: 380px; }
+.sy-listrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 16px; width: 100%; box-sizing: border-box; background: none; border: 0; border-top: 1px solid var(--line); color: var(--ink); text-align: left; font-family: var(--font-sans); cursor: pointer; }
+.sy-listrow:first-child { border-top: 0; }
+.sy-listrow:active { background: var(--raised); }
+.sy-listrow:focus-visible, .sy-option:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+.sy-listrow b { display: block; font: 700 16px/21px var(--font-sans); font-variant-numeric: tabular-nums; }
+.sy-listrow small { display: block; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+.sy-rowact { flex: none; font: 700 14px/18px var(--font-sans); color: var(--link); }
+
+/* Inline notice: privacy notes, offline, errors. Never red. */
+.sy-notice { background: var(--raised); border-radius: var(--radius-field); padding: 12px 14px; font: 400 14px/20px var(--font-sans); color: var(--ink); max-width: 360px; box-sizing: border-box; }
+.sy-notice b { font-weight: 700; }
+.sy-notice .sy-link { font-weight: 600; white-space: nowrap; }
+
+/* Finding card */
+.sy-finding { max-width: 380px; gap: 10px; }
+.sy-finding-text { font: 800 21px/25px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.sy-evidence { font: 400 13px/18px var(--font-sans); color: var(--ink-muted); margin: 0; font-variant-numeric: tabular-nums; }
+.sy-confidence { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 12px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--line-strong); font: 600 13px/18px var(--font-sans); color: var(--ink); }
+.sy-confidence span { display: inline-flex; gap: 3px; }
+.sy-confidence i { width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--ink); }
+.sy-confidence i.on { background: var(--ink); }
+
+/* Markers: time, not measurement, so never a data colour */
+.sy-marker { display: inline-block; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-muted); color: var(--ink); font: 700 12px/24px var(--font-sans); text-align: center; font-variant-numeric: tabular-nums; flex: none; }
+.sy-markerkey { display: flex; flex-direction: column; gap: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink); }
+.sy-markerkey span { display: flex; align-items: center; gap: 10px; }
+.sy-timeline { position: relative; height: 34px; max-width: 380px; }
+.sy-timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 30px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+.sy-timeline .sy-marker { position: absolute; top: 0; margin-left: -12px; background: var(--ground); }
+
+/* Empty state */
+.sy-empty { display: flex; flex-direction: column; gap: 8px; max-width: 360px; padding: 8px 0; }
+.sy-empty h3 { font: 800 22px/26px var(--font-display); letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.sy-skeleton { height: 14px; border-radius: 7px; background: var(--raised); animation: sy-pulse 1.6s var(--ease-out) infinite alternate; }
+@keyframes sy-pulse { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* Options (break lengths and other single choices): chips with words */
+.sy-options { display: grid; grid-template-columns: 1fr 1fr; gap: var(--size-gap); }
+.sy-option { min-height: var(--size-control); padding: 0 10px; border: 0; border-radius: var(--radius-chip); background: var(--raised); color: var(--ink); font: 600 14.5px/19px var(--font-sans); cursor: pointer; transition: border-radius var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
+.sy-option[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); border-radius: var(--radius-chip-on); }
+
+/* Reminder (a mock of the system notification) and the home-screen widget */
+.sy-notif { background: var(--surface); box-shadow: var(--card-lift); border-radius: var(--radius-tile); padding: 14px; max-width: 360px; display: flex; flex-direction: column; gap: 12px; }
+.sy-notif-head { display: flex; align-items: center; gap: 10px; font: 400 15px/20px var(--font-sans); color: var(--ink); }
+.sy-notif-head img { width: 26px; height: 26px; border-radius: 6px; display: block; }
+.sy-notif-head small { margin-left: auto; font: 400 12.5px/16px var(--font-sans); color: var(--ink-muted); }
+.sy-notif-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--size-gap); }
+.sy-widget { width: 164px; height: 164px; box-sizing: border-box; background: var(--surface); box-shadow: var(--card-lift); border-radius: var(--radius-tile); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; }
+.sy-widget img { width: 30px; height: 30px; border-radius: 7px; display: block; }
+.sy-widget .sy-btn { min-height: 44px; padding: 0 10px; font-size: 14px; }
+
+/* Comfort mode: the new text grows too */
+[data-theme="comfort"] .sy-section { font-size: 19.5px; line-height: 25px; }
+[data-theme="comfort"] .sy-body, [data-theme="comfort"] .sy-notif-head { font-size: 17.25px; line-height: 24px; }
+[data-theme="comfort"] .sy-listrow b { font-size: 18.4px; line-height: 24px; }
+[data-theme="comfort"] .sy-listrow small, [data-theme="comfort"] .sy-evidence, [data-theme="comfort"] .sy-confidence { font-size: 15px; line-height: 21px; }
+[data-theme="comfort"] .sy-notice, [data-theme="comfort"] .sy-rowact, [data-theme="comfort"] .sy-markerkey { font-size: 16.1px; line-height: 23px; }
+[data-theme="comfort"] .sy-finding-text { font-size: 24px; line-height: 29px; }
+[data-theme="comfort"] .sy-empty h3 { font-size: 25.3px; line-height: 30px; }
+[data-theme="comfort"] .sy-option { font-size: 16.7px; min-height: 52px; }
+@media (prefers-reduced-motion: reduce) { .sy-skeleton { animation: none; } .sy-option { transition: none; } }

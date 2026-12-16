@@ -1,0 +1,46 @@
+<!-- @dsCard group="Data" height=260 subtitle="14 days, Aisha's sample data, with its gaps" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Ribbons — preview</title></head>
+<body>
+<div class="sy-pad sy-stack" style="max-width:560px">
+  <div class="sy-key" id="key"></div>
+  <svg class="sy-ribbons" id="rib" viewBox="0 0 520 150" role="img" aria-label="Fourteen days of five measurements as stacked ribbons, with two days that have no check-in left as gaps"></svg>
+  <div class="sy-ribbons-cap"><span class="sy-label">Last 14 days · Sample data · 12 days, 2 with no check-in</span><span class="sy-label">Thicker = higher</span></div>
+</div>
+<script>
+(function () {
+  // Aisha's sample dataset (aisha-tables.json), daily means 31 Oct – 13 Nov 2026. null = no check-in that day.
+  var DAYS = [["31 Oct",null,null,null,null,null],["1 Nov",7,4.5,4,5,3],["2 Nov",7,6,3.5,7.5,3],["3 Nov",7.33,3.33,5,3.67,3.67],["4 Nov",7,6,3,6.5,5],["5 Nov",7,5.5,3.5,6.5,3],["6 Nov",7.33,5.33,4.33,6,3],["7 Nov",null,null,null,null,null],["8 Nov",7,5.5,4.5,6,3],["9 Nov",7,5,3,6,3.5],["10 Nov",7.33,5.33,3.67,6.33,3.33],["11 Nov",7.33,5.67,4.67,6.33,5.67],["12 Nov",7,5.33,3.33,6.67,3.67],["13 Nov",7.33,4,4.33,5,3]];
+  var DOM = [["Mood","--data-mood"],["Energy","--data-energy"],["Anxiety","--data-anxiety"],["Concentration","--data-concentration"],["Sensory overwhelm","--data-sensory-overwhelm"]];
+  var NS = "http://www.w3.org/2000/svg", W = 520, H = 130, PAD = 6;
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function smooth(p) { var d = ""; for (var i = 0; i < p.length - 1; i++) { var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + "," + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + "," + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + "," + c[1].toFixed(1); } return d; }
+  function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+  function draw() {
+    var svg = document.getElementById("rib"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var x = function (i) { return PAD + i * (W - 2 * PAD) / (DAYS.length - 1); };
+    var maxT = 0; DAYS.forEach(function (d) { if (d[1] != null) { var s = 0; for (var k = 1; k <= 5; k++) s += d[k]; maxT = Math.max(maxT, s); } });
+    var sc = (H - 2 * PAD) / maxT, ground = css("--ground");
+    // segments of consecutive days with data: a missed day is a gap, never a guess
+    var segs = [], cur = []; DAYS.forEach(function (d, i) { if (d[1] == null) { if (cur.length) segs.push(cur); cur = []; } else cur.push(i); }); if (cur.length) segs.push(cur);
+    segs.forEach(function (seg) {
+      var base = seg.map(function (i) { var s = 0; for (var k = 1; k <= 5; k++) s += DAYS[i][k]; return H / 2 - s * sc / 2; });
+      DOM.forEach(function (dm, di) {
+        var top = seg.map(function (i, j) { return [x(i), base[j]]; }), bot = seg.map(function (i, j) { return [x(i), base[j] + DAYS[i][di + 1] * sc]; });
+        var rb = bot.slice().reverse();
+        el("path", { d: "M" + top[0][0] + "," + top[0][1] + smooth(top) + " L" + rb[0][0] + "," + rb[0][1] + smooth(rb) + "Z", fill: css(dm[1]), stroke: ground, "stroke-width": 0.9 }, svg);
+        base = bot.map(function (p) { return p[1]; });
+      });
+    });
+    DAYS.forEach(function (d, i) { if (d[1] == null) { el("line", { x1: x(i), x2: x(i), y1: 14, y2: H - 6, stroke: css("--line-strong"), "stroke-dasharray": "2 4" }, svg);
+      var t = el("text", { x: x(i), y: H + 14, "text-anchor": i === 0 ? "start" : "middle", fill: css("--ink-muted"), "font-size": 11, "font-family": "Figtree, sans-serif" }, svg); t.textContent = d[0] + " · no check-in"; } });
+    document.getElementById("key").innerHTML = DOM.map(function (d) { return '<span><i class="sy-dot" style="background:var(' + d[1] + ')"></i>' + d[0] + "</span>"; }).join("");
+  }
+  draw();
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+</body>
+</html>

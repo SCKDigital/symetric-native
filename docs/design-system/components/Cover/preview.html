@@ -1,0 +1,57 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Symetric</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--ground); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; width:960px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .brand { fill:var(--brand); }
+  .card { fill:var(--surface); }
+  .chip { fill:var(--raised); }
+  .slab { rx:var(--radius-card); }
+  .crd { rx:var(--radius-card); }
+  .c { rx:var(--radius-chip); }
+  .on { fill:var(--brand); rx:var(--radius-chip-on); }
+  .pill { fill:var(--brand); rx:24px; }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font-family:var(--font-display); font-size:88px; line-height:.92; font-weight:800; letter-spacing:-.035em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      brand 144x240 slab bled off the top (pale lemon, the identity colour) · surface card 320 wide bled off the right · raised chips inside it — about 40% of 960x288
+  arrangement one tall lemon slab with the question card as its satellite, bottoms on one line space-6 above the edge, space-4 gutter
+  pattern     the 1–10 scale itself, two rows of five chips, one selected: "Shape carries state" — the brand's own most specific shape, from radius-chip and radius-chip-on; a full-width pill under it is the Next button
+  scales      chip 48x44 at an 8px (space-2) gap; card inset space-4; slab and card corners radius-card; chips radius-chip, selected radius-chip-on, pill half its 48px height
+-->
+<rect class="brand slab" x="16" y="-16" width="144" height="280" rx="30"/>
+<rect class="card crd" x="176" y="40" width="320" height="224" rx="30"/>
+<rect class="chip c" x="192" y="64" width="48" height="44" rx="15"/>
+<rect class="chip c" x="248" y="64" width="48" height="44" rx="15"/>
+<rect class="chip c" x="304" y="64" width="48" height="44" rx="15"/>
+<rect class="chip c" x="360" y="64" width="48" height="44" rx="15"/>
+<rect class="on" x="416" y="64" width="48" height="44" rx="21"/>
+<rect class="chip c" x="192" y="116" width="48" height="44" rx="15"/>
+<rect class="chip c" x="248" y="116" width="48" height="44" rx="15"/>
+<rect class="chip c" x="304" y="116" width="48" height="44" rx="15"/>
+<rect class="chip c" x="360" y="116" width="48" height="44" rx="15"/>
+<rect class="chip c" x="416" y="116" width="48" height="44" rx="15"/>
+<rect class="pill" x="192" y="192" width="272" height="48" rx="24"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Symetric</h1>
+<p class="tag">Three months, in one picture.</p>
+</div>
+</div>
+</body>
+</html>
