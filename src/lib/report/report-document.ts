@@ -1,6 +1,7 @@
 import { theme } from '@/lib/report/theme';
 import { esc } from '@/lib/report/esc';
 import { PAGE_CSS_SIZE } from './page-geometry';
+import { REPORT_DISPLAY_FAMILY, REPORT_TEXT_FAMILY } from '@/lib/report/report-fonts';
 
 // Shared HTML/CSS scaffolding for the whole report — the RN equivalent of
 // SymetricReport.tsx (the <Document>/<Page> wrapper) plus PageHeader.tsx/
@@ -35,8 +36,16 @@ export function buildReportDocument(params: {
   generationDate: string;
   dateFrom: string;
   dateTo: string;
+  /** @font-face rules for the report's typefaces (report-fonts.ts). Without
+   *  them the report is set in the system stack it was laid out to fit. */
+  fontCss?: string;
 }): string {
-  const { pages, generationDate, dateFrom, dateTo } = params;
+  const { pages, generationDate, dateFrom, dateTo, fontCss = '' } = params;
+  // Named first, so they are used when the document carries them and skipped
+  // when it does not.
+  const SYSTEM_STACK = 'Roboto, "Noto Sans", Helvetica, Arial, sans-serif';
+  const textStack = `'${REPORT_TEXT_FAMILY}', ${SYSTEM_STACK}`;
+  const displayStack = `'${REPORT_DISPLAY_FAMILY}', ${textStack}`;
   const totalPages = pages.length;
   const fmtShort = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -56,17 +65,19 @@ export function buildReportDocument(params: {
 <style>
   @page { size: ${PAGE_CSS_SIZE}; margin: ${theme.spacing.page.top}pt ${theme.spacing.page.right}pt ${theme.spacing.page.bottom}pt ${theme.spacing.page.left}pt; }
   * { box-sizing: border-box; }
-  /* Android has no Helvetica and no Arial: it falls back to Roboto, whose
-     metrics are not Helvetica's, so the same document paginated differently
-     on the two platforms — measured at five of eleven pages overflowing onto
-     unnumbered sheets while the headers went on claiming "Page 3 of 11".
-     Naming Roboto first makes Android's substitution explicit instead of
-     accidental, and every page budget below is now fitted to the WIDER of
-     the two renderings (see scripts/check-report-layout.mjs), so iOS, which
-     gets the narrower Helvetica, always has room to spare. Embedding a font
-     would be the other fix; it costs about a megabyte of base64 per report
-     for a document that is thrown away after printing. */
-  body { font-family: Roboto, "Noto Sans", Helvetica, Arial, sans-serif; font-size: ${fontSize.body}pt; color: ${colors.body}; margin: 0; }
+  ${fontCss}
+  /* The brand's faces when the document carries them (fontCss above), and the
+     system stack when it does not.
+
+     The system stack is what every page budget is fitted to. Android has no
+     Helvetica and no Arial and falls back to Roboto, whose metrics are wider,
+     so the same document used to paginate differently on the two platforms;
+     naming Roboto first made that substitution explicit, and the budgets are
+     fitted to the WIDER rendering (scripts/report-layout). With the faces
+     embedded both platforms set the same glyphs, and they are narrower than
+     the fallback, so a report that fits without them fits with them. */
+  body { font-family: ${textStack}; font-size: ${fontSize.body}pt; color: ${colors.body}; margin: 0; }
+  .patient-name, .page-headline, .logo, .coverage-pct, .pattern-card-num { font-family: ${displayStack}; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
 

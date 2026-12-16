@@ -30,6 +30,8 @@ const outPdf = resolve(process.argv[2] ?? join(root, '../symetric-marketing/publ
 
 const stubs = {
   '@/lib/supabase': join(here, 'fake-supabase.ts'),
+  // The app reads its bundled fonts through expo-asset; here, from disk.
+  '@/lib/report/report-font-loader': join(here, 'node-font-loader.ts'),
   '@react-native-async-storage/async-storage': 'export default { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} };',
   'expo-print': 'export async function printToFileAsync({ html }) { globalThis.__reportHtml = html; return { uri: "memory://report.pdf" }; }',
   // Pulled in by the offline outbox (src/lib/offline), which the queries the

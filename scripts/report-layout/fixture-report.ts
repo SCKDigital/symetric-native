@@ -19,6 +19,7 @@ import { computeDomainTrends } from '@/lib/report/period-trend';
 import { buildCheckedNotFoundSection, computeCheckedNotFound } from '@/lib/report/checked-not-found';
 import { groupConnections, type ConnectionRow } from '@/lib/correlation-groups';
 import type { ChartDomain } from '@/lib/report/chart-coordinates';
+import { loadReportFontCss } from '../sample-report/node-font-loader';
 
 const N = 90;
 function mkDates(n: number, start = '2026-06-23'): string[] {
@@ -258,7 +259,12 @@ const pages = [
   } as never).map(p => ({ ...p, sectionTitle: `Basic: ${p.sectionTitle}` })),
 ];
 
-const html = buildReportDocument({ pages, generationDate: '20 September 2026', dateFrom, dateTo });
-fs.writeFileSync(process.argv[2], html);
-console.log(`wrote ${pages.length} logical pages, ${html.length} bytes`);
-pages.forEach((p, i) => console.log(`  ${i + 1}. ${p.sectionTitle}`));
+// With the report's fonts embedded, as on a phone. `--no-fonts` leaves them
+// out, which is the system-font fallback the page budgets are fitted to.
+const withFonts = !process.argv.includes('--no-fonts');
+loadReportFontCss().then(fontCss => {
+  const html = buildReportDocument({ pages, generationDate: '20 September 2026', dateFrom, dateTo, fontCss: withFonts ? fontCss : '' });
+  fs.writeFileSync(process.argv[2], html);
+  console.log(`wrote ${pages.length} logical pages, ${html.length} bytes, fonts ${withFonts && fontCss ? 'embedded' : 'not embedded'}`);
+  pages.forEach((p, i) => console.log(`  ${i + 1}. ${p.sectionTitle}`));
+});

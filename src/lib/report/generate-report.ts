@@ -48,6 +48,7 @@ import type { InterventionMarker } from '@/types/marker';
 import { buildPageHeadline } from '@/lib/report/page-headline';
 import { buildUnifiedFindings } from '@/lib/report/report-findings';
 import { buildReportSummary, type ReportSummary } from '@/lib/report/report-summary';
+import { loadReportFontCss } from '@/lib/report/report-font-loader';
 
 // expo-print makes a US Letter page (612 x 792) unless told otherwise. The CSS
 // @page rule in report-document.ts asks for A4 as well, for the engines that
@@ -691,7 +692,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
         lineColor: BODY_COLOR,
       } : null,
     });
-    const basicHtml = buildReportDocument({ pages: basicPages, generationDate, dateFrom, dateTo });
+    const basicHtml = buildReportDocument({ pages: basicPages, generationDate, dateFrom, dateTo, fontCss: await loadReportFontCss() });
     const { printToFileAsync } = await import('expo-print');
     const { uri } = await printToFileAsync({ html: basicHtml, base64: false, ...PRINT_PAGE });
     return { uri };
@@ -724,6 +725,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     generationDate,
     dateFrom,
     dateTo,
+    fontCss: await loadReportFontCss(),
   });
 
   const { printToFileAsync } = await import('expo-print');

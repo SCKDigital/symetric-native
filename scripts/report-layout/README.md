@@ -33,7 +33,22 @@ node scripts/report-layout/measure-report.mjs .tmp-report.html
 
 Exits non-zero if any page overflows.
 
-## The font, and why the check runs twice
+## Embedded fonts
+
+The report carries its own typefaces (Figtree and Bricolage Grotesque, as
+base64 `@font-face` rules; see `src/lib/report/report-fonts.ts`), so a phone
+sets the same glyphs on both platforms. The fixture embeds them by default,
+reading the files from `assets/fonts`. Run from the app's root.
+
+If the fonts cannot be read on a device the report falls back to the system
+fonts, so the fallback has to fit too. Build it with `--no-fonts` and run the
+two font checks below against that file:
+
+```
+node .tmp-fixture.js .tmp-report-nf.html --no-fonts
+```
+
+## The fallback font, and why that check runs twice
 
 Android has no Helvetica and no Arial. It substitutes Roboto, whose metrics
 are not Helvetica's, so the same document paginates differently on the two
