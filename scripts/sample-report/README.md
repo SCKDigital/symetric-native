@@ -22,9 +22,13 @@ Run the basic one first, so the comprehensive run leaves its HTML in
 After a rebuild, check the three findings quoted on the homepage
 (`symetric-marketing/src/content/home/home.md`, `insights`), the page count in
 its `report` section, and the thumbnails in `public/report/` (pages 1, 6 and
-17 of the comprehensive report, 960x742 webp). Then run
-`node scripts/first-six-weeks.mjs` in `symetric-marketing` and commit the JSON
-it writes: the homepage's six-weeks chart is drawn from the same tables.
+17 of the comprehensive report, 960x742 webp). Then, in `symetric-marketing`,
+run `node scripts/ninety-days.mjs` (the homepage ribbons) and
+`node scripts/aisha-evidence.mjs` (the days each homepage finding rests on,
+the sample export in `public/sample-export/`, and the deleted-week example),
+and commit what they write. The second stops if a finding no longer
+reproduces what detection stored, or if `home.md` quotes a figure the data
+no longer gives.
 
 Every run also writes `src/lib/demo/aisha-tables.json`, the website demo's
 starting data: Aisha's rows plus everything detection stored from them. This

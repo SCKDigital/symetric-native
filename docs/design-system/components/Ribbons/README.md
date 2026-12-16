@@ -1,6 +1,6 @@
 # Ribbons
 
-The brand's signature picture: a person's measurements stacked as smooth ribbons over time. Thickness is the value, colour is the domain.
+The brand's signature picture: a person's measurements stacked as smooth ribbons over time. The wider a band, the higher the score; its colour names the measurement.
 
 Rules:
 - **Colour names a measurement.** Each ribbon takes its `data-*` token and nothing else does. Always show a key with the domain names; colour is never the only signal.
