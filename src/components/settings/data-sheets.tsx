@@ -16,6 +16,7 @@ import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import { supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // The "Your data" and "Account" sheets, ported from the web app's
 // sheets/SettingsSheets.tsx (ExportSheet), DeleteRangeSheet.tsx,
@@ -402,14 +403,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   dateRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   dateField: { flex: 1 },
   input: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 11, paddingHorizontal: 14,
   },
   inputText: { fontSize: 15, color: th.colors.ink },
   inputPlaceholder: { color: th.colors.inkMuted },
 
   textInput: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 11, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink, marginBottom: 20,
   },
 

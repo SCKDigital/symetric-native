@@ -10,6 +10,7 @@ import { isOnline, useIsOnline } from '@/lib/offline/connectivity';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Ported from the web app's src/components/auth/AuthScreen.tsx. Same three
 // states (landing / email / sent), same copy, same staggered landing-screen
@@ -318,7 +319,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   wordmark: { fontSize: 24, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
   tagline: { fontSize: 16, color: th.colors.inkMuted, maxWidth: 210, textAlign: 'center' },
   buttonGroup: { maxWidth: 340, width: '100%', gap: 12 },
-  continueButton: { paddingVertical: 18, backgroundColor: b.signIn, borderRadius: 8, alignItems: 'center' },
+  continueButton: { paddingVertical: 18, backgroundColor: b.signIn, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   continueButtonText: { color: b.onFill, fontSize: 16, fontWeight: '600' },
   pressed: { opacity: 0.88 },
   disclaimer: { fontSize: 11, color: th.colors.inkMuted, textAlign: 'center' },
@@ -336,14 +337,14 @@ const useStyles = makeAccentStyles((b, th) => ({
     backgroundColor: th.colors.surface,
     borderWidth: 1,
     borderColor: th.colors.line,
-    borderRadius: 10,
+    borderRadius: RADIUS.field,
     color: th.colors.ink,
     fontSize: 15,
     marginBottom: 16,
   },
-  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10, marginBottom: 16 },
+  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile, marginBottom: 16 },
   errorText: { fontSize: 13, color: th.colors.inkMuted },
-  submitButton: { padding: 14, borderRadius: 12, alignItems: 'center', marginTop: 8 },
+  submitButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center', marginTop: 8 },
   submitButtonDisabled: { backgroundColor: th.colors.raised },
   submitButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
   backButton: { alignItems: 'center', marginTop: 24 },

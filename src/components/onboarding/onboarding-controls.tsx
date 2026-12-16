@@ -4,6 +4,7 @@ import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Shared across all three consent steps — the web app defines an identical
 // Checkbox component three times (one per step file); consolidated here
@@ -122,18 +123,18 @@ const useStyles = makeAccentStyles((b, th) => ({
   checkboxContent: { flex: 1 },
 
   yesNoRow: { flexDirection: 'row', gap: 10 },
-  yesNoButton: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 1, alignItems: 'center' },
+  yesNoButton: { flex: 1, padding: 12, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', borderWidth: 1, alignItems: 'center' },
   yesNoButtonActive: { borderColor: brandTint(b.fillAlt, 0.5), backgroundColor: brandTint(b.fillAlt, 0.1) },
   yesNoButtonInactive: { borderColor: th.colors.line, backgroundColor: th.colors.surface },
   yesNoLabel: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
   yesNoLabelActive: { color: th.colors.ink },
 
   primaryButtonWrap: {},
-  primaryButton: { padding: 14, borderRadius: 12, alignItems: 'center' },
+  primaryButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   primaryButtonDisabled: { backgroundColor: th.colors.raised },
   primaryButtonText: { color: b.onFill, fontSize: 15, fontWeight: '600' },
   primaryButtonTextDisabled: { color: th.colors.inkMuted, fontSize: 15, fontWeight: '600' },
 
-  backButton: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: 12, borderWidth: 1, borderColor: th.colors.line },
+  backButton: { paddingVertical: 14, paddingHorizontal: 20, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', borderWidth: 1, borderColor: th.colors.line },
   backButtonText: { color: th.colors.inkMuted, fontSize: 14 },
 }));

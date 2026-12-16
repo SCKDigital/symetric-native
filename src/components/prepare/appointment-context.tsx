@@ -9,6 +9,7 @@ import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
 
 import AppointmentModal from './appointment-modal';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 function fmtDate(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -126,10 +127,10 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   emptyTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
   emptyBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginBottom: 16 },
-  setButton: { width: '100%', padding: 12, backgroundColor: b.fill, borderRadius: 10, alignItems: 'center' },
+  setButton: { width: '100%', padding: 12, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   setButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },

@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useAccent } from '@/contexts/accent-context';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // The website demo's guided tour (IS_DEMO builds only — see _layout.tsx). One
 // card per tab, floating above the tab bar. It follows the visitor rather than
@@ -123,7 +124,7 @@ const useStyles = makeThemeStyles(th => ({
   close: { fontSize: 14, color: th.colors.inkMuted },
   title: { fontSize: 17, fontWeight: '700', color: th.colors.ink },
   body: { fontSize: 14, lineHeight: 20, color: th.colors.inkMuted },
-  button: { marginTop: 8, paddingVertical: 11, borderRadius: 12, alignItems: 'center' },
+  button: { marginTop: 8, paddingVertical: 11, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   buttonText: { fontSize: 15, fontWeight: '700' },
   pressed: { opacity: 0.8 },
   pill: {

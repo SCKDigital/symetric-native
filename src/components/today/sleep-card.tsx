@@ -18,6 +18,7 @@ import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Port of the web app's SleepCard.tsx — the Today-screen sleep row, in its
 // three states: a CTA when nothing is logged, the expanded question when
@@ -249,7 +250,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   pressed: { opacity: 0.7 },
 
   loggedCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center',
     justifyContent: 'space-between', opacity: 0.7,
   },
@@ -266,20 +267,20 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
 
   editButton: {
     marginTop: 8, backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1,
-    borderColor: brandTint(b.fillAlt, 0.15), borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16,
+    borderColor: brandTint(b.fillAlt, 0.15), borderRadius: RADIUS.pill, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
   editButtonMeta: { fontSize: t.fs(11), color: th.colors.inkMuted },
 
   expanded: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile,
     padding: 18, marginBottom: 12,
   },
   question: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 14 },
   hoursLabel: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 6 },
   hoursInput: {
-    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: th.colors.ink, marginBottom: 14,
   },
   options: { gap: 6, marginBottom: 12 },
@@ -292,7 +293,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingVertical: 4 },
 
   ctaCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },

@@ -9,6 +9,7 @@ import { submit } from '@/lib/offline/outbox';
 import { CheckIn, DomainType } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Port of the web app's EditCheckInModal.tsx — correcting a check-in inside
 // the ten-minute window. Note what it does NOT write: completed_at stays
@@ -124,12 +125,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   label: { fontSize: 11, color: b.text, fontWeight: '600', letterSpacing: 0.9 },
   heading: { fontSize: 22, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   notes: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field,
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
     textAlignVertical: 'top',
   },
   error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
-  submit: { marginTop: 20, backgroundColor: b.fill, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  submit: { marginTop: 20, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 14, alignItems: 'center' },
   submitText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   cancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 14 },
 }));

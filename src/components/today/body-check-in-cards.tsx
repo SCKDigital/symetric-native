@@ -22,6 +22,7 @@ import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Ports of the web app's BodyCheckInCard.tsx and MorningBodyCheckInCard.tsx —
 // the Today entry points into the body check-in forms. Native already had both
@@ -254,7 +255,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
 
   card: {
     marginTop: 16, marginBottom: 16, backgroundColor: b.surface,
-    borderWidth: 1, borderColor: b.border, borderRadius: 24,
+    borderWidth: 1, borderColor: b.border, borderRadius: RADIUS.card,
     paddingTop: 32, paddingHorizontal: 28, paddingBottom: 28, gap: 24,
   },
   cardDone: { opacity: 0.55 },
@@ -262,7 +263,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   eyebrow: { fontSize: t.fs(12), color: b.text, letterSpacing: 1.4, fontWeight: '700', marginBottom: 12 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4 },
-  cta: { paddingVertical: 18, borderRadius: 14, backgroundColor: b.fill, alignItems: 'center' },
+  cta: { paddingVertical: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
   ctaSecondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: b.border },
   ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn },
   ctaTextSecondary: { color: b.textSoft },
@@ -273,7 +274,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   },
 
   morningCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile,
     padding: 16, marginBottom: 12, gap: 12,
   },
   morningText: { gap: 3 },
@@ -281,7 +282,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   morningSub: { fontSize: t.fs(12), color: th.colors.inkMuted, lineHeight: 17 },
   morningActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   morningButton: {
-    paddingVertical: 9, paddingHorizontal: 18, borderRadius: 10,
+    paddingVertical: 9, paddingHorizontal: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center',
     backgroundColor: brandTint(b.fillAlt, 0.15),
   },
   morningButtonText: { fontSize: t.fs(13), fontWeight: '600', color: b.textSoft },

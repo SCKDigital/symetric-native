@@ -52,6 +52,7 @@ import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Rebuilt against the web app's SettingsScreen.tsx. This screen previously
 // carried four of its controls (markers, body tracking, app lock, push) in a
@@ -877,12 +878,12 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   loadError: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.danger,
-    borderRadius: 12, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
+    borderRadius: RADIUS.tile, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
   loadErrorText: { fontSize: 13, color: th.colors.danger },
 
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 14 },
-  pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line },
+  pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line },
   pillActive: { backgroundColor: brandTint(b.textFlat, 0.15), borderColor: brandTint(b.textFlat, 0.4) },
   pillDisabled: { opacity: 0.35 },
   pillText: { fontSize: 12.5, fontWeight: '500', color: th.colors.inkMuted },
@@ -898,14 +899,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   showMoreLabel: { fontSize: 13, color: th.colors.inkMuted },
   showMoreAction: { fontSize: 13, color: th.colors.inkMuted },
 
-  smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8 },
+  smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
   smallButtonDisabled: { opacity: 0.6 },
   smallButtonText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
   smallButtonTextDisabled: { color: th.colors.inkMuted },
 
   signOut: {
     marginTop: 8, paddingVertical: 14, backgroundColor: th.colors.surface,
-    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, alignItems: 'center',
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, alignItems: 'center',
   },
   signOutText: { fontSize: 15, color: th.colors.inkMuted },
 }));

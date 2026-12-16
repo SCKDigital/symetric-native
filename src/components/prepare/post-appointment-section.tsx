@@ -9,6 +9,7 @@ import type { Appointment, PrepareQuestion } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   appointment: Appointment;
@@ -135,16 +136,16 @@ export default function PostAppointmentSection({ appointment, onComplete }: Prop
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 16, padding: 20, marginBottom: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   subtitle: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 21, marginBottom: 16 },
-  notesInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21, minHeight: 96, textAlignVertical: 'top', marginBottom: 12 },
+  notesInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21, minHeight: 96, textAlignVertical: 'top', marginBottom: 12 },
   summaryBlock: { marginBottom: 16 },
   summaryRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   summaryText: { fontSize: 13, color: th.colors.inkMuted, flex: 1 },
   summaryMuted: { color: th.colors.inkMuted },
   toggleText: { fontSize: 12, color: th.colors.inkMuted },
-  archive: { marginTop: 10, padding: 12, backgroundColor: th.colors.surface, borderRadius: 8, borderWidth: 1, borderColor: th.colors.line },
+  archive: { marginTop: 10, padding: 12, backgroundColor: th.colors.surface, borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line },
   archiveLabel: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted, marginBottom: 8 },
   archiveLabelSpaced: { marginTop: 12 },
   archiveRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: th.colors.line },
@@ -152,12 +153,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   archiveEmptyBox: { width: 12, height: 12, borderRadius: 2, borderWidth: 1.5, borderColor: th.colors.lineStrong, marginTop: 3 },
   archiveTextDone: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   archiveTextPending: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  markDoneButton: { paddingVertical: 12, paddingHorizontal: 20, backgroundColor: brandTint(b.fill, 0.1), borderWidth: 1, borderColor: brandTint(b.fill, 0.3), borderRadius: 10, alignSelf: 'flex-start' },
+  markDoneButton: { paddingVertical: 12, paddingHorizontal: 20, backgroundColor: brandTint(b.fill, 0.1), borderWidth: 1, borderColor: brandTint(b.fill, 0.3), borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignSelf: 'flex-start' },
   markDoneText: { fontSize: 14, fontWeight: '500', color: b.text },
   confirmRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   confirmText: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   confirmCancel: { fontSize: 13, color: th.colors.inkMuted, padding: 8 },
-  doneButton: { paddingVertical: 10, paddingHorizontal: 18, backgroundColor: b.fill, borderRadius: 8 },
+  doneButton: { paddingVertical: 10, paddingHorizontal: 18, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
   doneButtonDisabled: { backgroundColor: th.colors.raised },
   doneButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   doneButtonTextDisabled: { color: th.colors.inkMuted },

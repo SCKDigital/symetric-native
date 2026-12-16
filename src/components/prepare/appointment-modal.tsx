@@ -10,6 +10,7 @@ import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   appointment: Appointment | null;
@@ -153,7 +154,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   closeText: { color: th.colors.inkMuted, fontSize: 18 },
   field: { marginBottom: 20 },
   fieldLabel: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  dateInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, padding: 12, paddingHorizontal: 14 },
+  dateInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, padding: 12, paddingHorizontal: 14 },
   dateInputText: { fontSize: 15, color: th.colors.ink },
   pickerWrap: { marginTop: 10 },
   bubbleRow: { flexDirection: 'row', gap: 8 },
@@ -164,11 +165,11 @@ const useStyles = makeAccentStyles((b, th) => ({
   focusLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 },
   optionalText: { fontSize: 12, fontWeight: '400', color: th.colors.inkMuted, textTransform: 'none' },
   hint: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 8 },
-  textArea: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, minHeight: 60, textAlignVertical: 'top' },
+  textArea: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, minHeight: 60, textAlignVertical: 'top' },
   actionRow: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  cancelButton: { flex: 1, padding: 14, borderRadius: 10, backgroundColor: th.colors.raised, alignItems: 'center' },
+  cancelButton: { flex: 1, padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: th.colors.raised, alignItems: 'center' },
   cancelButtonText: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },
-  saveButton: { flex: 1, padding: 14, borderRadius: 10, backgroundColor: b.fill, alignItems: 'center' },
+  saveButton: { flex: 1, padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
 }));

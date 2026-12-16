@@ -27,6 +27,7 @@ import type { Appointment, DetectedCluster } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 
 // The Prepare tab: appointment, date range, questions, report and
@@ -190,7 +191,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   heading: { fontSize: 28, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.5 },
   infoIcon: { fontSize: 18, color: th.colors.inkMuted },
-  emptyCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
+  emptyCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
   emptyIcon: { marginBottom: 12 },
   emptyTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
   emptyBody: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 20, textAlign: 'center' },

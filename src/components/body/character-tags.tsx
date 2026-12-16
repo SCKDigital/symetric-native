@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 interface Props {
   options: string[];
@@ -42,7 +43,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   root: { marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: th.colors.lineStrong },
   label: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 8 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { paddingVertical: 7, paddingHorizontal: 11, minHeight: 32, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
+  chip: { paddingVertical: 7, paddingHorizontal: 11, minHeight: 32, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
   chipActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   chipText: { fontSize: 12.5, color: th.colors.inkMuted },
   chipTextActive: { color: b.textSoft, fontWeight: '600' },

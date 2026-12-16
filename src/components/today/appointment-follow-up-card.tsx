@@ -9,6 +9,7 @@ import type { Appointment } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // The day after an appointment, Today asks how it went: the same notes and
 // "mark as done" as Prepare's After your appointment card, brought to the
@@ -151,13 +152,13 @@ const useStyles = makeAccentStyles((b, th) => ({
   title: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginBottom: 4 },
   meta: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
   notesInput: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21,
     minHeight: 88, textAlignVertical: 'top', marginBottom: 12,
   },
   error: { fontSize: 13, color: th.colors.danger, marginBottom: 10 },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  saveButton: { paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: 8 },
+  saveButton: { paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   saveTextDisabled: { color: th.colors.inkMuted },

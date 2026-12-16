@@ -11,6 +11,7 @@ import { isOnline } from '@/lib/offline/connectivity';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Every event the person has logged, in one place. Before this, events were
 // written from Today's "+ Add an event" and then only surfaced as chips on
@@ -164,7 +165,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   addText: { fontSize: 13, color: b.text, fontWeight: '500' },
   empty: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   error: { fontSize: 12, color: th.colors.danger, marginBottom: 8 },
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, paddingHorizontal: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowDivider: { borderTopWidth: 1, borderTopColor: th.colors.line },
   rowText: { flex: 1 },

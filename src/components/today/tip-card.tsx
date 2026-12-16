@@ -15,7 +15,7 @@ import type { TipId } from '@/lib/tips/deck';
 import { useTheme, useThemeChoice } from '@/theme/theme-context';
 import { ThemeSwatches } from '@/components/settings/theme-picker';
 import type { BaseThemeName } from '@/theme/theme';
-import { THEME_LABELS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, THEME_LABELS } from '@/theme/tokens.generated';
 
 /**
  * One tip on Today, from the day after sign-up. Which tip, and when, is
@@ -216,7 +216,7 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
 const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderRadius: 12, padding: 16, gap: 8, marginBottom: 24,
+    borderLeftWidth: 3, borderRadius: RADIUS.tile, padding: 16, gap: 8, marginBottom: 24,
   },
   eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9 },
   title: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
@@ -230,7 +230,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   chip: { width: 36, height: 24, borderRadius: 7 },
   swatchName: { fontSize: 11.5, color: th.colors.inkMuted, fontWeight: '500' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  button: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
+  button: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   buttonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   secondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },

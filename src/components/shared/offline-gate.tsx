@@ -2,6 +2,7 @@ import { Alert, Text, View } from 'react-native';
 
 import { isOnline } from '@/lib/offline/connectivity';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // What the app does with anything that can't work without the server.
 //
@@ -45,7 +46,7 @@ export function OfflineUnavailable({ detail }: { detail: string }) {
 
 const useStyles = makeThemeStyles(th => ({
   card: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 16,
   },
   title: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },

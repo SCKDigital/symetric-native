@@ -16,6 +16,7 @@ import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /** Same-day am/pm pairs for the body-direction clause — only domains logged
  *  at both times of day count (see BodyReadingPair). */
@@ -253,14 +254,14 @@ export default function DayCard({
 }
 
 const useStyles = makeAccentStyles((_b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, overflow: 'hidden' },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
   padding: { paddingVertical: 14, paddingHorizontal: 16 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   dayLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: th.colors.ink },
   countLabel: { fontSize: 12.5, color: th.colors.inkMuted },
   summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8, paddingVertical: 4, paddingHorizontal: 9 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 9 },
   chipLabel: { fontSize: 12, color: th.colors.inkMuted },
   notes: { marginTop: 10, gap: 10, borderLeftWidth: 2, borderLeftColor: th.colors.line, paddingLeft: 12 },
   noteTime: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 2 },

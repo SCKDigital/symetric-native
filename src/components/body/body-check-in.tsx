@@ -24,6 +24,7 @@ import type { BodyDomainType, BodyEventType, BodySide } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { brandTint } from '@/constants/brand';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
   if (dateStr === todayStr) return 'Today';
@@ -493,15 +494,15 @@ const useStyles = makeAccentStyles((b, th) => ({
   dateShortcutTextActive: { color: b.textSoft },
   slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
-  mapCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  mapCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   mapHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
-  diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: th.colors.lineStrong },
+  diffuseButton: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, padding: 10, paddingHorizontal: 12, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', borderWidth: 1, borderColor: th.colors.lineStrong },
   diffuseButtonActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   diffuseCheckbox: { width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: th.colors.lineStrong },
   diffuseCheckboxActive: { borderWidth: 0, backgroundColor: b.textSoft },
   diffuseButtonText: { fontSize: 12.5, color: th.colors.inkMuted },
   diffuseButtonTextActive: { color: b.textSoft },
-  eventsCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  eventsCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   eventsHint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 14 },
   eventsList: { gap: 4 },
   eventRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 10, minHeight: 44 },
@@ -511,11 +512,11 @@ const useStyles = makeAccentStyles((b, th) => ({
   eventLabel: { fontSize: 14, color: th.colors.ink },
   eventLabelTicked: { color: th.colors.ink },
   eventHint: { fontSize: 12, color: th.colors.inkMuted, marginTop: 1 },
-  noteCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  noteCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   noteLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10 },
   noteInput: { color: th.colors.ink, fontSize: 13, minHeight: 60, textAlignVertical: 'top', padding: 0 },
   addNoteText: { fontSize: 13, color: th.colors.inkMuted },
-  saveButton: { padding: 14, borderRadius: 12, backgroundColor: b.fill, alignItems: 'center' },
+  saveButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   saveButtonTextDisabled: { color: th.colors.inkMuted },

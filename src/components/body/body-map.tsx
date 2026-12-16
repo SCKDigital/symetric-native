@@ -12,6 +12,7 @@ import type { BodyAspect, BodySide } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 export interface PainSite {
   region: string;
@@ -312,7 +313,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   sideLabelText: { fontSize: 10, color: th.colors.inkMuted, letterSpacing: 0.6 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chipRowSpaced: { marginBottom: 14 },
-  siteChip: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
+  siteChip: { paddingVertical: 8, paddingHorizontal: 12, minHeight: 36, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
   siteChipSelected: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   siteChipText: { fontSize: 12.5, color: th.colors.inkMuted },
   siteChipTextSelected: { color: b.textSoft, fontWeight: '600' },
@@ -328,7 +329,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   otherSideButtonActive: { borderWidth: 1.5, borderColor: th.data.body, backgroundColor: `${th.data.body}22` },
   otherSideButtonText: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted },
   otherSideButtonTextActive: { color: th.data.body },
-  otherInput: { flex: 1, minWidth: 0, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, paddingVertical: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 13 },
+  otherInput: { flex: 1, minWidth: 0, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 13 },
   otherAddButton: { width: 36, height: 36, borderRadius: 8, borderWidth: 1, borderColor: th.data.body, backgroundColor: `${th.data.body}22`, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   otherAddButtonDisabled: { borderColor: th.colors.lineStrong, backgroundColor: 'transparent' },
   otherAddButtonText: { fontSize: 18, fontWeight: '600', color: th.data.body, lineHeight: 20 },
@@ -336,7 +337,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   otherToggleText: { fontSize: 13, color: th.colors.inkMuted },
   selectedBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
   selectedLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 },
-  selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: 8, backgroundColor: `${th.data.body}22` },
+  selectedTag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: RADIUS.pill, backgroundColor: `${th.data.body}22` },
   selectedTagText: { fontSize: 12, fontWeight: '500', color: th.data.body },
   selectedTagAspect: { fontSize: 12, color: th.data.body, opacity: 0.6 },
   selectedTagRemove: { fontSize: 11, color: th.data.body, padding: 2 },

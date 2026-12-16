@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
@@ -15,6 +16,7 @@ import AppLockScreen from '@/components/lock/app-lock-screen';
 import Onboarding from '@/components/onboarding/onboarding';
 import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
 import { AccentProvider } from '@/contexts/accent-context';
+import { FONT_FILES } from '@/theme/fonts';
 import { AppThemeProvider, useTheme } from '@/theme/theme-context';
 import { AuthProvider, useAuth } from '@/contexts/auth-context';
 import { trySetSessionFromUrl } from '@/lib/auth-deep-link';
@@ -65,6 +67,13 @@ function NavigationTheme({ children }: { children: ReactNode }) {
 }
 
 export default function RootLayout() {
+  // Nothing draws until the typefaces are in, so text never appears in the
+  // system font and then jumps. The splash screen is still up: it is hidden
+  // by AuthGate, which has not mounted yet. If loading fails the app carries
+  // on in the system font rather than staying on the splash.
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  if (!fontsLoaded && !fontError) return null;
+
   return (
     // Required at the app root for react-native-gesture-handler to work
     // reliably (especially on Android) — needed once Prepare's question

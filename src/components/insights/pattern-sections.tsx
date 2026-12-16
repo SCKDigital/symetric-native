@@ -13,6 +13,7 @@ import { factorLabel, type PatternFinding } from '@/lib/pattern-findings';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /**
  * The pattern sections shared by the Mind and Body drill-downs.
@@ -419,13 +420,13 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
 }
 
 const useStyles = makeThemeStyles(th => ({
-  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
   smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
   smallCardMuted: { fontSize: 12, color: th.colors.inkMuted },
   smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted, fontStyle: 'italic' },
   bold: { fontWeight: '700' },
-  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
   rareCardConsequence: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 17 },
   rareCardDates: { fontSize: 11, color: th.colors.inkMuted },
@@ -451,7 +452,7 @@ const useStyles = makeThemeStyles(th => ({
   smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   pressed: { opacity: 0.7 },
   collapsibleChevron: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 16 },
-  circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
+  circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   circadianRange: { fontSize: 12, color: th.colors.inkMuted },

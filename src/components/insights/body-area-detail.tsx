@@ -24,6 +24,7 @@ import { rankFindings } from '@/lib/standout-ranking';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // The "Body" drill-down.
 //
@@ -307,7 +308,7 @@ const useStyles = makeThemeStyles(th => ({
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
   daysLoggedText: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 10, lineHeight: 17 },
-  domainCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.body, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
+  domainCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.body, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
   dayRow: { flexDirection: 'row', gap: 12, paddingVertical: 7, borderTopWidth: 1, borderTopColor: th.colors.line },
   dayDate: { fontSize: 12, color: th.colors.inkMuted, width: 54, paddingTop: 1 },
   dayBody: { flex: 1, gap: 5 },

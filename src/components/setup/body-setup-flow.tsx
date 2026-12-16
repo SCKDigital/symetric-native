@@ -19,6 +19,7 @@ import type { TimeRange } from '@/lib/quiet-hours';
 import type { BodyDomainType } from '@/lib/supabase';
 import type { TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /** Half-width tile copy, cut down from each domain's hint in body/constants. */
 const TILE_COPY: Partial<Record<BodyDomainType, string>> = {
@@ -263,14 +264,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   keyRound: { width: 8, height: 8 },
   keyText: { fontSize: 11.5, color: th.colors.inkMuted },
 
-  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
+  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
   blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   blockSub: { fontSize: 12.5, color: th.colors.inkMuted, lineHeight: 18 },
 
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  chip: { borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.ground, borderRadius: 8, paddingVertical: 7, paddingHorizontal: 11 },
+  chip: { borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.ground, borderRadius: RADIUS.pill, paddingVertical: 7, paddingHorizontal: 11 },
   chipOn: { borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   chipOff: { opacity: 0.35 },
   chipText: { fontSize: 13, color: th.colors.inkMuted },

@@ -54,6 +54,7 @@ import { isOnline, subscribeOnline } from '@/lib/offline/connectivity';
 import { submit } from '@/lib/offline/outbox';
 import { overlayClusters } from '@/lib/offline/overlays';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 type RangeDays = 7 | 14 | 30 | 60 | 90;
 const RANGE_OPTIONS: RangeDays[] = [7, 14, 30, 60, 90];
@@ -1066,7 +1067,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   sectionList: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, overflow: 'hidden' },
   rangeControl: { marginBottom: 24 },
-  rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: 10, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
+  rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: RADIUS.tile, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
   rangeSelectText: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   rangeStats: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
   rangeBackdrop: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'center', paddingHorizontal: 40 },
@@ -1080,7 +1081,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   areaRowText: { flex: 1 },
   areaRowLabel: { fontSize: 15, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   areaRowSubtitle: { fontSize: 13, color: th.colors.inkMuted },
-  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 16, paddingHorizontal: 20 },
+  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20 },
   smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   smallCardBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted, fontStyle: 'italic' },
@@ -1098,7 +1099,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   standoutList: { gap: 10 },
   standoutSentence: { fontSize: 15, color: th.colors.ink, lineHeight: 23 },
   standoutEmpty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22 },
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },
   cardDomains: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
   cardRange: { fontSize: 12, color: th.colors.inkMuted },

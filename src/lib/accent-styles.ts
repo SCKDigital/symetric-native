@@ -2,6 +2,7 @@ import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'rea
 
 import type { AccentTokens } from '@/constants/accents';
 import type { ComfortTokens } from '@/lib/comfort-theme';
+import { withTypeface } from '@/theme/fonts';
 import { THEMES, type Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
 import { COLORS, THEME_NAMES, type ThemeName } from '@/theme/tokens.generated';
@@ -54,7 +55,14 @@ type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
 function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
   const byTheme = {} as Record<ThemeName, T>;
-  for (const name of THEME_NAMES) byTheme[name] = StyleSheet.create(build(THEMES[name]));
+  for (const name of THEME_NAMES) {
+    const theme = THEMES[name];
+    const sheet = build(theme) as Styles;
+    // Every text style gets its typeface here, once, instead of at each use.
+    // See withTypeface in theme/fonts.ts.
+    for (const key of Object.keys(sheet)) sheet[key] = withTypeface(sheet[key], theme.typeScale);
+    byTheme[name] = StyleSheet.create(sheet as T);
+  }
   return function useThemeStyles(): T {
     return byTheme[useTheme().name];
   };

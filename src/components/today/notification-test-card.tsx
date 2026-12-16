@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { isOnline } from '@/lib/offline/connectivity';
 import { sendTestNotification } from '@/lib/test-notification';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 /**
  * The second half of the reminders step: prove they actually arrive.
@@ -94,13 +95,13 @@ export default function NotificationTestCard({ onDone }: { onDone: () => void })
 const useStyles = makeAccentStyles((b, th) => ({
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderLeftColor: b.text, borderRadius: 12, padding: 16, gap: 8,
+    borderLeftWidth: 3, borderLeftColor: b.text, borderRadius: RADIUS.tile, padding: 16, gap: 8,
   },
   cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
   cardError: { color: th.colors.danger },
   cardActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 4 },
-  cardButton: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
+  cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },

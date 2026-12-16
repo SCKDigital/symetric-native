@@ -8,6 +8,7 @@ import { parseDateString } from '@/lib/date-utils';
 import { CONFIDENCE_COPY, interventionImpactFindings, type PatternFinding } from '@/lib/pattern-findings';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/insights/MedicationAreaDetail.tsx —
 // before/after effects of the events you log. No new detection logic; reuses
@@ -106,7 +107,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   content: { padding: 20, gap: 24 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  impactCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
+  impactCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
   impactHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   impactLabel: { fontSize: 12, color: b.textSoft, fontWeight: '600' },
   impactDate: { fontSize: 11, color: th.colors.inkMuted },

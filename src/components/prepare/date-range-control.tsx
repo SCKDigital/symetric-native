@@ -8,6 +8,7 @@ import { defaultRangeForPreset, weeksBetween, type PrepareRange } from '@/lib/pr
 import { brandTint } from '@/constants/brand';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 function fmtLabel(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -185,10 +186,10 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 18, paddingHorizontal: 20, marginBottom: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 16 },
   label: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   pillRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 10 },
-  pill: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong },
+  pill: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong },
   pillActive: { borderWidth: 0, backgroundColor: b.fill },
   pillText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
   pillTextActive: { color: b.onFill },
@@ -203,14 +204,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   visitDescription: { fontSize: 12, color: th.colors.inkMuted, marginTop: 3 },
   notesHint: { marginLeft: 'auto', fontSize: 11, color: th.colors.inkMuted },
   visitNotes: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginTop: 8 },
-  categoryPill: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: 8, backgroundColor: brandTint(b.text, 0.12), borderWidth: 1, borderColor: brandTint(b.text, 0.25) },
+  categoryPill: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: brandTint(b.text, 0.12), borderWidth: 1, borderColor: brandTint(b.text, 0.25) },
   categoryText: { fontSize: 10, fontWeight: '600', color: b.text },
   loadMore: { paddingTop: 10, alignSelf: 'flex-start' },
   loadMoreText: { fontSize: 13, fontWeight: '500', color: b.text },
   customRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-end', marginBottom: 8, flexWrap: 'wrap' },
   customField: { gap: 3 },
   customLabel: { fontSize: 11, color: th.colors.inkMuted },
-  customInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, paddingVertical: 7, paddingHorizontal: 10 },
+  customInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 7, paddingHorizontal: 10 },
   customInputText: { fontSize: 13, color: th.colors.ink },
   customDash: { color: th.colors.inkMuted, marginBottom: 8 },
   pickerWrap: { marginBottom: 10 },

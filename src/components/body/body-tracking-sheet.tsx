@@ -12,6 +12,7 @@ import { bodyTimingProblem } from '@/lib/body/timing';
 import type { TimeRange } from '@/lib/quiet-hours';
 import type { TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 interface Props {
   timeFormat: TimeFormat;
@@ -142,7 +143,7 @@ export default function BodyTrackingSheet({
 
 const useStyles = makeAccentStyles((_b, th) => ({
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
+  block: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   blockHeadText: { flex: 1, gap: 3 },
   blockTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },

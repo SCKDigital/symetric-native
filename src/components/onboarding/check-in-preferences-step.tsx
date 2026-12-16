@@ -10,6 +10,7 @@ import {
 } from '@/lib/quiet-hours';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 export interface CheckInPreferencesUpdate {
   checkInsPerDay?: number;
@@ -194,7 +195,7 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   addQuiet: { fontSize: 15, fontWeight: '600', color: b.text, paddingVertical: 6 },
   addQuietOff: { color: th.colors.inkMuted },
-  quietBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 14, gap: 10 },
+  quietBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, gap: 10 },
   quietHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   quietTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   remove: { fontSize: 13, color: th.colors.inkMuted },

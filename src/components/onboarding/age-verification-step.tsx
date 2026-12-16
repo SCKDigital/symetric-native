@@ -6,6 +6,7 @@ import { OnboardingCheckbox, OnboardingPrimaryButton } from '@/components/onboar
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { calculateAge, dateToString, parseDateString } from '@/lib/date-utils';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 interface AgeVerificationStepProps {
   dateOfBirth: string;
@@ -73,7 +74,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   content: { flex: 1, maxWidth: 480, width: '100%', alignSelf: 'center', paddingHorizontal: 24, paddingTop: 40 },
   heading: { fontSize: 24, fontWeight: '300', color: th.colors.ink, marginBottom: 16 },
   subheading: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 24, marginBottom: 28 },
-  dateInput: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 10, marginBottom: 16 },
+  dateInput: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, marginBottom: 16 },
   dateInputText: { fontSize: 15, color: th.colors.ink },
   dateInputPlaceholder: { fontSize: 15, color: th.colors.inkMuted },
   pickerWrap: { marginBottom: 16, backgroundColor: th.colors.surface },

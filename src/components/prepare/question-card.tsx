@@ -7,6 +7,7 @@ import type { PrepareQuestion } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Edit/delete glyphs, traced from the web app's QuestionCard.tsx — same path
 // data, same 24-unit viewBox, same 14px render size and 2 stroke.
@@ -199,12 +200,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   checkmark: { color: th.colors.inkMuted, fontSize: 10, fontWeight: '700' },
   textWrap: { flex: 1, minWidth: 0 },
   questionText: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
-  editInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: b.border, borderRadius: 8, padding: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 14, minHeight: 44, textAlignVertical: 'top' },
+  editInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: b.border, borderRadius: RADIUS.field, padding: 8, paddingHorizontal: 10, color: th.colors.ink, fontSize: 14, minHeight: 44, textAlignVertical: 'top' },
   autoGenText: { fontSize: 11, color: th.colors.inkMuted, marginTop: 4 },
   actions: { flexDirection: 'row', gap: 6 },
   iconButton: { padding: 2 },
   editActions: { flexDirection: 'row', gap: 8, marginTop: 8, paddingLeft: 28 },
-  saveButton: { paddingVertical: 6, paddingHorizontal: 14, backgroundColor: b.fill, borderRadius: 7 },
+  saveButton: { paddingVertical: 6, paddingHorizontal: 14, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
   saveButtonTextDisabled: { color: th.colors.inkMuted },

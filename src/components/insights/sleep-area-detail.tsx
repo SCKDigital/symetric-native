@@ -4,6 +4,7 @@ import BackRow from '@/components/insights/back-row';
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
 import { CONFIDENCE_COPY, PatternFinding } from '@/lib/pattern-findings';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/insights/SleepAreaDetail.tsx, with one
 // deliberate data-shape difference: the web version takes raw
@@ -76,7 +77,7 @@ const useStyles = makeThemeStyles(th => ({
   content: { padding: 20, gap: 24 },
   statRow: { flexDirection: 'row', gap: 10 },
   statCardHalf: { flex: 1, padding: 14 },
-  statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.sleep, borderRadius: 14, padding: 18 },
+  statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 4, borderLeftColor: th.data.sleep, borderRadius: RADIUS.tile, padding: 18 },
   statLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 6 },
   statValue: { fontSize: 24, fontWeight: '600', color: th.colors.ink, marginBottom: 4, fontVariant: ['tabular-nums'] },
   statMeta: { fontSize: 12, color: th.colors.inkMuted },
@@ -84,7 +85,7 @@ const useStyles = makeThemeStyles(th => ({
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  findingCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 3, borderLeftColor: th.data.sleep, borderRadius: 12, padding: 14, paddingHorizontal: 16 },
+  findingCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderLeftWidth: 3, borderLeftColor: th.data.sleep, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
   findingSentence: { fontSize: 14, color: th.colors.ink, marginBottom: 6, lineHeight: 21 },
   findingEvidence: { fontSize: 12, color: th.colors.inkMuted },
 }));

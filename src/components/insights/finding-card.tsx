@@ -5,6 +5,7 @@ import HighlightedSentence from '@/components/shared/highlighted-sentence';
 import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // One card shape for every PatternFinding, on both drill-downs.
 //
@@ -60,7 +61,7 @@ const useStyles = makeThemeStyles(th => ({
     borderWidth: 1,
     borderColor: th.colors.line,
     borderLeftWidth: 4,
-    borderRadius: 12,
+    borderRadius: RADIUS.tile,
     padding: 14,
     paddingHorizontal: 16,
     gap: 6,

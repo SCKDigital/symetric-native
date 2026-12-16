@@ -39,6 +39,7 @@ import { brandTint } from '@/constants/brand';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import type { Theme } from '@/theme/theme';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 function formatDate(): string {
   return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
@@ -567,7 +568,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
 
   editButton: {
     backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15),
-    borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 16,
+    borderRadius: RADIUS.pill, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },

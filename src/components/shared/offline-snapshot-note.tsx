@@ -1,5 +1,6 @@
 import { Text, View } from 'react-native';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /**
  * Says that a screen is showing the copy saved the last time it loaded online,
@@ -26,7 +27,7 @@ export default function OfflineSnapshotNote({ savedAt, what, extra }: { savedAt?
 
 const useStyles = makeThemeStyles(th => ({
   note: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 12, paddingHorizontal: 18, marginBottom: 16,
   },
   title: { fontSize: 15, fontWeight: '500', color: th.colors.inkMuted },

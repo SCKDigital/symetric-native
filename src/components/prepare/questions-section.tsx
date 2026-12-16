@@ -10,6 +10,7 @@ import { trackQuestionAdded, trackQuestionReordered } from '@/lib/analytics';
 import type { PrepareQuestion } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   appointmentId: string;
@@ -187,7 +188,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
   sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
   countText: { fontSize: 12, color: th.colors.inkMuted },
@@ -201,9 +202,9 @@ const useStyles = makeAccentStyles((b, th) => ({
   groupLabel: { fontSize: 12.5, fontWeight: '600', color: th.colors.inkMuted, marginTop: 12 },
   addBlock: { marginTop: 12 },
   addText: { fontSize: 13, fontWeight: '500', color: b.text },
-  addInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 8, padding: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
+  addInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, padding: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
   addActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: 7 },
+  addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
   addButtonDisabled: { backgroundColor: th.colors.raised },
   addButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
   addButtonTextDisabled: { color: th.colors.inkMuted },

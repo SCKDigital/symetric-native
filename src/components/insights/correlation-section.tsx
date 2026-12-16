@@ -11,6 +11,7 @@ import {
 import { CONFIDENCE_COPY, factorLabel } from '@/lib/pattern-findings';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // "What goes with what" — the same-day correlations, stated as blocks rather
 // than as one card per edge.
@@ -131,7 +132,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   intro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 5, borderLeftColor: b.text, borderRadius: 12,
+    borderLeftWidth: 5, borderLeftColor: b.text, borderRadius: RADIUS.tile,
     padding: 16, paddingHorizontal: 18, gap: 8, marginBottom: 8,
   },
   heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
@@ -151,7 +152,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   detailMeta: { fontSize: 11, color: th.colors.inkMuted },
   pairCard: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 4, borderLeftColor: b.text, borderRadius: 12,
+    borderLeftWidth: 4, borderLeftColor: b.text, borderRadius: RADIUS.tile,
     padding: 14, paddingHorizontal: 16, gap: 6, marginBottom: 8,
   },
   pairSentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },

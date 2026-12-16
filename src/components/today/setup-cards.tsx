@@ -21,6 +21,7 @@ import type { TimeRange } from '@/lib/quiet-hours';
 import { ensureTodayCheckIns } from '@/lib/scheduler';
 import { type DomainType } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 /**
  * First-run setup, as cards on Today rather than a wizard in front of it.
@@ -464,12 +465,12 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderLeftWidth: 3, borderRadius: 12, padding: 16, gap: 8,
+    borderLeftWidth: 3, borderRadius: RADIUS.tile, padding: 16, gap: 8,
   },
   cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
   cardActions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  cardButton: { borderRadius: 9, paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
+  cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
   cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
   cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },

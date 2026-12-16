@@ -9,6 +9,7 @@ import {
   YesNoToggle,
 } from '@/components/onboarding/onboarding-controls';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 interface BodyCycleConsentStepProps {
   bodyInterested: boolean;
@@ -134,7 +135,7 @@ const useStyles = makeThemeStyles(th => ({
   question: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 24, marginBottom: 12 },
   conditionalCheckbox: { marginTop: 12 },
   hint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 28 },
-  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10, marginBottom: 16 },
+  errorBox: { padding: 14, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile, marginBottom: 16 },
   errorText: { fontSize: 13, color: th.colors.inkMuted },
   buttonRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   primaryButtonFlex: { flex: 1 },

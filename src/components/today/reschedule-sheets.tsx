@@ -9,6 +9,7 @@ import { formatTime, formatWindowTime, type TimeFormat } from '@/lib/time-format
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { dateToTimeString, timeStringToDate } from '@/lib/date-utils';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ports of the web app's RescheduleListSheet and RescheduleTimePickerSheet
 // from today/TodayCards.tsx. Today's next-check-in block has always shown a
@@ -180,7 +181,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   backRow: { paddingBottom: 14 },
   backText: { fontSize: 13, color: b.text },
   timeInput: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
   timeInputText: { fontSize: 20, fontWeight: '600', color: th.colors.ink },

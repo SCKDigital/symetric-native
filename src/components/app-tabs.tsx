@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { HistoryIcon, InsightsIcon, PrepareIcon, SettingsIcon, TodayIcon } from '@/components/nav-icons';
+import { sansFor } from '@/theme/fonts';
 import { useTheme } from '@/theme/theme-context';
 import { trackScreen } from '@/lib/analytics';
 import { IS_DEMO } from '@/lib/supabase';
@@ -36,7 +37,7 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: th.colors.ink,
         tabBarInactiveTintColor: th.colors.inkMuted,
-        tabBarLabelStyle: { fontSize: 10, letterSpacing: 0.2 },
+        tabBarLabelStyle: { fontSize: 10, letterSpacing: 0.2, fontFamily: sansFor('500') },
         tabBarStyle: {
           backgroundColor: th.colors.ground,
           borderTopColor: th.colors.line,

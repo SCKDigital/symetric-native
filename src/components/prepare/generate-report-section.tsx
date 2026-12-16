@@ -14,6 +14,7 @@ import type { DetectedCluster } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 function fmtDate(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -250,12 +251,12 @@ function IncludeToggle({ label, hint, nested, radio, checked, onToggle }: {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16, padding: 20, marginBottom: 16 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
   sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   dateRange: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
   fieldLabel: { fontSize: 14, color: th.colors.ink, marginBottom: 8 },
   nameInput: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink,
   },
   fieldHint: { fontSize: 12, color: th.colors.inkMuted, lineHeight: 18, marginTop: 8, marginBottom: 16 },
@@ -277,7 +278,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   statusText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
   errorText: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },
   successText: { fontSize: 13, color: b.text, marginBottom: 12 },
-  generateButton: { width: '100%', padding: 13, backgroundColor: b.fill, borderRadius: 10, alignItems: 'center' },
+  generateButton: { width: '100%', padding: 13, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   generateButtonDisabled: { backgroundColor: th.colors.raised },
   generateButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   generatingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

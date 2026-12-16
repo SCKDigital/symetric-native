@@ -17,6 +17,7 @@ import { useAccent } from '@/contexts/accent-context';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface CheckInFormProps {
   checkIn: CheckIn;
@@ -222,11 +223,11 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   meta: { fontSize: t.fs(13), color: th.colors.inkMuted },
   rows: { marginBottom: 20 },
   row: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: th.colors.lineStrong, paddingTop: 16, paddingBottom: 14 },
-  notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  notesBox: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
   notesInput: { color: th.colors.ink, fontSize: t.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
   notesCount: { fontSize: t.fs(12), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   notesCountWarn: { color: th.colors.ink, fontWeight: '600' },
-  submitButton: { padding: 14, borderRadius: 12, backgroundColor: t.accent, alignItems: 'center' },
+  submitButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: t.accent, alignItems: 'center' },
   submitButtonDisabled: { backgroundColor: th.colors.raised },
   submitButtonText: { color: t.accentOn, fontSize: t.fs(15), fontWeight: '600' },
   pressed: { opacity: 0.85 },

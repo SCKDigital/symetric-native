@@ -14,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   visible: boolean;
@@ -242,7 +243,7 @@ const useStyles = makeThemeStyles(th => ({
   dateSubtitle: { fontSize: 13, color: th.colors.inkMuted },
   slidersCard: { marginBottom: 20 },
   slidersGroup: { gap: 28 },
-  saveButton: { padding: 14, borderRadius: 12, alignItems: 'center' },
+  saveButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised },
   saveButtonText: { fontSize: 15, fontWeight: '600' },
   errorText: { fontSize: 13, color: th.colors.danger, marginTop: 12, textAlign: 'center' },

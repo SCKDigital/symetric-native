@@ -6,6 +6,7 @@ import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 // Ports of the web SettingsScreen.tsx's own layout primitives — the grouped
 // card, its labelled sections, and the icon + label + subtitle + accessory row
@@ -209,7 +210,7 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   sectionCard: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderRadius: 14, overflow: 'hidden', marginBottom: 10,
+    borderRadius: RADIUS.tile, overflow: 'hidden', marginBottom: 10,
   },
   divider: { height: 1, backgroundColor: th.colors.raised, marginHorizontal: 16 },
 
@@ -242,7 +243,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   sheetTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
   sheetDescription: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginBottom: 20 },
 
-  sheetButton: { marginTop: 8, paddingVertical: 14, borderRadius: 12, backgroundColor: b.fill, alignItems: 'center' },
+  sheetButton: { marginTop: 8, paddingVertical: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },
   sheetButtonDanger: { backgroundColor: th.colors.danger },
   sheetButtonDisabled: { backgroundColor: th.colors.raised },
   sheetButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },

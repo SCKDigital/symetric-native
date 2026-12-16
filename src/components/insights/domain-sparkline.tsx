@@ -6,6 +6,7 @@ import { useComfort } from '@/hooks/use-comfort';
 import { COMFORT_TOKENS } from '@/lib/comfort-theme';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { sansFor } from '@/theme/fonts';
 
 // The tracked-symptom row and its inline chart, shared by both drill-downs.
 //
@@ -98,10 +99,10 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1 }: {
           <Line key={v} x1={PAD.left} y1={toSvgY(v)} x2={PAD.left + chartW} y2={toSvgY(v)} stroke={th.colors.line} strokeWidth={1} />
         ))}
         {yTicks.map(v => (
-          <SvgText key={v} x={PAD.left - 4} y={toSvgY(v) + labelShift} fontSize={labelSize} fill={th.colors.inkMuted} textAnchor="end">{v}</SvgText>
+          <SvgText key={v} fontFamily={sansFor('400')} x={PAD.left - 4} y={toSvgY(v) + labelShift} fontSize={labelSize} fill={th.colors.inkMuted} textAnchor="end">{v}</SvgText>
         ))}
         <Line x1={PAD.left} y1={baselineY} x2={PAD.left + chartW} y2={baselineY} stroke={th.colors.lineStrong} strokeWidth={1.5} strokeDasharray="4 3" />
-        <SvgText x={PAD.left + chartW + 3} y={baselineY + labelShift} fontSize={labelSize} fill={th.colors.inkMuted}>base</SvgText>
+        <SvgText fontFamily={sansFor('400')} x={PAD.left + chartW + 3} y={baselineY + labelShift} fontSize={labelSize} fill={th.colors.inkMuted}>base</SvgText>
         {points.length > 1 && <Path d={linePath} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" opacity={0.85} />}
         {points.map((p, i) => (
           <Circle key={i} cx={toSvgX(i)} cy={toSvgY(p.y)} r={points.length > 20 ? 1.5 : 2.5} fill={color} opacity={0.9} />

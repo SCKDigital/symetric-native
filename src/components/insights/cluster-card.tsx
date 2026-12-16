@@ -9,6 +9,7 @@ import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/ClusterCard.tsx. Mechanic swap: the
 // web version hand-rolls a 500ms touch-hold timer (onTouchStart/End/Move)
@@ -326,7 +327,7 @@ export function ClusterCard({
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: 14, padding: 16, paddingHorizontal: 18 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18 },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heading: { fontSize: 12, letterSpacing: 0.4, fontWeight: '600' },
@@ -334,7 +335,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   viewPatternText: { fontSize: 12, color: th.colors.inkMuted },
   summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   summaryMuted: { color: th.colors.inkMuted, fontSize: 13 },
-  ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: 8 },
+  ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
   ongoingText: { fontSize: 11, color: th.colors.ink, fontWeight: '500' },
   expanded: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: brandTint(b.fillAlt, 0.15), gap: 0 },
   expandedDescription: { fontSize: 14, color: th.colors.ink, lineHeight: 21, marginBottom: 14 },
@@ -363,7 +364,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   contextBox: { marginBottom: 12 },
   contextLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 7 },
   contextTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  contextTag: { backgroundColor: th.colors.raised, borderRadius: 6, paddingVertical: 3, paddingHorizontal: 8 },
+  contextTag: { backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 8 },
   contextTagText: { fontSize: 11, color: th.colors.inkMuted },
   sleepBox: { backgroundColor: brandTint(b.fillAlt, 0.04), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.1), borderRadius: 10, padding: 10, paddingHorizontal: 14, marginBottom: 12 },
   sleepLabel: { fontSize: 12, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },

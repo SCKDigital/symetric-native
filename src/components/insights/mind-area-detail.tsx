@@ -23,6 +23,7 @@ import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/sup
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/insights/MindAreaDetail.tsx —
 // chunk 2 of the 3-chunk MindAreaDetail port (chunk 1: ClusterCard +
@@ -293,23 +294,23 @@ const useStyles = makeAccentStyles((b, th) => ({
   subLabel: { fontSize: 12, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3 },
   domainGroupLabel: { fontSize: 13, fontWeight: '600', marginBottom: 2 },
   showMoreText: { fontSize: 13, color: b.fillAlt, paddingVertical: 4 },
-  volCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: 14, padding: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  volCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   volCardText: { gap: 3 },
   volCardDomain: { fontSize: 12, letterSpacing: 0.4, fontWeight: '600' },
   volCardSummary: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  diffCard: { backgroundColor: th.colors.surface, borderWidth: 1.5, borderLeftWidth: 6, borderRadius: 14, padding: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  diffCard: { backgroundColor: th.colors.surface, borderWidth: 1.5, borderLeftWidth: 6, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   diffCardContent: { flex: 1 },
   diffCardTagRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
   diffCardDot: { width: 7, height: 7, borderRadius: 3.5 },
   diffCardTag: { fontSize: 11, fontWeight: '700', letterSpacing: 0.35 },
   diffCardTitle: { fontSize: 15, color: th.colors.ink, fontWeight: '600', marginBottom: 6, lineHeight: 20 },
   diffCardDate: { fontSize: 12, color: th.colors.inkMuted },
-  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
   smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
   smallCardMuted: { fontSize: 12, color: th.colors.inkMuted },
   bold: { fontWeight: '700' },
-  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: 12, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
+  rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderLeftWidth: 4, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
   rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
   rareCardConsequence: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 17 },
   rareCardDates: { fontSize: 11, color: th.colors.inkMuted },
@@ -320,7 +321,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   collapsibleIntro: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
   collapsibleFooter: { fontSize: 12, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
-  circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
+  circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   circadianRange: { fontSize: 12, color: th.colors.inkMuted },

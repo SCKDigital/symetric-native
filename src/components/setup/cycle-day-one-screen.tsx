@@ -7,6 +7,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { cycleDayForDate, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import { createMarker } from '@/lib/queries/markers';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 const WEEKS = 6;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -151,7 +152,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut }: {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  cal: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, padding: 10, gap: 2 },
+  cal: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 10, gap: 2 },
   row: { flexDirection: 'row' },
   dow: { flex: 1, textAlign: 'center', fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', paddingBottom: 2 },
   month: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '700', letterSpacing: 0.8, paddingTop: 6, paddingBottom: 2, paddingLeft: 4 },

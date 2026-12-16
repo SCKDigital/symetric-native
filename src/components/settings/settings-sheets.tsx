@@ -8,6 +8,7 @@ import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { dateToTimeString, timeStringToDate } from '@/lib/date-utils';
 import { clampToWindow, defaultQuietHours, fitQuietHours, quietHoursProblem, type TimeRange } from '@/lib/quiet-hours';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // The scheduling and preference sheets, ported from the web app's
 // ActiveWindowSheet.tsx, FrequencySheet.tsx and sheets/SettingsSheets.tsx.
@@ -245,7 +246,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   timeField: { flex: 1 },
   timeFieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
   timeInput: {
-    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 11, paddingHorizontal: 14,
   },
   timeInputText: { fontSize: 15, color: th.colors.ink },

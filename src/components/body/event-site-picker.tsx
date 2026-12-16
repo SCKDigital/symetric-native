@@ -6,6 +6,7 @@ import { EVENT_SITE_LISTS } from '@/lib/body/constants';
 import type { BodyEventType, BodySide } from '@/lib/supabase';
 import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 export interface EventSite {
   region: string;
@@ -106,14 +107,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   root: { marginTop: 10, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: th.colors.lineStrong },
   label: { fontSize: 12, color: th.colors.inkMuted, marginBottom: 8 },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  chip: { paddingVertical: 7, paddingHorizontal: 11, minHeight: 32, borderRadius: 8, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
+  chip: { paddingVertical: 7, paddingHorizontal: 11, minHeight: 32, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, justifyContent: 'center' },
   chipActive: { borderWidth: 1.5, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.15) },
   chipText: { fontSize: 12.5, color: th.colors.inkMuted },
   chipTextActive: { color: b.textSoft, fontWeight: '600' },
   sideRow: { flexDirection: 'row', gap: 6, marginBottom: 10 },
-  sideButton: { flex: 1, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.1), alignItems: 'center' },
+  sideButton: { flex: 1, paddingVertical: 9, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', borderWidth: 1, borderColor: b.textSoft, backgroundColor: brandTint(b.textSoft, 0.1), alignItems: 'center' },
   sideButtonText: { fontSize: 13, fontWeight: '600', color: b.textSoft },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: 8, backgroundColor: brandTint(b.textSoft, 0.15) },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingLeft: 11, paddingRight: 6, borderRadius: RADIUS.pill, backgroundColor: brandTint(b.textSoft, 0.15) },
   tagText: { fontSize: 12, fontWeight: '500', color: b.textSoft },
   tagRemove: { fontSize: 11, color: b.textSoft, padding: 2 },
 }));
