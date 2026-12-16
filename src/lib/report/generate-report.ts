@@ -47,6 +47,7 @@ import type { BodyDomainType, DetectedCluster, PrepareQuestion } from '@/lib/sup
 import type { InterventionMarker } from '@/types/marker';
 import { buildPageHeadline } from '@/lib/report/page-headline';
 import { buildUnifiedFindings } from '@/lib/report/report-findings';
+import { buildReportSummary, type ReportSummary } from '@/lib/report/report-summary';
 
 // expo-print makes a US Letter page (612 x 792) unless told otherwise. The CSS
 // @page rule in report-document.ts asks for A4 as well, for the engines that
@@ -191,6 +192,21 @@ function buildMorningEveningPairs(rows: Record<string, unknown>[], domains: Body
  * on Page 1's own tables).
  */
 export async function generateReport(input: GenerateReportInput): Promise<{ uri: string }> {
+  const { uri } = await runReport(input, 'pdf');
+  return { uri };
+}
+
+/**
+ * The same report as data, for the on-device view: every fetch, detector and
+ * figure the PDF uses, stopped before layout. Nothing is printed.
+ */
+export async function loadReportSummary(input: GenerateReportInput): Promise<ReportSummary> {
+  const { summary } = await runReport(input, 'summary');
+  if (!summary) throw new Error('The report summary was not built.');
+  return summary;
+}
+
+async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): Promise<{ uri: string; summary?: ReportSummary }> {
   const {
     userId, userName, dateFrom, dateTo, rangeLabel, clusters, appointmentId,
     bodyTrackingEnabled = false,
@@ -627,6 +643,28 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
     completedCheckIns,
     totalScheduled,
   });
+
+  // The on-device view wants the numbers, not the pages. Everything it shows
+  // has been worked out by this point, by the same code the PDF goes on to use.
+  if (want === 'summary') {
+    return {
+      uri: '',
+      summary: buildReportSummary({
+        dateFrom, dateTo, rangeLabel,
+        dates: coords.dates,
+        completedCheckIns, totalScheduled,
+        findings: unifiedFindings,
+        questions: storedQuestions,
+        mindChartDomains: coords.chartDomains,
+        mindBaselines: baselineMap,
+        mindTrends,
+        sleepQualityDomain,
+        bodyChartDomains,
+        bodyBaselines: bodyBaselineMap,
+        bodyTrends,
+      }),
+    };
+  }
 
   if (reportVariant === 'basic') {
     const basicPages = buildBasicReportPages({

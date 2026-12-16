@@ -7,7 +7,8 @@ import { localDayEndISO, localDayStartISO, parseDateString } from '@/lib/date-ut
 import { useIsOnline } from '@/lib/offline/connectivity';
 import { syncBeforeServerAction } from '@/lib/offline/outbox';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
-import { generateReport } from '@/lib/report/generate-report';
+import ReportView from '@/components/report/report-view';
+import { generateReport, loadReportSummary, type GenerateReportInput } from '@/lib/report/generate-report';
 import { adoptShareFile, clearShareFiles } from '@/lib/share-files';
 import { supabase } from '@/lib/supabase';
 import type { DetectedCluster } from '@/lib/supabase';
@@ -46,6 +47,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
   const online = useIsOnline();
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkInCount, setCheckInCount] = useState<number | null>(null);
   const [reportName, setReportName] = useState(profile?.report_display_name ?? '');
@@ -72,6 +74,40 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       .then(({ count, error }) => { if (!error) setCheckInCount(count ?? 0); });
   }, [user, fromDate, toDate]);
 
+  /** What the generator is asked for: the same for the PDF and for the
+   *  on-device view, so the two are the same report. */
+  function reportInput(name: string): GenerateReportInput {
+    if (!user || !profile) throw new Error('Not signed in.');
+    return {
+      userId: user.id,
+      userName: name || profile.display_name || profile.email,
+      dateFrom: fromDate,
+      dateTo: toDate,
+      rangeLabel,
+      clusters,
+      appointmentId,
+      bodyTrackingEnabled: profile.body_tracking_enabled ?? false,
+      reportVariant,
+      // The basic report covers whatever is tracked; the include options
+      // belong to the comprehensive one.
+      ...(comprehensive
+        ? { includeMind, includeBody, includeCycle, includeBodyDetail: includeBody && includeBodyDetail }
+        : {
+          includeMind: true,
+          includeBody: profile.body_tracking_enabled ?? false,
+          includeCycle: profile.cycle_tracking_enabled ?? false,
+          includeBodyDetail: false,
+        }),
+    };
+  }
+
+  /** The report as data, for the on-device view. Built from the server's copy
+   *  like the PDF, so anything still waiting to sync is sent first. */
+  async function loadSummary() {
+    if (!(await syncBeforeServerAction())) throw new Error('Some entries are still syncing.');
+    return loadReportSummary(reportInput(reportName.trim()));
+  }
+
   async function handleGenerate() {
     if (!user || !profile) return;
     setGenerating(true);
@@ -94,27 +130,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       const startedAt = Date.now();
       // The last report's PDF is not needed once a new one is on its way.
       clearShareFiles();
-      const { uri: printedUri } = await generateReport({
-        userId: user.id,
-        userName: trimmed || profile.display_name || profile.email,
-        dateFrom: fromDate,
-        dateTo: toDate,
-        rangeLabel,
-        clusters,
-        appointmentId,
-        bodyTrackingEnabled: profile.body_tracking_enabled ?? false,
-        reportVariant,
-        // The basic report covers whatever is tracked; the include options
-        // belong to the comprehensive one.
-        ...(comprehensive
-          ? { includeMind, includeBody, includeCycle, includeBodyDetail: includeBody && includeBodyDetail }
-          : {
-            includeMind: true,
-            includeBody: profile.body_tracking_enabled ?? false,
-            includeCycle: profile.cycle_tracking_enabled ?? false,
-            includeBodyDetail: false,
-          }),
-      });
+      const { uri: printedUri } = await generateReport(reportInput(trimmed));
       // Counts and timing only, per analytics.ts's rule.
       trackReportGenerated(
         Math.round((parseDateString(toDate).getTime() - parseDateString(fromDate).getTime()) / 86_400_000) + 1,
@@ -213,6 +229,24 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
           <Text style={styles.generateButtonText}>{!online ? OFFLINE_TITLE : generated ? 'Generate PDF again' : 'Generate PDF'}</Text>
         )}
       </Pressable>
+
+      {/* The same report, to read on the phone before sharing it. */}
+      <Pressable
+        onPress={() => setViewing(true)}
+        disabled={disabled}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.viewButton, disabled && styles.viewButtonDisabled, pressed && styles.viewButtonPressed]}>
+        <Text style={[styles.viewButtonText, disabled && styles.viewButtonTextDisabled]}>View on device</Text>
+      </Pressable>
+
+      <ReportView
+        visible={viewing}
+        onClose={() => setViewing(false)}
+        load={loadSummary}
+        onSharePdf={handleGenerate}
+        sharing={generating}
+        canShare={!disabled || generating}
+      />
     </View>
   );
 }
@@ -282,4 +316,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   generateButtonDisabled: { backgroundColor: th.colors.raised },
   generateButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   generatingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  // The alternative to the primary, never a second primary: outlined.
+  viewButton: { width: '100%', marginTop: 10, minHeight: SIZE.control, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
+  viewButtonDisabled: { borderColor: th.colors.line },
+  viewButtonPressed: { backgroundColor: th.colors.raised },
+  viewButtonText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
+  viewButtonTextDisabled: { color: th.colors.inkMuted },
 }));
