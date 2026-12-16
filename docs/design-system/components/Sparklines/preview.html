@@ -1,0 +1,60 @@
+<!-- @dsCard group="Data" height=330 subtitle="14 days and under: exact values, gaps and typical (sample data)" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Sparklines — preview</title></head>
+<body>
+<div class="sy-pad">
+  <div class="sy-card" style="max-width:372px;gap:10px">
+    <svg class="sy-ribbons" id="c" role="img" aria-label="Sparklines of five measurements over fourteen days, two days with no check-in"></svg>
+    <span class="sy-label">Last 14 days · Sample data · 2 days with no check-in</span>
+  </div>
+</div>
+<script>
+(function () {
+  var DOM = [["Mood","--data-mood",7],["Energy","--data-energy",5],["Anxiety","--data-anxiety",4],["Concentration","--data-concentration",6],["Sensory","--data-sensory-overwhelm",3]];
+  var NS = "http://www.w3.org/2000/svg", W = 344, PL = 104, PR = 314;
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; }
+  function txt(s, a, p) { a["font-family"] = a["font-family"] || "Figtree, sans-serif"; var e = el("text", a, p); e.textContent = s; return e; }
+  function runs(rows) { var out = [], cur = []; rows.forEach(function (r, i) { if (!r[1]) { if (cur.length) out.push(cur); cur = []; } else cur.push(i); }); if (cur.length) out.push(cur); return out; }
+  function smooth(p) { var d = ""; for (var i = 0; i < p.length - 1; i++) { var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+    d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + "," + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + "," + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + "," + c[1].toFixed(1); } return d; }
+  function shade(svg, rows, dw, h) { rows.forEach(function (r, i) { if (!r[1]) el("rect", { x: PL + i * dw, y: 0, width: Math.max(dw, 1.2), height: h, fill: css("--raised") }, svg); }); }
+  function label(g, di, y, rows) { el("circle", { cx: 6, cy: y, r: 4.5, fill: css(DOM[di][1]) }, g); txt(DOM[di][0], { x: 16, y: y + 4.5, "font-size": 13, "font-weight": 500, fill: css("--ink") }, g);
+    for (var i = rows.length - 1; i >= 0; i--) if (rows[i][1]) { txt(Math.round(rows[i][1][di]), { x: W, y: y + 5, "font-size": 15, "font-weight": 700, "text-anchor": "end", fill: css("--ink"), "font-family": "Bricolage Grotesque, Figtree, sans-serif" }, g); break; } }
+  function axis(svg, rows, x1, y) { txt(rows[0][0], { x: PL, y: y, "font-size": 11, fill: css("--ink-muted") }, svg); txt(rows[rows.length - 1][0], { x: x1, y: y, "font-size": 11, "text-anchor": "end", fill: css("--ink-muted") }, svg); }
+  function drawSpark(svg, rows) { var RH = 44, n = rows.length, dw = (PR - PL - 8) / n, H = DOM.length * RH; svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 18)); shade(svg, rows, dw, H);
+    DOM.forEach(function (d, di) { var y0 = di * RH + 6, h = RH - 12, c = css(d[1]); function X(i) { return PL + (i + 0.5) * dw; } function Y(v) { return y0 + h * (1 - (v - 1) / 9); }
+      label(svg, di, y0 + h / 2, rows);
+      el("line", { x1: PL, x2: PL + n * dw, y1: Y(d[2]), y2: Y(d[2]), stroke: css("--line-strong"), "stroke-width": 1, "stroke-dasharray": "2 3" }, svg);
+      runs(rows).forEach(function (seg) { if (seg.length === 1) el("circle", { cx: X(seg[0]), cy: Y(rows[seg[0]][1][di]), r: 2.6, fill: c }, svg);
+        else el("polyline", { points: seg.map(function (i) { return X(i).toFixed(1) + "," + Y(rows[i][1][di]).toFixed(1); }).join(" "), fill: "none", stroke: c, "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg); });
+      for (var i = n - 1; i >= 0; i--) if (rows[i][1]) { el("circle", { cx: X(i), cy: Y(rows[i][1][di]), r: 3.2, fill: c, stroke: css("--surface"), "stroke-width": 1.5 }, svg); break; } });
+    axis(svg, rows, PL + n * dw, H + 14); }
+  function drawLanes(svg, rows, hi) { var RH = 40, n = rows.length, dw = (PR - PL - 8) / n, H = DOM.length * RH; svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 18)); shade(svg, rows, dw, H);
+    function X(i) { return PL + (i + 0.5) * dw; } function half(v) { return 1.2 + (v / 10) * ((RH - 8) / 2); }
+    DOM.forEach(function (d, di) { var cy = di * RH + RH / 2, c = css(d[1]), g = el("g", { opacity: hi != null && hi !== di ? 0.22 : 1 }, svg);
+      label(g, di, cy, rows);
+      runs(rows).forEach(function (seg) { if (seg.length === 1) { var hv = half(rows[seg[0]][1][di]); el("rect", { x: X(seg[0]) - 1.5, y: cy - hv, width: 3, height: 2 * hv, rx: 1.5, fill: c }, g); return; }
+        var top = seg.map(function (i) { return [X(i), cy - half(rows[i][1][di])]; }), bot = seg.map(function (i) { return [X(i), cy + half(rows[i][1][di])]; }).reverse();
+        el("path", { d: "M" + top[0][0] + "," + top[0][1] + smooth(top) + " L" + bot[0][0] + "," + bot[0][1] + smooth(bot) + "Z", fill: c }, g); });
+      [-1, 1].forEach(function (s) { el("line", { x1: PL, x2: PL + n * dw, y1: cy + s * half(d[2]), y2: cy + s * half(d[2]), stroke: css("--ink"), "stroke-opacity": 0.55, "stroke-width": 1, "stroke-dasharray": "2 3" }, g); }); });
+    axis(svg, rows, PL + n * dw, H + 14); }
+  function drawStack(svg, rows, pick) { var H = 150, P = 4, n = rows.length, dw = (W - 2 * P) / n; svg.setAttribute("viewBox", "0 0 " + W + " " + (H + 18));
+    rows.forEach(function (r, i) { if (!r[1]) el("rect", { x: P + i * dw, y: 0, width: Math.max(dw, 1.2), height: H, fill: css("--raised") }, svg); });
+    var maxT = 0; rows.forEach(function (r) { if (r[1]) maxT = Math.max(maxT, r[1].reduce(function (s, v) { return s + v; }, 0)); }); var sc = (H - 2 * P) / maxT;
+    runs(rows).forEach(function (seg) { var base = seg.map(function (i) { return H / 2 - rows[i][1].reduce(function (s, v) { return s + v; }, 0) * sc / 2; });
+      DOM.forEach(function (d, di) { var top = seg.map(function (i, k) { return [P + (i + 0.5) * dw, base[k]]; }), bot = seg.map(function (i, k) { return [P + (i + 0.5) * dw, base[k] + rows[i][1][di] * sc]; }), rb = bot.slice().reverse();
+        var e = seg.length === 1 ? el("rect", { x: top[0][0] - 1.5, y: top[0][1], width: 3, height: bot[0][1] - top[0][1], fill: css(d[1]) }, svg)
+          : el("path", { d: "M" + top[0][0] + "," + top[0][1] + smooth(top) + " L" + rb[0][0] + "," + rb[0][1] + smooth(rb) + "Z", fill: css(d[1]), stroke: css("--surface"), "stroke-width": 0.8 }, svg);
+        if (pick) { e.style.cursor = "pointer"; e.addEventListener("click", function () { pick(di); }); }
+        base = bot.map(function (p) { return p[1]; }); }); });
+    txt(rows[0][0], { x: P, y: H + 14, "font-size": 11, fill: css("--ink-muted") }, svg); txt(rows[n - 1][0], { x: W - P, y: H + 14, "font-size": 11, "text-anchor": "end", fill: css("--ink-muted") }, svg); }
+  function onTheme(fn) { new MutationObserver(fn).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); if (document.fonts) document.fonts.ready.then(fn); }
+  var ROWS = [["31 Oct",null],["1 Nov",[7,4.5,4,5,3]],["2 Nov",[7,6,3.5,7.5,3]],["3 Nov",[7.33,3.33,5,3.67,3.67]],["4 Nov",[7,6,3,6.5,5]],["5 Nov",[7,5.5,3.5,6.5,3]],["6 Nov",[7.33,5.33,4.33,6,3]],["7 Nov",null],["8 Nov",[7,5.5,4.5,6,3]],["9 Nov",[7,5,3,6,3.5]],["10 Nov",[7.33,5.33,3.67,6.33,3.33]],["11 Nov",[7.33,5.67,4.67,6.33,5.67]],["12 Nov",[7,5.33,3.33,6.67,3.67]],["13 Nov",[7.33,4,4.33,5,3]]];
+  function draw() { var svg = document.getElementById("c"); while (svg.firstChild) svg.removeChild(svg.firstChild); drawSpark(svg, ROWS); }
+  draw(); onTheme(draw);
+})();
+</script>
+</body>
+</html>

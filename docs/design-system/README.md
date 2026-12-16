@@ -129,7 +129,7 @@ Built for a hand that may be tired, sore or shaking, and a head that may be fogg
 
 Marketing shows the person's data, not people, products or stock imagery.
 
-- The hero is **Ribbons** of real check-ins from the sample dataset (see the Ribbons component). Data is drawn in code from the app's own colour tokens, never by hand.
+- The hero is **Ribbons**, the stacked picture, of real check-ins from the sample dataset (see the Ribbons component). In the app, the charts she reads are Sparklines and RibbonLanes (see Charts). Data is drawn in code from the app's own colour tokens, never by hand.
 - Every number is computed and shown with its count (“90 days · 176 check-ins · 16 days with none”, “higher in 13 of 13 weeks”).
 - **“Sample data” stays on screen** for as long as Aisha's data does. Aisha is a design persona and is never presented as a real person. No testimonials. Australia restricts them in health advertising.
 - Headlines are `ink` on `ground` in `hero`. Never put a data colour in a headline, background or decoration.
@@ -154,6 +154,17 @@ The mark is the **Ribbon S**: an S cut from five flat ribbons, with small gaps b
 - **Clear space:** two ribbon heights (40% of the S's height) on every side. **Minimum:** the ribbon mark 40px; the lockup 120px wide.
 - The launcher icon, splash and store art always use the Tidepool version, whatever theme the person has on.
 - The wordmark is “symetric” in Bricolage Grotesque 800, lowercase, `ink` on `ground`. Outline it before production use. In running text, write “Symetric”.
+
+## Charts
+
+One chart, which changes with the range.
+
+- **14 days and under: Sparklines.** One line per measurement on a fixed 1–10 scale, with a dashed line for typical and the latest value at the end. Short ranges are where exact values matter.
+- **30 days and over: RibbonLanes.** One ribbon per measurement, thicker when higher, with a dashed outline for typical. Long ranges are about shape.
+- **Separate / Together** on the long-range chart only. Separate (lanes) is the default; Together is the stacked Ribbons picture, with no numbers. Tapping a band there picks that measurement out in the lanes.
+- **Missed days look the same everywhere:** the line or ribbon breaks, and a `raised` column runs through every row. Nothing is ever bridged or filled in.
+- **Stacked Ribbons are a picture, not a chart.** Use them for the Together view, marketing and the logo, never as the default thing she reads.
+- Rows, labels, colours and order are identical across the three, so changing range reads as zooming out.
 
 ## How it behaves
 

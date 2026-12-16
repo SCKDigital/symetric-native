@@ -62,9 +62,9 @@
     "sections": []
   },
   "lastChange": {
-    "by": "Claude",
-    "at": "2026-12-16T15:30:00Z",
+    "by": "Sam",
+    "at": "2026-12-16T03:13:40.032Z",
     "via": "Claude Code",
-    "note": "Added behaviour: Support now, reminders, breaks, guarantee progress, findings, privacy notes, states, first run, testing"
+    "note": "Ribbons preview caption reworded: \"Wider band, higher score\" in place of \"Thicker = higher\""
   }
 }

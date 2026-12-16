@@ -164,3 +164,11 @@ body { font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing:
 [data-theme="comfort"] .sy-empty h3 { font-size: 25.3px; line-height: 30px; }
 [data-theme="comfort"] .sy-option { font-size: 16.7px; min-height: 52px; }
 @media (prefers-reduced-motion: reduce) { .sy-skeleton { animation: none; } .sy-option { transition: none; } }
+
+/* Segmented toggle (Separate / Together): two or three choices, one selected */
+.sy-seg { align-self: flex-start; display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--radius-pill); background: var(--raised); }
+.sy-seg button { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink-muted); font: 600 14px/18px var(--font-sans); cursor: pointer; position: relative; }
+.sy-seg button::after { content: ""; position: absolute; inset: -4px 0; }
+.sy-seg button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); font-weight: 700; }
+.sy-seg button:focus-visible { outline: 2px solid transparent; box-shadow: var(--focus-ring); }
+[data-theme="comfort"] .sy-seg button { font-size: 16.1px; min-height: 46px; }

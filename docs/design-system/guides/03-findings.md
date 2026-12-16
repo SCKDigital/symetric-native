@@ -29,6 +29,14 @@ Insights and History are where wording or colour could most easily read as a dia
 - Every body domain uses `data-body`. On the body map, strength of that one colour shows how often a place was marked, with a key in words (“marked on 6 days”).
 - Events (a joint going out, nearly fainting, a migraine starting) are small `data-body` ticks on the timeline with a text label, never a warning symbol.
 
+## Charts
+
+- 14 days and under use Sparklines; 30 days and over use RibbonLanes, with the Separate / Together toggle. See those components.
+- Every chart shows typical as a dashed line or outline once a baseline exists, and never colours a value as good or bad.
+- A missed day is a break plus a `raised` column through every row. A break she took is a labelled band.
+- Stacked Ribbons carry no numbers.
+- Every chart has a written summary for screen readers, made from the same numbers.
+
 ## History
 
 - A day with no check-in is a gap. A break is a labelled band. Neither is counted aloud.
