@@ -655,7 +655,7 @@ export async function generateReport(input: GenerateReportInput): Promise<{ uri:
   // Each list-bearing section is a run of pages now, as many as its entries
   // need, every one numbered (see flow-pages.ts).
   const pages = [
-    ...page1Pages.map(bodyHtml => ({ sectionTitle: 'Executive Summary', bodyHtml })),
+    ...page1Pages.map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })),
     ...page2Pages.map(bodyHtml => ({ sectionTitle: 'Mind Overview', bodyHtml })),
     // Charts follow the page that introduces them. Each one is its own
     // page in this list, so "Page 3 of 7" keeps matching the sheet it is

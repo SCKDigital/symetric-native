@@ -83,8 +83,8 @@ export function buildReportDocument(params: {
 
   .name-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2pt; }
   .patient-name { font-weight: bold; font-size: ${fontSize.patientName}pt; color: ${colors.heading}; }
-  .subtitle { font-size: ${fontSize.label}pt; color: ${colors.muted}; margin: 0 0 8pt; }
-  .report-period { font-weight: bold; font-size: ${fontSize.body}pt; color: ${colors.heading}; margin: 2pt 0 3pt; }
+  .subtitle { font-size: ${fontSize.body + 1}pt; color: ${colors.heading}; margin: 2pt 0 3pt; }
+  .report-period { font-size: ${fontSize.small}pt; color: ${colors.muted}; margin: 0 0 8pt; }
   .section-label { font-weight: bold; font-size: ${fontSize.sectionHeading}pt; color: ${colors.muted}; text-transform: uppercase; letter-spacing: 0.7pt; padding-bottom: 3pt; margin: 0 0 3pt; border-bottom: 0.5pt solid ${colors.border}; }
   .section-label-row { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 3pt; margin: 0 0 3pt; border-bottom: 0.5pt solid ${colors.border}; }
   .section-label-row .section-label { padding-bottom: 0; margin: 0; border-bottom: none; }
@@ -109,7 +109,7 @@ export function buildReportDocument(params: {
   .pattern-card-border { width: 3pt; flex-shrink: 0; }
   .pattern-card-body { flex: 1; padding: 6pt 0; border-bottom: 0.5pt solid ${colors.border}; }
   .pattern-card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6pt; margin-bottom: 2pt; }
-  .pattern-card-title { font-weight: bold; font-size: ${fontSize.label}pt; color: ${colors.heading}; }
+  .pattern-card-title { font-weight: bold; font-size: ${fontSize.body + 1}pt; line-height: 1.3; color: ${colors.heading}; }
   .pattern-card-tier { font-weight: bold; font-size: 9pt; flex-shrink: 0; white-space: nowrap; }
   .tier-glyph { vertical-align: -0.5pt; margin-right: 4pt; }
   .pattern-card-stat { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.35; }
@@ -119,6 +119,17 @@ export function buildReportDocument(params: {
   .finding-stat { color: ${colors.muted}; }
   .finding-tier { font-weight: bold; font-size: 9pt; flex-shrink: 0; white-space: nowrap; }
 
+  .kicker { font-size: ${fontSize.tiny}pt; font-weight: bold; letter-spacing: 0.6pt; text-transform: uppercase; color: ${colors.muted}; margin: 0 0 3pt; }
+  .discuss-box { background: ${colors.lemon}; border-radius: 8pt; padding: 9pt 11pt 7pt; margin-bottom: 4pt; }
+  .pattern-card-num { font-weight: bold; font-size: ${fontSize.body + 5}pt; line-height: 1.1; width: 20pt; flex-shrink: 0; padding-top: 5pt; color: ${colors.heading}; }
+  .number-line-key { display: flex; flex-wrap: wrap; gap: 2pt 16pt; margin-top: 5pt; font-size: ${fontSize.tiny}pt; color: ${colors.muted}; }
+  .number-line-key > span { white-space: nowrap; }
+  .coverage-row { display: flex; align-items: center; gap: 12pt; }
+  .coverage-pct { font-weight: bold; font-size: ${fontSize.patientName - 8}pt; color: ${colors.heading}; width: 62pt; flex-shrink: 0; }
+  .coverage-main { flex: 1; }
+  .coverage-bar { height: 9pt; background: ${colors.band}; }
+  .coverage-fill { height: 9pt; background: ${colors.brand}; }
+  .coverage-text { font-size: ${fontSize.small}pt; color: ${colors.body}; line-height: 1.4; margin: 5pt 0 0; }
   .discuss-item { display: flex; align-items: flex-start; gap: 8pt; margin-bottom: 2pt; }
   .discuss-bullet { display: inline-flex; align-items: center; justify-content: center; width: 16pt; height: 16pt; border-radius: 8pt; background: ${colors.heading}; color: #fff; font-weight: bold; font-size: 9pt; flex-shrink: 0; }
   .discuss-text { flex: 1; font-size: ${fontSize.body}pt; color: ${colors.heading}; line-height: 1.4; }

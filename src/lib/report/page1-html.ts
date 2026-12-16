@@ -1,11 +1,12 @@
 import { parseDateString } from '@/lib/date-utils';
 import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
-import { periodTrendText, windowLabel, type DomainTrends } from '@/lib/report/period-trend';
+import { numberLineAxisSvg, numberLineKeyHtml, numberLineRowSvg, NUMBER_LINE_AXIS_PT, NUMBER_LINE_ROW_PT } from '@/lib/report/number-lines-svg';
+import { periodTrendText, windowLabel, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
 import {
-  buildUnifiedFindings, domainDeviationColor, fmtVal, 
+  buildUnifiedFindings,
   tierGlyphHtml, tierLabel, type UnifiedFinding, type UnifiedFindingsInput,
 } from '@/lib/report/report-findings';
-import { CONTENT_WIDTH, DOMAIN_LABELS, theme } from '@/lib/report/theme';
+import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 import type { PrepareQuestion } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
 import { fitted } from './page-geometry';
@@ -58,73 +59,42 @@ function daySpan(from: string, to: string): number {
 // worded from. It used to compare a whole-period median labelled "current"
 // against the all-time baseline, and could point down beside a caption
 // reading "improving trend".
-function buildDomainTableSection(
-  title: string,
-  domains: string[],
-  baselineMap: Record<string, number>,
-  trends: DomainTrends,
-  domainToFindingKind: Record<string, string>,
-  colors: { gray: string; muted: string },
-): FlowSection {
-  const activeDomains = domains.filter(d => domainToFindingKind[d] != null);
-  const stableDomains = domains.filter(d => domainToFindingKind[d] == null && d !== 'sleep');
-
-  const rows = [
-    ...activeDomains.map(domain => {
-      const trend = trends.byDomain[domain];
-      const baseline = baselineMap[domain];
-      const color = domainDeviationColor(domain, trend?.recent, baseline);
-      const kind = domainToFindingKind[domain] ?? '';
-      return {
-        html: `<tr>
-        <td style="color:${color}; font-weight:bold;">${esc(DOMAIN_LABELS[domain] ?? domain)}</td>
-        <td class="center">${baseline != null ? fmtVal(baseline) : '-'}</td>
-        <td class="center">${trend ? fmtVal(trend.earlier) : '-'}</td>
-        <td class="center" style="font-weight:bold;">${trend ? fmtVal(trend.recent) : '-'}</td>
-        <td class="trend-cell">${esc(periodTrendText(domain, trend))}</td>
-        <td style="color:${colors.muted};">${esc(kind)}</td>
-      </tr>`,
-        heightPt: Math.max(15, 4 + textHeightPt(kind, theme.fontSize.small, CONTENT_WIDTH * 0.35)),
-      };
-    }),
-    ...stableDomains.map(domain => {
-      const trend = trends.byDomain[domain];
-      const baseline = baselineMap[domain];
-      return {
-        html: `<tr class="stable">
-        <td style="color:${colors.gray};">${esc(DOMAIN_LABELS[domain] ?? domain)}</td>
-        <td class="center">${baseline != null ? fmtVal(baseline) : '-'}</td>
-        <td class="center">${trend ? fmtVal(trend.earlier) : '-'}</td>
-        <td class="center">${trend ? fmtVal(trend.recent) : '-'}</td>
-        <td class="trend-cell">${esc(periodTrendText(domain, trend))}</td>
-        <td style="color:${colors.gray}; font-style:italic;">No pattern detected</td>
-      </tr>`,
-        heightPt: fitted(15),
-      };
-    }),
-  ];
-
+/**
+ * One group of measures as number lines: the scale's numbers once, then a
+ * line per measure, then the key. Each line is its own row, so a long list
+ * can break across pages and the scale and key come with it.
+ */
+function buildNumberLineSection(title: string, domains: string[], baselineMap: Record<string, number>, trends: DomainTrends, aside?: string): FlowSection {
+  const rows = domains.filter(d => d !== 'sleep').map(domain => ({
+    html: numberLineRowSvg(domain, baselineMap[domain], trends.byDomain[domain]),
+    heightPt: NUMBER_LINE_ROW_PT,
+  }));
   const first = trends.windowDays > 0 ? windowLabel('first', trends.windowDays) : 'Earlier';
   const last = trends.windowDays > 0 ? windowLabel('last', trends.windowDays) : 'Recent';
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   return {
     title,
-    open: {
-      html: `<table class="domain-table">
-      <thead><tr><th>Domain</th><th class="center">Baseline</th><th class="center">${esc(first)}</th><th class="center">${esc(last)}</th><th>Direction</th><th>Active pattern</th></tr></thead>
-      <tbody>`,
-      heightPt: fitted(20),
-    },
+    titleAside: aside,
+    open: { html: numberLineAxisSvg(), heightPt: NUMBER_LINE_AXIS_PT },
     rows,
-    close: '</tbody></table>',
+    footer: { html: numberLineKeyHtml(cap(first), cap(last)), heightPt: fitted(16) },
     empty: { html: `<p class="empty-muted">No tracked domains in this window.</p>`, heightPt: fitted(16) },
   };
 }
 
-const TOP_FINDINGS = 3;
+/** How far a measure moved between the start and end of the period, or 0. */
+function moved(trend: PeriodTrend | undefined): number {
+  return trend ? Math.abs(trend.recent - trend.earlier) : 0;
+}
 
-export function patternCardHtml(f: UnifiedFinding): string {
+const TOP_FINDINGS = 3;
+/** How many measures the first page shows under "Biggest changes". */
+const BIGGEST_CHANGES = 6;
+
+export function patternCardHtml(f: UnifiedFinding, index?: number): string {
   return `
       <div class="pattern-card">
+        ${index != null ? `<span class="pattern-card-num">${index + 1}</span>` : ''}
         <div class="pattern-card-body">
           <div class="pattern-card-title-row">
             <span class="pattern-card-title">${esc(f.headline)}</span>
@@ -166,7 +136,6 @@ export function findingRowHtml(f: UnifiedFinding): string {
 // if they need one. This used to stop at three and say "18 additional
 // lower-confidence patterns not shown here".
 export function buildPage1Pages(data: Page1Data): string[] {
-  const { colors } = theme;
   const {
     userName, dateFrom, dateTo, rangeLabel, completedCheckIns, totalScheduled,
     questions, methodologyPageNum,
@@ -197,15 +166,45 @@ export function buildPage1Pages(data: Page1Data): string[] {
 
   const lead = {
     html: `
+    <p class="kicker">Symptom record · prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(userName ?? 'Patient')}</span></div>
-    ${rangeLabel ? `<p class="report-period">Report period: ${esc(rangeLabel)}</p>` : ''}
-    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))} (${daySpan(dateFrom, dateTo)} days)</p>
+    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))} · ${daySpan(dateFrom, dateTo)} days</p>
+    ${rangeLabel ? `<p class="report-period">${esc(rangeLabel)}</p>` : ''}`,
+    heightPt: fitted(64) + (rangeLabel ? 18 : 0),
+  };
 
-    <div class="completion-line">
-      <span>${completedCheckIns} of ${totalScheduled} check-ins completed (${pct}%) this period</span>
-      ${methodologyPageNum != null ? `<span style="color:${colors.muted};">Methodology on page ${methodologyPageNum}</span>` : ''}
-    </div>`,
-    heightPt: fitted(82) + (rangeLabel ? 18 : 0),
+  // How complete the record is, on the first page: a clinician weighing these
+  // findings needs to know how much data stands behind them before reading on.
+  const completenessText = `${completedCheckIns} of ${totalScheduled} check-ins completed. Week by week, and when they were missed, is under Data Quality.${methodologyPageNum != null ? ` Method on page ${methodologyPageNum}.` : ''}`;
+  const completenessSection: FlowSection = {
+    title: 'How complete is this record?',
+    rows: [{
+      html: `<div class="coverage-row">
+        <span class="coverage-pct">${pct}%</span>
+        <div class="coverage-main">
+          <div class="coverage-bar"><div class="coverage-fill" style="width:${Math.max(0, Math.min(100, pct))}%;"></div></div>
+          <p class="coverage-text">${esc(completenessText)}</p>
+        </div>
+      </div>`,
+      heightPt: fitted(18) + textHeightPt(completenessText, theme.fontSize.small, CONTENT_WIDTH - 80),
+    }],
+  };
+
+  // The measures that moved most, as number lines. Every measure is set out
+  // the same way after the findings.
+  const everyTrend = [
+    ...data.trackedDomains.map(d => ({ domain: d, baseline: data.baselineMap[d], trend: data.trends.byDomain[d] })),
+    ...data.bodyTrackedDomains.map(d => ({ domain: d, baseline: data.bodyBaselineMap[d], trend: data.bodyTrends.byDomain[d] })),
+  ].filter(x => x.domain !== 'sleep' && periodTrendText(x.domain, x.trend).includes('·'));
+  const biggest = everyTrend.sort((a, b) => moved(b.trend) - moved(a.trend)).slice(0, BIGGEST_CHANGES);
+  const windowDays = data.trends.windowDays || data.bodyTrends.windowDays;
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const biggestSection: FlowSection = {
+    title: 'Biggest changes',
+    titleAside: windowDays > 0 ? `${windowLabel('first', windowDays)} against ${windowLabel('last', windowDays)}` : undefined,
+    open: { html: numberLineAxisSvg(), heightPt: NUMBER_LINE_AXIS_PT },
+    rows: biggest.map(x => ({ html: numberLineRowSvg(x.domain, x.baseline, x.trend), heightPt: NUMBER_LINE_ROW_PT })),
+    footer: { html: numberLineKeyHtml(windowDays > 0 ? cap(windowLabel('first', windowDays)) : 'Earlier', windowDays > 0 ? cap(windowLabel('last', windowDays)) : 'Recent'), heightPt: fitted(16) },
   };
 
   const confidenceKey = {
@@ -219,10 +218,10 @@ export function buildPage1Pages(data: Page1Data): string[] {
   };
 
   const topSection: FlowSection = {
-    title: 'Patterns detected this period',
-    rows: topFindings.map(f => ({
-      html: patternCardHtml(f),
-      heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.label, CONTENT_WIDTH - 70) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 20),
+    title: 'In brief',
+    rows: topFindings.map((f, i) => ({
+      html: patternCardHtml(f, i),
+      heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.body + 1, CONTENT_WIDTH - 100) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 30),
     })),
     open: topFindings.length > 0 ? confidenceKey : undefined,
     empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
@@ -230,6 +229,8 @@ export function buildPage1Pages(data: Page1Data): string[] {
 
   const questionsSection: FlowSection = {
     title: 'Patient wants to discuss',
+    open: questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 14 } : undefined,
+    close: questions.length > 0 ? '</div>' : undefined,
     rows: questions.map((q, i) => ({
       html: `
         <div class="discuss-item">
@@ -260,7 +261,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
     else othersSection.empty = note;
   }
 
-  return flowPages([topSection, questionsSection, othersSection, ...buildDomainSummarySections(data)], lead);
+  return flowPages([topSection, questionsSection, biggestSection, completenessSection, othersSection, ...buildDomainSummarySections(data)], lead);
 }
 
 /**
@@ -273,28 +274,19 @@ function buildDomainSummarySections(data: Page1Data): FlowSection[] {
     trackedDomains, baselineMap, trends,
     bodyTrackedDomains, bodyBaselineMap, bodyTrends,
   } = data;
-  const { colors } = theme;
 
-  const allFindings = buildUnifiedFindings(data);
-  const domainToFindingKind: Record<string, string> = {};
-  for (const f of allFindings) {
-    for (const d of f.domains) {
-      if (!domainToFindingKind[d]) domainToFindingKind[d] = f.kind;
-    }
-  }
-
-  const explainer = "Each domain is compared against this patient's own rolling baseline, never a population norm. A domain sitting at its baseline is typical for them, which is not the same as being unremarkable in absolute terms. Direction compares the two medians beside it: the period's first days against its last. Direction says which way the score moved, and in words whether that is better or worse for this domain.";
+  const explainer = "Each line is the 1 to 10 scale. The open dot is the median of the period's first days and the solid dot the median of its last, the figures printed beside them. The grey band is this patient's own rolling baseline, never a population norm: a measure sitting in its band is typical for them, which is not the same as being unremarkable in absolute terms. The words say which way the score moved and whether that is better or worse for this measure.";
 
   const sections: FlowSection[] = [
-    buildDomainTableSection('Mind domain summary', trackedDomains, baselineMap, trends, domainToFindingKind, colors),
+    buildNumberLineSection('Every mind measure', trackedDomains, baselineMap, trends),
   ];
   if (bodyTrackedDomains.length > 0) {
-    sections.push(buildDomainTableSection('Body domain summary', bodyTrackedDomains, bodyBaselineMap, bodyTrends, domainToFindingKind, colors));
+    sections.push(buildNumberLineSection('Every body measure', bodyTrackedDomains, bodyBaselineMap, bodyTrends));
   }
   sections.push({
     rows: [{
       html: `<div class="explainer-box">
-      <p class="explainer-title">Reading these tables</p>
+      <p class="explainer-title">Reading these lines</p>
       <p class="explainer-text">${esc(explainer)}</p>
     </div>`,
       heightPt: fitted(30) + textHeightPt(explainer, theme.fontSize.small, CONTENT_WIDTH - 24),
