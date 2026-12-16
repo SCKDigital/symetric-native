@@ -53,6 +53,34 @@ import { COLORS, THEME_NAMES, type ThemeName } from '@/theme/tokens.generated';
 
 type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
+/**
+ * The soft shadow a card takes in a theme where cards do not stand off the
+ * ground by being lighter (Shoreline: surface on ground is 1.09:1).
+ *
+ * The design system's `card-lift` is a hairline ring plus two shadows. Every
+ * card in the app already draws its hairline as a border in the `line` colour,
+ * so the ring layer is dropped here and only the shadows are added. Undefined
+ * in the dark themes, where the token is `none`.
+ */
+function cardShadowFor(theme: Theme): string | undefined {
+  const lift = theme.shadows.cardLift;
+  if (lift === 'none') return undefined;
+  return lift.split(', ').filter(layer => !layer.startsWith('0 0 0 ')).join(', ') || undefined;
+}
+
+/**
+ * Whether a style is a card: a bordered, rounded box on the `surface` colour.
+ * Recognised by rule so that all ninety-odd cards take the lift in one place,
+ * and a new card gets it without anyone remembering to ask.
+ */
+function isCard(style: ViewStyle, theme: Theme): boolean {
+  return style.backgroundColor === theme.colors.surface
+    && typeof style.borderWidth === 'number' && style.borderWidth > 0
+    && typeof style.borderRadius === 'number' && style.borderRadius >= 12
+    && style.borderColor === theme.colors.line
+    && style.boxShadow === undefined;
+}
+
 function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
   const byTheme = {} as Record<ThemeName, T>;
   for (const name of THEME_NAMES) {
@@ -60,7 +88,11 @@ function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
     const sheet = build(theme) as Styles;
     // Every text style gets its typeface here, once, instead of at each use.
     // See withTypeface in theme/fonts.ts.
-    for (const key of Object.keys(sheet)) sheet[key] = withTypeface(sheet[key], theme.typeScale);
+    const cardShadow = cardShadowFor(theme);
+    for (const key of Object.keys(sheet)) {
+      sheet[key] = withTypeface(sheet[key], theme.typeScale);
+      if (cardShadow && isCard(sheet[key] as ViewStyle, theme)) sheet[key] = { ...sheet[key], boxShadow: cardShadow } as ViewStyle;
+    }
     byTheme[name] = StyleSheet.create(sheet as T);
   }
   return function useThemeStyles(): T {
