@@ -1,6 +1,6 @@
 # Website demo
 
-Last updated 2 November 2026.
+Last updated 19 December 2026.
 
 An interactive copy of the app for the marketing site. It is this app,
 built for the web and running on Aisha's sample data held in memory. It
@@ -21,7 +21,8 @@ disagree, the code is right and this file is stale.
 | Build the demo | `npm run build:demo` → `dist/demo/` |
 | Look at it locally | `npx serve@14.2.4 dist/demo -l 8100`, then open http://localhost:8100/demo |
 | Change Aisha, or refresh the data after a detector change | `node scripts/sample-report/build.mjs`, then commit `src/lib/demo/aisha-tables.json` **and** the new PDF together |
-| Deploy | Push. Vercel builds from `vercel.json` |
+| Deploy | `git push origin main:web-demo`. Vercel builds the `web-demo` branch from `vercel.json` |
+| Look at a screen without a phone | `scripts/drive-demo.cjs` (see "Screenshots without a phone" below) |
 
 - **Serve without `-s`.** `serve -s` (single-page fallback) answers `/demo`
   with the app's `index.html` instead of the frame page. Expo already exports
@@ -35,7 +36,17 @@ disagree, the code is right and this file is stale.
 
 ## Hosting (Vercel)
 
-- **The Vercel project** points at `SCKDigital/symetric-native`, root directory
+- **The Vercel project is `symetric-demo`**, live at
+  `https://symetric-demo.vercel.app`, under the `sck-digital` team. Its
+  production branch is `web-demo`, not `main`: pushing `main` deploys
+  nothing here. Publish by fast-forwarding, `git push origin main:web-demo`.
+  The marketing site's embed address is in
+  `symetric-marketing/src/lib/demo.ts`.
+- **It is the only Vercel project on this repo.** Four duplicates from setting
+  it up (`symetric-native`, `symetric-native-kxyw`, `symetric-native-demo`,
+  `symetric-native-demox`) built every push to `main` for nothing and were
+  deleted on 16 December 2026. Don't connect the repo to a second project.
+- **The project** points at `SCKDigital/symetric-native`, root directory
   = repo root. `vercel.json` sets the build command, the output folder
   (`dist/demo`), `cleanUrls`, and long caching for `/_expo/static/`.
   It needs no environment variables, and shouldn't be given any.
@@ -150,8 +161,9 @@ findings can shift after a visitor does that. This is intended.
 There is one card per tab, floating above the tab bar. The first visit to a tab
 opens its card, and Next goes to the next tab. Touching anything else tucks
 the card into a "Tour" pill, because step one asks for a check-in and the card
-would otherwise sit on the form's Done button. `ABOVE_TAB_BAR` there must clear
-`TAB_BAR_HEIGHT_WEB` in `app-tabs.tsx`.
+would otherwise sit on the form's Done button. `ABOVE_TAB_BAR` there is
+derived from `TAB_BAR_HEIGHT` in `components/tab-bar.tsx`, so it follows the
+bar if the bar changes.
 
 ### The frame: `public/demo.html`
 
@@ -190,3 +202,21 @@ Before deploying, open `/demo` locally and walk through it:
 Also check that a normal build is unaffected: `npx tsc --noEmit` and
 `npx expo lint` should be clean, and nothing outside the table above should
 read `IS_DEMO`.
+
+## Screenshots without a phone
+
+The demo is the quickest way to see a screen. `scripts/drive-demo.cjs` taps
+through it in headless Chrome and saves screenshots at phone size; the steps
+and an example are at the top of the file. It needs the demo served on port
+8100 and `NODE_PATH=scripts/data-film/node_modules` (where puppeteer-core is
+installed).
+
+To see something the demo does not show by default, change it temporarily,
+build, look, and change it back before committing: for example
+`DEFAULT_BASE_THEME` in `src/theme/theme.ts` for Shoreline, or
+`DEFAULT_CHECK_IN_STYLE` in `src/lib/check-in-style.ts` for the Numbers
+check-in. Run `git diff` afterwards to be sure nothing was left behind.
+
+What this cannot show: anything native (fonts loading from the bundle, the
+keyboard, system alerts, notifications, haptics, PDF printing, iOS page
+margins). Those need a phone build.
