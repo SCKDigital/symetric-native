@@ -5,6 +5,6 @@ const expoConfig = require("eslint-config-expo/flat");
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ["dist/*", "supabase/*", "scripts/data-film/*"],
+    ignores: ["dist/*", "supabase/*", "scripts/data-film/*", "scripts/palette-research/*"],
   }
 ]);

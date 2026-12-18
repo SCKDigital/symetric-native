@@ -1,0 +1,11 @@
+const P=require('./out/palettes.json').find(p=>p.id==='tidepool');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lin=v=>{v/=255;return v>0.04045?((v+0.055)/1.055)**2.4:v/12.92};
+const lab=h=>{let[r,g,b]=rgb(h).map(lin);let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;[x,y,z]=[f(x),f(y),f(z)];return[116*y-16,500*(x-y),200*(y-z)]};
+const dE=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])};
+const Lm=h=>{const[r,g,b]=rgb(h).map(c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const cr=(a,b)=>{const x=Lm(a),y=Lm(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const C={Tropical:'#F69278',Fusion:'#FF8576','Coral Reef':'#EF8C7D','Coral Quartz':'#F77565','Light Coral':'#F08080','Coral Pink':'#F88379',Charisma:'#EE9489',Gobles:'#F98F83',Youthful:'#F9C5B5','Living Coral':'#FA7268',Coral:'#FF7F50','Hot Coral':'#F35B53','Coral Passion':'#F1846E','Coral Almond':'#E29D94','Adobe Avenue':'#FB9587','Coral Rose':'#F3774D','Coral Pastel':'#E67C7A','Coral Silk':'#F9A48E','Dusty Coral':'#F5B7B1','Wet Coral':'#D1584C'};
+const data=process.argv[2]?JSON.parse(process.argv[2]):P.d;
+const rows=Object.entries(C).map(([n,h])=>{let m=1e9,w;for(const[k,v] of Object.entries(data)){const d=dE(h,v);if(d<m){m=d;w=k}}return{n,h,m,w,lab:cr('#071518',h),g:cr(h,P.ui.ground),t:dE(h,P.ui.text)}}).sort((a,b)=>b.m-a.m);
+for(const r of rows)console.log((r.m>=15?'PASS ':'fail ')+r.n.padEnd(14),r.h,'nearest',r.w.padEnd(20),'ΔE',r.m.toFixed(1).padStart(5),'| dark label',r.lab.toFixed(1),'| on ground',r.g.toFixed(1),'| vs text ΔE',r.t.toFixed(1));
