@@ -14,6 +14,7 @@ import { ActiveCheckInCard, LateCheckInCard, PendingCheckInCard } from '@/compon
 import AppointmentReminderCard, { daysUntil } from '@/components/today/appointment-reminder-card';
 import BonusCheckInCard from '@/components/today/bonus-check-in-card';
 import { ComfortBanner, ComfortButton, ComfortSheet } from '@/components/today/comfort-controls';
+import ReturnCard from '@/components/today/return-card';
 import SetupCards from '@/components/today/setup-cards';
 import TipCard from '@/components/today/tip-card';
 import { RescheduleListSheet, RescheduleTimePickerSheet } from '@/components/today/reschedule-sheets';
@@ -68,7 +69,7 @@ function TodayHome() {
   const {
     loading, activeCheckIn, rescuableCheckIn, allDone, activeDomains, baselines,
     completedCount, totalCount, nextScheduled, afterNextScheduled, lastCompleted,
-    timeFormat, allCheckIns, checkInSettings, schedulingError, hasEverCompletedCheckIn, refresh, checkInsUnavailable,
+    timeFormat, allCheckIns, checkInSettings, schedulingError, hasEverCompletedCheckIn, lastCheckInAt, refresh, checkInsUnavailable,
   } = useTodayCheckIns();
   const [editingCheckIn, setEditingCheckIn] = useState<CheckIn | null>(null);
   const [showMarkerModal, setShowMarkerModal] = useState(false);
@@ -343,6 +344,8 @@ function TodayHome() {
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {header}
         <ComfortBanner comfort={comfort} timeFormat={timeFormat} onTurnOff={comfort.disarm} />
+
+        <ReturnCard lastCheckInAt={lastCheckInAt} />
 
         <SetupCards
           state={setupCards}

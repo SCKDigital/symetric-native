@@ -70,10 +70,13 @@ screenshots, `make-icons.mjs`, `check-accents.mjs`). No screen reads them:
 
 Found in the December 2026 review and not yet built or decided:
 
-- **Not built:** Take a break and the return card; "Typical, save" and "Skip"
-  on the notification; the rating prompt; "People I can call"; the privacy
-  notes other than the one at the first check-in; Sparklines and RibbonLanes
-  with the Separate / Together toggle.
+- **Not built:** Take a break (pausing reminders needs the server); "Answer
+  just two" for three days after a return; "Typical, save" and "Skip" on the
+  notification; the rating prompt; Sparklines and RibbonLanes with the
+  Separate / Together toggle.
+- **One privacy note is held back.** "Notes go in the full report only if you
+  choose to include them" is not shown, because the report has no such choice.
+  The notes at the first check-in, first export and first report are in.
 - **Confidence words.** The design system says Clear, Likely, Early. The app
   and the PDF report say Firm, Partial, Early signal, and must match each
   other word for word, so changing them means rebuilding the sample report.

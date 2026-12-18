@@ -6,6 +6,8 @@ import { PlatformPicker } from '@/components/shared/platform-picker';
 import { useAuth } from '@/contexts/auth-context';
 import { median, round2, stddevPop } from '@/lib/baseline-stats';
 import { buildCsvExport, buildJsonExport, type ExportFile } from '@/lib/data-export';
+import { usePrivacyNote } from '@/components/shared/privacy-note';
+import { clearMyPeople } from '@/lib/my-people';
 import { dateToString } from '@/lib/date-utils';
 import { resolveActiveDomains } from '@/lib/domains';
 import { clearCache } from '@/lib/offline/cache';
@@ -66,6 +68,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
   const { user } = useAuth();
   const online = useIsOnline();
   const [fmt, setFmt] = useState<'CSV' | 'JSON'>('CSV');
+  const privacy = usePrivacyNote('firstExport');
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,6 +96,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
       } else {
         await shareExportFile(await buildJsonExport(user.id));
       }
+      privacy.done();
     } catch (e) {
       console.error('[ExportSheet] export failed:', e);
       setError("Couldn't build the export. Try again.");
@@ -115,6 +119,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
           ? 'CSV files for check-ins, sleep logs, patterns and markers, plus body check-ins and events if you track them. They are shared one after another.'
           : 'A single JSON file with everything you have recorded, including body tracking and appointments.'}
       </Text>
+      {privacy.note}
       {error && <Text style={styles.error}>{error}</Text>}
       <SheetButton
         label={!online ? OFFLINE_TITLE : exporting ? 'Exporting...' : `Export as ${fmt}`}
@@ -254,7 +259,7 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
 
     // Nothing left on the server for queued entries to reach, and nothing on
     // this phone should outlive the account.
-    await Promise.all([clearOutbox(user.id), clearCache(user.id)]);
+    await Promise.all([clearOutbox(user.id), clearCache(user.id), clearMyPeople(user.id)]);
     await signOut();
   };
 

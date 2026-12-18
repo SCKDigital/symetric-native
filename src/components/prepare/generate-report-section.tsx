@@ -8,6 +8,7 @@ import { useIsOnline } from '@/lib/offline/connectivity';
 import { syncBeforeServerAction } from '@/lib/offline/outbox';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import ReportView from '@/components/report/report-view';
+import { usePrivacyNote } from '@/components/shared/privacy-note';
 import { generateReport, loadReportSummary, type GenerateReportInput } from '@/lib/report/generate-report';
 import { adoptShareFile, clearShareFiles } from '@/lib/share-files';
 import { supabase } from '@/lib/supabase';
@@ -108,6 +109,8 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
     return loadReportSummary(reportInput(reportName.trim()));
   }
 
+  const privacy = usePrivacyNote('firstReport');
+
   async function handleGenerate() {
     if (!user || !profile) return;
     setGenerating(true);
@@ -145,6 +148,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
         await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' });
       }
       setGenerated(true);
+      privacy.done();
     } catch (e) {
       console.error('[GenerateReportSection]', e);
       const msg = e instanceof Error ? e.message : String(e);
@@ -216,6 +220,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       {checkInCount !== null && checkInCount === 0 && (
         <Text style={styles.statusText}>No check-ins in this period. Select a longer range or log more check-ins first.</Text>
       )}
+      {privacy.note}
       {error && <Text style={styles.errorText}>{error}</Text>}
       {generated && <Text style={styles.successText}>✓ Report generated</Text>}
 

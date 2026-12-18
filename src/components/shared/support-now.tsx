@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { useModalTopPadding } from '@/components/shared/modal-keyboard-view';
+import { MyPeople } from '@/components/shared/my-people';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { NOT_A_CRISIS_SERVICE, OUTSIDE_AUSTRALIA, SUPPORT_LINES, type SupportLine } from '@/lib/support-lines';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
@@ -15,8 +16,8 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
  * a note or a pattern. Nothing in this file reads what the person entered.
  * It looks like every other screen: no red, no alarm icon.
  *
- * Not built yet: "People I can call", the person's own contacts, which the
- * guide puts above the helplines. That needs somewhere to keep them.
+ * Her own contacts, "People I can call", sit above the helplines
+ * (components/shared/my-people.tsx). They are kept only on this phone.
  */
 
 function call(line: SupportLine) {
@@ -32,7 +33,7 @@ export function SupportNowSheet({ visible, onClose }: { visible: boolean; onClos
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.root}>
-        <ScrollView contentContainerStyle={[styles.content, { paddingTop }]}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.header}>
             <Text style={styles.title} accessibilityRole="header">Support now</Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
@@ -41,6 +42,9 @@ export function SupportNowSheet({ visible, onClose }: { visible: boolean; onClos
           </View>
           <Text style={styles.lead}>{NOT_A_CRISIS_SERVICE}</Text>
 
+          <MyPeople />
+
+          <Text style={styles.groupHeading} accessibilityRole="header">Helplines</Text>
           <View style={styles.list}>
             {SUPPORT_LINES.map((line, index) => (
               <Pressable
@@ -93,6 +97,7 @@ const useStyles = makeThemeStyles(th => ({
   close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
   closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   lead: { fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.inkMuted, marginBottom: 20 },
+  groupHeading: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
   list: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, paddingHorizontal: 16 },
   row: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowDivided: { borderTopWidth: 1, borderTopColor: th.colors.line },

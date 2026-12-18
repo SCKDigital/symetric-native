@@ -36,6 +36,9 @@ interface State {
    *  is inserted with no scheduled_date (deliberately, so an extra log doesn't
    *  inflate the day's "2 of 4"), so three bonus check-ins still left it at 0. */
   hasEverCompletedCheckIn: boolean;
+  /** When the most recent mind check-in was completed, scheduled or bonus.
+   *  null if there has never been one, or if that could not be read. */
+  lastCheckInAt: string | null;
   /** From check_in_settings, not the profile — every clock time on Today is
    *  rendered through lib/time-format.ts with this. */
   timeFormat: TimeFormat;
@@ -72,6 +75,7 @@ const EMPTY: State = {
   lastCompleted: null,
   allCheckIns: [],
   hasEverCompletedCheckIn: false,
+  lastCheckInAt: null,
   timeFormat: '12hr',
   checkInSettings: null,
   schedulingError: null,
@@ -145,8 +149,9 @@ export function useTodayCheckIns() {
       supabase.from('check_in_settings').select('*').eq('user_id', user.id).maybeSingle(),
       supabase.from('baselines').select('*').eq('user_id', user.id).eq('is_current', true).order('set_at', { ascending: false }),
       // Deliberately not scoped to today or to scheduled rows — see
-      // hasEverCompletedCheckIn. One row is enough; nothing reads its contents.
-      supabase.from('check_ins').select('id').eq('user_id', user.id).eq('status', 'completed').limit(1),
+      // hasEverCompletedCheckIn. The newest one, because its time also says
+      // how long it has been (lastCheckInAt, for the return card).
+      supabase.from('check_ins').select('id, completed_at').eq('user_id', user.id).eq('status', 'completed').order('completed_at', { ascending: false }).limit(1),
     ]);
 
     // Offline, or a read that failed: fall back to the last copy that came
@@ -279,6 +284,10 @@ export function useTodayCheckIns() {
         || pendingPayloads('checkIn.bonus').length > 0
         ? true
         : (everRes.data?.length ?? 0) > 0,
+      // One waiting to sync is newer than anything the server holds.
+      lastCheckInAt: pendingPayloads('checkIn.complete').length > 0 || pendingPayloads('checkIn.bonus').length > 0
+        ? new Date().toISOString()
+        : ((everRes.data?.[0] as { completed_at?: string | null } | undefined)?.completed_at ?? null),
       timeFormat: (settingsNow?.time_format as TimeFormat | undefined) ?? '12hr',
       checkInSettings: settingsNow,
       // Only worth showing when it actually left the day empty.
