@@ -194,7 +194,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
     const end = c.end_date ?? todayDateString();
     const days = Math.max(1, Math.round((new Date(end + 'T12:00:00Z').getTime() - new Date(c.start_date + 'T12:00:00Z').getTime()) / 86400000) + 1);
     const startFmt = fmtShortDay(c.start_date);
-    const qLabel = c.data_quality === 'solid' ? 'firm' : c.data_quality === 'partial' ? 'partial' : 'early-signal';
+    const qLabel = c.data_quality === 'solid' ? 'full' : c.data_quality === 'partial' ? 'partial' : 'early';
     findings.push({
       id: `cluster:${c.id}`,
       tier: dataQualityToTier(c.data_quality),
@@ -378,9 +378,9 @@ export function tierGlyphHtml(tier: Tier): string {
 }
 
 export function tierLabel(tier: Tier): string {
-  if (tier === 'high') return 'Firm';
-  if (tier === 'moderate') return 'Partial';
-  return 'Early signal';
+  if (tier === 'high') return 'Clear';
+  if (tier === 'moderate') return 'Likely';
+  return 'Early';
 }
 
 export function fmtVal(v: number): string {

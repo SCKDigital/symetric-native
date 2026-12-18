@@ -30,7 +30,7 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 const TOP_FINDINGS = 3;
 const BIGGEST_CHANGES = 5;
-const TIER_LABEL: Record<Tier, string> = { high: 'Firm', moderate: 'Partial', early: 'Early signal' };
+const TIER_LABEL: Record<Tier, string> = { high: 'Clear', moderate: 'Likely', early: 'Early' };
 const GROUP_TITLE: Record<MeasureGroup, string> = { mind: 'Mind', sleep: 'Sleep', body: 'Body' };
 /** Body can run to nine or more measures; the rest open on a tap. */
 const MEASURES_SHOWN: Record<MeasureGroup, number> = { mind: 8, sleep: 1, body: 4 };
@@ -150,7 +150,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
               </View>
 
               <View style={styles.card}>
-                <Text style={styles.heading}>{findings.length === 0 ? 'Findings' : 'Firmest findings'}</Text>
+                <Text style={styles.heading}>{findings.length === 0 ? 'Findings' : 'Clearest findings'}</Text>
                 {findings.length === 0 && (
                   <Text style={styles.body}>
                     No pattern has enough data behind it yet for this period. That isn’t the same as nothing happening.

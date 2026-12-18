@@ -19,7 +19,7 @@ const UNDERLINE = 96;
 const LOOP = 132;
 const WORDS = 170;
 
-const Tag = () => <span style={{ padding: '3px 12px', border: '1.5px solid #0F6E56', borderRadius: 6, fontSize: 17, fontWeight: 500, color: '#0F6E56', flexShrink: 0 }}>Firm</span>;
+const Tag = () => <span style={{ padding: '3px 12px', border: '1.5px solid #0F6E56', borderRadius: 6, fontSize: 17, fontWeight: 500, color: '#0F6E56', flexShrink: 0 }}>Clear</span>;
 
 const Row = ({ main, sub, children }: { main: React.ReactNode; sub: string; children?: React.ReactNode }) => (
   <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', padding: '17px 0', borderBottom: `1px solid ${RULE}`, position: 'relative' }}>

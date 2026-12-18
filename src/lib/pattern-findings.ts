@@ -59,11 +59,12 @@ export type Area = 'mind' | 'body' | 'sleep' | 'medication';
 
 export const GRADE_ORDER: Record<Grade, number> = { solid: 0, partial: 1, limited: 2 };
 
-/** Reader-facing confidence copy — must match the PDF report's tier legend word for word. */
+/** Reader-facing confidence copy — must match the PDF report's tier legend word for word.
+ *  The three words are the design system's: Clear, Likely, Early (Findings guide). */
 export const CONFIDENCE_COPY: Record<Grade, { short: string; full: string; barFraction: number }> = {
-  solid: { short: 'Firm', full: 'Firm: enough data to stand on', barFraction: 1.0 },
-  partial: { short: 'Partial', full: 'Partial: worth watching another few weeks', barFraction: 0.6 },
-  limited: { short: 'Early signal', full: 'Early signal', barFraction: 0.3 },
+  solid: { short: 'Clear', full: 'Clear: enough data to stand on', barFraction: 1.0 },
+  partial: { short: 'Likely', full: 'Likely: worth watching another few weeks', barFraction: 0.6 },
+  limited: { short: 'Early', full: 'Early: limited coverage', barFraction: 0.3 },
 };
 
 function today(): string {

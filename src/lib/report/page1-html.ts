@@ -211,9 +211,9 @@ export function buildPage1Pages(data: Page1Data): string[] {
   const confidenceKey = {
     html: `
     <div class="confidence-key">
-      <span>${tierGlyphHtml('high')}Firm: enough data to stand on</span>
-      <span>${tierGlyphHtml('moderate')}Partial: worth watching</span>
-      <span>${tierGlyphHtml('early')}Early signal: limited coverage</span>
+      <span>${tierGlyphHtml('high')}Clear: enough data to stand on</span>
+      <span>${tierGlyphHtml('moderate')}Likely: worth watching</span>
+      <span>${tierGlyphHtml('early')}Early: limited coverage</span>
     </div>`,
     heightPt: fitted(16),
   };

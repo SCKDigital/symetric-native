@@ -112,7 +112,7 @@ function findingsSection(title: string, findings: UnifiedFinding[], minRows: num
   };
 }
 
-const METHOD_NOTE = "Each domain is compared with this patient's own rolling baseline, never a population norm. Firm, partial and early signal say how much data stands behind a pattern. The comprehensive report sets out every entry, the method and data quality in full.";
+const METHOD_NOTE = "Each domain is compared with this patient's own rolling baseline, never a population norm. Clear, likely and early say how much data stands behind a pattern. The comprehensive report sets out every entry, the method and data quality in full.";
 
 /** Most-logged sites beside the map, where its notes leave room. */
 const SITES_BESIDE_MAP = 6;
@@ -163,9 +163,9 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
   const confidenceKey: FlowRow = {
     html: `
     <div class="confidence-key">
-      <span>${tierGlyphHtml('high')}Firm: enough data to stand on</span>
-      <span>${tierGlyphHtml('moderate')}Partial: worth watching</span>
-      <span>${tierGlyphHtml('early')}Early signal: limited coverage</span>
+      <span>${tierGlyphHtml('high')}Clear: enough data to stand on</span>
+      <span>${tierGlyphHtml('moderate')}Likely: worth watching</span>
+      <span>${tierGlyphHtml('early')}Early: limited coverage</span>
     </div>`,
     heightPt: fitted(16),
   };

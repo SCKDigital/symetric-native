@@ -77,9 +77,6 @@ Found in the December 2026 review and not yet built or decided:
 - **One privacy note is held back.** "Notes go in the full report only if you
   choose to include them" is not shown, because the report has no such choice.
   The notes at the first check-in, first export and first report are in.
-- **Confidence words.** The design system says Clear, Likely, Early. The app
-  and the PDF report say Firm, Partial, Early signal, and must match each
-  other word for word, so changing them means rebuilding the sample report.
 - **The tab bar's labels** are 12.5px, sized to fit four words in the capsule.
   Everything else people read is 13px or more, and uppercase labels are 11px
   (`scripts/theme-migration/small-text.mjs`).

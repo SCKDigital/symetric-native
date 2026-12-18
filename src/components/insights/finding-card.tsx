@@ -11,7 +11,7 @@ import { RADIUS } from '@/theme/tokens.generated';
 //
 // Mind and Body used to write the same fact two different ways: Body rendered
 // "Your Concentration and End of day exhaustion tend to move together · 16 days
-// compared · Firm" in a card with a coloured rail, while Mind's relationship
+// compared · Clear" in a card with a coloured rail, while Mind's relationship
 // cards used a different sentence grammar, a different evidence format, no rail
 // and no confidence grade at all. Moving between the two screens read like
 // moving between two apps. This is the single card both now use.
