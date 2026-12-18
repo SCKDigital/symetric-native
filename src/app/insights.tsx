@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import RecordChart from '@/components/insights/record-chart';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -1007,6 +1008,8 @@ export default function InsightsScreen() {
                 appeared here, unlabelled as to which area they belonged to.
                 The area rows carry the counts, so nothing became unreachable. */}
             <WhatStandsOut findings={standoutFindings} rangeDays={range} />
+            <Text style={styles.sectionLabel}>Your record</Text>
+            <RecordChart checkIns={rangeCheckInRows} domains={activeDomains} baselines={baselineMap} fromDate={rangeStats.from} toDate={rangeStats.to} />
             <AreaIndex rows={areaRows} onSelect={setActiveArea} />
             {patternClusters.length > 0 && (
               <Pressable

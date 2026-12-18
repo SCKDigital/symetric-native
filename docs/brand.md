@@ -70,10 +70,21 @@ screenshots, `make-icons.mjs`, `check-accents.mjs`). No screen reads them:
 
 Found in the December 2026 review and not yet built or decided:
 
-- **Not built:** Take a break (pausing reminders needs the server); "Answer
-  just two" for three days after a return; "Typical, save" and "Skip" on the
-  notification; the rating prompt; Sparklines and RibbonLanes with the
-  Separate / Together toggle.
+- **Deferred until after launch:** "Typical, save" and "Skip" on the
+  notification (writes data with the app closed, needs phones to test), and
+  the rating prompt (needs a native module; the rules only allow asking 21
+  days in).
+- **Not built:** "Answer just two" for three days after a return; a break
+  started from a reminder; the plain "Rate Symetric" link in Settings (waits
+  for the store listing).
+- **The charts are on Insights only.** Sparklines (14 days and under) and
+  RibbonLanes with Separate / Together (30 and over) are
+  `components/insights/record-chart.tsx`, for mind measurements. The design
+  system also names Today and History's week and month views; History is a
+  day list with no such views, and sleep and body are not drawn yet.
+- **Take a break needs the server.** The migration
+  (`20261219000001_take_a_break.sql`) must be applied before
+  `schedule-daily-checkins` and `send-notifications` are deployed.
 - **One privacy note is held back.** "Notes go in the full report only if you
   choose to include them" is not shown, because the report has no such choice.
   The notes at the first check-in, first export and first report are in.
