@@ -64,6 +64,19 @@ function isComfortMuted(
   return !Number.isNaN(until) && until > now.getTime();
 }
 
+// ── Take a break ─────────────────────────────────────────────────────────────
+// profiles.break_started_at / break_until (20261219000001_take_a_break.sql). A
+// break is on while it has started and its end is unset or still ahead. The
+// same rule as the app's lib/break.ts.
+function isOnBreak(startedAt: string | null | undefined, until: string | null | undefined, now: Date): boolean {
+  if (!startedAt) return false;
+  const started = new Date(startedAt).getTime();
+  if (Number.isNaN(started) || started > now.getTime()) return false;
+  if (!until) return true;
+  const end = new Date(until).getTime();
+  return !Number.isNaN(end) && now.getTime() < end;
+}
+
 // ── DND helper ────────────────────────────────────────────────────────────────
 // Returns true if UTC instant `now` falls within the user's local DND window.
 // dndStart / dndEnd are "HH:MM:SS" or "HH:MM" strings in the user's local time.
@@ -162,7 +175,7 @@ async function sendBodyReminders(
 ): Promise<{ sent: number; stale: number }> {
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, timezone, body_reminder_time, body_reminder_sent_date, comfort_until, comfort_pauses_reminders')
+    .select('id, timezone, body_reminder_time, body_reminder_sent_date, comfort_until, comfort_pauses_reminders, break_started_at, break_until')
     .eq('body_tracking_enabled', true);
 
   if (profilesError) {
@@ -176,8 +189,9 @@ async function sendBodyReminders(
   const localDateByUser = new Map<string, string>();
   const timezoneByUser = new Map<string, string>();
 
-  for (const p of profiles as Array<{ id: string; timezone: string | null; body_reminder_time: string | null; body_reminder_sent_date: string | null; comfort_until: string | null; comfort_pauses_reminders: boolean | null }>) {
+  for (const p of profiles as Array<{ id: string; timezone: string | null; body_reminder_time: string | null; body_reminder_sent_date: string | null; comfort_until: string | null; comfort_pauses_reminders: boolean | null; break_started_at: string | null; break_until: string | null }>) {
     if (!p.body_reminder_time) continue;
+    if (isOnBreak(p.break_started_at, p.break_until, now)) continue;
     if (isComfortMuted(p.comfort_until, now, p.comfort_pauses_reminders)) {
       console.log(JSON.stringify({ event: 'comfort_skip', reminder: 'body', user_id: p.id }));
       continue;
@@ -363,7 +377,7 @@ async function sendMorningBodyReminders(
 ): Promise<{ sent: number; stale: number }> {
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('id, timezone, body_morning_time, body_morning_reminder_sent_date, comfort_until, comfort_pauses_reminders')
+    .select('id, timezone, body_morning_time, body_morning_reminder_sent_date, comfort_until, comfort_pauses_reminders, break_started_at, break_until')
     .eq('body_tracking_enabled', true)
     .eq('body_morning_enabled', true);
 
@@ -377,8 +391,9 @@ async function sendMorningBodyReminders(
   const localDateByUser = new Map<string, string>();
   const timezoneByUser = new Map<string, string>();
 
-  for (const p of profiles as Array<{ id: string; timezone: string | null; body_morning_time: string | null; body_morning_reminder_sent_date: string | null; comfort_until: string | null; comfort_pauses_reminders: boolean | null }>) {
+  for (const p of profiles as Array<{ id: string; timezone: string | null; body_morning_time: string | null; body_morning_reminder_sent_date: string | null; comfort_until: string | null; comfort_pauses_reminders: boolean | null; break_started_at: string | null; break_until: string | null }>) {
     if (!p.body_morning_time) continue;
+    if (isOnBreak(p.break_started_at, p.break_until, now)) continue;
     if (isComfortMuted(p.comfort_until, now, p.comfort_pauses_reminders)) {
       console.log(JSON.stringify({ event: 'comfort_skip', reminder: 'body_morning', user_id: p.id }));
       continue;
@@ -670,7 +685,7 @@ Deno.serve(async (req) => {
       .eq('dnd_enabled', true),
     supabase
       .from('profiles')
-      .select('id, timezone, comfort_until, comfort_pauses_reminders')
+      .select('id, timezone, comfort_until, comfort_pauses_reminders, break_started_at, break_until')
       .in('id', userIds),
   ]);
 
@@ -681,10 +696,12 @@ Deno.serve(async (req) => {
   const timezoneByUser = new Map<string, string>();
   const comfortUntilByUser = new Map<string, string | null>();
   const comfortPausesByUser = new Map<string, boolean>();
+  const onBreakUsers = new Set<string>();
   for (const p of profileRows ?? []) {
     timezoneByUser.set(p.id, p.timezone ?? 'UTC');
     comfortUntilByUser.set(p.id, p.comfort_until ?? null);
     comfortPausesByUser.set(p.id, p.comfort_pauses_reminders ?? true);
+    if (isOnBreak(p.break_started_at, p.break_until, now)) onBreakUsers.add(p.id);
   }
 
   // Group all subscriptions by user_id (one user may have multiple devices).
@@ -716,6 +733,13 @@ Deno.serve(async (req) => {
     const expoTokens = expoByUser.get(checkIn.user_id) ?? [];
     if (subs.length === 0 && expoTokens.length === 0) {
       console.log(JSON.stringify({ event: 'no_subscription', check_in_id: checkIn.id, user_id: checkIn.user_id }));
+      continue;
+    }
+
+    // ── Break check ──────────────────────────────────────────────────────────
+    // A check-in left over from before the break began gets no reminder.
+    if (onBreakUsers.has(checkIn.user_id)) {
+      console.log(JSON.stringify({ event: 'break_skip', reminder: 'mind', check_in_id: checkIn.id, user_id: checkIn.user_id }));
       continue;
     }
 

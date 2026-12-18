@@ -3,6 +3,7 @@ import { FlatList, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import DayCard from '@/components/history/day-card';
+import { breakSpans, dayInBreak } from '@/lib/break';
 import AppLogoHeader from '@/components/shared/app-logo-header';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
@@ -46,6 +47,7 @@ export default function HistoryScreen() {
 
   if (loading) return <PulseLoadingScreen />;
 
+  const spans = breakSpans(profile);
   const bodyColumnMode = resolveBodyColumnMode(profile?.body_tracking_enabled ?? false, profile?.body_morning_enabled ?? false);
 
   return (
@@ -71,6 +73,7 @@ export default function HistoryScreen() {
             fullDateLabel={formatFullDate(item.date)}
             completedCheckIns={item.checkIns.filter(ci => ci.status === 'completed')}
             profile={profile}
+            onBreak={dayInBreak(item.date, spans)}
             sleepLog={item.sleepLog}
             dayMarkers={item.markers}
             bodyColumnMode={bodyColumnMode}

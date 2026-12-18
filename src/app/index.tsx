@@ -14,6 +14,7 @@ import { ActiveCheckInCard, LateCheckInCard, PendingCheckInCard } from '@/compon
 import AppointmentReminderCard, { daysUntil } from '@/components/today/appointment-reminder-card';
 import BonusCheckInCard from '@/components/today/bonus-check-in-card';
 import { ComfortBanner, ComfortButton, ComfortSheet } from '@/components/today/comfort-controls';
+import { OnBreakCard, TakeABreakLink } from '@/components/today/break-card';
 import ReturnCard from '@/components/today/return-card';
 import SetupCards from '@/components/today/setup-cards';
 import TipCard from '@/components/today/tip-card';
@@ -23,6 +24,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useComfort } from '@/hooks/use-comfort';
 import { useSetupCards } from '@/hooks/use-setup-cards';
 import { useTodayCheckIns } from '@/hooks/use-today-check-ins';
+import { isOnBreak } from '@/lib/break';
 import { getMinutesRemaining, isWithinEditWindow, wasRecentlyCompleted } from '@/lib/edit-window';
 import { runPatternDetectionIfNeeded } from '@/lib/pattern-detection-scheduler';
 import { fetchAllAppointments } from '@/lib/api/appointments';
@@ -346,6 +348,7 @@ function TodayHome() {
         <ComfortBanner comfort={comfort} timeFormat={timeFormat} onTurnOff={comfort.disarm} />
 
         <ReturnCard lastCheckInAt={lastCheckInAt} />
+        <OnBreakCard onChanged={refresh} />
 
         <SetupCards
           state={setupCards}
@@ -391,7 +394,7 @@ function TodayHome() {
         {checkInsUnavailable && (
           <OfflineUnavailable detail="Today’s check-ins haven’t loaded on this phone yet. They will once you’re back online. Sleep, body and bonus check-ins still work and sync later." />
         )}
-        <View style={[styles.statusBlock, checkInsUnavailable && { display: 'none' }]}>
+        <View style={[styles.statusBlock, (checkInsUnavailable || isOnBreak(profile)) && { display: 'none' }]}>
           {allDone ? (
             <>
               <Text style={styles.statusHeading}>All done for today</Text>
@@ -485,6 +488,9 @@ function TodayHome() {
             Settings here until the Settings rebuild moved them out. */}
         <MorningBodyCheckInCard />
         <BodyCheckInCard timeFormat={timeFormat} />
+
+        {/* Stepping away is allowed, and is always in the same place. */}
+        <TakeABreakLink onChanged={refresh} />
       </ScrollView>
 
       {showMarkerModal && (

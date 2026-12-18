@@ -87,6 +87,8 @@ export interface DayCardProps {
   bodyEvents: (BodyEvent & { body_event_sites: BodyEventSite[] })[];
   /** Cycle day number (see cycleDayForDate); null hides the chip. */
   cycleDay: number | null;
+  /** The day fell in a break she took: an empty day reads "Break". */
+  onBreak?: boolean;
   timeFormat: TimeFormat;
   onEditMarker: (marker: InterventionMarker) => void;
 }
@@ -100,7 +102,7 @@ export interface DayCardProps {
 // sleep/marker/notes chips, and the expandable mind sparkline + body section.
 export default function DayCard({
   date: _date, dayLabel, fullDateLabel, completedCheckIns, profile, sleepLog, dayMarkers,
-  bodyColumnMode, bodyEntry, bodyPainSites, bodyEvents, cycleDay, timeFormat, onEditMarker,
+  bodyColumnMode, bodyEntry, bodyPainSites, bodyEvents, cycleDay, onBreak, timeFormat, onEditMarker,
 }: DayCardProps) {
   const styles = useStyles();
   const [expanded, setExpanded] = useState(false);
@@ -173,7 +175,7 @@ export default function DayCard({
   const nothingLogged = mindCount === 0 && !hasSleep && rowMarkers.length === 0 && !hasNotes && !hasBodyData;
   if (nothingLogged) {
     return (
-      <View style={styles.emptyRow} accessibilityLabel={`${fullDateLabel}, nothing logged`}>
+      <View style={[styles.emptyRow, onBreak && styles.breakRow]} accessibilityLabel={`${fullDateLabel}, ${onBreak ? 'break' : 'nothing logged'}`}>
         <Text style={styles.emptyDay}>{dayLabel}</Text>
         {cycleDay != null && (
           <View style={styles.emptyCycle}>
@@ -181,7 +183,7 @@ export default function DayCard({
             <Text style={styles.emptyText}>Day {cycleDay}</Text>
           </View>
         )}
-        <Text style={[styles.emptyText, styles.emptyNote]}>Nothing logged</Text>
+        <Text style={[styles.emptyText, styles.emptyNote]}>{onBreak ? 'Break' : 'Nothing logged'}</Text>
       </View>
     );
   }
@@ -268,6 +270,8 @@ const useStyles = makeAccentStyles((_b, th) => ({
   noteText: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   bodySectionSpaced: { marginTop: 20 },
   expandedSection: { borderTopWidth: 1, borderTopColor: th.colors.line, padding: 16, paddingTop: 14 },
+  // A neutral band in `raised`: a break she took, not missing data.
+  breakRow: { backgroundColor: th.colors.raised, borderRadius: 12 },
   emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 16 },
   emptyDay: { fontSize: 14, color: th.colors.inkMuted, fontWeight: '500' },
   emptyCycle: { flexDirection: 'row', alignItems: 'center', gap: 3 },

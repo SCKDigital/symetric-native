@@ -53,6 +53,8 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { BreakSheet } from '@/components/today/break-card';
+import { breakEndSentence, isOnBreak } from '@/lib/break';
 import { CHECK_IN_STYLE_DESCRIPTIONS, CHECK_IN_STYLE_LABELS, setCheckInStyle, useCheckInStyle } from '@/lib/check-in-style';
 import { SupportNowSheet } from '@/components/shared/support-now';
 
@@ -148,6 +150,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
 export default function SettingsScreen() {
   const th = useTheme();
   const checkInStyle = useCheckInStyle();
+  const [breakOpen, setBreakOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const styles = useStyles();
   const comfort = useComfort();
@@ -810,8 +813,17 @@ export default function SettingsScreen() {
             right={<ChevronRight />}
             onPress={() => setSupportOpen(true)}
           />
+          <RowDivider />
+          <SettingsRow
+            icon={<BellSlashIcon />}
+            label={isOnBreak(profile) ? 'On a break' : 'Take a break'}
+            subtitle={isOnBreak(profile) ? breakEndSentence(profile) : 'Pause every reminder for a while'}
+            right={<ChevronRight />}
+            onPress={() => setBreakOpen(true)}
+          />
         </SectionCard>
         {supportOpen && <SupportNowSheet visible onClose={() => setSupportOpen(false)} />}
+        {breakOpen && <BreakSheet visible onClose={() => setBreakOpen(false)} />}
 
         <SectionLabel danger>Account</SectionLabel>
         <SectionCard>

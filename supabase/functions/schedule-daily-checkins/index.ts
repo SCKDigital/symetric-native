@@ -22,7 +22,23 @@ interface Profile {
   id: string;
   timezone: string | null;
   onboarding_complete: boolean;
+  break_started_at: string | null;
+  break_until: string | null;
 }
+
+// ── Take a break ─────────────────────────────────────────────────────────────
+// profiles.break_started_at / break_until (20261219000001_take_a_break.sql). A
+// break is on while it has started and its end is unset or still ahead. The
+// same rule as the app's lib/break.ts.
+function isOnBreak(startedAt: string | null | undefined, until: string | null | undefined, now: Date): boolean {
+  if (!startedAt) return false;
+  const started = new Date(startedAt).getTime();
+  if (Number.isNaN(started) || started > now.getTime()) return false;
+  if (!until) return true;
+  const end = new Date(until).getTime();
+  return !Number.isNaN(end) && now.getTime() < end;
+}
+
 
 interface CheckInSettings {
   user_id: string;
@@ -168,7 +184,7 @@ Deno.serve(async (req: Request) => {
     // 1. Fetch all onboarded profiles with a timezone set
     const { data: profiles, error: profilesError } = await adminClient
       .from("profiles")
-      .select("id, timezone, onboarding_complete")
+      .select("id, timezone, onboarding_complete, break_started_at, break_until")
       .eq("onboarding_complete", true)
       .not("timezone", "is", null);
 
@@ -200,6 +216,12 @@ Deno.serve(async (req: Request) => {
 
       if (!settings) {
         results.push({ userId: profile.id, scheduled: 0, skipped: "no_settings" });
+        continue;
+      }
+
+      // On a break: nothing is scheduled, so nothing can be missed.
+      if (isOnBreak(profile.break_started_at, profile.break_until, now)) {
+        results.push({ userId: profile.id, scheduled: 0, skipped: "on_break" });
         continue;
       }
 

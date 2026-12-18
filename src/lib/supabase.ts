@@ -192,6 +192,11 @@ export interface Profile {
    *  the behaviour that shipped. Muting costs coverage (a check-in expires 30
    *  minutes after it is due), so it is the user's call. */
   comfort_pauses_reminders?: boolean;
+  /** Take a break (lib/break.ts, 20261219000001). A break is on while
+   *  break_started_at is in the past and break_until is null or ahead. */
+  break_started_at?: string | null;
+  break_until?: string | null;
+  break_log?: { from: string; to: string }[] | null;
   /** Which accent the app wears: 'slate' (the default), 'porcelain', 'teal' or 'plum'.
    *  Purely presentational. Typed as a bare string rather than AccentName on
    *  purpose — an older build meeting a value it does not know should fall

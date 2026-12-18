@@ -1,3 +1,4 @@
+import { isOnBreak } from '@/lib/break';
 import { supabase } from '@/lib/supabase';
 import { RESCUE_WINDOW_MS, CHECK_IN_EXPIRY_MINUTES } from '@/lib/constants';
 
@@ -117,6 +118,16 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
       console.error('No check-in settings found:', settingsError);
       throw new Error('Could not read your check-in settings.');
     }
+
+    // On a break, nothing is scheduled, so nothing can be missed. A failed
+    // read (offline, or a database without the break columns yet) is treated
+    // as no break: scheduling is the safe default.
+    const { data: breakRow } = await supabase
+      .from('profiles')
+      .select('break_started_at, break_until')
+      .eq('id', userId)
+      .maybeSingle();
+    if (isOnBreak(breakRow)) return;
 
     const now = new Date();
     const formatter = new Intl.DateTimeFormat('en-CA', {
