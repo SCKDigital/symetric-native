@@ -219,7 +219,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
               onChange={(_, v) => setMorningAt(v)}
             />
             <Text style={styles.blockSub}>
-              Up to {MORNING_DOMAIN_LIMIT} of your evening symptoms · {morningChosen.length} of {MORNING_DOMAIN_LIMIT}
+              Up to {MORNING_DOMAIN_LIMIT} of your evening symptoms ({morningChosen.length} of {MORNING_DOMAIN_LIMIT} chosen)
             </Text>
             <View style={styles.chips}>
               {morningOptions.map(d => {

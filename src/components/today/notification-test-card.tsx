@@ -99,10 +99,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   },
   cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
-  cardError: { color: th.colors.danger },
+  cardError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
   cardActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 4 },
-  cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
-  cardButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
+  cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  cardButtonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
   cardSecondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
 }));

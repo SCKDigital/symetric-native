@@ -9,7 +9,9 @@ import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
 
 import AppointmentModal from './appointment-modal';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, TYPE } from '@/theme/tokens.generated';
+import PrimaryButton from '@/components/shared/primary-button';
+import { EmptyState, Notice } from '@/components/shared/states';
 
 function fmtDate(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -39,6 +41,7 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
   const [showModal, setShowModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   async function handleSave(date: string, focusAreas: string[], focusCategories: AppointmentFocusCategory[]) {
     if (!user) return;
@@ -56,10 +59,14 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
   async function handleDelete() {
     if (!appointment) return;
     setDeleting(true);
+    setDeleteFailed(false);
     try {
       await deleteAppointment(appointment.id);
       setShowDeleteConfirm(false);
       onAppointmentChange();
+    } catch (e) {
+      console.error('[AppointmentContext] delete:', e);
+      setDeleteFailed(true);
     } finally {
       setDeleting(false);
     }
@@ -68,12 +75,14 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
   if (!appointment) {
     return (
       <>
-        <View style={styles.card}>
-          <Text style={styles.emptyTitle}>Set your next appointment</Text>
-          <Text style={styles.emptyBody}>Add your appointment date and we&rsquo;ll help you prepare with patterns, questions, and a report.</Text>
-          <Pressable onPress={() => setShowModal(true)} style={styles.setButton}>
-            <Text style={styles.setButtonText}>Set appointment date</Text>
-          </Pressable>
+        {/* The States guide's line for Prepare with no appointment. The
+            one primary on the screen while it's empty. */}
+        <View style={styles.emptyWrap}>
+          <EmptyState
+            title="No appointment yet"
+            body="Add an appointment when you have one. Questions you write down will wait here, and the report will be ready for it."
+          />
+          <PrimaryButton label="Add an appointment" onPress={() => setShowModal(true)} />
         </View>
         {showModal && <AppointmentModal appointment={null} onSave={handleSave} onClose={() => setShowModal(false)} />}
       </>
@@ -87,10 +96,12 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
     <>
       <View style={styles.card}>
         <Text style={styles.sectionLabel}>Appointment</Text>
+        {/* How far off it is leads, as the one figure on the card; the
+            full date sits under it. A past date is just a fact, never red. */}
         <View style={styles.row}>
-          <View>
-            <Text style={styles.date}>{fmtDate(appointment.appointment_date)}</Text>
-            <Text style={[styles.daysLabel, daysLabel === 'Today' ? styles.daysLabelToday : isPast ? styles.daysLabelPast : null]}>{daysLabel}</Text>
+          <View style={styles.rowMain}>
+            <Text style={styles.daysLabel}>{daysLabel}</Text>
+            <Text style={styles.date}>{isPast ? 'Was ' : ''}{fmtDate(appointment.appointment_date)}</Text>
           </View>
           <Pressable onPress={() => setShowModal(true)} hitSlop={8}>
             <Text style={styles.editText}>Edit</Text>
@@ -119,6 +130,9 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
             </Pressable>
           </View>
         )}
+        {deleteFailed && (
+          <Notice kind="alert" lead="That didn’t remove." body="Your appointment is still here. Try again." />
+        )}
       </View>
 
       {showModal && <AppointmentModal appointment={appointment} onSave={handleSave} onClose={() => setShowModal(false)} />}
@@ -128,16 +142,13 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
 
 const useStyles = makeAccentStyles((b, th) => ({
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  emptyTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
-  emptyBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginBottom: 16 },
-  setButton: { width: '100%', padding: 12, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
-  setButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  date: { fontSize: 16, fontWeight: '500', color: th.colors.ink, marginBottom: 4 },
-  daysLabel: { fontSize: 13, color: th.colors.inkMuted },
-  daysLabelToday: { color: b.text, fontWeight: '600' },
-  daysLabelPast: { color: th.colors.danger },
+  emptyWrap: { gap: 12, marginBottom: 24 },
+  sectionLabel: { fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight), fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  rowMain: { flex: 1, gap: 6 },
+  // The `stat` style: one key figure per card.
+  daysLabel: { fontSize: th.fs(TYPE.stat.fontSize), lineHeight: th.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', letterSpacing: TYPE.stat.letterSpacing, color: th.colors.ink },
+  date: { fontSize: th.fs(TYPE.body.fontSize), lineHeight: th.fs(TYPE.body.lineHeight), color: th.colors.inkMuted },
   editText: { color: b.text, fontSize: 13, fontWeight: '500' },
   focusBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
   focusLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, fontWeight: '600' },

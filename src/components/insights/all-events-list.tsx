@@ -86,7 +86,7 @@ export default function AllEventsList({ onChanged, cycleTrackingEnabled }: Props
   return (
     <View>
       <View style={styles.headerRow}>
-        <Text style={styles.sectionLabel}>All events{visible.length > 0 ? ` · ${visible.length}` : ''}</Text>
+        <Text style={styles.sectionLabel}>All events{visible.length > 0 ? ` (${visible.length})` : ''}</Text>
         <Pressable onPress={() => { setError(null); setAdding(true); }} hitSlop={8}>
           <Text style={styles.addText}>+ Add an event</Text>
         </Pressable>
@@ -110,7 +110,7 @@ export default function AllEventsList({ onChanged, cycleTrackingEnabled }: Props
               <EventIcon type={e.marker_type} />
               <View style={styles.rowText}>
                 <Text style={styles.rowLabel} numberOfLines={2}>{e.label}</Text>
-                <Text style={styles.rowMeta}>{markerTypeLabels[e.marker_type]} · {fmtDate(e.marker_date)}</Text>
+                <Text style={styles.rowMeta}>{markerTypeLabels[e.marker_type]}, {fmtDate(e.marker_date)}</Text>
               </View>
               <Text style={styles.edit}>Edit</Text>
             </Pressable>
@@ -132,7 +132,7 @@ export default function AllEventsList({ onChanged, cycleTrackingEnabled }: Props
               await afterChange();
             } catch (e) {
               console.error('[AllEventsList] create error:', e);
-              setError("Couldn't save that event. Check your connection and try again.");
+              setError('That event didn’t save. What you wrote is still here. Try again.');
             }
           }}
           onClose={() => setAdding(false)}
@@ -164,7 +164,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600' },
   addText: { fontSize: 13, color: b.text, fontWeight: '500' },
   empty: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  error: { fontSize: 13, color: th.colors.danger, marginBottom: 8 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 8 },
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, paddingHorizontal: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowDivider: { borderTopWidth: 1, borderTopColor: th.colors.line },

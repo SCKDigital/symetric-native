@@ -13,7 +13,6 @@ import { supabase } from '@/lib/supabase';
 import type { ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import type { VolatilityGroup } from '@/lib/volatility-aggregation';
 import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
@@ -378,7 +377,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   durationText: { fontSize: 14, color: th.colors.inkMuted },
   ongoingPill: { paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
   ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
-  notesBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.2), borderRadius: RADIUS.field, padding: 14, paddingHorizontal: 16, marginBottom: 20 },
+  notesBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, padding: 14, paddingHorizontal: 16, marginBottom: 20 },
   notesLabel: { fontSize: 11, color: b.text, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 6 },
   notesText: { fontSize: 14, color: th.colors.ink, lineHeight: 22 },
   contextRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 24 },

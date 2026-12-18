@@ -118,7 +118,7 @@ export const NinetyDays = () => {
       {/* Running count while the stripes arrive */}
       <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 520, display: 'flex', justifyContent: 'space-between', fontSize: 30, color: MUTED, fontVariantNumeric: 'tabular-nums', opacity: ramp(frame, FILL_START, 10) * (1 - turn) }}>
         <span>
-          Day {daysShown} · {shortDate(lastDay.date)}
+          Day {daysShown}, {shortDate(lastDay.date)}
         </span>
         <span>{checkInsSoFar} check-ins</span>
       </div>
@@ -199,7 +199,7 @@ export const NinetyDays = () => {
           <Mark size={52} />
           <span style={{ fontWeight: 600, fontSize: 36, letterSpacing: '-0.02em' }}>symetric</span>
         </div>
-        <span style={{ fontSize: 24, color: '#6b7a99', opacity: ramp(frame, FILL_START, 10) }}>Sample data · {data.totals.checkIns} check-ins</span>
+        <span style={{ fontSize: 24, color: '#6b7a99', opacity: ramp(frame, FILL_START, 10) }}>Sample data, {data.totals.checkIns} check-ins</span>
       </div>
     </AbsoluteFill>
   );

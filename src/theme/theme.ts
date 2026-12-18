@@ -12,7 +12,9 @@ import {
   COLORS,
   COMFORT_TYPE_SCALE,
   PUBLISHED_DATA_COLORS,
+  RADIUS,
   SHADOWS,
+  SPACE,
   type DataKey,
   type ThemeColors,
   type ThemeName,
@@ -101,3 +103,16 @@ export function toBaseThemeName(value: unknown): BaseThemeName {
 export function resolveThemeName(base: BaseThemeName, comfortActive: boolean): ThemeName {
   return comfortActive ? 'comfort' : base;
 }
+
+/**
+ * Concentric corners (design system README, Controls and boxes): anything
+ * inside a box takes the box's radius minus the box's padding, so corners
+ * nest. Cards in the app are `radius-tile` with `space-4` padding; the
+ * question card is `radius-card`. Derived, not new radii.
+ */
+export const INNER_RADIUS = {
+  /** Inside a tile-radius card: 22 - 16 = 6. */
+  tile: RADIUS.tile - SPACE['4'],
+  /** Inside a card-radius card: 30 - 16 = 14. */
+  card: RADIUS.card - SPACE['4'],
+} as const;

@@ -4,6 +4,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import PinEntry from '@/components/lock/pin-entry';
 import { PIN_LENGTH, verifyPin } from '@/lib/app-lock';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/settings/AppLockPinSheet.tsx — the
 // enable/disable/change-PIN flow. Mechanic swap: web's useDragToDismiss
@@ -44,7 +45,7 @@ export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, 
 
     if (step === 'verify') {
       const ok = !!currentPinHash && !!currentPinSalt && await verifyPin(enteredPin, currentPinSalt, currentPinHash);
-      if (!ok) { setError('Incorrect PIN.'); setPin(''); setBusy(false); return; }
+      if (!ok) { setError('That PIN didn’t match. Try again.'); setPin(''); setBusy(false); return; }
       if (mode === 'disable') { await onDisable(); onClose(); return; }
       setPin(''); setStep('new'); setBusy(false);
       return;
@@ -95,7 +96,7 @@ export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, 
 
 const useStyles = makeThemeStyles(th => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' },
-  sheet: { width: '100%', backgroundColor: th.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
+  sheet: { width: '100%', backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.colors.raised, marginBottom: 24 },
   title: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
   subtitle: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },

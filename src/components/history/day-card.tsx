@@ -141,7 +141,7 @@ export default function DayCard({
 
   const chips: { icon: React.ReactNode; label: string; onPress?: () => void }[] = [];
   if (hasSleep) {
-    const hoursSuffix = sleepLog!.hours_slept != null ? ` · ${sleepLog!.hours_slept}h` : '';
+    const hoursSuffix = sleepLog!.hours_slept != null ? `, ${sleepLog!.hours_slept}h` : '';
     chips.push({ icon: <MoonIcon />, label: sleepLog!.skipped ? 'Sleep skipped' : `${getSleepDescriptor(sleepLog!.score)}${hoursSuffix}` });
   }
   if (cycleDay != null) chips.push({ icon: <CycleDot />, label: `Day ${cycleDay}` });
@@ -271,7 +271,7 @@ const useStyles = makeAccentStyles((_b, th) => ({
   bodySectionSpaced: { marginTop: 20 },
   expandedSection: { borderTopWidth: 1, borderTopColor: th.colors.line, padding: 16, paddingTop: 14 },
   // A neutral band in `raised`: a break she took, not missing data.
-  breakRow: { backgroundColor: th.colors.raised, borderRadius: 12 },
+  breakRow: { backgroundColor: th.colors.raised, borderRadius: RADIUS.tile },
   emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 16 },
   emptyDay: { fontSize: 14, color: th.colors.inkMuted, fontWeight: '500' },
   emptyCycle: { flexDirection: 'row', alignItems: 'center', gap: 3 },

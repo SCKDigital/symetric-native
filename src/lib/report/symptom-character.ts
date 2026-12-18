@@ -52,7 +52,7 @@ export function buildCharacterEntries(rows: Record<string, unknown>[]): Characte
       const widespread = fmt(row.pain_widespread);
       if (mechanical !== null) parts.push(`${mechanical} joint & muscle`);
       if (widespread !== null) parts.push(`${widespread} widespread`);
-      entries.push({ date, symptom: 'Pain', scores: parts.join(', ') || '-', tags: painTags });
+      entries.push({ date, symptom: 'Pain', scores: parts.join(', '), tags: painTags });
     }
 
     const breathTags = (row.breathlessness_character as string[] | null) ?? [];
@@ -61,7 +61,7 @@ export function buildCharacterEntries(rows: Record<string, unknown>[]): Characte
       entries.push({
         date,
         symptom: 'Breathing',
-        scores: breath !== null ? breath : '-',
+        scores: breath ?? '',
         tags: breathTags,
       });
     }
@@ -79,11 +79,11 @@ export function buildCharacterPages(entries: CharacterEntry[]): string[] {
   if (entries.length === 0) return [];
 
   const rows = entries.map(e => {
-    const tags = e.tags.join(' · ');
+    const tags = e.tags.join(', ');
     return {
       html: `<div class="character-row">
     <span class="character-date">${esc(fmtDay(e.date))}</span>
-    <span class="character-symptom">${esc(e.symptom)} ${esc(e.scores)}</span>
+    <span class="character-symptom">${esc(`${e.symptom} ${e.scores}`.trim())}</span>
     <span class="character-tags">${esc(tags)}</span>
   </div>`,
       heightPt: Math.max(

@@ -83,7 +83,7 @@ export const Month = () => {
       <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: gridBottom + 96, fontSize: 38, lineHeight: 1.38, ...rise(ramp(frame, FINDING, 18)) }}>
         <WeekdaySentence f={f} />
       </div>
-      <Foot frame={frame} at={FINDING + 12} note="Sample data · the last 30 days" />
+      <Foot frame={frame} at={FINDING + 12} note="Sample data from the last 30 days" />
     </Stage>
   );
 };

@@ -18,7 +18,7 @@ import DomainChips from '@/components/checkin/domain-chips';
 import { SupportNowLink } from '@/components/shared/support-now';
 import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
 import { useCheckInStyle } from '@/lib/check-in-style';
-import { SIZE } from '@/theme/tokens.generated';
+import { SIZE, RADIUS } from '@/theme/tokens.generated';
 
 interface Props {
   visible: boolean;
@@ -176,7 +176,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
     if (result.status === 'rejected') {
       console.error('[MorningBodyCheckIn] save rejected:', result.error);
       setSaving(false);
-      setError('Could not save. Try again.');
+      setError('That didn’t save. Your answers are still here. Try again.');
       return;
     }
 
@@ -274,7 +274,7 @@ const useStyles = makeThemeStyles(th => ({
   closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   subtitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 24 },
   ratings: { gap: 32, marginBottom: 28 },
-  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, marginBottom: 12 },
+  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
   foot: { marginTop: 20 },
   pressed: { opacity: 0.6 },

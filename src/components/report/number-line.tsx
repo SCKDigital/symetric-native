@@ -5,6 +5,7 @@ import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import type { ReportMeasure } from '@/lib/report/report-summary';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /**
  * One measure on its scale: a band for what is typical for the person, an
@@ -63,7 +64,7 @@ export function NumberLine({ measure }: { measure: ReportMeasure }) {
         {width > 0 && (
           <Svg width={width} height={H}>
             {baseline != null && (
-              <Rect x={pos(baseline - half)} y={cy - 9} width={pos(baseline + half) - pos(baseline - half)} height={18} rx={3} fill={th.colors.raised} />
+              <Rect x={pos(baseline - half)} y={cy - 9} width={pos(baseline + half) - pos(baseline - half)} height={18} fill={th.colors.raised} />
             )}
             <Line x1={inset} y1={cy} x2={width - inset} y2={cy} stroke={th.colors.lineStrong} strokeWidth={1} />
             {trend && Math.abs(b - a) > 16 && (
@@ -113,12 +114,12 @@ const useStyles = makeThemeStyles(th => ({
   wrap: { gap: 4, paddingVertical: 8 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
   name: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  dot: { width: 9, height: 9, borderRadius: RADIUS.pill },
   label: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, flexShrink: 1 },
   figures: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink, fontVariant: ['tabular-nums'] },
   words: { fontSize: th.fs(13), fontWeight: '400', color: th.colors.inkMuted },
   key: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 6, marginTop: 6 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keyText: { fontSize: th.fs(13), color: th.colors.inkMuted },
-  keyBand: { width: 20, height: 12, borderRadius: 3, backgroundColor: th.colors.raised },
+  keyBand: { width: 20, height: 12, backgroundColor: th.colors.raised },
 }));

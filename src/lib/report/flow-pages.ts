@@ -47,8 +47,9 @@ export interface FlowSection {
   close?: string;
   /** Follows the last row, kept on the same page as it. */
   footer?: FlowRow;
-  /** Rendered in place of the rows when there are none. Without it a
-   *  section with no rows is left out entirely. */
+  /** Rendered in place of the rows when there are none, as one line with no
+   *  heading above it: a section with nothing in it is a sentence, not an
+   *  empty template. Without it a section with no rows is left out entirely. */
   empty?: FlowRow;
 }
 
@@ -99,9 +100,10 @@ export function flowPages(sections: FlowSection[], lead?: FlowRow, budgetPt: num
     // Height of rows i and i+1 together, with the footer if i+1 is the last.
     const pairPt = (i: number) => rows[i].heightPt + rows[i + 1].heightPt + (i + 1 === rows.length - 1 ? footerPt : 0);
 
+    const titled = section.title && !isEmptyState;
     rows.forEach((row, i) => {
       const isLast = i === rows.length - 1;
-      const headingPt = section.title ? HEADING_PT : 0;
+      const headingPt = titled ? HEADING_PT : 0;
       const headerCost = onPage ? 0 : headingPt + (open?.heightPt ?? 0);
       const footerCost = isLast ? footerPt : 0;
       let need = headerCost + row.heightPt + footerCost;
@@ -118,7 +120,7 @@ export function flowPages(sections: FlowSection[], lead?: FlowRow, budgetPt: num
         onPage = false;
       }
       if (!onPage) {
-        parts.push(`<div class="section-gap">${headingHtml(section, started)}${open?.html ?? ''}`);
+        parts.push(`<div class="section-gap">${titled ? headingHtml(section, started) : ''}${open?.html ?? ''}`);
         used += headingPt + (open?.heightPt ?? 0);
         onPage = true;
         started = true;

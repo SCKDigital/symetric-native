@@ -11,7 +11,7 @@ import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 
 import BodyTrackingSheet from '@/components/body/body-tracking-sheet';
 import NotificationTroubleshootSheet from '@/components/notification-troubleshoot-sheet';
-import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
+import { Notice, ScreenSkeleton } from '@/components/shared/states';
 import AppLockPinSheet from '@/components/settings/app-lock-pin-sheet';
 import { DeleteAllSheet, DeleteRangeSheet, ExportSheet, ResetBaselineSheet } from '@/components/settings/data-sheets';
 import {
@@ -48,7 +48,6 @@ import { defaultQuietHours, fitQuietHours } from '@/lib/quiet-hours';
 import { bodyTimingProblem } from '@/lib/body/timing';
 import { supabase } from '@/lib/supabase';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
 import { useTheme } from '@/theme/theme-context';
@@ -224,7 +223,7 @@ export default function SettingsScreen() {
     }).catch((e: unknown) => ({ data: null, error: e }));
     if (error) {
       console.error('[Settings] load error:', error);
-      setLoadError('Settings didn’t load. Pull down or reopen the tab to try again.');
+      setLoadError('Your check-in settings didn’t load.');
       setLoading(false);
       return;
     }
@@ -458,7 +457,7 @@ export default function SettingsScreen() {
     }
   };
 
-  if (loading) return <PulseLoadingScreen />;
+  if (loading) return <ScreenSkeleton what="your settings" />;
 
   const bodyTrackingEnabled = profile?.body_tracking_enabled ?? false;
   const appLockEnabled = profile?.app_lock_enabled ?? false;
@@ -473,7 +472,7 @@ export default function SettingsScreen() {
         <Text style={styles.heading}>Settings</Text>
 
         {loadError && (
-          <View style={styles.loadError}><Text style={styles.loadErrorText}>{loadError}</Text></View>
+          <Notice kind="alert" lead={loadError} body="Nothing has changed." actionLabel="Try again" onAction={load} />
         )}
         {!online && (
           <OfflineSnapshotNote
@@ -556,7 +555,7 @@ export default function SettingsScreen() {
                   <SettingsRow
                     icon={<BodyIcon />}
                     label="What to ask in the morning"
-                    subtitle={`${bodyMorningDomains.length} of ${MORNING_DOMAIN_LIMIT} · from the symptoms you already track`}
+                    subtitle={`${bodyMorningDomains.length} of ${MORNING_DOMAIN_LIMIT}, from the symptoms you already track`}
                   />
                   <MorningDomainPills
                     activeDomains={bodyDomainsActive}
@@ -745,7 +744,7 @@ export default function SettingsScreen() {
         <SectionCard>
           <SettingsRow
             icon={<DownloadIcon />} label="Export my data"
-            subtitle="CSV or JSON · your data, take it anytime"
+            subtitle="Your data as CSV or JSON, take it anytime"
             right={<ChevronRight />} onPress={() => setSheet('export')}
           />
           <RowDivider />
@@ -916,18 +915,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 4 },
 
-  loadError: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.danger,
-    borderRadius: RADIUS.tile, paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
-  },
-  loadErrorText: { fontSize: 13, color: th.colors.danger },
 
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 14 },
-  pill: { paddingVertical: 5, paddingHorizontal: 11, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line },
-  pillActive: { backgroundColor: brandTint(b.textFlat, 0.15), borderColor: brandTint(b.textFlat, 0.4) },
+  pill: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 14, borderRadius: RADIUS.chip, backgroundColor: th.colors.raised },
+  // A selected chip fills with brand and rounds further: shape carries state.
+  pillActive: { backgroundColor: th.colors.brand, borderRadius: RADIUS.chipOn },
   pillDisabled: { opacity: 0.35 },
-  pillText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
-  pillTextActive: { color: b.textSoft },
+  pillText: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.ink },
+  pillTextActive: { color: th.colors.onBrand },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },
   openSettings: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginTop: 10 },

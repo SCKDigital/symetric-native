@@ -10,6 +10,7 @@ import type { BodySiteFrequency } from '@/lib/report/types';
 import type { BodyAspect, BodySide } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /**
  * Read-only companion to BodyMap: the same silhouette and the same marker
@@ -141,8 +142,8 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
 
 const useStyles = makeThemeStyles(th => ({
   empty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
-  tabGroup: { flexDirection: 'row', gap: 4, alignSelf: 'flex-start', backgroundColor: th.colors.surface, borderRadius: 8, padding: 3, marginBottom: 8 },
-  aspectTab: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: 6 },
+  tabGroup: { flexDirection: 'row', gap: 4, alignSelf: 'flex-start', backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, padding: 4, marginBottom: 8 },
+  aspectTab: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: RADIUS.pill },
   aspectTabActive: { backgroundColor: th.colors.raised },
   aspectTabText: { fontSize: 13, color: th.colors.inkMuted },
   aspectTabTextActive: { color: th.colors.ink },
@@ -151,7 +152,7 @@ const useStyles = makeThemeStyles(th => ({
   sideLabelText: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6 },
   legend: { marginTop: 14, gap: 7 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  legendSwatch: { width: 10, height: 10, borderRadius: 2 },
+  legendSwatch: { width: 10, height: 10, borderRadius: RADIUS.pill },
   legendLabel: { fontSize: 13, color: th.colors.ink, flex: 1 },
   legendCount: { fontSize: 13, color: th.colors.inkMuted },
   unplaced: { marginTop: 10, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },

@@ -1,12 +1,12 @@
 import { parseDateString } from '@/lib/date-utils';
 import { flowPages, PAGE_BODY_BUDGET_PT, textHeightPt, type FlowSection } from '@/lib/report/flow-pages';
 import { numberLineAxisSvg, numberLineKeyHtml, numberLineRowSvg, NUMBER_LINE_AXIS_PT, NUMBER_LINE_ROW_PT } from '@/lib/report/number-lines-svg';
-import { periodTrendText, windowLabel, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
+import { periodTrendMoved, windowLabel, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
 import {
   buildUnifiedFindings,
   tierGlyphHtml, tierLabel, type UnifiedFinding, type UnifiedFindingsInput,
 } from '@/lib/report/report-findings';
-import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
+import { CONTENT_WIDTH, DOMAIN_LABELS, theme } from '@/lib/report/theme';
 import type { PrepareQuestion } from '@/lib/supabase';
 import { esc } from '@/lib/report/esc';
 import { fitted } from './page-geometry';
@@ -65,7 +65,20 @@ function daySpan(from: string, to: string): number {
  * can break across pages and the scale and key come with it.
  */
 function buildNumberLineSection(title: string, domains: string[], baselineMap: Record<string, number>, trends: DomainTrends, aside?: string): FlowSection {
-  const rows = domains.filter(d => d !== 'sleep').map(domain => ({
+  const measures = domains.filter(d => d !== 'sleep');
+  const group = title.replace(/^Every /, '').replace(/ measure$/, '');
+  if (measures.length === 0) {
+    const text = `No ${group} measures tracked in this period.`;
+    return { title, rows: [], empty: { html: `<p class="empty-muted">${esc(text)}</p>`, heightPt: fitted(16) } };
+  }
+  // Too few readings across the board: one sentence naming them, not a scale
+  // and a stack of lines each saying "too few readings".
+  if (measures.every(d => !trends.byDomain[d])) {
+    const names = measures.map(d => DOMAIN_LABELS[d] ?? d).join(', ');
+    const text = `${names}: too few readings in this period to compare its start with its end.`;
+    return { title, rows: [], empty: { html: `<p class="empty-muted">${esc(text)}</p>`, heightPt: textHeightPt(text) + 8 } };
+  }
+  const rows = measures.map(domain => ({
     html: numberLineRowSvg(domain, baselineMap[domain], trends.byDomain[domain]),
     heightPt: NUMBER_LINE_ROW_PT,
   }));
@@ -78,8 +91,28 @@ function buildNumberLineSection(title: string, domains: string[], baselineMap: R
     open: { html: numberLineAxisSvg(), heightPt: NUMBER_LINE_AXIS_PT },
     rows,
     footer: { html: numberLineKeyHtml(cap(first), cap(last)), heightPt: fitted(16) },
-    empty: { html: `<p class="empty-muted">No tracked domains in this window.</p>`, heightPt: fitted(16) },
   };
+}
+
+/**
+ * How complete the record is: the percentage as the figure, a bar, and the
+ * count beneath. With nothing scheduled there is no percentage to give, and a
+ * "0%" over "0 of 0" would read as a patient who did nothing, so it says so
+ * in words instead. Shared with the basic report's summary.
+ */
+export function coverageHtml(completed: number, scheduled: number, note: string): string {
+  if (scheduled === 0) {
+    // The note points to a week-by-week chart, which has no weeks to show.
+    return `<p class="no-data">No check-ins were scheduled in this period, so there is no completion rate to give.</p>`;
+  }
+  const pct = Math.round((completed / scheduled) * 100);
+  return `<div class="coverage-row">
+      <span class="coverage-pct">${pct}%</span>
+      <div class="coverage-main">
+        <div class="coverage-bar"><div class="coverage-fill" style="width:${Math.max(0, Math.min(100, pct))}%;"></div></div>
+        <p class="coverage-text">${completed} of ${scheduled} check-ins completed${note ? `. ${esc(note)}` : ''}</p>
+      </div>
+    </div>`;
 }
 
 /** How far a measure moved between the start and end of the period, or 0. */
@@ -108,8 +141,8 @@ export function patternCardHtml(f: UnifiedFinding, index?: number): string {
       </div>`;
 }
 
-/** Several time-of-day findings as one: "Time of day: Energy (1.0 pt range
- *  · 70 check-ins); Mood (…)". Takes the strongest one's tier. */
+/** Several time-of-day findings as one: "Time of day: Energy (1.0 pt range,
+ *  70 check-ins); Mood (…)". Takes the strongest one's tier. */
 export function combineTimeOfDay(findings: UnifiedFinding[]): UnifiedFinding {
   const best = findings.reduce((a, b) => (TIER_RANK[b.tier] < TIER_RANK[a.tier] ? b : a));
   return {
@@ -127,7 +160,7 @@ const TIER_RANK: Record<UnifiedFinding['tier'], number> = { high: 0, moderate: 1
 export function findingRowHtml(f: UnifiedFinding): string {
   return `
       <div class="finding-row">
-        <span class="finding-text"><strong>${esc(f.headline)}</strong> <span class="finding-stat">(${esc(f.statLine)})</span></span>
+        <span class="finding-text">${esc(f.headline)} <span class="finding-stat">(${esc(f.statLine)})</span></span>
         <span class="finding-tier">${tierGlyphHtml(f.tier)}${tierLabel(f.tier)}</span>
       </div>`;
 }
@@ -144,7 +177,6 @@ export function buildPage1Pages(data: Page1Data): string[] {
     questions, methodologyPageNum,
   } = data;
 
-  const pct = totalScheduled > 0 ? Math.round((completedCheckIns / totalScheduled) * 100) : 0;
 
   // buildUnifiedFindings has no mind/body distinction of its own — it just
   // labels whatever domain key each input carries via DOMAIN_LABELS (which
@@ -169,17 +201,11 @@ export function buildPage1Pages(data: Page1Data): string[] {
 
   const lead = {
     html: `
-    <p class="kicker">Symptom record · prepared by the patient for their clinician</p>
+    <p class="kicker">Symptom record, prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(userName ?? 'Patient')}</span></div>
-    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))} · ${daySpan(dateFrom, dateTo)} days</p>
+    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))}, ${daySpan(dateFrom, dateTo)} days</p>
     ${rangeLabel ? `<p class="report-period">${esc(rangeLabel)}</p>` : ''}
-    <div class="coverage-row">
-      <span class="coverage-pct">${pct}%</span>
-      <div class="coverage-main">
-        <div class="coverage-bar"><div class="coverage-fill" style="width:${Math.max(0, Math.min(100, pct))}%;"></div></div>
-        <p class="coverage-text">${completedCheckIns} of ${totalScheduled} check-ins completed${methodologyPageNum != null ? ` &middot; week by week under Data Quality &middot; method on page ${methodologyPageNum}` : ''}</p>
-      </div>
-    </div>`,
+    ${coverageHtml(completedCheckIns, totalScheduled, methodologyPageNum != null ? `Week by week under Data Quality, method on page ${methodologyPageNum}` : '')}`,
     // How complete the record is sits in the header, so it is on the first
     // page whatever else is: a clinician weighing these findings needs to know
     // how much data stands behind them before reading on.
@@ -191,7 +217,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
   const everyTrend = [
     ...data.trackedDomains.map(d => ({ domain: d, baseline: data.baselineMap[d], trend: data.trends.byDomain[d] })),
     ...data.bodyTrackedDomains.map(d => ({ domain: d, baseline: data.bodyBaselineMap[d], trend: data.bodyTrends.byDomain[d] })),
-  ].filter(x => x.domain !== 'sleep' && periodTrendText(x.domain, x.trend).includes('·'));
+  ].filter(x => x.domain !== 'sleep' && periodTrendMoved(x.trend));
   const biggest = everyTrend.sort((a, b) => moved(b.trend) - moved(a.trend)).slice(0, BIGGEST_CHANGES);
   const windowDays = data.trends.windowDays || data.bodyTrends.windowDays;
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -225,7 +251,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
       heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.body + 1, CONTENT_WIDTH - 100) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 30),
     })),
     open: topFindings.length > 0 ? confidenceKey : undefined,
-    empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
+    empty: { html: `<p class="empty-muted">No pattern cleared the confidence threshold in this period.</p>`, heightPt: fitted(16) },
   };
 
   const questionsSection: FlowSection = {
@@ -289,6 +315,8 @@ function buildDomainSummarySections(data: Page1Data): FlowSection[] {
   if (bodyTrackedDomains.length > 0) {
     sections.push(buildNumberLineSection('Every body measure', bodyTrackedDomains, bodyBaselineMap, bodyTrends));
   }
+  // The key to the lines only when there are lines to read.
+  if (sections.every(s => s.rows.length === 0)) return sections;
   sections.push({
     rows: [{
       html: `<div class="explainer-box">

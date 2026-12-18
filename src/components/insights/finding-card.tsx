@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
 
-import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
+import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
@@ -10,8 +10,8 @@ import { RADIUS } from '@/theme/tokens.generated';
 // One card shape for every PatternFinding, on both drill-downs.
 //
 // Mind and Body used to write the same fact two different ways: Body rendered
-// "Your Concentration and End of day exhaustion tend to move together · 16 days
-// compared · Clear" in a card with a coloured rail, while Mind's relationship
+// "Your Concentration and End of day exhaustion tend to move together. 16 days
+// compared (Clear)" in a card with a coloured rail, while Mind's relationship
 // cards used a different sentence grammar, a different evidence format, no rail
 // and no confidence grade at all. Moving between the two screens read like
 // moving between two apps. This is the single card both now use.

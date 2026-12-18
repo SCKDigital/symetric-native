@@ -44,6 +44,9 @@ interface Props {
   onSharePdf: () => void;
   sharing: boolean;
   canShare: boolean;
+  /** Why the last attempt to make or share the PDF failed, if it did. Shown
+   *  under the button: the caller's own error line sits behind this view. */
+  shareError?: string | null;
 }
 
 const fmtDay = (d: string) => parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -74,12 +77,13 @@ export default function ReportView(props: Props) {
   );
 }
 
-function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) {
+function ReportContent({ onClose, load, onSharePdf, sharing, canShare, shareError }: Props) {
   const styles = useStyles();
   const th = useTheme();
   const paddingTop = useModalTopPadding(24);
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [allFindings, setAllFindings] = useState(false);
   const [openGroups, setOpenGroups] = useState<Partial<Record<MeasureGroup, boolean>>>({});
 
@@ -87,12 +91,20 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
     let live = true;
     load().then(
       s => { if (live) setSummary(s); },
-      () => { if (live) setError('The report couldn’t be put together just now. Close this and try again.'); },
+      (e: unknown) => {
+        if (!live) return;
+        // The one failure with a known cause and a known fix gets its own words.
+        const syncing = e instanceof Error && /syncing/i.test(e.message);
+        setError(syncing
+          ? 'Some of your entries are still syncing, and the report is built from the synced copy. Try again in a moment.'
+          : 'The report couldn’t be put together just now. Check your connection and try again.');
+      },
     );
     return () => { live = false; };
-    // `load` is rebuilt on every render of the caller; mounting is the trigger.
+    // `load` is rebuilt on every render of the caller; mounting, or a retry, is
+    // the trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   const findings = summary?.findings ?? [];
   const shownFindings = allFindings ? findings : findings.slice(0, TOP_FINDINGS);
@@ -109,7 +121,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
           <Text style={styles.title}>Your report</Text>
           {summary && (
             <Text style={styles.caption}>
-              {fmtDay(summary.dateFrom)} to {fmtDay(summary.dateTo)} · {days} day{days !== 1 ? 's' : ''}
+              {fmtDay(summary.dateFrom)} to {fmtDay(summary.dateTo)}, {days} day{days !== 1 ? 's' : ''}
             </Text>
           )}
 
@@ -122,6 +134,13 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
           {error && (
             <View style={styles.state}>
               <Text style={styles.stateText}>{error}</Text>
+              <Pressable
+                onPress={() => { setError(null); setAttempt(n => n + 1); }}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={({ pressed }) => [styles.more, pressed && styles.pressed]}>
+                <Text style={styles.moreText}>Try again</Text>
+              </Pressable>
             </View>
           )}
 
@@ -131,22 +150,36 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
                 onPress={onSharePdf}
                 disabled={!canShare || sharing}
                 accessibilityRole="button"
+                accessibilityLabel={sharing ? 'Making the PDF' : 'Share PDF'}
                 style={({ pressed }) => [styles.primary, (!canShare || sharing) && styles.primaryOff, pressed && styles.pressed]}>
                 {sharing
-                  ? <ActivityIndicator color={th.colors.onBrand} />
+                  ? (
+                    <View style={styles.busyRow}>
+                      <ActivityIndicator color={th.colors.inkMuted} />
+                      <Text style={styles.primaryTextOff}>Making the PDF</Text>
+                    </View>
+                  )
                   : <Text style={[styles.primaryText, !canShare && styles.primaryTextOff]}>Share PDF</Text>}
               </Pressable>
+              {!sharing && shareError ? <Text style={styles.shareError} accessibilityLiveRegion="polite">{shareError}</Text> : null}
 
               {/* How complete the record is, before any finding: it is what
-                  the findings stand on. */}
+                  the findings stand on. With nothing scheduled there is no
+                  percentage, and "0%" would read as a verdict. */}
               <View style={styles.card}>
-                <View style={styles.coverageRow}>
-                  <Text style={styles.stat}>{summary.completionPct}%</Text>
-                  <View style={styles.coverageMain}>
-                    <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(100, Math.max(0, summary.completionPct))}%` }]} /></View>
-                    <Text style={styles.small}>{summary.completedCheckIns} of {summary.totalScheduled} check-ins done</Text>
+                {summary.totalScheduled === 0 ? (
+                  <Text style={styles.body}>
+                    No check-ins were scheduled in this period, so there’s nothing to measure the record against yet.
+                  </Text>
+                ) : (
+                  <View style={styles.coverageRow}>
+                    <Text style={styles.stat}>{summary.completionPct}%</Text>
+                    <View style={styles.coverageMain}>
+                      <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(100, Math.max(0, summary.completionPct))}%` }]} /></View>
+                      <Text style={styles.small}>{summary.completedCheckIns} of {summary.totalScheduled} check-ins done</Text>
+                    </View>
                   </View>
-                </View>
+                )}
               </View>
 
               <View style={styles.card}>
@@ -196,6 +229,16 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare }: Props) 
               {(['mind', 'sleep', 'body'] as MeasureGroup[]).map(group => {
                 const all = summary.measures.filter(m => m.group === group);
                 if (all.length === 0) return null;
+                // Nothing logged for any of them: one line, not a stack of
+                // empty lines each saying so.
+                if (all.every(m => m.values.every(v => v == null))) {
+                  return (
+                    <View key={group} style={styles.card}>
+                      <Text style={styles.heading}>{GROUP_TITLE[group]}</Text>
+                      <Text style={styles.small}>Nothing logged in this period.</Text>
+                    </View>
+                  );
+                }
                 const open = openGroups[group] ?? false;
                 const shown = open ? all : all.slice(0, MEASURES_SHOWN[group]);
                 return (
@@ -260,7 +303,9 @@ const useStyles = makeThemeStyles(th => ({
   primary: { minHeight: SIZE.controlLg, borderRadius: RADIUS.pill, backgroundColor: th.colors.brand, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, marginTop: 4 },
   primaryOff: { backgroundColor: th.colors.raised },
   primaryText: { fontSize: th.fs(16), fontWeight: '700', color: th.colors.onBrand },
-  primaryTextOff: { color: th.colors.inkMuted },
+  primaryTextOff: { fontSize: th.fs(16), fontWeight: '700', color: th.colors.inkMuted },
+  busyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  shareError: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.ink, textAlign: 'center', marginTop: -4 },
   card: { backgroundColor: th.colors.surface, borderRadius: RADIUS.card, padding: 18, gap: 8, borderWidth: th.isLight ? 1 : 0, borderColor: th.colors.line },
   heading: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink, marginBottom: 2 },
   body: { flex: 1, fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.ink },
@@ -268,7 +313,7 @@ const useStyles = makeThemeStyles(th => ({
   coverageRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   coverageMain: { flex: 1, gap: 6 },
   stat: { fontSize: th.fs(32), lineHeight: th.fs(34), fontWeight: '800', letterSpacing: -1, color: th.colors.ink, fontVariant: ['tabular-nums'] },
-  bar: { height: 8, borderRadius: 4, backgroundColor: th.colors.raised, overflow: 'hidden' },
+  bar: { height: 8, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised, overflow: 'hidden' },
   barFill: { height: 8, backgroundColor: th.colors.inkMuted },
   finding: { gap: 4, paddingVertical: 10 },
   divided: { borderTopWidth: 1, borderTopColor: th.colors.line },

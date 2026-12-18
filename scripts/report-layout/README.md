@@ -33,6 +33,15 @@ node scripts/report-layout/measure-report.mjs .tmp-report.html
 
 Exits non-zero if any page overflows.
 
+## The sparse fixture
+
+`fixture-sparse.ts` is the other end: a first report after three days, a
+period with nothing scheduled, and ten days with body scores but no events and
+sleep timed but never rated. It is built and measured the same way, and also
+scans the visible text for what an undesigned empty page prints instead of a
+sentence (NaN, undefined, "0 of 0", a lone dash), exiting non-zero if it finds
+any. Run it after changing any page's empty or low-data state.
+
 ## Embedded fonts
 
 The report carries its own typefaces (Figtree and Bricolage Grotesque, as

@@ -97,7 +97,7 @@ export function buildCheckedNotFoundSection(result: CheckedNotFound): FlowSectio
     rows: result.pairs.map((p, i) => ({
       html: `${i === 0 ? `<p class="group-claim">${esc(claim)}</p>` : ''}<div class="group-standalone">
         <span class="standalone-text">${esc(factorLabel(p.a))} and ${esc(factorLabel(p.b))}</span>
-        <span class="standalone-meta">${p.overlap} days &middot; no relationship</span>
+        <span class="standalone-meta">${p.overlap} days, no relationship</span>
       </div>`,
       heightPt: fitted(15) + (i === 0 ? 16 : 0),
     })),

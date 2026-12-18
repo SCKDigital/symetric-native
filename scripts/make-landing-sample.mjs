@@ -57,4 +57,4 @@ export const LANDING_SAMPLE_COUNTS = { days: ${DAYS}, checkIns: ${checkIns}, day
 `;
 
 fs.writeFileSync('src/components/auth/landing-sample-data.ts', out);
-console.log(`${DAYS} days · ${checkIns} check-ins · ${missed} days with none`);
+console.log(`${DAYS} days, ${checkIns} check-ins, ${missed} days with none`);

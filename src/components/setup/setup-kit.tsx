@@ -25,7 +25,7 @@ import SharedPrimaryButton from '@/components/shared/primary-button';
 
 
 export function SetupScreen({ stepLabel, title, lede, onClose, footer, children }: {
-  /** Which setup this is, in words: "Body tracking", "Cycle · optional".
+  /** Which setup this is, in words: "Body tracking", "Cycle (optional)".
    *  Never a count of steps. Omit on the consent screens. */
   stepLabel?: string;
   title: string;
@@ -364,7 +364,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   rail: { position: 'absolute', left: 0, right: 0, top: 14, height: 6, borderRadius: 3, backgroundColor: th.colors.raised },
   win: { position: 'absolute', top: 12, height: 10, borderRadius: 5 },
   winFaint: { top: 14, height: 6, borderRadius: 3 },
-  quiet: { position: 'absolute', top: 12, height: 10, backgroundColor: th.colors.ground, borderWidth: 1, borderStyle: 'dashed', borderColor: th.colors.lineStrong, borderRadius: 3 },
+  quiet: { position: 'absolute', top: 12, height: 10, backgroundColor: th.colors.ground, borderWidth: 1, borderStyle: 'dashed', borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill },
   eve: { position: 'absolute', top: 11, height: 12, borderRadius: 6 },
   handle: { position: 'absolute', top: 5, width: 4, height: 24, marginLeft: -2, borderRadius: 2, backgroundColor: b.onFill },
   dot: { position: 'absolute', top: 9, width: 16, height: 16, marginLeft: -8, borderRadius: 8, backgroundColor: th.colors.ink, borderWidth: 3, borderColor: th.colors.surface },
@@ -383,5 +383,5 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   fieldLabel: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginTop: 4 },
   note: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
-  noteError: { color: th.colors.danger },
+  noteError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
 }));

@@ -8,6 +8,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 // Edit/delete glyphs, traced from the web app's QuestionCard.tsx — same path
 // data, same 24-unit viewBox, same 14px render size and 2 stroke.
@@ -194,7 +195,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   dragHandle: { paddingTop: 2, paddingBottom: 2 },
   dragHandleText: { color: th.colors.inkMuted, fontSize: 16 },
-  checkbox: { width: 18, height: 18, borderRadius: 4, marginTop: 3, alignItems: 'center', justifyContent: 'center' },
+  checkbox: { width: 18, height: 18, borderRadius: INNER_RADIUS.tile, marginTop: 3, alignItems: 'center', justifyContent: 'center' },
   checkboxEmpty: { borderWidth: 1.5, borderColor: th.colors.lineStrong },
   checkboxChecked: { backgroundColor: th.colors.raised },
   checkmark: { color: th.colors.inkMuted, fontSize: 13, fontWeight: '700' },
@@ -205,9 +206,9 @@ const useStyles = makeAccentStyles((b, th) => ({
   actions: { flexDirection: 'row', gap: 6 },
   iconButton: { padding: 2 },
   editActions: { flexDirection: 'row', gap: 8, marginTop: 8, paddingLeft: 28 },
-  saveButton: { paddingVertical: 6, paddingHorizontal: 14, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
-  saveButtonDisabled: { backgroundColor: th.colors.raised },
-  saveButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
+  saveButton: { paddingVertical: 6, paddingHorizontal: 14, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
+  saveButtonDisabled: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },
+  saveButtonText: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink },
   saveButtonTextDisabled: { color: th.colors.inkMuted },
   cancelText: { fontSize: 13, color: th.colors.inkMuted },
   bottomRow: { paddingLeft: 28, marginTop: 6, flexDirection: 'row', gap: 12, alignItems: 'center' },

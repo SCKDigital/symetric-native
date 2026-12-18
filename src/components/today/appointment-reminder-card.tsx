@@ -3,8 +3,8 @@ import { Pressable, Text } from 'react-native';
 
 import { parseDateString } from '@/lib/date-utils';
 import type { Appointment } from '@/lib/supabase';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // Port of the web app's AppointmentReminderCard.tsx. Native's Today screen
 // never had this — an appointment set on the web simply didn't show on the
@@ -52,10 +52,10 @@ export default function AppointmentReminderCard({ appointment }: { appointment: 
 
 const useStyles = makeAccentStyles((b, th) => ({
   card: {
-    backgroundColor: brandTint(b.fill, 0.07),
+    backgroundColor: th.colors.surface,
     borderWidth: 1,
-    borderColor: brandTint(b.fill, 0.2),
-    borderRadius: 12,
+    borderColor: th.colors.line,
+    borderRadius: RADIUS.tile,
     paddingVertical: 14,
     paddingHorizontal: 16,
     marginBottom: 16,

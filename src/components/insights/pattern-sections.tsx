@@ -15,6 +15,7 @@ import type { DetectedCluster } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 /**
  * The pattern sections shared by the Mind and Body drill-downs.
@@ -160,7 +161,7 @@ interface RareDayGroup {
 
 function formatRange(cluster: DetectedCluster): string {
   const start = formatShortDate(cluster.start_date);
-  if (!cluster.end_date) return `${start} · ongoing`;
+  if (!cluster.end_date) return `${start}, ongoing`;
   if (cluster.end_date === cluster.start_date) return start;
   return `${start} – ${formatShortDate(cluster.end_date)}`;
 }
@@ -386,7 +387,7 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
       meta={[
         dayOfWeek.length > 0 && `${dayOfWeek.length} day-of-week`,
         timeOfDayCount > 0 && `${timeOfDayCount} time-of-day`,
-      ].filter(Boolean).join(' · ')}>
+      ].filter(Boolean).join(', ')}>
       {dayOfWeek.map((pat, i) => <DayOfWeekPatternCard key={`${pat.domain}-${pat.type}-${i}`} pat={pat} />)}
       {timeOfDayFindings.map(f => <FindingCard key={f.id} finding={f} />)}
       {meaningful.map(pattern => {
@@ -455,7 +456,7 @@ const useStyles = makeThemeStyles(th => ({
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   circadianRange: { fontSize: 13, color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
-  circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: 10, padding: 10, paddingBottom: 8 },
+  circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 10, paddingBottom: 8 },
   circadianBlockName: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4 },
   circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
   circadianBlockCount: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },

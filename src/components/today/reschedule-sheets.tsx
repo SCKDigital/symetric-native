@@ -170,7 +170,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   listRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 14, paddingHorizontal: 16,
-    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 12,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.chip,
   },
   listRowDisabled: { backgroundColor: th.colors.surface, borderColor: th.colors.line },
   listTime: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
@@ -185,5 +185,5 @@ const useStyles = makeAccentStyles((b, th) => ({
     paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
   timeInputText: { fontSize: 20, fontWeight: '600', color: th.colors.ink },
-  error: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
 }));

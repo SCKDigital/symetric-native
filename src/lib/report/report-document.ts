@@ -18,8 +18,8 @@ export interface ReportPage {
 
 function buildPageHeaderHtml(generationDate: string, pageNumber: number, totalPages: number, sectionTitle: string): string {
   return `<div class="page-header">
-    <div class="page-header-left"><span class="logo">symetric</span><span class="header-sep">&middot;</span><span class="section-title">${esc(sectionTitle)}</span></div>
-    <span class="header-meta">Page ${pageNumber} of ${totalPages} &middot; ${esc(generationDate)}</span>
+    <div class="page-header-left"><span class="logo">symetric</span><span class="section-title">${esc(sectionTitle)}</span></div>
+    <span class="header-meta">Page ${pageNumber} of ${totalPages}, ${esc(generationDate)}</span>
   </div>
   <div class="header-rule"></div>`;
 }
@@ -27,7 +27,7 @@ function buildPageHeaderHtml(generationDate: string, pageNumber: number, totalPa
 function buildPageFooterHtml(dateFrom: string, dateTo: string, fmtShort: (d: string) => string, rightText?: string): string {
   return `<div class="footer">
     <span>${esc(fmtShort(dateFrom))} - ${esc(fmtShort(dateTo))}</span>
-    <span class="footer-right">${esc(rightText ?? 'Self-report data · on-device processing · correlation is not causation')}</span>
+    <span class="footer-right">${esc(rightText ?? 'Self-report data, processed on device. Correlation is not causation')}</span>
   </div>`;
 }
 
@@ -50,6 +50,15 @@ export function buildReportDocument(params: {
   const fmtShort = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   const { colors, fontSize } = theme;
+  // Every corner in the report comes from one of three roles. Paper is flat:
+  // no shadows, glows or gradients anywhere, and a box is set off by a hairline
+  // or a tint, never by depth.
+  //   box:   a container (the questions box, a connection block, a callout)
+  //   mark:  a small square swatch beside text
+  //   round: a dot or a numbered pill, fully rounded
+  const R_BOX = '4pt';
+  const R_MARK = '1pt';
+  const R_ROUND = '999pt';
 
   const pagesHtml = pages.map((p, i) => `
     <div class="page">
@@ -82,9 +91,8 @@ export function buildReportDocument(params: {
   .page:last-child { page-break-after: auto; }
 
   .page-header { display: flex; justify-content: space-between; align-items: baseline; }
-  .page-header-left { display: flex; align-items: baseline; gap: 6pt; }
+  .page-header-left { display: flex; align-items: baseline; gap: 10pt; }
   .logo { font-weight: bold; font-size: ${fontSize.pageTitle + 2}pt; color: ${colors.brand}; letter-spacing: -0.3pt; }
-  .header-sep { color: ${colors.border}; }
   .section-title { font-size: ${fontSize.pageTitle}pt; color: ${colors.muted}; }
   .header-meta { font-size: ${fontSize.small}pt; color: ${colors.muted}; }
   .header-rule { border-bottom: 1pt solid ${colors.heading}; margin: 5pt 0 12pt; }
@@ -115,24 +123,24 @@ export function buildReportDocument(params: {
 
   .confidence-key { display: flex; flex-wrap: wrap; gap: 2pt 14pt; margin-bottom: 4pt; font-size: ${fontSize.tiny}pt; color: ${colors.muted}; }
   .confidence-key > span { white-space: nowrap; }
-  .confidence-key .dot { display: inline-block; width: 7pt; height: 7pt; border-radius: 1.5pt; margin-right: 4pt; }
   .pattern-card { display: flex; margin-bottom: 5pt; }
   .pattern-card-border { width: 3pt; flex-shrink: 0; }
   .pattern-card-body { flex: 1; padding: 6pt 0; border-bottom: 0.5pt solid ${colors.border}; }
   .pattern-card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6pt; margin-bottom: 2pt; }
   .pattern-card-title { font-weight: bold; font-size: ${fontSize.body + 1}pt; line-height: 1.3; color: ${colors.heading}; }
-  .pattern-card-tier { font-weight: bold; font-size: 9pt; flex-shrink: 0; white-space: nowrap; }
+  .pattern-card-tier { font-size: 9pt; color: ${colors.heading}; flex-shrink: 0; white-space: nowrap; }
   .tier-glyph { vertical-align: -0.5pt; margin-right: 4pt; }
   .pattern-card-stat { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.35; }
   .finding-row { display: flex; align-items: baseline; gap: 6pt; padding: 1.5pt 0; border-bottom: 0.5pt solid ${colors.border}; font-size: ${fontSize.small}pt; }
-  .finding-row .dot { display: inline-block; width: 6pt; height: 6pt; border-radius: 1.5pt; flex-shrink: 0; }
   .finding-text { flex: 1; color: ${colors.heading}; line-height: 1.35; }
   .finding-stat { color: ${colors.muted}; }
-  .finding-tier { font-weight: bold; font-size: 9pt; flex-shrink: 0; white-space: nowrap; }
+  .finding-tier { font-size: 9pt; color: ${colors.heading}; flex-shrink: 0; white-space: nowrap; }
 
   .kicker { font-size: ${fontSize.tiny}pt; font-weight: bold; letter-spacing: 0.6pt; text-transform: uppercase; color: ${colors.muted}; margin: 0 0 3pt; }
-  .discuss-box { background: ${colors.lemon}; border-radius: 8pt; padding: 9pt 11pt 7pt; margin-bottom: 4pt; }
-  .pattern-card-num { font-weight: bold; font-size: ${fontSize.body + 5}pt; line-height: 1.1; width: 20pt; flex-shrink: 0; padding-top: 5pt; color: ${colors.heading}; }
+  .discuss-box { background: ${colors.lemon}; border-radius: ${R_BOX}; padding: 9pt 11pt 7pt; margin-bottom: 4pt; }
+  /* An index, not a figure: muted, so the finding beside it leads. */
+  .pattern-card-num { font-size: ${fontSize.body + 5}pt; line-height: 1.1; width: 20pt; flex-shrink: 0; padding-top: 5pt; color: ${colors.muted}; }
+  .no-data { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.4; margin: 0 0 8pt; }
   .number-line-key { display: flex; flex-wrap: wrap; gap: 2pt 16pt; margin-top: 5pt; font-size: ${fontSize.tiny}pt; color: ${colors.muted}; }
   .number-line-key > span { white-space: nowrap; }
   .coverage-row { display: flex; align-items: center; gap: 10pt; margin: 2pt 0 10pt; }
@@ -145,9 +153,13 @@ export function buildReportDocument(params: {
   .feature-chart { margin-top: 10pt; }
   .page-headline { font-weight: bold; font-size: 17pt; line-height: 1.2; letter-spacing: -0.2pt; color: ${colors.heading}; margin: 0 0 4pt; }
   .page-headline-basis { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.4; margin: 0; }
-  .page-headline-tier { font-weight: bold; color: ${colors.heading}; margin-right: 8pt; white-space: nowrap; }
+  .page-headline-tier { color: ${colors.heading}; margin-right: 8pt; white-space: nowrap; }
+  /* A section with nothing to lead on says so in one calm line at body size,
+     not as a headline: an absence is not the page's finding. */
+  .page-headline-none { font-size: ${fontSize.body}pt; color: ${colors.heading}; line-height: 1.4; margin: 0 0 12pt; }
+  .page-headline-none span { color: ${colors.muted}; }
   .discuss-item { display: flex; align-items: flex-start; gap: 8pt; margin-bottom: 2pt; }
-  .discuss-bullet { display: inline-flex; align-items: center; justify-content: center; width: 16pt; height: 16pt; border-radius: 8pt; background: ${colors.heading}; color: #fff; font-weight: bold; font-size: 9pt; flex-shrink: 0; }
+  .discuss-bullet { width: 16pt; flex-shrink: 0; font-size: ${fontSize.body}pt; line-height: 1.4; color: ${colors.muted}; }
   .discuss-text { flex: 1; font-size: ${fontSize.body}pt; color: ${colors.heading}; line-height: 1.4; }
 
   .sleep-row { display: flex; gap: 8pt; margin-bottom: 4pt; }
@@ -163,7 +175,7 @@ export function buildReportDocument(params: {
   .deferred-note { font-size: ${fontSize.small}pt; color: ${colors.muted}; font-style: italic; line-height: 1.4; margin: 4pt 0 0; }
   .sleep-chart-caption { font-size: 9pt; color: ${colors.muted}; line-height: 1.35; margin: 1pt 0 0; }
 
-  .group-block { border: 0.75pt solid ${colors.typical}; border-radius: 6pt; padding: 7pt 10pt; margin-bottom: 8pt; page-break-inside: avoid; }
+  .group-block { border: 0.75pt solid ${colors.typical}; border-radius: ${R_BOX}; padding: 7pt 10pt; margin-bottom: 8pt; page-break-inside: avoid; }
   .group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 3pt; }
   .group-title { font-weight: bold; font-size: ${fontSize.label}pt; color: ${colors.heading}; }
   .group-grade { font-weight: bold; font-size: 9pt; text-transform: uppercase; letter-spacing: 0.4pt; color: ${colors.muted}; }
@@ -200,9 +212,9 @@ export function buildReportDocument(params: {
   .marker-key-num { font-weight: bold; color: ${colors.marker}; }
 
   .timeline-row { display: flex; align-items: flex-start; margin-bottom: 2pt; }
-  .timeline-dot-square { width: 8pt; height: 8pt; border-radius: 1pt; opacity: 0.7; margin-top: 1pt; margin-right: 6pt; flex-shrink: 0; display: inline-block; }
-  .timeline-dot-circle { width: 8pt; height: 8pt; border-radius: 4pt; background: ${colors.marker}; opacity: 0.7; margin-top: 1pt; margin-right: 6pt; flex-shrink: 0; display: inline-block; }
-  .timeline-dot-numbered { min-width: 10pt; height: 10pt; padding: 0 2.5pt; border-radius: 5pt; background: ${colors.marker}; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-right: 6pt; flex-shrink: 0; font-weight: bold; font-size: 9pt; }
+  .timeline-dot-square { width: 8pt; height: 8pt; border-radius: ${R_MARK}; opacity: 0.7; margin-top: 1pt; margin-right: 6pt; flex-shrink: 0; display: inline-block; }
+  .timeline-dot-circle { width: 8pt; height: 8pt; border-radius: ${R_ROUND}; background: ${colors.marker}; opacity: 0.7; margin-top: 1pt; margin-right: 6pt; flex-shrink: 0; display: inline-block; }
+  .timeline-dot-numbered { min-width: 10pt; height: 10pt; padding: 0 2.5pt; border-radius: ${R_ROUND}; background: ${colors.marker}; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-right: 6pt; flex-shrink: 0; font-weight: bold; font-size: 9pt; }
   .timeline-text { font-size: ${fontSize.small}pt; color: ${colors.body}; flex: 1; }
   .impact-line { font-style: italic; font-size: ${fontSize.small}pt; color: ${colors.muted}; margin: 0 0 3pt 14pt; }
 
@@ -234,22 +246,13 @@ export function buildReportDocument(params: {
   .site-row { display: flex; justify-content: space-between; padding: 3pt 0; border-bottom: 0.5pt solid ${colors.border}; }
   .site-label { font-size: ${fontSize.small}pt; color: ${colors.body}; flex: 1; }
   .site-dates { font-size: 9pt; color: ${colors.muted}; margin-right: 10pt; }
-  .site-count { font-weight: bold; font-size: ${fontSize.small}pt; color: ${colors.body}; }
+  .site-count { font-size: ${fontSize.small}pt; color: ${colors.body}; }
 
   .explainer-box { border-top: 0.5pt solid ${colors.border}; padding: 6pt 0 0; margin-top: 8pt; }
   .explainer-title { font-weight: bold; font-size: ${fontSize.small}pt; color: ${colors.muted}; text-transform: uppercase; letter-spacing: 0.5pt; margin: 0 0 3pt; }
   .explainer-text { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.45; margin: 0; }
 
-  .completion-table { width: 100%; border-collapse: collapse; }
-  .completion-table th { text-align: left; font-weight: bold; font-size: 9pt; color: ${colors.muted}; text-transform: uppercase; letter-spacing: 0.5pt; border-bottom: 1pt solid ${colors.heading}; padding-bottom: 3pt; }
-  .completion-table td { font-size: ${fontSize.small}pt; padding: 4pt 0; border-bottom: 0.5pt solid ${colors.border}; }
-  .col-week { width: 100pt; color: ${colors.heading}; }
-  .col-sched, .col-comp { width: 70pt; text-align: center; color: ${colors.muted}; }
-  .completion-table td.col-comp { color: ${colors.body}; }
-  .col-pct { width: 60pt; text-align: right; font-weight: bold; }
-  .col-note { font-style: italic; font-size: 9pt; color: ${colors.muted}; padding-left: 8pt; }
-
-  .callout-box { background: ${colors.subtle}; border-radius: 4pt; padding: 6pt 9pt; margin-bottom: 12pt; }
+  .callout-box { background: ${colors.subtle}; border-radius: ${R_BOX}; padding: 6pt 9pt; margin-bottom: 12pt; }
   .callout-text { font-size: ${fontSize.small}pt; color: ${colors.heading}; line-height: 1.4; margin: 0; }
 
   .meth-text { font-size: ${fontSize.small}pt; color: ${colors.muted}; line-height: 1.55; margin: 0 0 8pt; }
@@ -259,7 +262,6 @@ export function buildReportDocument(params: {
   .chart-col { flex: 1; }
   .chart-title { font-weight: bold; font-size: 9pt; color: ${colors.muted}; text-transform: uppercase; letter-spacing: 0.4pt; margin: 0 0 3pt; }
   .chart-note { margin-top: 3pt; }
-  .chart-empty { display: flex; align-items: center; justify-content: center; height: 80pt; }
 
   .connections-table { width: 100%; border-collapse: collapse; }
   .connections-table th { text-align: left; font-weight: bold; font-size: 9pt; color: ${colors.muted}; text-transform: uppercase; letter-spacing: 0.5pt; border-bottom: 1pt solid ${colors.heading}; padding-bottom: 3pt; }

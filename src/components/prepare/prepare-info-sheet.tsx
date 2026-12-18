@@ -1,5 +1,6 @@
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
+import { RADIUS } from '@/theme/tokens.generated';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 
@@ -132,7 +133,7 @@ export default function PrepareInfoSheet({ isOpen, onClose }: Props) {
 
 const useStyles = makeAccentStyles((b, th) => ({
   overlay: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 48, maxHeight: '80%' },
+  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 48, maxHeight: '80%' },
   handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
   title: { fontSize: 18, fontWeight: '600', color: th.colors.ink, marginBottom: 20 },
   list: { gap: 20 },

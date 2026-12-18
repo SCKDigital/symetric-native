@@ -114,7 +114,7 @@ function daysForDomain(rows: Record<string, unknown>[], domain: string): DomainD
 /**
  * The readings for one day, as words rather than as column names.
  *
- * This printed the raw shape — "pm 3", or "am 2 · pm 3" — which reads as a time
+ * This printed the raw shape — "pm 3", or "am 2, pm 3" — which reads as a time
  * of day rather than as the check-in it came from, and is doubly confusing for
  * anyone on the 12-hour clock, where "pm 7" could be a time. Most days have
  * only the evening reading, and on those the label carries nothing at all: the
@@ -123,7 +123,7 @@ function daysForDomain(rows: Record<string, unknown>[], domain: string): DomainD
 function dayValueText(day: DomainDay): string {
   if (day.am === null) return String(day.pm);
   if (day.pm === null) return `Morning ${day.am}`;
-  return `Morning ${day.am} · Evening ${day.pm}`;
+  return `Morning ${day.am}, evening ${day.pm}`;
 }
 
 function DayRow({ date, children }: { date: string; children: React.ReactNode }) {
@@ -186,7 +186,7 @@ export default function BodyAreaDetail({
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Symptom levels</Text>
         <Text style={styles.daysLoggedText}>
-          {daysLogged} day{daysLogged !== 1 ? 's' : ''} logged in this window · tap a symptom for its readings
+          {daysLogged} day{daysLogged !== 1 ? 's' : ''} logged in this window. Tap a symptom for its readings
         </Text>
 
         {domains.length === 0 ? (
@@ -244,7 +244,7 @@ export default function BodyAreaDetail({
                 rows.push(
                   <DomainSparklineRow
                     key={morningKey}
-                    label={`${d.label} · on waking`}
+                    label={`${d.label} (on waking)`}
                     color={th.data.body}
                     values={morning}
                     baseline={rollingBodyBaseline(morning)}
@@ -317,5 +317,5 @@ const useStyles = makeThemeStyles(th => ({
   dayNote: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   dayNoteEmpty: { fontSize: 13, color: th.colors.inkMuted },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { fontSize: 13, color: th.colors.inkMuted, backgroundColor: th.colors.raised, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden' },
+  tag: { fontSize: 13, color: th.colors.inkMuted, backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
 }));

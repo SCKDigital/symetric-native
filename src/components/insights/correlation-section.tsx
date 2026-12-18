@@ -43,7 +43,7 @@ function GroupCard({ group }: { group: CorrelationGroup }) {
       </View>
       <Text style={styles.sub}>{groupClaimLine(group)}</Text>
       <Text style={styles.evidence}>
-        {groupEvidenceLine(group)} · {CONFIDENCE_COPY[group.grade].short}
+        {groupEvidenceLine(group)} ({CONFIDENCE_COPY[group.grade].short})
       </Text>
 
       <Pressable
@@ -66,7 +66,7 @@ function GroupCard({ group }: { group: CorrelationGroup }) {
                 <DomainChipInline factor={p.a} /> and <DomainChipInline factor={p.b} />
               </Text>
               <Text style={styles.detailMeta}>
-                {p.sampleSize} days · {CONFIDENCE_COPY[p.grade].short}
+                {p.sampleSize} days ({CONFIDENCE_COPY[p.grade].short})
               </Text>
             </View>
           ))}
@@ -100,7 +100,7 @@ function PairCard({ pair }: { pair: CorrelationPair }) {
         <HighlightedSentence sentence={pairSentence(pair)} highlights={highlights} />
       </Text>
       <Text style={styles.evidence}>
-        {pair.sampleSize} days compared · {CONFIDENCE_COPY[pair.grade].short}
+        {pair.sampleSize} days compared ({CONFIDENCE_COPY[pair.grade].short})
       </Text>
     </View>
   );
@@ -117,7 +117,7 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
   const meta = [
     groups.length > 0 && `${groups.length} group${groups.length === 1 ? '' : 's'}`,
     pairs.length > 0 && `${pairs.length} pair${pairs.length === 1 ? '' : 's'}`,
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 
   return (
     <CollapsibleRow label="What goes with what" meta={meta} defaultOpen={defaultOpen}>
@@ -138,7 +138,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    fontSize: 13, borderRadius: 8, borderWidth: 1,
+    fontSize: 13, borderRadius: RADIUS.pill, borderWidth: 1,
     paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', lineHeight: 16,
   },
   sub: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },

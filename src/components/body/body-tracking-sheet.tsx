@@ -72,7 +72,7 @@ export default function BodyTrackingSheet({
       await onSaveTiming(from, remind, morningOn, morningAt);
       onClose();
     } catch {
-      setSaveError('Could not save your times. Try again.');
+      setSaveError('Your times didn’t save. They’re still here. Try again.');
       setSaving(false);
     }
   };

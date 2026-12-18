@@ -20,7 +20,7 @@ export const Wednesdays = () => {
       <Head frame={frame} bar={color} a="Is it me," b={`or is it ${WEEKDAY_NAMES[f.peakWeekday]}?`} />
 
       <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 580, height: 800, boxSizing: 'border-box', backgroundColor: '#11141b', border: `2px solid ${LINE}`, borderRadius: 40, padding: '40px 44px 0', ...rise(card, 24) }}>
-        <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{LABELS[f.domain]} · average by day</div>
+        <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: MUTED }}>{LABELS[f.domain]}, average by day</div>
         <div style={{ position: 'absolute', left: 44, right: 44, bottom: 96, height: 620, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '2px solid #232a38' }}>
           {WEEK_ORDER.map((w, i) => {
             const v = f.byWeekday[w] as number;

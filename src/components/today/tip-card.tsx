@@ -15,6 +15,7 @@ import { useThemeChoice } from '@/theme/theme-context';
 import { ThemeSwatches } from '@/components/settings/theme-picker';
 import type { BaseThemeName } from '@/theme/theme';
 import { RADIUS, SIZE, THEME_LABELS } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 /**
  * One tip on Today, from the day after sign-up. Which tip, and when, is
@@ -195,11 +196,11 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
               await appLock.setPin(pin);
               deck.retire();
             } catch {
-              setError('Could not set your PIN. Try again.');
+              setError('Your PIN didn’t save. Try again.');
             }
           }}
           onDisable={async () => {
-            try { await appLock.disable(); } catch { setError('Could not turn that off. Try again.'); }
+            try { await appLock.disable(); } catch { setError('That didn’t turn off. Try again.'); }
           }}
         />
       )}
@@ -217,17 +218,17 @@ const useStyles = makeAccentStyles((b, th) => ({
   eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9, color: th.colors.inkMuted },
   title: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   body: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
-  error: { fontSize: 13, color: th.colors.danger, lineHeight: 19 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', lineHeight: 19 },
   swatches: { flexDirection: 'row', gap: 8, marginTop: 2 },
   swatch: {
     flex: 1, alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 8,
-    borderRadius: 9, borderWidth: 2, borderColor: 'transparent', backgroundColor: th.colors.surface,
+    borderRadius: INNER_RADIUS.tile, borderWidth: 2, borderColor: 'transparent', backgroundColor: th.colors.surface,
   },
-  chip: { width: 36, height: 24, borderRadius: 7 },
+  chip: { width: 36, height: 24, borderRadius: RADIUS.pill },
   swatchName: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '500' },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
-  button: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: b.fill },
-  buttonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
+  button: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  buttonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
   secondary: { fontSize: 13, color: th.colors.inkMuted },
   pressed: { opacity: 0.7 },
 }));

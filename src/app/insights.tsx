@@ -8,7 +8,7 @@ import MedicationAreaDetail from '@/components/insights/medication-area-detail';
 import MindAreaDetail from '@/components/insights/mind-area-detail';
 import PatternDetailScreen from '@/components/insights/pattern-detail-screen';
 import SleepAreaDetail from '@/components/insights/sleep-area-detail';
-import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
+import { EmptyState, Notice, ScreenSkeleton } from '@/components/shared/states';
 import AppLogoHeader from '@/components/shared/app-logo-header';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
@@ -85,7 +85,7 @@ const domainLabel = factorLabel;
 
 function formatRange(cluster: DetectedCluster): string {
   const start = parseDateString(cluster.start_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  if (!cluster.end_date) return `${start} · ongoing`;
+  if (!cluster.end_date) return `${start}, ongoing`;
   if (cluster.end_date === cluster.start_date) return start;
   const end = parseDateString(cluster.end_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   return `${start} – ${end}`;
@@ -119,7 +119,7 @@ function RangeControl({ range, onChange, fromDate, toDate, checkInCount, daysWit
       </Pressable>
 
       <Text style={styles.rangeStats}>
-        {fmtDate(fromDate)} to {fmtDate(toDate)} · {checkInCount} check-in{checkInCount !== 1 ? 's' : ''} · {daysWithCheckIn} day{daysWithCheckIn !== 1 ? 's' : ''} with a check-in
+        {fmtDate(fromDate)} to {fmtDate(toDate)}, {checkInCount} check-in{checkInCount !== 1 ? 's' : ''} on {daysWithCheckIn} day{daysWithCheckIn !== 1 ? 's' : ''}
       </Text>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -213,8 +213,10 @@ function WhatStandsOut({ findings, rangeDays }: { findings: PatternFinding[]; ra
         </Text>
       ) : (
         <View style={styles.standoutList}>
-          {findings.map(f => (
-            <Text key={`${f.patternSource ?? 'x'}-${f.id}`} style={styles.standoutSentence}>
+          {/* The first is the strongest: it leads in larger type, so the
+              screen opens on one sentence rather than three equal ones. */}
+          {findings.map((f, i) => (
+            <Text key={`${f.patternSource ?? 'x'}-${f.id}`} style={[styles.standoutSentence, i === 0 && styles.standoutLead]}>
               <HighlightedSentence sentence={f.sentence} highlights={f.sentenceHighlights} />
             </Text>
           ))}
@@ -772,7 +774,7 @@ export default function InsightsScreen() {
     setViewingCluster(prev => prev?.id === clusterId ? { ...prev, flagged_for_report: !prev.flagged_for_report } : prev);
   };
 
-  if (loading) return <PulseLoadingScreen />;
+  if (loading) return <ScreenSkeleton what="your insights" />;
 
   if (offlineUnavailable) {
     return (
@@ -780,7 +782,18 @@ export default function InsightsScreen() {
         <View style={styles.list}>
           <AppLogoHeader />
           <Text style={styles.heading}>Insights</Text>
-          <OfflineUnavailable detail="Insights haven’t loaded on this phone yet. They’re worked out from your synced entries, so they’ll appear once you’re back online." />
+          {isOnline() ? (
+            // Online and still nothing: the read failed, not the connection.
+            <Notice
+              kind="alert"
+              lead="Insights didn’t load."
+              body="Nothing you’ve logged is lost."
+              actionLabel="Try again"
+              onAction={() => { fetchCache.current = null; load(); }}
+            />
+          ) : (
+            <OfflineUnavailable detail="Insights haven’t loaded on this phone yet. They’re worked out from your synced entries, so they’ll appear once you’re back online." />
+          )}
         </View>
       </SafeAreaView>
     );
@@ -1038,7 +1051,7 @@ export default function InsightsScreen() {
               </View>
               <Text style={styles.cardType}>
                 {CLUSTER_TYPE_LABEL[item.cluster_type ?? ''] ?? item.cluster_type}
-                {item.direction ? ` · ${item.direction}` : ''}
+                {item.direction ? ` (${item.direction})` : ''}
               </Text>
             </View>
           );
@@ -1046,8 +1059,10 @@ export default function InsightsScreen() {
         ListEmptyComponent={
           nothingDetected ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyHeading}>Nothing to read yet, and nothing’s wrong.</Text>
-              <Text style={styles.emptyBody}>The first patterns usually appear after about a month of check-ins.</Text>
+              <EmptyState
+                title="Nothing to read yet, and nothing’s wrong."
+                body="Patterns need a few weeks of check-ins before they mean anything. The first ones usually appear after about a month."
+              />
             </View>
           ) : null
         }
@@ -1068,13 +1083,13 @@ const useStyles = makeAccentStyles((b, th) => ({
   collapsibleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   collapsibleCount: { fontSize: 13, color: th.colors.inkMuted },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
-  sectionList: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, overflow: 'hidden' },
+  sectionList: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
   rangeControl: { marginBottom: 24 },
   rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: RADIUS.tile, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
   rangeSelectText: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   rangeStats: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
   rangeBackdrop: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'center', paddingHorizontal: 40 },
-  rangeMenu: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 14, overflow: 'hidden' },
+  rangeMenu: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
   rangeOption: { paddingVertical: 14, paddingHorizontal: 18 },
   rangeOptionText: { fontSize: 15, color: th.colors.inkMuted },
   rangeOptionTextActive: { color: th.colors.ink, fontWeight: '600' },
@@ -1100,14 +1115,13 @@ const useStyles = makeAccentStyles((b, th) => ({
   rareOccurrenceText: { flex: 1 },
   pressed: { opacity: 0.7 },
   standoutList: { gap: 10 },
-  standoutSentence: { fontSize: 15, color: th.colors.ink, lineHeight: 23 },
+  standoutSentence: { fontSize: th.fs(15), color: th.colors.ink, lineHeight: th.fs(23) },
+  standoutLead: { fontSize: th.fs(20), lineHeight: th.fs(28), marginBottom: 4 },
   standoutEmpty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22 },
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },
   cardDomains: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
   cardRange: { fontSize: 13, color: th.colors.inkMuted },
   cardType: { fontSize: 13, color: th.colors.inkMuted, textTransform: 'capitalize' },
-  empty: { paddingTop: 60, alignItems: 'center', paddingHorizontal: 32, gap: 8 },
-  emptyHeading: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
-  emptyBody: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'center', lineHeight: 19 },
+  empty: { paddingTop: 24 },
 }));

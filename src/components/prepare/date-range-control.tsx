@@ -5,7 +5,6 @@ import { PlatformPicker } from '@/components/shared/platform-picker';
 import { addDays, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import { visitCategoryLabel, visitDescription, type PastVisit } from '@/lib/past-visits';
 import { defaultRangeForPreset, weeksBetween, type PrepareRange } from '@/lib/prepare-range';
-import { brandTint } from '@/constants/brand';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { RADIUS } from '@/theme/tokens.generated';
@@ -180,7 +179,7 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
         />
       )}
 
-      <Text style={styles.summary}>{fmtLabel(range.start)} to {fmtLabel(range.end)} · {weeksBetween(range.start, range.end)} weeks</Text>
+      <Text style={styles.summary}>{fmtLabel(range.start)} to {fmtLabel(range.end)}, {weeksBetween(range.start, range.end)} weeks</Text>
     </View>
   );
 }
@@ -196,15 +195,15 @@ const useStyles = makeAccentStyles((b, th) => ({
   pillOpen: { borderColor: b.text },
   visitList: { marginBottom: 12, borderTopWidth: 1, borderTopColor: th.colors.line, paddingTop: 12 },
   visitPrompt: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6 },
-  visitRow: { paddingVertical: 10, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 8 },
-  visitRowSelected: { backgroundColor: brandTint(b.text, 0.1) },
+  visitRow: { paddingVertical: 10, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: RADIUS.field },
+  visitRowSelected: { backgroundColor: th.colors.raised },
   visitHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   visitDate: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   visitDateSelected: { color: b.text },
   visitDescription: { fontSize: 13, color: th.colors.inkMuted, marginTop: 3 },
   notesHint: { marginLeft: 'auto', fontSize: 13, color: th.colors.inkMuted },
   visitNotes: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginTop: 8 },
-  categoryPill: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: brandTint(b.text, 0.12), borderWidth: 1, borderColor: brandTint(b.text, 0.25) },
+  categoryPill: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised },
   categoryText: { fontSize: 13, fontWeight: '600', color: b.text },
   loadMore: { paddingTop: 10, alignSelf: 'flex-start' },
   loadMoreText: { fontSize: 13, fontWeight: '500', color: b.text },

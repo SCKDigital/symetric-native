@@ -137,7 +137,9 @@ export function useTodayCheckIns() {
       } catch (e) {
         // Kept rather than rethrown: the rest of the day's data still loads and
         // is still worth showing. The message is rendered under the empty state.
-        schedulingError = e instanceof Error ? e.message : 'Could not set up today’s check-ins.';
+        // A calm sentence, not the exception's text, which is written for
+        // the log. The detail is logged below.
+        schedulingError = 'Today’s check-ins didn’t set up. Nothing you’ve logged is affected.';
         console.error('[useTodayCheckIns] scheduling failed:', e);
       }
     }

@@ -6,7 +6,7 @@ import type { RareEvent } from '@/lib/detection/rare-events';
 import { flowPages, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import { buildBodyOverviewSections, type BodyOverviewData } from '@/lib/report/page-body-overview-html';
 import { BODY_MAP_HEIGHT_PT, buildBodyMapHtml } from '@/lib/report/body-map-svg';
-import { combineTimeOfDay, findingRowHtml, patternCardHtml, type Page1Data } from '@/lib/report/page1-html';
+import { combineTimeOfDay, coverageHtml, findingRowHtml, patternCardHtml, type Page1Data } from '@/lib/report/page1-html';
 import {
   buildDomainSparklineSectionHtml, buildEpisodeTimelineSection, buildRareEventsSection,
   MARKER_ROW_PT, markerKeyHeightPt, markerRowCount,
@@ -98,7 +98,7 @@ function chartPage(params: {
 
 // ── Findings ─────────────────────────────────────────────────────────────────
 
-function findingsSection(title: string, findings: UnifiedFinding[], minRows: number): FitSection {
+function findingsSection(title: string, findings: UnifiedFinding[], minRows: number, emptyText: string): FitSection {
   const isMinorTimeOfDay = (f: UnifiedFinding) => f.kind === 'Time-of-day pattern' && f.tier !== 'high';
   const minor = findings.filter(isMinorTimeOfDay);
   const list = minor.length > 1 ? [...findings.filter(f => !isMinorTimeOfDay(f)), combineTimeOfDay(minor)] : findings;
@@ -108,8 +108,30 @@ function findingsSection(title: string, findings: UnifiedFinding[], minRows: num
       html: findingRowHtml(f),
       heightPt: textHeightPt(`${f.headline} (${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 70) + 4,
     })),
+    empty: { html: `<p class="empty-muted">${esc(emptyText)}</p>`, heightPt: fitted(16) },
     minRows,
   };
+}
+
+/** Rows set one after another as a single lead; undefined when all are. */
+function joinRows(...rows: (FlowRow | undefined)[]): FlowRow | undefined {
+  const present = rows.filter((r): r is FlowRow => r != null);
+  if (present.length === 0) return undefined;
+  return { html: present.map(r => r.html).join(''), heightPt: present.reduce((sum, r) => sum + r.heightPt, 0) };
+}
+
+/**
+ * The chart sheet, or, when there is nothing to chart, the one line saying
+ * why. That line opens the next sheet instead of standing alone on one.
+ */
+function chartsOrNote(params: Parameters<typeof chartPage>[0], group: string): { page?: string; note?: FlowRow } {
+  if (params.chartDomains.length === 0) {
+    return { note: { html: `<p class="empty-muted">No ${group} measures tracked in this period.</p>`, heightPt: fitted(16) } };
+  }
+  if (!params.chartHasEnoughData) {
+    return { note: { html: buildDomainSparklineSectionHtml(params), heightPt: fitted(30) } };
+  }
+  return { page: chartPage(params) };
 }
 
 const METHOD_NOTE = "Each domain is compared with this patient's own rolling baseline, never a population norm. Clear, likely and early say how much data stands behind a pattern. The comprehensive report sets out every entry, the method and data quality in full.";
@@ -148,17 +170,17 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
   const pages: { sectionTitle: string; bodyHtml: string }[] = [];
 
   // ── Summary ──
-  const pct = page1.totalScheduled > 0 ? Math.round((page1.completedCheckIns / page1.totalScheduled) * 100) : 0;
   const fmtFull = (d: string) => parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const lead: FlowRow = {
     html: `
-    <p class="kicker">Symptom record &middot; prepared by the patient for their clinician</p>
+    <p class="kicker">Symptom record, prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(page1.userName ?? 'Patient')}</span></div>
     <p class="subtitle">${esc(fmtFull(page1.dateFrom))} - ${esc(fmtFull(page1.dateTo))}</p>
-    <p class="report-period">${page1.rangeLabel ? `${esc(page1.rangeLabel)} &middot; ` : ''}Basic report: a summary. Every entry is in the comprehensive report.</p>
-    <div class="completion-line"><span>${page1.completedCheckIns} of ${page1.totalScheduled} check-ins completed (${pct}%) this period</span></div>
+    <p class="report-period">${page1.rangeLabel ? `${esc(page1.rangeLabel)}. ` : ''}Basic report: a summary. Every entry is in the comprehensive report.</p>
+    ${coverageHtml(page1.completedCheckIns, page1.totalScheduled, '')}
     <p class="deferred-note" style="margin-bottom:6pt;">${esc(METHOD_NOTE)}</p>`,
-    heightPt: fitted(96) + textHeightPt(METHOD_NOTE) + 6,
+    // The coverage row is about 16pt taller than the line it replaced.
+    heightPt: fitted(96) + 16 + textHeightPt(METHOD_NOTE) + 6,
   };
   const confidenceKey: FlowRow = {
     html: `
@@ -186,7 +208,7 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
         heightPt: fitted(10) + textHeightPt(f.headline, theme.fontSize.body + 1, CONTENT_WIDTH - 100) + textHeightPt(`(${f.statLine})`, theme.fontSize.small, CONTENT_WIDTH - 30),
       })),
       open: top.length > 0 ? confidenceKey : undefined,
-      empty: { html: `<p class="empty-muted">No patterns above confidence threshold this period.</p>`, heightPt: fitted(16) },
+      empty: { html: `<p class="empty-muted">No pattern cleared the confidence threshold in this period.</p>`, heightPt: fitted(16) },
     },
     {
       title: 'Patient wants to discuss',
@@ -200,31 +222,33 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
     { ...changes, title: 'Changes this period', empty: undefined, minRows: 3 },
   ], lead, 1).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })));
 
+  // A findings list past the summary's three says either that there are no
+  // more, or that there were none at all.
+  const noMore = (group: string, any: boolean) => any
+    ? `No further ${group} patterns beyond those on the summary.`
+    : `No ${group} pattern cleared the confidence threshold in this period.`;
+
   // ── Mind ──
-  pages.push({
-    sectionTitle: 'Mind',
-    bodyHtml: chartPage({
-      label: 'Mind domains', chartDomains: mind.chartDomains, baselineMap: page1.baselineMap, trends: page1.trends,
-      chartHasEnoughData: mind.chartHasEnoughData, chartMarkers, dates,
-    }),
-  });
+  const mindCharts = chartsOrNote({
+    label: 'Mind domains', chartDomains: mind.chartDomains, baselineMap: page1.baselineMap, trends: page1.trends,
+    chartHasEnoughData: mind.chartHasEnoughData, chartMarkers, dates,
+  }, 'mind');
+  if (mindCharts.page) pages.push({ sectionTitle: 'Mind', bodyHtml: mindCharts.page });
   const sleepText = sleepMedianHours != null ? `Sleep: ${sleepMedianHours.toFixed(1)} hours a night (median of the nights logged).` : '';
   pages.push(...fitPages([
-    findingsSection('Mind patterns', rest.filter(f => !isBodyFinding(f)), 3),
+    findingsSection('Mind patterns', rest.filter(f => !isBodyFinding(f)), 3, noMore('mind', all.some(f => !isBodyFinding(f)))),
     { ...buildEpisodeTimelineSection({ clusters: mind.flaggedClusters, chartMarkers: [], dates, interventionImpacts: [] }), title: 'Episodes', empty: undefined, minRows: 0 },
     { ...buildRareEventsSection(mind.rareEvents, []), title: 'Rare events', minRows: 0 },
-  ], sleepText ? { html: `<p class="completion-line">${esc(sleepText)}</p>`, heightPt: fitted(24) } : undefined, 1)
+  ], joinRows(mindCharts.note, sleepText ? { html: `<p class="completion-line">${esc(sleepText)}</p>`, heightPt: fitted(24) } : undefined), 1)
     .map(bodyHtml => ({ sectionTitle: 'Mind', bodyHtml })));
 
   // ── Body ──
   if (body) {
-    pages.push({
-      sectionTitle: 'Body',
-      bodyHtml: chartPage({
-        label: 'Body domains', chartDomains: body.chartDomains, baselineMap: page1.bodyBaselineMap, trends: page1.bodyTrends,
-        chartHasEnoughData: body.chartHasEnoughData, chartMarkers, dates, lineColor: body.lineColor, isLowerBetterFn: () => true,
-      }),
-    });
+    const bodyCharts = chartsOrNote({
+      label: 'Body domains', chartDomains: body.chartDomains, baselineMap: page1.bodyBaselineMap, trends: page1.bodyTrends,
+      chartHasEnoughData: body.chartHasEnoughData, chartMarkers, dates, lineColor: body.lineColor, isLowerBetterFn: () => true,
+    }, 'body');
+    if (bodyCharts.page) pages.push({ sectionTitle: 'Body', bodyHtml: bodyCharts.page });
     const s = buildBodyOverviewSections(body);
     // The sites list sits in the map's right-hand column rather than below it.
     const siteRows = s.sites.rows;
@@ -233,13 +257,13 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
     const mapHtml = buildBodyMapHtml(body.bodySiteFrequency,
       `${shownSites}${hiddenSites > 0 ? moreRow(hiddenSites).html : ''}`);
     pages.push(...fitPages([
-      findingsSection('Body patterns', rest.filter(isBodyFinding), 2),
+      findingsSection('Body patterns', rest.filter(isBodyFinding), 2, noMore('body', all.some(isBodyFinding))),
       { title: 'Where it shows up', rows: mapHtml ? [{ html: mapHtml, heightPt: BODY_MAP_HEIGHT_PT + 36 }] : [], empty: s.sites.empty },
       { ...s.episodes, minRows: 0 },
       { ...s.proximity, minRows: 0 },
       // Newest first, as built: those are the ones the appointment asks about.
       { ...s.events, minRows: 0 },
-    ], undefined, 1).map(bodyHtml => ({ sectionTitle: 'Body', bodyHtml })));
+    ], bodyCharts.note, 1).map(bodyHtml => ({ sectionTitle: 'Body', bodyHtml })));
   }
 
   return pages;

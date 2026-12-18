@@ -224,19 +224,19 @@ const useStyles = makeAccentStyles((b, th) => ({
   rowValue: { fontSize: 14, color: th.colors.inkMuted },
 
   inlineMessage: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginTop: 8 },
-  inlineMessageError: { color: th.colors.danger },
+  inlineMessageError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
 
   toast: {
     position: 'absolute', bottom: 100, alignSelf: 'center',
     backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong,
-    borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16,
+    borderRadius: RADIUS.pill, paddingVertical: 10, paddingHorizontal: 16,
   },
   toastText: { fontSize: 13, color: th.colors.ink },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.65)' },
   sheet: {
-    backgroundColor: th.colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+    backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card,
     paddingTop: 12, paddingHorizontal: 24, paddingBottom: 48, maxHeight: '85%',
   },
   sheetHandle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.colors.raised, alignSelf: 'center', marginBottom: 24 },

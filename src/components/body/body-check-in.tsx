@@ -30,6 +30,7 @@ import { SupportNowLink } from '@/components/shared/support-now';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import PrimaryButton from '@/components/shared/primary-button';
+import { INNER_RADIUS } from '@/theme/theme';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
   if (dateStr === todayStr) return 'Today';
@@ -370,7 +371,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     if (result.status === 'rejected') {
       console.error('[BodyCheckIn] save rejected:', result.error);
       setSaving(false);
-      setError('Could not save. Try again.');
+      setError('That didn’t save. Your answers are still here. Try again.');
       return;
     }
     for (const type of tickedEvents) {
@@ -597,7 +598,7 @@ const useStyles = makeThemeStyles(th => ({
   checkRowSeparate: { marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderTopColor: th.colors.line },
   // Off: an empty outlined box. On: filled, with a tick. The tick carries the
   // state as well as the fill.
-  checkbox: { width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
+  checkbox: { width: 24, height: 24, borderRadius: INNER_RADIUS.tile, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
   checkboxOn: { borderColor: th.colors.brand, backgroundColor: th.colors.brand },
   checkboxTick: { fontSize: 15, lineHeight: 18, fontWeight: '700', color: th.colors.onBrand },
   checkText: { flex: 1 },
@@ -608,7 +609,7 @@ const useStyles = makeThemeStyles(th => ({
   textAction: { minHeight: SIZE.target, justifyContent: 'center' },
   addNote: { alignSelf: 'flex-start', marginBottom: 12 },
   textActionLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
-  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, marginBottom: 12 },
+  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
   foot: { marginTop: 20 },
   pressed: { opacity: 0.6 },

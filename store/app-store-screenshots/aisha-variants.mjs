@@ -130,7 +130,7 @@ export function buildVariants(k) {
   const jointOpen = utc(physio.marker_date) + joint.w * DAY > last;
   const jointSpan = jointOpen ? 'since' : `in the ${joint.w} days after`;
   const jointSentence = `${hl('Joint instability', BODY_COLOR)} ${joint.change < 0 ? 'decreased' : 'increased'} by ${f1(Math.abs(joint.change))} points ${jointSpan} ${physio.label}.`;
-  const jointEvidence = `${joint.befDays} logged days before · ${joint.aftDays} after`;
+  const jointEvidence = `${joint.befDays} logged days before, ${joint.aftDays} after`;
 
   // A7 -- sensory overwhelm across the last 28 days, the length of the guarantee.
   const four = days.slice(-28);
@@ -156,7 +156,7 @@ export function buildVariants(k) {
   const cap = (text, right = '') => `<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 24px;"><p style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8892a4;">${text}</p>${right ? `<p style="margin: 0; font-size: 26px; color: ${DIM}; white-space: nowrap;">${right}</p>` : ''}</div>`;
   const panel = (inner, pad = '56px 64px 52px') => `<div style="box-sizing: border-box; background: #11141b; border: 2px solid ${LINE}; border-radius: 48px; padding: ${pad};">${inner}</div>`;
   const says = (html, label = 'What stands out', small = '') => `<div style="box-sizing: border-box; background: #141820; border: 2px solid ${LINE}; border-radius: 40px; padding: 52px 64px;">${cap(label)}<p style="margin: 26px 0 0; font-size: 50px; line-height: 1.36; color: ${TEXT};">${html}</p>${small ? `<p style="margin: 20px 0 0; font-size: 30px; color: ${DIM};">${small}</p>` : ''}</div>`;
-  const SAMPLE = `Sample data · ${TOTAL.done} check-ins over ${TOTAL.days} days`;
+  const SAMPLE = `Sample data, ${TOTAL.done} check-ins over ${TOTAL.days} days`;
   const foot = (grey, white, sample = SAMPLE) => `<div style="position: absolute; left: 96px; right: 96px; bottom: 110px; text-align: center;">
     <p style="margin: 0; font-size: 34px; line-height: 1.45; color: ${MUTE};">${grey}<br><span style="color: ${TEXT};">${white}</span></p>
     ${sample ? `<p style="margin: 34px 0 0; font-size: 26px; color: ${DIM};">${sample}</p>` : ''}
@@ -291,7 +291,7 @@ ${body}
   // == A1 · Make every appointment count · Anxiety ============================
   const anx = hl('Anxiety', C.anxiety);
   const runSentence = `${anx} sustained above baseline for ${runDays} days, from ${dm(run.start_date)}.`;
-  const runBars = (h) => panel(`${cap('Anxiety · daily average', `${dm(runWindow[0].date)} to ${dm(runWindow[runWindow.length - 1].date)}`)}
+  const runBars = (h) => panel(`${cap('Anxiety, daily average', `${dm(runWindow[0].date)} to ${dm(runWindow[runWindow.length - 1].date)}`)}
     ${dailyBars({ list: runWindow, value: (d) => d.s.anxiety, lit: inRun, c: C.anxiety, h, base: baseline('anxiety'), baseLabel: `your usual, ${baseline('anxiety')}` })}`);
 
   out['V1aWeek.dc.html'] = board({ c: C.anxiety, grey: 'Was it one bad day,', white: 'or a whole week?',
@@ -299,9 +299,9 @@ ${body}
     footer: foot('Not &ldquo;I&rsquo;ve been anxious lately.&rdquo;', `${WORDS[runDays] ?? runDays} days, with their dates.`) });
 
   out['V1bNote.dc.html'] = board({ c: C.anxiety, grey: 'You wrote one line', white: 'the day it started.', fonts: CAVEAT, gap: 40,
-    body: `${note(letterNote.notes, `${wdm(letterNote.scheduled_date)} · ${clock(letterNote.completed_at)}`, -2)}
+    body: `${note(letterNote.notes, `${wdm(letterNote.scheduled_date)}, ${clock(letterNote.completed_at)}`, -2)}
     ${arrowDown}
-    ${panel(`${cap('Anxiety · the days that followed')}
+    ${panel(`${cap('Anxiety in the days that followed')}
       <div style="display: flex; gap: 14px; margin-top: 36px; align-items: flex-end; height: 380px;">${days.filter(inRun).map((d) => `<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; height: 100%;"><span style="font-size: 30px; font-weight: 600; color: ${TEXT}; ${NUMS}">${d.s.anxiety === null ? '' : f1(d.s.anxiety)}</span><div style="width: 100%; height: ${d.s.anxiety === null ? 0 : Math.round(d.s.anxiety * 28)}px; border-radius: 16px 16px 6px 6px; background: ${C.anxiety};"></div></div>`).join('')}</div>
       <div style="display: flex; gap: 14px; margin-top: 18px;">${days.filter(inRun).map((d) => `<span style="flex: 1; text-align: center; font-size: 26px; color: ${DIM};">${WD[d.wd]} ${+d.date.slice(8, 10)}</span>`).join('')}</div>`)}
     ${says(runSentence, 'In the report')}`,
@@ -335,24 +335,24 @@ ${body}
   </div>
   <div style="position: absolute; left: 150px; top: 700px; width: 990px; height: 1290px; box-sizing: border-box; background: #FBFAF6; border-radius: 6px; padding: 60px 68px 0; transform: rotate(-3deg); box-shadow: 0 60px 140px rgba(0,0,0,0.75), 0 8px 24px rgba(0,0,0,0.5); font-family: 'Roboto', Helvetica, Arial, sans-serif; color: #1F2937;">
     <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 16px; border-bottom: 2px solid #D1D0C8;">
-      <p style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #1F2937;">SYMETRIC <span style="font-weight: 400; letter-spacing: 0; color: #6B7280;">· Executive Summary</span></p>
+      <p style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.12em; color: #1F2937;">SYMETRIC <span style="font-weight: 400; letter-spacing: 0; color: #6B7280; margin-left: 12px;">Executive Summary</span></p>
       <p style="margin: 0; font-size: 20px; color: #6B7280;">Page 1</p>
     </div>
     <p style="margin: 34px 0 0; font-size: 58px; font-weight: 700; letter-spacing: -0.01em; color: #1F2937;">${t.profiles[0].report_display_name}</p>
     <p style="margin: 8px 0 0; font-size: 24px; color: #1F2937;">Report period: Last ${TOTAL.days} days</p>
-    <p style="margin: 6px 0 0; font-size: 21px; color: #6B7280;">${SPAN} 2026 · ${TOTAL.done} of ${TOTAL.scheduled} check-ins completed (${Math.round((TOTAL.done / TOTAL.scheduled) * 100)}%)</p>
+    <p style="margin: 6px 0 0; font-size: 21px; color: #6B7280;">${TOTAL.done} of ${TOTAL.scheduled} check-ins completed (${Math.round((TOTAL.done / TOTAL.scheduled) * 100)}%) from ${SPAN} 2026</p>
     <p style="margin: 48px 0 6px; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7280;">Patterns detected this period</p>
     ${paperLine(`Anxiety - sustained above baseline, ${runDays} days from ${dm(run.start_date)}`, `(${run.data_points_used} of ${run.data_points_expected} check-ins in that week)`, true)}
     ${paperLine(`Dizziness tends to be worse first thing than by evening, holding true on ${dizzy.held} of ${dizzy.total} days.`, `(${dizzy.total} days with both a morning and an evening reading)`)}
     ${paperLine(`Concentration runs ${f1(sleepC.difference)} points higher after good sleep than after poor sleep.`, `(${sleepC.sample_size} nights)`)}
     <p style="margin: 48px 0 20px; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6B7280;">Patient wants to discuss</p>
     ${questions.map((q, i) => `<div style="display: flex; gap: 18px; align-items: flex-start; margin-bottom: 30px;"><span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 19px; background: #1F2937; color: #FBFAF6; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center;">${i + 1}</span><p style="margin: 0; font-size: 28px; line-height: 1.38; color: #1F2937;">${q.question_text}</p></div>`).join('')}
-    <p style="position: absolute; left: 68px; right: 68px; bottom: 40px; margin: 0; padding-top: 14px; border-top: 1px solid #D1D0C8; font-size: 17px; color: #6B7280; display: flex; justify-content: space-between;"><span>${SPAN} 2026</span><span>Self-report data · correlation is not causation</span></p>
+    <p style="position: absolute; left: 68px; right: 68px; bottom: 40px; margin: 0; padding-top: 14px; border-top: 1px solid #D1D0C8; font-size: 17px; color: #6B7280; display: flex; justify-content: space-between;"><span>${SPAN} 2026</span><span>Self-report data. Correlation is not causation.</span></p>
   </div>
-  ${foot(`${TOTAL.done} check-ins, twenty seconds each.`, 'One PDF your clinician can read.', `Sample data · report mock-up`)}
+  ${foot(`${TOTAL.done} check-ins, twenty seconds each.`, 'One PDF your clinician can read.', `Sample data (report mock-up)`)}
 </div>`, '&amp;family=Roboto:wght@400;500;700');
 
-  set('A1 · Appointment · Anxiety', [['V1aWeek.dc.html', 'A1a · A week, on the record'], ['V1bNote.dc.html', 'A1b · The line you wrote'], ['V1cNumber.dc.html', `A1c · ${runDays} days`], ['V1dQuestions.dc.html', 'A1d · The question ready'], ['V1ePaper.dc.html', 'A1e · One page (report mock-up)']]);
+  set('A1 Appointment (Anxiety)', [['V1aWeek.dc.html', 'A1a. A week, on the record'], ['V1bNote.dc.html', 'A1b. The line you wrote'], ['V1cNumber.dc.html', `A1c. ${runDays} days`], ['V1dQuestions.dc.html', 'A1d. The question ready'], ['V1ePaper.dc.html', 'A1e. One page (report mock-up)']]);
 
   // == A2 · Log it at 11am, not at 9pm · Energy ===============================
   const en = hl('Energy', C.energy);
@@ -371,8 +371,8 @@ ${body}
     </svg>`;
   })();
   out['V2aDay.dc.html'] = board({ c: C.energy, grey: `The morning was a ${sw[0].v}.`, white: `By evening you&rsquo;d say ${sw[2].v}.`,
-    body: `${panel(`${cap(`Energy · ${wdm(swing.date)}`, '3 check-ins')}${swingChart}`)}
-    ${says(`${en} runs lowest in the ${lowBlock[0].toLowerCase()} (${f1(lowBlock[1])}) and highest in the ${highBlock[0].toLowerCase()} (${f1(highBlock[1])}).`, 'By time of day', `${circ.total_checkins} check-ins · ${dm(circ.detection_window_start)} to ${dm(circ.detection_window_end)}`)}`,
+    body: `${panel(`${cap(`Energy on ${wdm(swing.date)}`, '3 check-ins')}${swingChart}`)}
+    ${says(`${en} runs lowest in the ${lowBlock[0].toLowerCase()} (${f1(lowBlock[1])}) and highest in the ${highBlock[0].toLowerCase()} (${f1(highBlock[1])}).`, 'By time of day', `${circ.total_checkins} check-ins from ${dm(circ.detection_window_start)} to ${dm(circ.detection_window_end)}`)}`,
     footer: foot('One answer at night flattens the day.', 'Three short ones keep its shape.') });
 
   out['V2bSlider.dc.html'] = board({ c: C.energy, grey: 'Twenty seconds.', white: 'Then back to your day.',
@@ -385,10 +385,10 @@ ${body}
       </div>
     </div>
     ${doneButton}`,
-    footer: foot('No journalling. Nothing to type.', 'Move the sliders, press Save.', `Sample data · ${wdm(swing.date)}, ${sw[0].t}`) });
+    footer: foot('No journalling. Nothing to type.', 'Move the sliders, press Save.', `Sample data from ${wdm(swing.date)}, ${sw[0].t}`) });
 
   out['V2cBlocks.dc.html'] = board({ c: C.energy, grey: 'Your mornings', white: 'aren&rsquo;t your evenings.', size: 112,
-    body: `${panel(`${cap('Energy · average by time of day', `${dm(circ.detection_window_start)} to ${dm(circ.detection_window_end)}`)}
+    body: `${panel(`${cap('Average energy by time of day', `${dm(circ.detection_window_start)} to ${dm(circ.detection_window_end)}`)}
       ${bars({ items: blocks.map((b) => ({ k: b[0], v: b[1], on: true, sub: `${b[2]} check-ins`, tag: b === lowBlock ? 'lowest' : '' })), c: C.energy, h: 980, w: 200 })}`)}
     ${says(`${en} runs lowest in the ${lowBlock[0].toLowerCase()} and highest in the ${highBlock[0].toLowerCase()}, across ${circ.total_checkins} check-ins.`, 'By time of day')}`,
     footer: foot('Ask once a day and you get one number.', 'Ask through the day and you get its shape.') });
@@ -396,23 +396,23 @@ ${body}
   out['V2dNumber.dc.html'] = poster({ c: C.energy, big: `${TOTAL.done}`, bigSize: 500,
     line: `check-ins in ${TOTAL.days} days. Twenty seconds each.`,
     sub: `About ${minutes} minutes, all up. Less than one appointment&rsquo;s wait.`,
-    body: panel(`${cap('Energy · day by day', SPAN)}<div style="margin-top: 40px;">${quilt({ value: (d) => (d.n ? d.s.energy : null), c: C.energy, width: 960 })}</div>${legend([[swatch(C.energy), 'Brighter is more energy'], [hollow, 'No check-in']])}`),
+    body: panel(`${cap('Energy, day by day', SPAN)}<div style="margin-top: 40px;">${quilt({ value: (d) => (d.n ? d.s.energy : null), c: C.energy, width: 960 })}</div>${legend([[swatch(C.energy), 'Brighter is more energy'], [hollow, 'No check-in']])}`),
     footer: foot('Three months of energy,', 'out of minutes you won&rsquo;t miss.') });
 
   out['V2eContext.dc.html'] = board({ c: C.energy, grey: 'Add a line', white: 'while it&rsquo;s fresh.', fonts: CAVEAT, gap: 56,
-    body: `${panel(`${cap(`Mind check-in · ${wdm(contextNote.scheduled_date)}`, clock(contextNote.completed_at))}
+    body: `${panel(`${cap(`Mind check-in on ${wdm(contextNote.scheduled_date)}`, clock(contextNote.completed_at))}
       <div style="display: flex; flex-direction: column; gap: 28px; margin-top: 44px;">${[['Energy', contextNote.energy, C.energy], ['Mood', contextNote.mood, C.mood], ['Anxiety', contextNote.anxiety, C.anxiety]].map(([l, v, c]) => `<div style="display: flex; align-items: center; gap: 28px;"><span style="width: 250px; font-size: 38px; color: #cbd5e0;">${l}</span><div style="flex: 1; height: 16px; border-radius: 8px; background: #232a38;"><div style="width: ${v * 10}%; height: 100%; border-radius: 8px; background: ${c};"></div></div><span style="width: 44px; text-align: right; font-size: 40px; font-weight: 600; color: ${TEXT}; ${NUMS}">${v}</span></div>`).join('')}</div>`)}
-    ${note(contextNote.notes, 'Context · optional, up to 200 characters', 2, 980)}`,
+    ${note(contextNote.notes, 'Context (optional, up to 200 characters)', 2, 980)}`,
     footer: foot('The number says how it was.', 'The line says what was going on.') });
 
-  set('A2 · Moment · Energy', [['V2aDay.dc.html', 'A2a · One day, three answers'], ['V2bSlider.dc.html', 'A2b · Twenty seconds'], ['V2cBlocks.dc.html', 'A2c · Mornings and evenings'], ['V2dNumber.dc.html', `A2d · ${TOTAL.done}`], ['V2eContext.dc.html', 'A2e · Add a line']]);
+  set('A2 Moment (Energy)', [['V2aDay.dc.html', 'A2a. One day, three answers'], ['V2bSlider.dc.html', 'A2b. Twenty seconds'], ['V2cBlocks.dc.html', 'A2c. Mornings and evenings'], ['V2dNumber.dc.html', `A2d. ${TOTAL.done}`], ['V2eContext.dc.html', 'A2e. Add a line']]);
 
   // == A3 · Links you'd never spot yourself · Concentration ===================
   const con = hl('Concentration', C.conc);
   const sleepSentence = `${con} runs ${f1(sleepC.difference)} points higher after good sleep than after poor sleep.`;
   const togetherSentence = `Your ${con} and ${en} tend to move together.`;
   out['V3aSleep.dc.html'] = board({ c: C.conc, grey: 'Is it your focus,', white: 'or is it last night?',
-    body: `${panel(`${cap('Concentration · the day after', `${dm(sleepC.window_start)} to ${dm(sleepC.window_end)}`)}
+    body: `${panel(`${cap('Concentration the day after', `${dm(sleepC.window_start)} to ${dm(sleepC.window_end)}`)}
       ${bars({ items: [{ k: 'After good sleep', v: sleepC.avg_after_good_sleep, on: true, sub: `${sleepC.good_sleep_count} nights` }, { k: 'After poor sleep', v: sleepC.avg_after_poor_sleep, on: false, sub: `${sleepC.poor_sleep_count} nights`, tag: signed(sleepC.avg_after_poor_sleep - sleepC.avg_after_good_sleep) }], c: C.conc, h: 980, w: 260 })}`)}
     ${says(sleepSentence, 'What stands out', `${sleepC.sample_size} nights`)}`,
     footer: foot('You log sleep in one tap each morning.', 'It lines the two up for you.') });
@@ -427,25 +427,25 @@ ${body}
     <h1 style="margin: 44px 0 0; font-family: ${DISPLAY}; font-size: 112px; line-height: 1.02; letter-spacing: -0.04em; font-weight: 700; text-align: center;"><span style="color: ${MUTE};">Some things</span><br><span style="color: ${TEXT};">travel in pairs.</span></h1>
   </div>
   ${link(818, 6.61, false)}${link(1378, -6.61, true)}${link(1858, 6.61, false)}
-  ${linkTag(860, `move together · ${pCE.sample_size} check-ins`)}${linkTag(1340, `move opposite ways · ${pBC.sample_size} days`)}${linkTag(1900, `move together · ${pJP.sample_size} days`)}
+  ${linkTag(860, `move together (${pCE.sample_size} check-ins)`)}${linkTag(1340, `move opposite ways (${pBC.sample_size} days)`)}${linkTag(1900, `move together (${pJP.sample_size} days)`)}
   ${node(225, 745, C.conc, 'MIND', 'Concentration')}${node(915, 825, C.energy, 'MIND', 'Energy')}
   ${node(225, 1305, C.body, 'BODY', 'Brain fog')}${node(915, 1225, C.conc, 'MIND', 'Concentration')}
   ${node(225, 1785, C.body, 'BODY', 'Joint instability', 400)}${node(915, 1865, C.body, 'BODY', 'Joint &amp; muscle pain', 440)}
   <div style="position: absolute; left: 96px; right: 96px; bottom: 150px; text-align: center;">
     <p style="margin: 0; font-family: ${DISPLAY}; font-size: 72px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 700; color: ${TEXT};">No labels. No verdicts.</p>
     <p style="margin: 28px 0 0; font-size: 38px; line-height: 1.45; color: ${MUTE};">Just what moved with what,<br>found in your own check-ins.</p>
-    <p style="margin: 34px 0 0; font-size: 26px; color: ${DIM};">Sample data · ${dm(pCE.window_start)} to ${dm(pCE.window_end)}</p>
+    <p style="margin: 34px 0 0; font-size: 26px; color: ${DIM};">Sample data from ${dm(pCE.window_start)} to ${dm(pCE.window_end)}</p>
   </div>
 </div>`);
 
   out['V3cNumber.dc.html'] = poster({ c: C.conc, big: signed(sleepC.avg_after_poor_sleep - sleepC.avg_after_good_sleep), bigSize: 500,
     line: `points of ${hl('concentration', C.conc)} after a poor night&rsquo;s sleep.`,
     sub: `${f1(sleepC.avg_after_good_sleep)} after a good night, ${f1(sleepC.avg_after_poor_sleep)} after a poor one. ${sleepC.sample_size} nights.`,
-    body: panel(`${cap('Concentration · last 31 days', `${dm(days[days.length - 31].date)} to ${dm(days[days.length - 1].date)}`)}${dailyBars({ list: days.slice(-31), value: (d) => (d.n ? d.s.concentration : null), lit: () => true, c: C.conc, h: 440 })}`),
+    body: panel(`${cap('Concentration over the last 31 days', `${dm(days[days.length - 31].date)} to ${dm(days[days.length - 1].date)}`)}${dailyBars({ list: days.slice(-31), value: (d) => (d.n ? d.s.concentration : null), lit: () => true, c: C.conc, h: 440 })}`),
     footer: foot('You&rsquo;d blame yourself for the bad days.', 'The check-ins point at the night before.') });
 
   out['V3dLines.dc.html'] = board({ c: C.conc, grey: 'Two lines.', white: 'One shape.', size: 124,
-    body: `${panel(`${cap('Last 31 days · daily average', `${dm(days[days.length - 31].date)} to ${dm(days[days.length - 1].date)}`)}
+    body: `${panel(`${cap('Daily average, last 31 days', `${dm(days[days.length - 31].date)} to ${dm(days[days.length - 1].date)}`)}
       ${lines({ n: 31, h: 900, series: [{ vals: days.slice(-31).map((d) => (d.n ? d.s.energy : null)), c: C.energy }, { vals: days.slice(-31).map((d) => (d.n ? d.s.concentration : null)), c: C.conc }] })}
       ${legend([[swatch(C.conc), 'Concentration'], [swatch(C.energy), 'Energy']])}`)}
     ${says(togetherSentence, 'What stands out', `${pCE.sample_size} check-ins`)}`,
@@ -456,12 +456,12 @@ ${body}
     <p style="margin: 24px 0 0; font-size: 38px; line-height: 1.45; color: ${MUTE}; text-align: center;">Observations from your own check-ins,<br>not conclusions.</p>`,
     footer: foot('No labels. No scores. No diagnosis.', 'Something concrete to take to someone who can.') });
 
-  set('A3 · Patterns · Concentration', [['V3aSleep.dc.html', 'A3a · Or is it last night?'], ['V3bPairs.dc.html', 'A3b · Travel in pairs'], ['V3cNumber.dc.html', `A3c · ${signed(sleepC.avg_after_poor_sleep - sleepC.avg_after_good_sleep)}`], ['V3dLines.dc.html', 'A3d · Two lines, one shape'], ['V3eWords.dc.html', 'A3e · What moved, not what it means']]);
+  set('A3 Patterns (Concentration)', [['V3aSleep.dc.html', 'A3a. Or is it last night?'], ['V3bPairs.dc.html', 'A3b. Travel in pairs'], ['V3cNumber.dc.html', `A3c. ${signed(sleepC.avg_after_poor_sleep - sleepC.avg_after_good_sleep)}`], ['V3dLines.dc.html', 'A3d. Two lines, one shape'], ['V3eWords.dc.html', 'A3e. What moved, not what it means']]);
 
   // == A4 · Miss a week. Nothing breaks · Mood =================================
   const mo = hl('Mood', C.mood);
   out['V4aMonth.dc.html'] = board({ c: C.mood, grey: `${WORDS[monthMissed] ?? monthMissed} days missed.`, white: 'Still a whole month.',
-    body: `${panel(`${cap('Mood · daily average', `${dm(month[0].date)} to ${dm(month[29].date)}`)}
+    body: `${panel(`${cap('Mood, daily average', `${dm(month[0].date)} to ${dm(month[29].date)}`)}
       ${monthGrid({ list: month, value: (d) => (d.n ? d.s.mood : null), lit: () => true, c: C.mood })}
       ${legend([[swatch(C.mood), 'A day with a check-in'], [hollow, 'No check-in. Nothing lost.']])}`, '56px 34px 48px')}
     ${says(`${mo} held between ${f1(Math.min(...monthMood))} and ${f1(Math.max(...monthMood))} across the ${monthMood.length} days with a check-in.`, 'Last 30 days')}`,
@@ -477,7 +477,7 @@ ${body}
     footer: foot('A missed check-in just expires.', 'Nothing asks you to make it up.') });
 
   out['V4cWeeks.dc.html'] = board({ c: C.mood, grey: 'A thin week', white: 'still counts.', size: 124,
-    body: `${panel(`${cap('Mood · weekly average', `${weeks.length} weeks from ${dm(weeks[0].from)}`)}
+    body: `${panel(`${cap('Mood, weekly average', `${weeks.length} weeks from ${dm(weeks[0].from)}`)}
       <div style="margin-top: 40px; height: 720px; display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 2px solid ${RULE};">
       ${weeks.map((w) => `<div style="width: 62px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px;">
         ${w === thin ? `<span style="padding: 8px 12px; border-radius: 12px; background: #141820; border: 2px solid #3a4152; font-size: 26px; font-weight: 600; color: ${TEXT}; white-space: nowrap;">${w.done} of ${w.scheduled}</span>` : ''}
@@ -494,17 +494,17 @@ ${body}
     body: `<div style="display: flex; flex-direction: column; gap: 20px;">${blankRows.map((d) => {
       const vals = d.rows.map((r) => r.mood);
       return d.n
-        ? `<div style="background: #141820; border: 2px solid ${LINE}; border-radius: 36px; padding: 44px 52px; display: flex; align-items: center; gap: 32px;"><div style="flex: 1;"><p style="margin: 0; font-size: 42px; font-weight: 500; color: #c8d0e0;">${wdm(d.date)}</p><p style="margin: 10px 0 0; font-size: 32px; color: ${MUTE};">${d.n} check-in${d.n === 1 ? '' : 's'} · ${mo} ${Math.min(...vals) === Math.max(...vals) ? vals[0] : `${Math.min(...vals)} to ${Math.max(...vals)}`}</p></div><div style="display: flex; gap: 10px; align-items: flex-end; height: 90px;">${vals.map((v) => `<span style="width: 26px; height: ${v * 9}px; border-radius: 8px; background: ${C.mood};"></span>`).join('')}</div></div>`
+        ? `<div style="background: #141820; border: 2px solid ${LINE}; border-radius: 36px; padding: 44px 52px; display: flex; align-items: center; gap: 32px;"><div style="flex: 1;"><p style="margin: 0; font-size: 42px; font-weight: 500; color: #c8d0e0;">${wdm(d.date)}</p><p style="margin: 10px 0 0; font-size: 32px; color: ${MUTE};">${d.n} check-in${d.n === 1 ? '' : 's'}, ${mo} ${Math.min(...vals) === Math.max(...vals) ? vals[0] : `${Math.min(...vals)} to ${Math.max(...vals)}`}</p></div><div style="display: flex; gap: 10px; align-items: flex-end; height: 90px;">${vals.map((v) => `<span style="width: 26px; height: ${v * 9}px; border-radius: 8px; background: ${C.mood};"></span>`).join('')}</div></div>`
         : `<div style="box-sizing: border-box; border: 3px dashed #2a3040; border-radius: 36px; padding: 44px 52px;"><p style="margin: 0; font-size: 42px; font-weight: 500; color: ${DIM};">${wdm(d.date)}</p><p style="margin: 10px 0 0; font-size: 32px; color: ${DIM};">No check-ins.</p></div>`;
     }).join('')}</div>`,
     footer: foot('No red marks. No &ldquo;you broke your streak&rdquo;.', 'History just says what happened.') });
 
   out['V4eQuilt.dc.html'] = board({ c: C.mood, grey: 'No streak', white: 'to protect.', size: 124,
-    body: `${panel(`${cap('Mood · every day', SPAN)}<div style="margin-top: 44px;">${quilt({ value: (d) => (d.n ? d.s.mood : null), c: C.mood, width: 960 })}</div>${legend([[swatch(C.mood), 'Brighter is higher mood'], [hollow, 'No check-in']])}`)}
+    body: `${panel(`${cap('Mood, every day', SPAN)}<div style="margin-top: 44px;">${quilt({ value: (d) => (d.n ? d.s.mood : null), c: C.mood, width: 960 })}</div>${legend([[swatch(C.mood), 'Brighter is higher mood'], [hollow, 'No check-in']])}`)}
     ${says(`${TOTAL.logged} of ${TOTAL.days} days have a check-in. Nothing counts the other ${TOTAL.days - TOTAL.logged}.`, 'Three months')}`,
     footer: foot('There is no counter to reset.', 'Pick it up on any day you like.') });
 
-  set('A4 · Miss · Mood', [['V4aMonth.dc.html', `A4a · ${WORDS[monthMissed] ?? monthMissed} missed, still a month`], ['V4bNumber.dc.html', `A4b · ${TOTAL.missed}`], ['V4cWeeks.dc.html', 'A4c · A thin week'], ['V4dBlank.dc.html', 'A4d · A blank day'], ['V4eQuilt.dc.html', 'A4e · No streak to protect']]);
+  set('A4 Miss (Mood)', [['V4aMonth.dc.html', `A4a. ${WORDS[monthMissed] ?? monthMissed} missed, still a month`], ['V4bNumber.dc.html', `A4b. ${TOTAL.missed}`], ['V4cWeeks.dc.html', 'A4c. A thin week'], ['V4dBlank.dc.html', 'A4d. A blank day'], ['V4eQuilt.dc.html', 'A4e. No streak to protect']]);
 
   // == A5 · Track only what you choose · Dizziness (body) =====================
   const diz = hl('Dizziness', C.body);
@@ -528,7 +528,7 @@ ${body}
       ${legend([[`<span style="width: 28px; height: 28px; border-radius: 14px; background: ${C.body};"></span>`, 'On waking'], [`<span style="width: 28px; height: 28px; box-sizing: border-box; border-radius: 14px; border: 4px solid ${C.body};"></span>`, 'By evening']])}`;
   })();
   out['V5bMornings.dc.html'] = board({ c: C.body, grey: 'Worse first thing?', white: 'Now you can show it.',
-    body: `${panel(`${cap('Dizziness · morning and evening', 'last 30 days')}${dumbbells}`)}
+    body: `${panel(`${cap('Dizziness, morning and evening', 'last 30 days')}${dumbbells}`)}
     ${says(dizzySentence, 'In the report')}`,
     footer: foot('The morning check-in is optional.', 'Without it, this stays a hunch.') });
 
@@ -550,7 +550,7 @@ ${body}
       </div>
     </div>
     ${doneButton}`,
-    footer: foot('The morning check-in is optional.', 'You choose which symptoms it asks about.', `Sample data · ${wdm(lastBody.date)}`) });
+    footer: foot('The morning check-in is optional.', 'You choose which symptoms it asks about.', `Sample data from ${wdm(lastBody.date)}`) });
 
   out['V5eWords.dc.html'] = board({ c: C.body, grey: 'No diagnosis needed.', white: 'Just what you notice.',
     body: `${panel(`${cap('Pick from plain words')}
@@ -559,17 +559,17 @@ ${body}
     <p style="margin: 8px 0 0; font-size: 38px; line-height: 1.45; color: ${MUTE}; text-align: center;">Symetric doesn&rsquo;t diagnose, and you don&rsquo;t<br>need a diagnosis to start.</p>`,
     footer: foot('Symptoms, in the words you&rsquo;d use.', 'No condition names anywhere.') });
 
-  set('A5 · Choose · Dizziness (body)', [['V5aSwitch.dc.html', 'A5a · Off until you want it'], ['V5bMornings.dc.html', 'A5b · Worse first thing?'], ['V5cNumber.dc.html', `A5c · ${dizzy.held} of ${dizzy.total}`], ['V5dThree.dc.html', 'A5d · Three sliders'], ['V5eWords.dc.html', 'A5e · No diagnosis needed']]);
+  set('A5 Choose (Dizziness, body)', [['V5aSwitch.dc.html', 'A5a. Off until you want it'], ['V5bMornings.dc.html', 'A5b. Worse first thing?'], ['V5cNumber.dc.html', `A5c. ${dizzy.held} of ${dizzy.total}`], ['V5dThree.dc.html', 'A5d. Three sliders'], ['V5eWords.dc.html', 'A5e. No diagnosis needed']]);
 
   // == A6 · Did that change actually help? · Joint instability (body) =========
   const ji = hl('Joint instability', C.body);
   const around = days.filter((d) => d.date >= joint.from && d.date <= joint.to);
-  const markerLabel = `${physio.label} · ${dm(physio.marker_date)}`;
-  const jointPanel = (h) => panel(`${cap('Joint instability · evening check-in', `${dm(joint.from)} to ${dm(joint.to)}`)}
+  const markerLabel = `${physio.label} on ${dm(physio.marker_date)}`;
+  const jointPanel = (h) => panel(`${cap('Joint instability at the evening check-in', `${dm(joint.from)} to ${dm(joint.to)}`)}
       <div style="margin-top: 110px;">${dailyBars({ list: around, value: (d) => (d.b && num(d.b.joint_instability) ? d.b.joint_instability : null), lit: (d) => d.date > physio.marker_date, c: C.body, h, marker: { i: around.findIndex((d) => d.date === physio.marker_date), label: markerLabel } })}</div>`);
 
   out['V6aBeforeAfter.dc.html'] = board({ c: C.body, grey: 'Did physio help,', white: 'or did it just feel like it?', size: 96,
-    body: `${panel(`${cap('Joint instability · average', `${joint.w} days either side`)}
+    body: `${panel(`${cap('Average joint instability', `${joint.w} days either side`)}
       ${bars({ items: [{ k: 'Before', v: joint.before, on: false, sub: `${joint.befDays} days logged` }, { k: 'After', v: joint.after, on: true, sub: `${joint.aftDays} days logged`, tag: signed(joint.change) }], c: C.body, h: 980, w: 260 })}`)}
     ${says(jointSentence, 'Events', jointEvidence)}`,
     footer: foot('&ldquo;A bit better, I think&rdquo;', 'isn&rsquo;t much to go on. This is.') });
@@ -606,12 +606,12 @@ ${body}
   out['V6eMarkers.dc.html'] = board({ c: C.body, grey: 'Meds. Physio.', white: 'A letter in the post.', size: 112,
     body: `<div style="display: flex; flex-direction: column; gap: 24px;">${eventMarkers.map((m) => { const on = m === physio; return `<div style="box-sizing: border-box; background: #141820; border: 2px solid ${on ? '#3a4152' : LINE}; border-radius: 40px; padding: 48px 52px; display: flex; align-items: center; gap: 40px;">
       <div style="width: 112px; height: 112px; border-radius: 30px; background: #1b2030; display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="${SOFT}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MARK_ICON[m.marker_type]}</svg></div>
-      <div style="flex: 1;"><p style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: ${MUTE};">${MARK_KIND[m.marker_type]} · ${dm(m.marker_date)}</p><p style="margin: 12px 0 0; font-size: 44px; line-height: 1.25; font-weight: 500; color: ${TEXT};">${m.label}</p></div>
+      <div style="flex: 1;"><p style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: ${MUTE};">${MARK_KIND[m.marker_type]}, ${dm(m.marker_date)}</p><p style="margin: 12px 0 0; font-size: 44px; line-height: 1.25; font-weight: 500; color: ${TEXT};">${m.label}</p></div>
     </div>`; }).join('')}</div>
     ${says(jointSentence, 'What followed the last one', jointEvidence)}`,
     footer: foot('Anything that might have moved things.', 'Mark it once, see what followed.') });
 
-  set('A6 · Change · Joint instability (body)', [['V6aBeforeAfter.dc.html', 'A6a · Before and after'], ['V6bMarker.dc.html', 'A6b · Mark the day'], ['V6cNumber.dc.html', `A6c · ${signed(joint.change)}`], ['V6dCaveat.dc.html', 'A6d · Change, not cause'], ['V6eMarkers.dc.html', 'A6e · Meds, physio, a letter']]);
+  set('A6 Change (Joint instability, body)', [['V6aBeforeAfter.dc.html', 'A6a. Before and after'], ['V6bMarker.dc.html', 'A6b. Mark the day'], ['V6cNumber.dc.html', `A6c. ${signed(joint.change)}`], ['V6dCaveat.dc.html', 'A6d. Change, not cause'], ['V6eMarkers.dc.html', 'A6e. Meds, physio, a letter']]);
 
   // == A7 · One-off payment · Sensory overwhelm ==================================
   const so = hl('Sensory overwhelm', C.sens);
@@ -622,7 +622,7 @@ ${body}
     footer: foot('No renewal date to remember.', 'Nothing to cancel.', '') });
 
   out['V7bGuarantee.dc.html'] = board({ c: C.sens, grey: '28 days to decide.', white: 'No use to you? Full refund.', size: 96,
-    body: `${panel(`${cap('Sensory overwhelm · 28 days', `${dm(four[0].date)} to ${dm(four[27].date)}`)}
+    body: `${panel(`${cap('Sensory overwhelm over 28 days', `${dm(four[0].date)} to ${dm(four[27].date)}`)}
       ${monthGrid({ list: four, value: (d) => (d.n ? d.s.sensory_sensitivity : null), lit: (d) => d.wd === sens.peak, c: C.sens, cellH: 190 })}
       ${legend([[swatch(C.sens), sens.name], [hollow, 'No check-in']])}`, '56px 34px 48px')}
     ${says(`${so} runs ${f1(sens.gap)} points higher on ${sens.name}, holding true in ${sens.held} of ${sens.total} weeks.`, 'What four weeks can show')}`,
@@ -648,11 +648,11 @@ ${body}
     footer: foot('You pay once, so nothing in it', 'is trying to sell you anything.', '') });
 
   out['V7ePrivate.dc.html'] = board({ c: C.sens, grey: 'No AI reads', white: 'your entries.', size: 124, fonts: CAVEAT, gap: 56,
-    body: `${note(contextNote.notes, `${wdm(contextNote.scheduled_date)} · a context note`, -2, 940)}
+    body: `${note(contextNote.notes, `A context note from ${wdm(contextNote.scheduled_date)}`, -2, 940)}
     <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 16px;">${row('Who reads this', 'You', true)}${row('AI', 'Doesn&rsquo;t read your entries')}${row('Your data', 'Never sold')}${row('Your records', 'Export or delete any time')}${row('Price', 'One-off payment')}</div>`,
-    footer: foot('You&rsquo;re the customer, not the product.', 'That is what the one payment is for.', 'Sample data · the note is from the sample set') });
+    footer: foot('You&rsquo;re the customer, not the product.', 'That is what the one payment is for.', 'Sample data, including the note') });
 
-  set('A7 · Price · Sensory overwhelm', [['V7aYear.dc.html', 'A7a · Paid once'], ['V7bGuarantee.dc.html', 'A7b · 28 days to decide'], ['V7cNumber.dc.html', 'A7c · Once'], ['V7dQuiet.dc.html', 'A7d · Nothing flashing'], ['V7ePrivate.dc.html', 'A7e · No AI reads it']]);
+  set('A7 Price (Sensory overwhelm)', [['V7aYear.dc.html', 'A7a. Paid once'], ['V7bGuarantee.dc.html', 'A7b. 28 days to decide'], ['V7cNumber.dc.html', 'A7c. Once'], ['V7dQuiet.dc.html', 'A7d. Nothing flashing'], ['V7ePrivate.dc.html', 'A7e. No AI reads it']]);
 
   return { boards: out, rows };
 }

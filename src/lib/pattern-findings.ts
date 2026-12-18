@@ -135,7 +135,7 @@ export function clusterFindings(clusters: DetectedCluster[], todayStr = today())
       }
 
       const checkIns = c.data_points_used;
-      const evidenceLine = [checkIns != null ? `${checkIns} check-in${checkIns !== 1 ? 's' : ''}` : null, `${days} day${days !== 1 ? 's' : ''}${c.ongoing ? ' (ongoing)' : ''}`].filter(Boolean).join(' · ');
+      const evidenceLine = [checkIns != null ? `${checkIns} check-in${checkIns !== 1 ? 's' : ''}` : null, `${days} day${days !== 1 ? 's' : ''}${c.ongoing ? ' (ongoing)' : ''}`].filter(Boolean).join(', ');
 
       return {
         id: c.id,
@@ -236,7 +236,7 @@ export function patternEvolutionFindings(evos: PatternEvolution[]): PatternFindi
       effectSize: evo.change_magnitude,
       sentence,
       sentenceHighlights: [{ text: label, factor: evo.domain }],
-      evidenceLine: `${totalCheckIns} check-ins · ${fmtShort(evo.first_period_start)} to ${fmtShort(evo.first_period_end)} vs ${fmtShort(evo.recent_period_start)} to ${fmtShort(evo.recent_period_end)}`,
+      evidenceLine: `${totalCheckIns} check-ins, ${fmtShort(evo.first_period_start)} to ${fmtShort(evo.first_period_end)} vs ${fmtShort(evo.recent_period_start)} to ${fmtShort(evo.recent_period_end)}`,
     };
   });
 }
@@ -329,7 +329,7 @@ export function interventionImpactFindings(impacts: InterventionImpact[], todayS
       sentence: `${label} ${top.direction} by ${Math.abs(top.change).toFixed(1)} points ${span} ${impact.marker_label}.`,
       sentenceHighlights: [{ text: label, factor: top.domain }],
       // Logged days, which can be fewer than the window when days were missed.
-      evidenceLine: `${impact.before_day_count} logged days before · ${impact.after_day_count} after`,
+      evidenceLine: `${impact.before_day_count} logged days before, ${impact.after_day_count} after`,
     });
   }
   return results;
@@ -425,7 +425,7 @@ export function cycleProximityFindings(results: CycleProximityResult[], onsetDat
       effectSize: Math.abs(r.difference),
       sentence: `Your ${label} tends to be ${direction} in the days around cycle Day 1, across ${r.cycles} cycles.`,
       sentenceHighlights: [{ text: label, factor: r.domain }],
-      evidenceLine: `${r.nearDays} days within ${CYCLE_WINDOW_DAYS} days of Day 1 · ${r.otherDays} other days`,
+      evidenceLine: `${r.nearDays} days within ${CYCLE_WINDOW_DAYS} days of Day 1, ${r.otherDays} other days`,
     };
   });
 }
@@ -450,7 +450,7 @@ export function preDayOneFindings(results: CycleProximityResult[], onsetDate = t
       effectSize: Math.abs(r.difference),
       sentence: `Your ${label} tends to be ${direction} in the ${PRE_DAY_ONE_WINDOW_DAYS} days before Day 1, across ${r.cycles} completed cycles.`,
       sentenceHighlights: [{ text: label, factor: r.domain }],
-      evidenceLine: `${r.nearDays} days in the week before · ${r.otherDays} other days of those cycles`,
+      evidenceLine: `${r.nearDays} days in the week before, ${r.otherDays} other days of those cycles`,
     };
   });
 }
@@ -538,7 +538,7 @@ export function bodyEventFrequencyFindings(patterns: BodyEventFrequencyPattern[]
       effectSize: p.recentCount,
       sentence: `${label} happened ${p.recentCount} times in the last two weeks, more than your usual rate.`,
       sentenceHighlights: [],
-      evidenceLine: `${p.recentCount} in the last ${p.recentWindowDays} days · about ${p.historicalRatePerWeek.toFixed(1)} a week before that`,
+      evidenceLine: `${p.recentCount} in the last ${p.recentWindowDays} days, about ${p.historicalRatePerWeek.toFixed(1)} a week before that`,
     };
   });
 }
@@ -562,7 +562,7 @@ export function bodyEventImpactFindings(impacts: BodyEventMindImpact[]): Pattern
       effectSize: Math.abs(top.change),
       sentence: `Your ${domainLabel} tends to ${top.direction === 'increased' ? 'rise' : 'drop'} in the days after "${eventLabel}".`,
       sentenceHighlights: [{ text: domainLabel, factor: top.domain }],
-      evidenceLine: `${impact.occurrenceCount} occurrences · ${impact.beforeDayCount} days before · ${impact.afterDayCount} days after`,
+      evidenceLine: `${impact.occurrenceCount} occurrences, ${impact.beforeDayCount} days before, ${impact.afterDayCount} days after`,
     });
   }
   return results;

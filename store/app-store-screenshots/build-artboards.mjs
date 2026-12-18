@@ -296,11 +296,11 @@ screens.today = {
           <div style="margin-bottom: 12px;">
             <div style="background: #0f1117; border: 1px solid #1a2030; border-radius: 16px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; opacity: 0.7;">
               <div>
-                <p style="font-size: 11px; color: #8892a4; letter-spacing: 0.9px; margin: 0 0 3px;">SLEEP · LOGGED</p>
+                <p style="font-size: 11px; color: #8892a4; letter-spacing: 0.9px; margin: 0 0 3px;">SLEEP LOGGED</p>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span style="font-size: 15px; color: #9aabb8;">Well</span>
                   <span style="display: flex; align-items: center; gap: 3px;">${[1, 2, 3, 4, 5].map((i) => dot(i <= 4)).join('')}</span>
-                  <span style="font-size: 15px; color: #6b7688;">· 7.5h</span>
+                  <span style="font-size: 15px; color: #6b7688;">7.5h</span>
                 </div>
               </div>
               <span style="font-size: 14px; color: #2d3748;">✓</span>
@@ -361,7 +361,7 @@ screens.checkIn = {
   body: `        <div style="padding: 28px 20px 0;">
           <div style="margin-bottom: 12px;">
             <p style="font-size: 26px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.2px; margin: 0 0 2px;">Mind check-in</p>
-            <p style="font-size: 13px; color: #a3aab6; margin: 0;">Thursday 22 October · 2:40 pm</p>
+            <p style="font-size: 13px; color: #a3aab6; margin: 0;">Thursday 22 October, 2:40 pm</p>
           </div>
           <div style="margin-bottom: 20px;">
 ${CHECKIN.map((d) => `<div style="border-top: 1px solid #2a3242; padding: 16px 0 14px;">${slider({ ...d, color: DOMAIN[d.key], low: ANCHORS[d.key][0], high: ANCHORS[d.key][1] })}</div>`).join('\n')}
@@ -429,7 +429,7 @@ screens.comfort = {
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0d1014; border: 1px solid #1b2029; border-radius: 16px; padding: 14px 18px; margin-bottom: 16px;">
             <div>
               <p style="font-size: 15px; font-weight: 500; color: #97a1b4; margin: 0;">Comfort mode</p>
-              <p style="font-size: 13px; color: #7886a0; margin: 2px 0 0;">Until 4:30 pm · reminders paused</p>
+              <p style="font-size: 13px; color: #7886a0; margin: 2px 0 0;">Until 4:30 pm, reminders paused</p>
             </div>
             <span style="font-size: 14px; font-weight: 500; color: #8b94a8;">Turn off</span>
           </div>
@@ -597,9 +597,9 @@ const bodyHead = `<div style="display: flex; align-items: center;"><span style="
 const HISTORY_H1 = `<h1 style="font-size: 28px; font-weight: 600; color: ${TEXT}; letter-spacing: -0.5px; margin: 0 0 12px;">History</h1>`;
 
 const YESTERDAY = {
-  day: 'Yesterday · Wed 21 Oct', count: 3,
+  day: 'Yesterday, Wed 21 Oct', count: 3,
   summary: 'Up and down. Sensory overwhelm picked up in the morning, and body symptoms built into the evening.',
-  chips: [chip('moon', 'Poor · 5.5h'), chip('note', 'Note')],
+  chips: [chip('moon', 'Poor, 5.5h'), chip('note', 'Note')],
   expandable: true,
 };
 
@@ -631,7 +631,7 @@ screens.bodyTogether = {
                 ${bodyRow('Dizziness', 6, 7)}
                 ${bodyRow('Brain fog', '-', 7)}
                 ${bodyRow('End of day exhaustion', '-', 8)}
-                <p style="font-size: 12px; color: #6b7a99; line-height: 18px; margin: 8px 0 0;">Pain/Instability: Neck, left knee · woke up dizzy, didn't settle</p>
+                <p style="font-size: 12px; color: #6b7a99; line-height: 18px; margin: 8px 0 0;">Pain/Instability: Neck, left knee, woke up dizzy, didn't settle</p>
               </div>` })}
           </div>
         </div>`,
@@ -644,12 +644,12 @@ screens.history = {
           ${logoHeader('mk-hist')}
           ${HISTORY_H1}
           <div style="display: flex; flex-direction: column; gap: 8px;">
-          ${dayCard({ day: 'Today · Thu 22 Oct', count: 2, summary: 'Some movement today. Energy dropped away in the morning.', chips: [chip('moon', 'Well · 7.5h')], expandable: true })}
+          ${dayCard({ day: 'Today, Thu 22 Oct', count: 2, summary: 'Some movement today. Energy dropped away in the morning.', chips: [chip('moon', 'Well, 7.5h')], expandable: true })}
           ${dayCard(YESTERDAY)}
           ${dayCard({ day: 'Tue 20 Oct', count: 0, summary: 'No check-ins.' })}
           ${dayCard({ day: 'Mon 19 Oct', count: 0, summary: 'No check-ins.' })}
           ${dayCard({ day: 'Sun 18 Oct', count: 1, summary: 'One check-in, in the evening. Not enough to describe the day.', chips: [chip('pill', 'Physio session')] })}
-          ${dayCard({ day: 'Sat 17 Oct', count: 3, summary: 'A fairly level day.', chips: [chip('moon', 'Average · 6.5h')], expandable: true })}
+          ${dayCard({ day: 'Sat 17 Oct', count: 3, summary: 'A fairly level day.', chips: [chip('moon', 'Average, 6.5h')], expandable: true })}
           </div>
         </div>`,
 };
@@ -680,7 +680,7 @@ screens.insights = {
               <span style="font-size: 14px; font-weight: 500; color: ${TEXT};">Last 30 days</span>
               ${chevronDown()}
             </div>
-            <p style="font-size: 13px; color: #8892a4; line-height: 18px; margin: 10px 0 0;">23 Sept to 22 Oct · 71 check-ins · 27 days with a check-in</p>
+            <p style="font-size: 13px; color: #8892a4; line-height: 18px; margin: 10px 0 0;">23 Sept to 22 Oct, 71 check-ins on 27 days</p>
           </div>
 
           <div style="margin-bottom: 24px;">
@@ -695,7 +695,7 @@ screens.insights = {
           <div style="margin-bottom: 24px;">
             ${sectionHead('The evidence')}
             <div style="background: #11151d; border: 1px solid ${BORDER}; border-radius: 14px; overflow: hidden;">
-${areaRow('Mind', '3 patterns · 1 domain steady', true)}
+${areaRow('Mind', '3 patterns, 1 domain steady', true)}
 ${areaRow('Body', '2 patterns found')}
 ${areaRow('Sleep', 'Affects 2 areas')}
 ${areaRow('Events', '2 effects observed')}
@@ -733,8 +733,8 @@ screens.markers = {
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px;">
-${impactCard('Sertraline 100mg', '4 Sept', `${hl('Brain fog', BODY_COLOR)} increased by 1.4 points in the 21 days after Sertraline 100mg.`, '21 logged days before · 21 after')}
-${impactCard('Physio started', '15 Sept', `${hl('Anxiety', DOMAIN.anxiety)} decreased by 1.2 points in the 21 days after Physio started.`, '21 logged days before · 20 after')}
+${impactCard('Sertraline 100mg', '4 Sept', `${hl('Brain fog', BODY_COLOR)} increased by 1.4 points in the 21 days after Sertraline 100mg.`, '21 logged days before, 21 after')}
+${impactCard('Physio started', '15 Sept', `${hl('Anxiety', DOMAIN.anxiety)} decreased by 1.2 points in the 21 days after Physio started.`, '21 logged days before, 20 after')}
           </div>
 
           <div>
@@ -805,7 +805,7 @@ screens.report = {
             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;">
               ${rangePill('14 days', false)}${rangePill('30 days', true)}${rangePill('60 days', false)}${rangePill('90 days', false)}${rangePill('Since Physio started', false)}${rangePill('Custom', false)}
             </div>
-            <p style="font-size: 12px; color: #8892a4; margin: 0;">22 Sept 2026 to 22 Oct 2026 · 4 weeks</p>`, '18px 20px')}
+            <p style="font-size: 12px; color: #8892a4; margin: 0;">22 Sept 2026 to 22 Oct 2026, 4 weeks</p>`, '18px 20px')}
 
           ${prepCard(`<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
               ${PREP_LABEL('Questions', 0)}
@@ -1005,7 +1005,7 @@ const AISHA = ['A1Appointment.dc.html', 'A2Moment.dc.html', 'A3Patterns.dc.html'
 
 const place = (files, page) => files.map((file, i) => ({
   file, x: i * (1290 + GAP), y: 0, w: 1290, h: 2796, page,
-  title: `${i + 1} · ${file === 'Main.dc.html' ? 'Hero' : file.replace(/^[NA]\d/, '').replace('.dc.html', '')}`,
+  title: `${i + 1}. ${file === 'Main.dc.html' ? 'Hero' : file.replace(/^[NA]\d/, '').replace('.dc.html', '')}`,
 }));
 
 const canvas = {

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import CheckInForm from '@/components/checkin/check-in-form';
 import EditCheckInModal from '@/components/checkin/edit-check-in-modal';
 import MarkerModal from '@/components/marker-modal';
-import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
+import { ScreenSkeleton } from '@/components/shared/states';
 import AppLogoHeader from '@/components/shared/app-logo-header';
 import SyncStatusBanner from '@/components/shared/sync-status-banner';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
@@ -38,11 +38,10 @@ import { timeOfDayInTZ } from '@/lib/scheduler';
 import { formatTime, formatWindowTime } from '@/lib/time-format';
 import { type Appointment, type CheckIn } from '@/lib/supabase';
 import { type ComfortTokens } from '@/lib/comfort-theme';
-import { brandTint } from '@/constants/brand';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import type { Theme } from '@/theme/theme';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
 
 function formatDate(): string {
   return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
@@ -181,7 +180,7 @@ function TodayHome() {
     runPatternDetectionIfNeeded(user.id).catch(e => console.error('[Today] pattern detection:', e));
   }, [user]);
 
-  if (loading) return <PulseLoadingScreen />;
+  if (loading) return <ScreenSkeleton what="today’s check-ins" />;
 
   const snoozeActive = snoozedUntil !== null && snoozedUntil > nowMs;
   const activeIsSnoozed = snoozeActive && activeCheckIn?.id === snoozedId;
@@ -501,7 +500,7 @@ function TodayHome() {
               refresh();
             } catch (e) {
               console.error('[Today] createMarker error:', e);
-              setMarkerError("Couldn't save that event. Check your connection and try again.");
+              setMarkerError('That event didn’t save. What you wrote is still here. Try again.');
             }
           }}
           onClose={() => setShowMarkerModal(false)}
@@ -558,22 +557,23 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   headerTrailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 
   addEvent: {
-    borderWidth: 1, borderColor: brandTint(b.textSoft, 0.25), borderRadius: 8,
-    paddingVertical: 11, paddingHorizontal: 14, alignItems: 'center', marginBottom: 20,
+    borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control,
+    justifyContent: 'center', paddingHorizontal: 14, alignItems: 'center', marginBottom: 20,
   },
-  addEventText: { fontSize: t.fs(13), fontWeight: '500', color: b.textSoft },
-  error: { fontSize: t.fs(13), color: th.colors.danger, marginBottom: 12 },
+  addEventText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
+  error: { fontSize: t.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
 
   statusBlock: { paddingTop: 12, marginBottom: 24 },
-  nextLabel: { fontSize: t.fs(13), color: th.colors.ink, letterSpacing: 1, marginBottom: 6 },
-  nextTime: { fontSize: t.fs(32), fontWeight: '700', color: th.colors.ink, letterSpacing: -1 },
+  nextLabel: { fontSize: t.fs(TYPE.label.fontSize), lineHeight: t.fs(TYPE.label.lineHeight), fontWeight: '600', color: th.colors.inkMuted, letterSpacing: TYPE.label.letterSpacing, marginBottom: 8 },
+  // The one figure on Today's dashboard, in the `stat` style.
+  nextTime: { fontSize: t.fs(TYPE.stat.fontSize), lineHeight: t.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', color: th.colors.ink, letterSpacing: TYPE.stat.letterSpacing },
   nextThen: { fontSize: t.fs(14), color: th.colors.inkMuted, marginTop: 4 },
   reschedule: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingTop: 10 },
   statusHeading: { fontSize: t.fs(20), fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
   statusBody: { fontSize: t.fs(15), color: th.colors.ink, lineHeight: 22 },
 
   editButton: {
-    backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15),
+    backgroundColor: th.colors.raised,
     borderRadius: RADIUS.pill, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
@@ -581,11 +581,5 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   editButtonMeta: { fontSize: t.fs(13), color: th.colors.inkMuted },
   windowClosed: { fontSize: t.fs(13), color: th.colors.inkMuted, marginBottom: 16 },
 
-  checkInNow: {
-    backgroundColor: brandTint(b.fill, 0.10), borderWidth: 1, borderColor: brandTint(b.fill, 0.28),
-    borderRadius: 12, padding: 16, marginBottom: 16, gap: 6,
-  },
-  checkInNowTitle: { fontSize: t.fs(15), fontWeight: '600', color: b.textSoft },
-  checkInNowBody: { fontSize: t.fs(13), color: th.colors.inkMuted, lineHeight: 19 },
   });
 }

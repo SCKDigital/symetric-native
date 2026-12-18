@@ -91,7 +91,7 @@ export function SampleRibbons() {
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={summary}>
       <Text style={styles.caption}>
-        {`Last ${days} days · ${checkIns} check-ins · ${daysWithNone} days with none · Sample data`.toUpperCase()}
+        {`Last ${days} days, ${checkIns} check-ins, ${daysWithNone} days with none, sample data`.toUpperCase()}
       </Text>
       <View style={styles.picture} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (

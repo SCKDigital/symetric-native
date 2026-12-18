@@ -63,14 +63,14 @@ export default function EditCheckInModal({ checkIn, activeDomains, baselines, on
       });
       if (result.status === 'rejected') {
         console.error('[EditCheckInModal] save rejected:', result.error);
-        setSaveError("Couldn't save changes. Try again.");
+        setSaveError('That didn’t save. Your changes are still here. Try again.');
         setSaving(false);
         return;
       }
       onSaved({ ...checkIn, ...updates });
     } catch (e) {
       console.error('[EditCheckInModal] save threw:', e);
-      setSaveError("Couldn't save changes. Try again.");
+      setSaveError('That didn’t save. Your changes are still here. Try again.');
       setSaving(false);
     }
   };
@@ -130,7 +130,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
     textAlignVertical: 'top',
   },
-  error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 10 },
   submitWrap: { marginTop: 20 },
   cancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 14 },
 }));

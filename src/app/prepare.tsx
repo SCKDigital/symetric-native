@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
-import Svg, { Line, Rect } from 'react-native-svg';
 
 import AppointmentContext from '@/components/prepare/appointment-context';
 import DateRangeControl from '@/components/prepare/date-range-control';
@@ -10,7 +9,7 @@ import GenerateReportSection from '@/components/prepare/generate-report-section'
 import PostAppointmentSection from '@/components/prepare/post-appointment-section';
 import PrepareInfoSheet from '@/components/prepare/prepare-info-sheet';
 import QuestionsSection from '@/components/prepare/questions-section';
-import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
+import { Notice, ScreenSkeleton } from '@/components/shared/states';
 import { useAuth } from '@/contexts/auth-context';
 import { fetchUpcomingAppointment, fetchAllAppointments } from '@/lib/api/appointments';
 import { trackPrepareTabOpened } from '@/lib/analytics';
@@ -26,8 +25,6 @@ import { fetchMarkers } from '@/lib/queries/markers';
 import type { Appointment, DetectedCluster } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { useAccent } from '@/contexts/accent-context';
-import { RADIUS } from '@/theme/tokens.generated';
 
 
 // The Prepare tab: appointment, date range, questions, report and
@@ -36,12 +33,12 @@ import { RADIUS } from '@/theme/tokens.generated';
 // includes, and markers are edited from History.
 export default function PrepareScreen() {
   const styles = useStyles();
-  const accent = useAccent();
   const { user } = useAuth();
   const online = useIsOnline();
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [loading, setLoading] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [pastRefresh, setPastRefresh] = useState(0);
 
@@ -57,9 +54,11 @@ export default function PrepareScreen() {
     try {
       const appt = await fetchUpcomingAppointment(user.id);
       setAppointment(appt);
+      setLoadFailed(false);
       setPastRefresh(n => n + 1);
     } catch (e) {
       console.error('[PrepareScreen] loadAppointment:', e);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
       setLoaded(true);
@@ -120,7 +119,7 @@ export default function PrepareScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, pastRefresh]));
 
-  if (loading) return <PulseLoadingScreen />;
+  if (loading) return <ScreenSkeleton what="your appointment and questions" />;
 
   const rangeClusters = allClusters.filter(c => c.start_date <= range.end && (c.ongoing || !c.end_date || c.end_date >= range.start));
   const mostRecentMarker = [...markers].sort((a, b) => b.marker_date.localeCompare(a.marker_date))[0] ?? null;
@@ -147,9 +146,21 @@ export default function PrepareScreen() {
             extra="Appointments and questions you add or change sync when you’re back online." />
         )}
 
-        <AppointmentContext appointment={appointment} onAppointmentChange={loadAppointment} />
+        {/* A failed read is not "no appointment": say it didn't load, so the
+            empty state never claims she has none. */}
+        {loadFailed && !appointment ? (
+          <Notice
+            kind="alert"
+            lead="Your appointment didn’t load."
+            body="Nothing you saved is lost."
+            actionLabel="Try again"
+            onAction={loadAppointment}
+          />
+        ) : (
+          <AppointmentContext appointment={appointment} onAppointmentChange={loadAppointment} />
+        )}
 
-        {appointment ? (
+        {appointment && (
           <>
             {rangeReady && (
               <DateRangeControl range={range} onChange={handleRangeChange} pastVisits={pastVisits} mostRecentMarker={mostRecentMarker} />
@@ -161,22 +172,6 @@ export default function PrepareScreen() {
 
             <PostAppointmentSection appointment={appointment} onComplete={loadAppointment} />
           </>
-        ) : (
-          <View style={styles.emptyCard}>
-            <Svg width={32} height={32} viewBox="0 0 16 16" fill="none" stroke={accent.textFlat}
-              strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" style={styles.emptyIcon}>
-              <Rect x={2} y={3} width={12} height={11} rx={1.5} />
-              <Line x1={2} y1={7} x2={14} y2={7} />
-              <Line x1={5} y1={1} x2={5} y2={4} />
-              <Line x1={11} y1={1} x2={11} y2={4} />
-              <Line x1={6} y1={10.5} x2={10} y2={10.5} />
-            </Svg>
-            <Text style={styles.emptyTitle}>Set your next appointment</Text>
-            <Text style={styles.emptyBody}>
-              Add your next appointment and Prepare gets a report and your questions ready for it.
-            </Text>
-            <Text style={styles.emptyHint}>Tap the card above to get started.</Text>
-          </View>
         )}
       </ScrollView>
 
@@ -191,9 +186,4 @@ const useStyles = makeAccentStyles((b, th) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68 },
   infoIcon: { fontSize: 18, color: th.colors.inkMuted },
-  emptyCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 28, paddingHorizontal: 24, alignItems: 'center' },
-  emptyIcon: { marginBottom: 12 },
-  emptyTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
-  emptyBody: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 20, textAlign: 'center' },
-  emptyHint: { fontSize: 13, color: th.colors.inkMuted },
 }));

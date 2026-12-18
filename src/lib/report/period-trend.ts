@@ -75,8 +75,14 @@ export function periodTrendArrow(trend: PeriodTrend | undefined): string {
   return diff > 0 ? '↑' : '↓';
 }
 
+/** True when the score moved enough to count as a change: not steady, and
+ *  with enough readings to compare. */
+export function periodTrendMoved(trend: PeriodTrend | undefined): boolean {
+  return !!trend && Math.abs(trend.recent - trend.earlier) >= FLAT_BELOW;
+}
+
 /**
- * The direction, written out: "↓ lower · better", "↑ higher · worse",
+ * The direction, written out: "↓ lower, better", "↑ higher, worse",
  * "→ steady". The arrow is the raw move in the score; the last word is what
  * that means for this domain, by the same polarity pattern-evolution.ts words
  * "improving" with. It used to be a red or green arrow, which a black-and-white
@@ -85,9 +91,9 @@ export function periodTrendArrow(trend: PeriodTrend | undefined): string {
 export function periodTrendText(domain: string, trend: PeriodTrend | undefined): string {
   if (!trend) return '–';
   const diff = trend.recent - trend.earlier;
-  if (Math.abs(diff) < FLAT_BELOW) return '→ steady';
+  if (!periodTrendMoved(trend)) return '→ steady';
   const better = higherIsWorse(domain) ? diff < 0 : diff > 0;
-  return `${diff > 0 ? '↑ higher' : '↓ lower'} · ${better ? 'better' : 'worse'}`;
+  return `${diff > 0 ? '↑ higher' : '↓ lower'}, ${better ? 'better' : 'worse'}`;
 }
 
 /** "first 30 days" — the column and chart wording for a window. */

@@ -31,9 +31,9 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
   });
 
   // Sites, event labels, and any free-text note all fold into one muted line
-  // beneath the rows — e.g. "Neck · painful flush around 3pm" — rather than
+  // beneath the rows — e.g. "Neck, painful flush around 3pm" — rather than
   // each getting their own row or paragraph.
-  const muted = [sitesLabel, ...eventLabels, bodyEntry?.note].filter(Boolean).join(' · ');
+  const muted = [sitesLabel, ...eventLabels, bodyEntry?.note].filter(Boolean).join(', ');
 
   if (rows.length === 0 && !muted) return null;
 

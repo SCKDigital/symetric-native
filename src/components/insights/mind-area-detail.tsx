@@ -24,6 +24,7 @@ import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/sup
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 // Ported from the web app's components/insights/MindAreaDetail.tsx —
 // chunk 2 of the 3-chunk MindAreaDetail port (chunk 1: ClusterCard +
@@ -208,7 +209,7 @@ export default function MindAreaDetail({
               <View key={g.domain} style={styles.domainGroup}>
                 <Text style={styles.domainGroupLabel}>
                   {factorLabel(g.domain)}
-                  {g.entries.length > 1 ? `  ·  ${g.entries.length} periods` : ''}
+                  {g.entries.length > 1 ? ` (${g.entries.length} periods)` : ''}
                 </Text>
                 {g.entries.map((entry, i) =>
               entry.cluster ? (
@@ -224,6 +225,7 @@ export default function MindAreaDetail({
                   onViewTimeline={() => onViewCluster(entry.cluster!)}
                   onToggleFlag={() => onToggleFlag(entry.cluster!.id)}
                   timeFormat={timeFormat}
+                  underDomainHeading
                 />
               ) : entry.vg ? (
                 <VolatilityGroupCard key={`vol-${i}`} vg={entry.vg} summaryLine={entry.summaryLine} onView={() => onViewVolatilityGroup(entry.vg!)} />
@@ -325,12 +327,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   circadianRange: { fontSize: 13, color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
-  circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: 10, padding: 10, paddingBottom: 8 },
+  circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 10, paddingBottom: 8 },
   circadianBlockName: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4 },
   circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
   circadianBlockCount: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },
   circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 13, color: th.colors.inkMuted },
-  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
+  compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
   compactRowLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, minWidth: 100 },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },

@@ -152,7 +152,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
       // The step saved; only scheduling failed. Say so rather than implying
       // the whole thing went wrong. Today's next load schedules them.
       console.error('[SetupCards] scheduling after setup:', e);
-      setError("Your choices saved, but today's check-ins couldn't be scheduled. Pull to refresh.");
+      setError('Your choices saved. Today’s check-ins didn’t set up yet; they will the next time Today loads.');
     }
   };
 

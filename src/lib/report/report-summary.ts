@@ -7,7 +7,7 @@
 // so the two can never disagree about a number.
 
 import type { ChartDomain } from '@/lib/report/chart-coordinates';
-import { periodTrendText, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
+import { periodTrendMoved, periodTrendText, type DomainTrends, type PeriodTrend } from '@/lib/report/period-trend';
 import type { Tier, UnifiedFinding } from '@/lib/report/report-findings';
 import { DOMAIN_LABELS } from '@/lib/report/theme';
 
@@ -21,7 +21,7 @@ export interface ReportMeasure {
   baseline: number | undefined;
   /** Start of the period against its end, or undefined with too few readings. */
   trend: PeriodTrend | undefined;
-  /** "↓ lower · better", "→ steady", or "–" when there is no trend. */
+  /** "↓ lower, better", "→ steady", or "–" when there is no trend. */
   direction: string;
   /** One value per day in `dates`; null for a day with nothing logged. */
   values: (number | null)[];
@@ -112,5 +112,5 @@ export function measureChange(m: ReportMeasure): number {
 
 /** The measures that moved, largest first. A steady one is not a change. */
 export function biggestChanges(measures: ReportMeasure[], count: number): ReportMeasure[] {
-  return measures.filter(m => m.direction.includes('·')).sort((a, b) => measureChange(b) - measureChange(a)).slice(0, count);
+  return measures.filter(m => periodTrendMoved(m.trend)).sort((a, b) => measureChange(b) - measureChange(a)).slice(0, count);
 }

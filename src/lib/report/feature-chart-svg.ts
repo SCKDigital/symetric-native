@@ -65,7 +65,7 @@ export function renderFeatureChartSvg(params: {
   // chart. Labels are stacked onto rows so no two overlap.
   const placed: { marker: ChartMarker; text: string; left: number; right: number; anchorEnd: boolean; row: number }[] = [];
   for (const marker of [...events].sort((a, b) => a.dateIndex - b.dateIndex)) {
-    const text = `${formatShortDate(dates[marker.dateIndex] ?? '')} · ${clip(marker.label, 38)}`;
+    const text = `${formatShortDate(dates[marker.dateIndex] ?? '')}, ${clip(marker.label, 38)}`;
     const width = text.length * CHAR_PX + 8;
     const mx = x(marker.dateIndex);
     const anchorEnd = mx + width > W;

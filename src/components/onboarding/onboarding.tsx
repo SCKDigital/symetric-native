@@ -107,7 +107,8 @@ export default function Onboarding() {
       } catch {
         // fall back to consentError.message
       }
-      throw new Error(`Your answers didn’t save (${message}). Try again.`);
+      console.error('[Onboarding] record-consent failed:', message);
+      throw new Error('That didn’t save. Your answers are still here. Try again.');
     }
 
     completedRef.current = true;

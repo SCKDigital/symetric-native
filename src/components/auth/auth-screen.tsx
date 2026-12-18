@@ -62,6 +62,25 @@ function FormLogoHeader() {
 // the email form, so everyone else keeps the magic-link flow.
 type Mode = 'landing' | 'email' | 'password' | 'sent';
 
+/**
+ * The server's error text is written for a log ("Email rate limit exceeded",
+ * "Invalid login credentials"). She gets a sentence that says what happened
+ * and what to do, without blame.
+ */
+function calmAuthError(err: unknown): string {
+  const message = err instanceof Error ? err.message : '';
+  if (/rate limit|too many|seconds/i.test(message)) {
+    return 'A link was sent a moment ago. Give it a minute to arrive, then try again if it hasn’t.';
+  }
+  if (/credentials|password/i.test(message)) {
+    return 'That email and password didn’t match. Try again.';
+  }
+  if (/email/i.test(message) && /valid|format/i.test(message)) {
+    return 'That email address didn’t go through. Check it and try again.';
+  }
+  return 'That didn’t go through. Try again in a moment.';
+}
+
 export function AuthScreen() {
   const th = useTheme();
   const styles = useStyles();
@@ -95,7 +114,8 @@ export function AuthScreen() {
       await signInWithMagicLink(email);
       setMode('sent');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'That didn’t work. Try again in a moment.');
+      console.error('[AuthScreen] sign-in failed:', err);
+      setError(calmAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -112,7 +132,8 @@ export function AuthScreen() {
       // On success the auth listener picks up the session and leaves this screen.
       await signInWithPassword(email.trim(), password);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'That didn’t work. Try again in a moment.');
+      console.error('[AuthScreen] sign-in failed:', err);
+      setError(calmAuthError(err));
     } finally {
       setLoading(false);
     }

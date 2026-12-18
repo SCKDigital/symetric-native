@@ -49,17 +49,17 @@ export const Paper = () => {
       <div style={{ position: 'absolute', left: 84, top: 540, width: 912, height: 940, boxSizing: 'border-box', backgroundColor: '#FBFAF6', borderRadius: 5, padding: '44px 52px 0', fontFamily: print, color: INK, boxShadow: '0 50px 120px rgba(0,0,0,0.75), 0 6px 20px rgba(0,0,0,0.5)', opacity: Math.min(1, page * 2), transform: `translateY(${(1 - page) * 520}px) rotate(${-3 - (1 - page) * 5}deg)` }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 12, borderBottom: `2px solid ${RULE}` }}>
           <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '0.12em' }}>
-            SYMETRIC <span style={{ fontWeight: 400, letterSpacing: 0, color: GREY }}>· Executive Summary</span>
+            SYMETRIC <span style={{ fontWeight: 400, letterSpacing: 0, color: GREY, marginLeft: 12 }}>Executive Summary</span>
           </div>
           <div style={{ fontSize: 18, color: GREY }}>Sample report</div>
         </div>
         <div style={{ marginTop: 24, fontSize: 52, fontWeight: 700 }}>{r.name}</div>
         <div style={{ marginTop: 4, fontSize: 19, color: GREY }}>
-          {shortDate(r.from)} to {shortDate(r.to)} 2026 · {r.completed} of {r.scheduled} check-ins completed ({pct}%)
+          {r.completed} of {r.scheduled} check-ins completed ({pct}%) from {shortDate(r.from)} to {shortDate(r.to)} 2026
         </div>
 
         <div style={{ margin: '30px 0 2px', fontSize: 18, fontWeight: 700, letterSpacing: '0.1em', color: GREY }}>PATTERNS DETECTED THIS PERIOD</div>
-        {r.anxietyRun ? <Row main="Anxiety - sustained above baseline" sub={`(${r.anxietyRun.days} days · from ${shortDate(r.anxietyRun.from)})`} /> : null}
+        {r.anxietyRun ? <Row main="Anxiety - sustained above baseline" sub={`(${r.anxietyRun.days} days from ${shortDate(r.anxietyRun.from)})`} /> : null}
         <Row
           main={
             <>
@@ -74,7 +74,7 @@ export const Paper = () => {
           }
           sub={`(${dz.held} of ${dz.total} days with both a morning and an evening reading)`}
         />
-        <Row main={`${LABELS[f.domain]} - ${WEEKDAY_NAMES[f.peakWeekday]} consistently higher`} sub={`(${f.gap.toFixed(1)} pt difference · ${f.weeksTotal} weeks · ${f.weeksHeld} consistent)`} />
+        <Row main={`${LABELS[f.domain]} - ${WEEKDAY_NAMES[f.peakWeekday]} consistently higher`} sub={`(${f.gap.toFixed(1)} pt difference over ${f.weeksTotal} weeks, ${f.weeksHeld} consistent)`} />
 
         <div style={{ margin: '30px 0 16px', fontSize: 18, fontWeight: 700, letterSpacing: '0.1em', color: GREY }}>PATIENT WANTS TO DISCUSS</div>
         {r.questions.slice(0, 2).map((q, i) => (
@@ -94,7 +94,7 @@ export const Paper = () => {
 
         <div style={{ position: 'absolute', left: 52, right: 52, bottom: 30, paddingTop: 12, borderTop: `1px solid ${RULE}`, fontSize: 16, color: GREY, display: 'flex', justifyContent: 'space-between' }}>
           <span>Sample data</span>
-          <span>Self-report data · on-device processing · correlation is not causation</span>
+          <span>Self-report data, processed on the device. Correlation is not causation.</span>
         </div>
       </div>
 

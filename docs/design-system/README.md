@@ -22,10 +22,11 @@ Calm, plain-spoken, low-hype. Write like a competent friend, not a wellness bran
 - **Never a verdict.** A domain at baseline is “typical for you”, not “fine” or “good”. Never overclaim a finding: say what moved, over how many days, and print “Correlation is not causation” on every report page.
 - **Never blame.** Missed check-ins are acknowledged neutrally or not at all. No streaks.
 - Sentence case everywhere. No exclamation marks, no emoji, never the word “wellness”.
+- **No dot separators.** Never put a middle dot (·) or bullet between terms or phrases, in the app, the report, the website or marketing. Write it as words instead: a comma (“3 check-ins, Day 3”), “to” for ranges (“5 to 18 Dec”), brackets (“Anxiety (mind)”), a full stop between sentences, or put each part on its own line. Bulleted lists are fine.
 - Use: record, check-in, pattern, baseline, context, log. Avoid: streak, habit, goal, journey, “you missed”.
 
 Real copy, in the voice:
-- “Evening check-in · open until 8:16 pm”
+- “Evening check-in, open until 8:16 pm”
 - “How much tension, worry or unease right now?”
 - “Low on energy? Answer just two and save.”
 - “Skip this one”
@@ -130,7 +131,7 @@ Built for a hand that may be tired, sore or shaking, and a head that may be fogg
 Marketing shows the person's data, not people, products or stock imagery.
 
 - The hero is **Ribbons**, the stacked picture, of real check-ins from the sample dataset (see the Ribbons component). In the app, the charts she reads are Sparklines and RibbonLanes (see Charts). Data is drawn in code from the app's own colour tokens, never by hand.
-- Every number is computed and shown with its count (“90 days · 176 check-ins · 16 days with none”, “higher in 13 of 13 weeks”).
+- Every number is computed and shown with its count (“90 days, 176 check-ins, 16 days with none”, “higher in 13 of 13 weeks”).
 - **“Sample data” stays on screen** for as long as Aisha's data does. Aisha is a design persona and is never presented as a real person. No testimonials. Australia restricts them in health advertising.
 - Headlines are `ink` on `ground` in `hero`. Never put a data colour in a headline, background or decoration.
 - The primary call to action is always “Read the sample report”. It's downloadable with no email.
@@ -181,6 +182,16 @@ How Symetric acts around her matters as much as how it looks. Each line has a gu
 - **Setup gets her to a first check-in fast and explains the rest later** (First run guide).
 - **Ratings are asked for only after a report, never on a hard day** (Reminders guide).
 - **The bets are tested with real people before launch** (Testing guide).
+
+## Red flags we never ship
+
+The signs of a product that came out of a template. Check every screen of the app, the report, the website and the demo against them before it ships.
+
+- **Glow on everything.** No glows, coloured shadows or gradients, and only one `brand` action per screen. When everything shines, nothing leads. Depth comes from `ground` → `surface` → `raised`; `card-lift` is Shoreline's only shadow and `glass-lift` belongs to the tab bar alone.
+- **Random corner radii.** Every corner comes from a role: `radius-chip`, `radius-chip-on`, `radius-field`, `radius-tile`, `radius-card` or `radius-pill`, with anything inside a card concentric with it. A radius that matches no role is a bug.
+- **Flat typography.** Three greys at one weight means nothing leads the eye. Each screen and report page has one hero: the key number in `stat` or the headline sentence, then `section`, `body` and `caption` beneath it.
+- **Copy-paste sections.** A pill, a centred title and a grey subtitle repeated down the page is a template, not a design. Let the content shape each section: a figure, a chart, a list or a single sentence.
+- **Only the happy path.** Every screen, chart, sheet and report page has designed empty, loading, error and offline states (States guide), and works with zero, one or a few days of data, not just Aisha's ninety.
 
 ## Accessibility
 

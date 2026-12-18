@@ -71,7 +71,7 @@ export function numberLineRowSvg(domain: string, baseline: number | undefined, t
     out += `<rect x="${left.toFixed(1)}" y="${cy - 9}" width="${(right - left).toFixed(1)}" height="18" fill="${theme.colors.band}" />`;
   }
   out += `<line x1="${X0}" y1="${cy}" x2="${X1}" y2="${cy}" stroke="${theme.colors.typical}" stroke-width="0.6" />`;
-  out += `<text x="0" y="${cy + 4.5}" font-size="${FONT}" font-weight="bold" fill="${theme.colors.heading}">${esc(label)}</text>`;
+  out += `<text x="0" y="${cy + 4.5}" font-size="${FONT}" fill="${theme.colors.heading}">${esc(label)}</text>`;
 
   if (trend) {
     const a = pos(trend.earlier), b = pos(trend.recent);
@@ -82,7 +82,7 @@ export function numberLineRowSvg(domain: string, baseline: number | undefined, t
     }
     out += `<circle cx="${a.toFixed(1)}" cy="${cy}" r="5" fill="#ffffff" stroke="${color}" stroke-width="2" />`;
     out += `<circle cx="${b.toFixed(1)}" cy="${cy}" r="5.5" fill="${color}" />`;
-    out += `<text x="${X1 + 14}" y="${cy + 4.5}" font-size="${FONT}" fill="${theme.colors.heading}"><tspan font-weight="bold">${fmtVal(trend.earlier)} → ${fmtVal(trend.recent)}</tspan><tspan fill="${theme.colors.muted}" dx="6">${esc(periodTrendText(domain, trend).replace(/^[↑↓→] /, ''))}</tspan></text>`;
+    out += `<text x="${X1 + 14}" y="${cy + 4.5}" font-size="${FONT}" fill="${theme.colors.heading}"><tspan>${fmtVal(trend.earlier)} → ${fmtVal(trend.recent)}</tspan><tspan fill="${theme.colors.muted}" dx="6">${esc(periodTrendText(domain, trend).replace(/^[↑↓→] /, ''))}</tspan></text>`;
   } else {
     out += `<text x="${X1 + 14}" y="${cy + 4.5}" font-size="${FONT}" fill="${theme.colors.muted}">too few readings</text>`;
   }

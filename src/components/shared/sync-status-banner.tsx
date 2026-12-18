@@ -3,6 +3,7 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { useIsOnline } from '@/lib/offline/connectivity';
 import { discardFailed, retryFailed, useOutbox } from '@/lib/offline/outbox';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 function entries(n: number) {
   return n === 1 ? '1 entry' : `${n} entries`;
@@ -82,7 +83,7 @@ export default function SyncStatusBanner() {
 const useStyles = makeThemeStyles(th => ({
   banner: {
     flexDirection: 'row', alignItems: 'center', gap: 16,
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 12, paddingHorizontal: 18, marginBottom: 16,
   },
   text: { flex: 1 },

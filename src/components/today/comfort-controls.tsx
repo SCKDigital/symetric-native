@@ -1,10 +1,10 @@
+import { RADIUS } from '@/theme/tokens.generated';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { SheetCancel, SheetShell } from '@/components/settings/settings-primitives';
 import type { Comfort, ComfortDuration } from '@/hooks/use-comfort';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 
@@ -77,8 +77,8 @@ export function ComfortBanner({ comfort, timeFormat, onTurnOff }: {
         <Text style={styles.bannerTitle}>Comfort mode</Text>
         <Text style={styles.bannerMeta}>
           {endsLabel}
-          {comfort.reducesDemand ? ' · reminders paused' : ''}
-          {comfort.endsAt && !comfort.pausesReminders ? ' · reminders still on' : ''}
+          {comfort.reducesDemand ? ', reminders paused' : ''}
+          {comfort.endsAt && !comfort.pausesReminders ? ', reminders still on' : ''}
         </Text>
       </View>
       <Pressable onPress={onTurnOff} accessibilityRole="button" hitSlop={8}
@@ -154,11 +154,11 @@ const useStyles = makeAccentStyles((b, th) => ({
     width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
     borderWidth: 1, borderColor: 'transparent',
   },
-  iconButtonActive: { borderColor: brandTint(b.text, 0.28), backgroundColor: brandTint(b.fill, 0.22) },
+  iconButtonActive: { borderColor: th.colors.lineStrong, backgroundColor: th.colors.raised },
 
   banner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: 16,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 14, paddingHorizontal: 18, marginBottom: 16,
   },
   bannerText: { flex: 1 },
@@ -168,13 +168,13 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   options: { gap: 10, paddingTop: 8 },
   option: {
-    borderWidth: 1, borderColor: th.colors.line, borderRadius: 14,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 16, paddingHorizontal: 18, backgroundColor: th.colors.surface,
   },
   optionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
   optionHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 3 },
 
-  error: { fontSize: 13, color: th.colors.danger, marginTop: 12 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 12 },
 
   turnOff: { paddingVertical: 16, alignItems: 'center', marginTop: 8 },
   turnOffText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },

@@ -99,7 +99,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
       privacy.done();
     } catch (e) {
       console.error('[ExportSheet] export failed:', e);
-      setError("Couldn't build the export. Try again.");
+      setError('The export didn’t build. Nothing has changed. Try again.');
     } finally {
       setExporting(false);
     }
@@ -192,7 +192,7 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
     setDeleting(false);
     if (results.some(r => r.error)) {
       console.error('[DeleteRangeSheet] delete failed:', results.map(r => r.error));
-      setError("Couldn't delete that range. Try again.");
+      setError('That range wasn’t deleted. Nothing has been removed. Try again.');
       return;
     }
     onDeleted();
@@ -392,15 +392,15 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
 
 const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 13, color: th.colors.danger, marginBottom: 12, lineHeight: 18 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 18 },
   hint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
   fieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
 
   segmented: {
     flexDirection: 'row', backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
-    borderRadius: 8, padding: 2, gap: 2, marginBottom: 16,
+    borderRadius: RADIUS.pill, padding: 4, gap: 2, marginBottom: 16,
   },
-  segment: { flex: 1, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
+  segment: { flex: 1, paddingVertical: 8, borderRadius: RADIUS.pill, alignItems: 'center' },
   segmentActive: { backgroundColor: th.colors.raised },
   segmentText: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted },
   segmentTextActive: { color: th.colors.ink },

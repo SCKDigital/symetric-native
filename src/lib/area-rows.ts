@@ -76,7 +76,7 @@ function buildMindRow({ findings, trackedDomainCount }: MindInput): AreaRow {
   return {
     area: 'mind',
     label: 'Mind',
-    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''} · ${steady} domain${steady !== 1 ? 's' : ''} steady` : `${count} pattern${count !== 1 ? 's' : ''} found`,
+    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''}, ${steady} domain${steady !== 1 ? 's' : ''} steady` : `${count} pattern${count !== 1 ? 's' : ''} found`,
     state: 'active',
   };
 }
@@ -86,7 +86,7 @@ function buildBodyRow({ daysLogged, findingCount }: BodyInput): AreaRow {
     return { area: 'body', label: 'Body', subtitle: 'No check-ins logged yet', state: 'empty' };
   }
   if (findingCount === 0) {
-    return { area: 'body', label: 'Body', subtitle: `${daysLogged} days logged · nothing standing out`, state: 'empty' };
+    return { area: 'body', label: 'Body', subtitle: `${daysLogged} days logged, nothing standing out`, state: 'empty' };
   }
   return { area: 'body', label: 'Body', subtitle: `${findingCount} pattern${findingCount !== 1 ? 's' : ''} found`, state: 'active' };
 }

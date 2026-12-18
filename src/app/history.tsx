@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, Text, View } from 'react-native';
+import { FlatList, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import DayCard from '@/components/history/day-card';
@@ -8,7 +8,8 @@ import AppLogoHeader from '@/components/shared/app-logo-header';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 import MarkerModal from '@/components/marker-modal';
-import { PulseLoadingScreen } from '@/components/pulse-loading-screen';
+import { EmptyState, Notice, ScreenSkeleton } from '@/components/shared/states';
+import { useIsOnline } from '@/lib/offline/connectivity';
 import { useAuth } from '@/contexts/auth-context';
 import { DayData, useHistory } from '@/hooks/use-history';
 import { resolveBodyColumnMode } from '@/lib/history/day-card-helpers';
@@ -24,8 +25,8 @@ function formatDayLabel(dateStr: string): string {
   // The card shows one date line, so Today and Yesterday carry their date too.
   const today = todayDateString();
   const short = parseDateString(dateStr).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  if (dateStr === today) return `Today · ${short}`;
-  if (dateStr === addDays(today, -1)) return `Yesterday · ${short}`;
+  if (dateStr === today) return `Today, ${short}`;
+  if (dateStr === addDays(today, -1)) return `Yesterday, ${short}`;
   return short;
 }
 
@@ -44,8 +45,9 @@ export default function HistoryScreen() {
   const { profile } = useAuth();
   const { loading, days, timeFormat, refresh, offlineUnavailable, offlineCopy } = useHistory();
   const [editingMarker, setEditingMarker] = useState<InterventionMarker | null>(null);
+  const online = useIsOnline();
 
-  if (loading) return <PulseLoadingScreen />;
+  if (loading) return <ScreenSkeleton what="your history" />;
 
   const spans = breakSpans(profile);
   const bodyColumnMode = resolveBodyColumnMode(profile?.body_tracking_enabled ?? false, profile?.body_morning_enabled ?? false);
@@ -60,9 +62,12 @@ export default function HistoryScreen() {
           <>
             <AppLogoHeader />
             <Text style={styles.heading}>History</Text>
-            {offlineUnavailable && (
+            {offlineUnavailable && (online ? (
+              // Online and still nothing: the read failed, not the connection.
+              <Notice kind="alert" lead="Your history didn’t load." body="Nothing you’ve logged is lost." actionLabel="Try again" onAction={refresh} />
+            ) : (
               <OfflineUnavailable detail="Your history hasn’t loaded on this phone yet. It will once you’re back online. Anything you log now still shows here." />
-            )}
+            ))}
             {offlineCopy && <OfflineSnapshotNote what="your history" extra="Entries you log offline are included." />}
           </>
         }
@@ -85,11 +90,12 @@ export default function HistoryScreen() {
             onEditMarker={setEditingMarker}
           />
         )}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>Your record starts with your first check-in.</Text>
-          </View>
-        }
+        ListEmptyComponent={offlineUnavailable ? null : (
+          <EmptyState
+            title="Your record starts with your first check-in."
+            body="Each day you check in shows here, with sleep, notes and events alongside."
+          />
+        )}
       />
 
       {editingMarker && (
@@ -115,6 +121,4 @@ const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 12 },
-  empty: { paddingTop: 60, alignItems: 'center' },
-  emptyText: { fontSize: 14, color: th.colors.inkMuted },
 }));

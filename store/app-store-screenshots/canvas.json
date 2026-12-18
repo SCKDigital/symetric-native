@@ -25,7 +25,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "1 · Hero"
+      "title": "1. Hero"
     },
     {
       "file": "Hook.dc.html",
@@ -34,7 +34,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "2 · Hook"
+      "title": "2. Hook"
     },
     {
       "file": "CheckIn.dc.html",
@@ -43,7 +43,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "3 · CheckIn"
+      "title": "3. CheckIn"
     },
     {
       "file": "Tracking.dc.html",
@@ -52,7 +52,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "4 · Tracking"
+      "title": "4. Tracking"
     },
     {
       "file": "BodyTogether.dc.html",
@@ -61,7 +61,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "5 · BodyTogether"
+      "title": "5. BodyTogether"
     },
     {
       "file": "History.dc.html",
@@ -70,7 +70,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "6 · History"
+      "title": "6. History"
     },
     {
       "file": "Insights.dc.html",
@@ -79,7 +79,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "7 · Insights"
+      "title": "7. Insights"
     },
     {
       "file": "Markers.dc.html",
@@ -88,7 +88,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "8 · Markers"
+      "title": "8. Markers"
     },
     {
       "file": "Report.dc.html",
@@ -97,7 +97,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "9 · Report"
+      "title": "9. Report"
     },
     {
       "file": "Closing.dc.html",
@@ -106,7 +106,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-1",
-      "title": "10 · Closing"
+      "title": "10. Closing"
     },
     {
       "file": "N1Hook.dc.html",
@@ -115,7 +115,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-2",
-      "title": "1 · Hook"
+      "title": "1. Hook"
     },
     {
       "file": "N2Answer.dc.html",
@@ -124,7 +124,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-2",
-      "title": "2 · Answer"
+      "title": "2. Answer"
     },
     {
       "file": "N3Miss.dc.html",
@@ -133,7 +133,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-2",
-      "title": "3 · Miss"
+      "title": "3. Miss"
     },
     {
       "file": "N4Week6.dc.html",
@@ -142,7 +142,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-2",
-      "title": "4 · Week6"
+      "title": "4. Week6"
     },
     {
       "file": "N5Pdf.dc.html",
@@ -151,7 +151,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-2",
-      "title": "5 · Pdf"
+      "title": "5. Pdf"
     },
     {
       "file": "A1Appointment.dc.html",
@@ -160,7 +160,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "1 · Appointment"
+      "title": "1. Appointment"
     },
     {
       "file": "A2Moment.dc.html",
@@ -169,7 +169,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "2 · Moment"
+      "title": "2. Moment"
     },
     {
       "file": "A3Patterns.dc.html",
@@ -178,7 +178,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "3 · Patterns"
+      "title": "3. Patterns"
     },
     {
       "file": "A4Miss.dc.html",
@@ -187,7 +187,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "4 · Miss"
+      "title": "4. Miss"
     },
     {
       "file": "A5Choose.dc.html",
@@ -196,7 +196,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "5 · Choose"
+      "title": "5. Choose"
     },
     {
       "file": "A6Change.dc.html",
@@ -205,7 +205,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "6 · Change"
+      "title": "6. Change"
     },
     {
       "file": "A7Price.dc.html",
@@ -214,7 +214,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-3",
-      "title": "7 · Price"
+      "title": "7. Price"
     },
     {
       "file": "V1aWeek.dc.html",
@@ -223,7 +223,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A1a · A week, on the record"
+      "title": "A1a. A week, on the record"
     },
     {
       "file": "V1bNote.dc.html",
@@ -232,7 +232,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A1b · The line you wrote"
+      "title": "A1b. The line you wrote"
     },
     {
       "file": "V1cNumber.dc.html",
@@ -241,7 +241,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A1c · 7 days"
+      "title": "A1c. 7 days"
     },
     {
       "file": "V1dQuestions.dc.html",
@@ -250,7 +250,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A1d · The question ready"
+      "title": "A1d. The question ready"
     },
     {
       "file": "V1ePaper.dc.html",
@@ -259,7 +259,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A1e · One page (report mock-up)"
+      "title": "A1e. One page (report mock-up)"
     },
     {
       "file": "V2aDay.dc.html",
@@ -268,7 +268,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A2a · One day, three answers"
+      "title": "A2a. One day, three answers"
     },
     {
       "file": "V2bSlider.dc.html",
@@ -277,7 +277,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A2b · Twenty seconds"
+      "title": "A2b. Twenty seconds"
     },
     {
       "file": "V2cBlocks.dc.html",
@@ -286,7 +286,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A2c · Mornings and evenings"
+      "title": "A2c. Mornings and evenings"
     },
     {
       "file": "V2dNumber.dc.html",
@@ -295,7 +295,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A2d · 176"
+      "title": "A2d. 176"
     },
     {
       "file": "V2eContext.dc.html",
@@ -304,7 +304,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A2e · Add a line"
+      "title": "A2e. Add a line"
     },
     {
       "file": "V3aSleep.dc.html",
@@ -313,7 +313,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A3a · Or is it last night?"
+      "title": "A3a. Or is it last night?"
     },
     {
       "file": "V3bPairs.dc.html",
@@ -322,7 +322,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A3b · Travel in pairs"
+      "title": "A3b. Travel in pairs"
     },
     {
       "file": "V3cNumber.dc.html",
@@ -331,7 +331,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A3c · −2.9"
+      "title": "A3c. −2.9"
     },
     {
       "file": "V3dLines.dc.html",
@@ -340,7 +340,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A3d · Two lines, one shape"
+      "title": "A3d. Two lines, one shape"
     },
     {
       "file": "V3eWords.dc.html",
@@ -349,7 +349,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A3e · What moved, not what it means"
+      "title": "A3e. What moved, not what it means"
     },
     {
       "file": "V4aMonth.dc.html",
@@ -358,7 +358,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A4a · Six missed, still a month"
+      "title": "A4a. Six missed, still a month"
     },
     {
       "file": "V4bNumber.dc.html",
@@ -367,7 +367,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A4b · 94"
+      "title": "A4b. 94"
     },
     {
       "file": "V4cWeeks.dc.html",
@@ -376,7 +376,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A4c · A thin week"
+      "title": "A4c. A thin week"
     },
     {
       "file": "V4dBlank.dc.html",
@@ -385,7 +385,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A4d · A blank day"
+      "title": "A4d. A blank day"
     },
     {
       "file": "V4eQuilt.dc.html",
@@ -394,7 +394,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A4e · No streak to protect"
+      "title": "A4e. No streak to protect"
     },
     {
       "file": "V5aSwitch.dc.html",
@@ -403,7 +403,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A5a · Off until you want it"
+      "title": "A5a. Off until you want it"
     },
     {
       "file": "V5bMornings.dc.html",
@@ -412,7 +412,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A5b · Worse first thing?"
+      "title": "A5b. Worse first thing?"
     },
     {
       "file": "V5cNumber.dc.html",
@@ -421,7 +421,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A5c · 58 of 59"
+      "title": "A5c. 58 of 59"
     },
     {
       "file": "V5dThree.dc.html",
@@ -430,7 +430,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A5d · Three sliders"
+      "title": "A5d. Three sliders"
     },
     {
       "file": "V5eWords.dc.html",
@@ -439,7 +439,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A5e · No diagnosis needed"
+      "title": "A5e. No diagnosis needed"
     },
     {
       "file": "V6aBeforeAfter.dc.html",
@@ -448,7 +448,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A6a · Before and after"
+      "title": "A6a. Before and after"
     },
     {
       "file": "V6bMarker.dc.html",
@@ -457,7 +457,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A6b · Mark the day"
+      "title": "A6b. Mark the day"
     },
     {
       "file": "V6cNumber.dc.html",
@@ -466,7 +466,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A6c · −1.6"
+      "title": "A6c. −1.6"
     },
     {
       "file": "V6dCaveat.dc.html",
@@ -475,7 +475,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A6d · Change, not cause"
+      "title": "A6d. Change, not cause"
     },
     {
       "file": "V6eMarkers.dc.html",
@@ -484,7 +484,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A6e · Meds, physio, a letter"
+      "title": "A6e. Meds, physio, a letter"
     },
     {
       "file": "V7aYear.dc.html",
@@ -493,7 +493,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A7a · Paid once"
+      "title": "A7a. Paid once"
     },
     {
       "file": "V7bGuarantee.dc.html",
@@ -502,7 +502,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A7b · 28 days to decide"
+      "title": "A7b. 28 days to decide"
     },
     {
       "file": "V7cNumber.dc.html",
@@ -511,7 +511,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A7c · Once"
+      "title": "A7c. Once"
     },
     {
       "file": "V7dQuiet.dc.html",
@@ -520,7 +520,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A7d · Nothing flashing"
+      "title": "A7d. Nothing flashing"
     },
     {
       "file": "V7ePrivate.dc.html",
@@ -529,7 +529,7 @@
       "w": 1290,
       "h": 2796,
       "page": "page-4",
-      "title": "A7e · No AI reads it"
+      "title": "A7e. No AI reads it"
     }
   ],
   "launch": {

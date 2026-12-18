@@ -215,7 +215,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
 
     if (result.status === 'rejected') {
       console.error('[BonusCheckInCard] insert rejected:', result.error);
-      setError('Could not save. Try again.');
+      setError('That didn’t save. Your answers are still here. Try again.');
       return;
     }
 
@@ -364,7 +364,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   // gap + flexShrink on the label: without them the label and the right-hand
   // meta ran into each other ("check-inAvailable in") on narrower phones.
   trigger: {
-    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 12, paddingHorizontal: 16, marginBottom: 12, gap: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
@@ -375,7 +375,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   triggerPlus: { fontSize: 18, color: th.colors.inkMuted, lineHeight: 20 },
 
   editRow: {
-    borderWidth: 1, borderColor: th.colors.line, borderRadius: 12,
+    borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
     paddingVertical: 12, paddingHorizontal: 16, marginTop: -4, marginBottom: 12, gap: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
@@ -393,7 +393,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
     textAlignVertical: 'top',
   },
-  error: { fontSize: 13, color: th.colors.danger, marginTop: 10 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 10 },
   cooldownNotice: { fontSize: 13, color: th.colors.inkMuted, marginTop: 16, lineHeight: 19 },
   submitWrap: { marginTop: 4 },
   cancelBtn: { minHeight: 44, justifyContent: 'center' },

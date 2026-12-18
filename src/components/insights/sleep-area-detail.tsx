@@ -1,10 +1,11 @@
 import { ScrollView, Text, View } from 'react-native';
 
 import BackRow from '@/components/insights/back-row';
-import HighlightedSentence from '@/components/shared/highlighted-sentence';
-import { CONFIDENCE_COPY, PatternFinding } from '@/lib/pattern-findings';
+import FindingCard from '@/components/insights/finding-card';
+import type { PatternFinding } from '@/lib/pattern-findings';
+import { useTheme } from '@/theme/theme-context';
 import { makeThemeStyles } from '@/lib/accent-styles';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, TYPE } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/insights/SleepAreaDetail.tsx, with one
 // deliberate data-shape difference: the web version takes raw
@@ -28,6 +29,7 @@ interface Props {
 
 export default function SleepAreaDetail({ onBack, findings, avgSleepScore, nightsLogged, medianHours, hoursNightsLogged }: Props) {
   const styles = useStyles();
+  const th = useTheme();
   const shown = findings.filter(f => f.grade !== 'limited');
 
   return (
@@ -55,17 +57,11 @@ export default function SleepAreaDetail({ onBack, findings, avgSleepScore, night
           <Text style={styles.emptyText}>No clear sleep connections yet. This usually needs a few weeks of both sleep and check-in data, and hours slept recorded on most nights.</Text>
         ) : (
           <View style={styles.list}>
-            {shown.map(f => {
-              const conf = CONFIDENCE_COPY[f.grade];
-              return (
-                <View key={`${f.patternSource ?? 'x'}-${f.id}`} style={styles.findingCard}>
-                  <Text style={styles.findingSentence}>
-                    <HighlightedSentence sentence={f.sentence} highlights={f.sentenceHighlights} />
-                  </Text>
-                  <Text style={styles.findingEvidence}>{f.evidenceLine} · {conf.short}</Text>
-                </View>
-              );
-            })}
+            {/* The same card as Mind and Body, with the strongest connection
+                leading in larger type. */}
+            {shown.map((f, i) => (
+              <FindingCard key={`${f.patternSource ?? 'x'}-${f.id}`} finding={f} lead={i === 0} accent={th.data.sleep} />
+            ))}
           </View>
         )}
       </View>
@@ -79,13 +75,11 @@ const useStyles = makeThemeStyles(th => ({
   statCardHalf: { flex: 1, padding: 14 },
   statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18 },
   statLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 6 },
-  statValue: { fontSize: 24, fontWeight: '600', color: th.colors.ink, marginBottom: 4, fontVariant: ['tabular-nums'] },
+  // The `stat` style: these two figures are what the screen is about.
+  statValue: { fontSize: th.fs(TYPE.stat.fontSize), lineHeight: th.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', letterSpacing: TYPE.stat.letterSpacing, color: th.colors.ink, marginBottom: 4, fontVariant: ['tabular-nums'] },
   statMeta: { fontSize: 13, color: th.colors.inkMuted },
   section: { gap: 0 },
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
-  findingCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
-  findingSentence: { fontSize: 14, color: th.colors.ink, marginBottom: 6, lineHeight: 21 },
-  findingEvidence: { fontSize: 13, color: th.colors.inkMuted },
 }));

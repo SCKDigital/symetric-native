@@ -4,7 +4,6 @@ import { Pressable, Text, View } from 'react-native';
 import { SheetButton, SheetCancel, SheetShell } from '@/components/settings/settings-primitives';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { dateToTimeString, timeStringToDate } from '@/lib/date-utils';
 import { clampToWindow, defaultQuietHours, fitQuietHours, quietHoursProblem, type TimeRange } from '@/lib/quiet-hours';
@@ -70,7 +69,7 @@ export function ActiveWindowSheet({ currentStart, currentEnd, timeFormat, onSave
       await onSave(start, end);
       onClose();
     } catch {
-      setSaveError("Couldn't save your active window. Try again.");
+      setSaveError('Your active window didn’t save. Your times are still here. Try again.');
       setSaving(false);
     }
   };
@@ -106,7 +105,7 @@ export function FrequencySheet({ current, onSave, onClose }: {
       await onSave(selected);
       onClose();
     } catch {
-      setSaveError("Couldn't save that. Try again.");
+      setSaveError('That didn’t save. Try again.');
       setSaving(false);
     }
   };
@@ -239,7 +238,7 @@ export function BaselineModal({ domainLabel, onSubmit, onClose }: {
 
 const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },
+  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   hint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
 
   timeRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
@@ -253,27 +252,28 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   segmented: {
     flexDirection: 'row', backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line,
-    borderRadius: 10, padding: 3, gap: 2, marginBottom: 14,
+    borderRadius: RADIUS.pill, padding: 4, gap: 2, marginBottom: 14,
   },
-  segment: { flex: 1, paddingVertical: 10, borderRadius: 8, alignItems: 'center' },
+  segment: { flex: 1, paddingVertical: 10, borderRadius: RADIUS.pill, alignItems: 'center' },
   segmentActive: { backgroundColor: th.colors.raised },
   segmentText: { fontSize: 15, color: th.colors.inkMuted },
   segmentTextActive: { color: th.colors.ink, fontWeight: '600' },
 
   optionList: { gap: 8, marginBottom: 8 },
   option: {
-    paddingVertical: 14, paddingHorizontal: 16, backgroundColor: th.colors.surface,
-    borderWidth: 1, borderColor: th.colors.line, borderRadius: 10,
+    paddingVertical: 14, paddingHorizontal: 16, backgroundColor: th.colors.raised,
+    borderRadius: RADIUS.chip,
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
   },
-  optionActive: { backgroundColor: brandTint(b.textFlat, 0.12), borderColor: brandTint(b.textFlat, 0.3) },
+  // The design system's option: selected fills with brand and rounds further.
+  optionActive: { backgroundColor: th.colors.brand, borderRadius: RADIUS.chipOn },
   optionLabel: { fontSize: 15, color: th.colors.ink },
-  optionLabelActive: { color: b.textFlat },
+  optionLabelActive: { color: th.colors.onBrand },
   optionSub: { fontSize: 13, color: th.colors.inkMuted },
 
   scaleRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   scaleButton: {
-    width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
+    width: 44, height: 44, borderRadius: RADIUS.chip, alignItems: 'center', justifyContent: 'center',
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
   },
   scaleButtonText: { fontSize: 15, color: th.colors.ink },

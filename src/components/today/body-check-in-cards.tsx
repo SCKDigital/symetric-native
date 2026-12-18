@@ -283,9 +283,11 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   morningActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   morningButton: {
     paddingVertical: 9, paddingHorizontal: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center',
-    backgroundColor: b.fill,
+    // Secondary: Today keeps one brand-filled action, and a card in the
+    // stream is never it.
+    backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong,
   },
-  morningButtonText: { fontSize: t.fs(15), fontWeight: '700', color: t.accentOn },
+  morningButtonText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
   morningDismissBtn: { minHeight: SIZE.target, justifyContent: 'center' },
   morningDismiss: { fontSize: t.fs(14), fontWeight: '600', color: b.text },
   });

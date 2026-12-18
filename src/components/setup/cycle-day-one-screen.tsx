@@ -75,7 +75,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut, turningOn }: {
 
   return (
     <SetupScreen
-      stepLabel="Cycle · optional"
+      stepLabel="Cycle (optional)"
       title="When did your last period start?"
       lede="Tap the first day. An estimate is fine."
       onClose={onClose}
@@ -173,7 +173,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   dayTextOn: { color: th.colors.onBrand, fontWeight: '700' },
   earlierBtn: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
   earlier: { fontSize: th.fs(14), fontWeight: '600', color: b.text },
-  result: { borderRadius: 14, padding: 14, gap: 3, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, minHeight: 64, justifyContent: 'center' },
+  result: { borderRadius: RADIUS.tile, padding: 16, gap: 3, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, minHeight: 64, justifyContent: 'center' },
   resultEmpty: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: th.colors.line },
   resultTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   resultBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },

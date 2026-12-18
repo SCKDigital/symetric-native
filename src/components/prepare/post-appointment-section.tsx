@@ -6,7 +6,6 @@ import { fetchQuestionsForAppointment } from '@/lib/api/questions';
 import { trackAppointmentCompleted, trackPostAppointmentOutcomeCaptured } from '@/lib/analytics';
 import { todayDateString } from '@/lib/date-utils';
 import type { Appointment, PrepareQuestion } from '@/lib/supabase';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
@@ -81,7 +80,7 @@ export default function PostAppointmentSection({ appointment, onComplete }: Prop
           <View style={styles.summaryRow}>
             <Text style={styles.summaryText}>
               {addressedQuestions.length} of {allQuestions.length} question{allQuestions.length === 1 ? '' : 's'} addressed
-              {unansweredCount > 0 && <Text style={styles.summaryMuted}> · {unansweredCount} not covered</Text>}
+              {unansweredCount > 0 && <Text style={styles.summaryMuted}>, {unansweredCount} not covered</Text>}
             </Text>
             {addressedQuestions.length > 0 && (
               <Pressable onPress={() => setShowArchive(v => !v)} hitSlop={4}>
@@ -150,16 +149,16 @@ const useStyles = makeAccentStyles((b, th) => ({
   archiveLabelSpaced: { marginTop: 12 },
   archiveRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: th.colors.line },
   archiveCheck: { color: b.text, fontSize: 13, fontWeight: '700', marginTop: 2 },
-  archiveEmptyBox: { width: 12, height: 12, borderRadius: 2, borderWidth: 1.5, borderColor: th.colors.lineStrong, marginTop: 3 },
+  archiveEmptyBox: { width: 12, height: 12, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, marginTop: 3 },
   archiveTextDone: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   archiveTextPending: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  markDoneButton: { paddingVertical: 12, paddingHorizontal: 20, backgroundColor: brandTint(b.fill, 0.1), borderWidth: 1, borderColor: brandTint(b.fill, 0.3), borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignSelf: 'flex-start' },
-  markDoneText: { fontSize: 14, fontWeight: '500', color: b.text },
+  markDoneButton: { paddingVertical: 12, paddingHorizontal: 20, borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignSelf: 'flex-start' },
+  markDoneText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
   confirmRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
   confirmText: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   confirmCancel: { fontSize: 13, color: th.colors.inkMuted, padding: 8 },
-  doneButton: { paddingVertical: 10, paddingHorizontal: 18, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
-  doneButtonDisabled: { backgroundColor: th.colors.raised },
-  doneButtonText: { fontSize: 14, fontWeight: '600', color: b.onFill },
+  doneButton: { paddingVertical: 10, paddingHorizontal: 18, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
+  doneButtonDisabled: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },
+  doneButtonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
   doneButtonTextDisabled: { color: th.colors.inkMuted },
 }));

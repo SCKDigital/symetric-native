@@ -11,6 +11,7 @@ import type { PrepareQuestion } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { Notice } from '@/components/shared/states';
 
 interface Props {
   appointmentId: string;
@@ -30,7 +31,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
   const { user } = useAuth();
   const [questions, setQuestions] = useState<PrepareQuestion[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ lead: string; body: string; retry: boolean } | null>(null);
   const [addText, setAddText] = useState('');
   const [adding, setAdding] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
@@ -43,8 +44,8 @@ export default function QuestionsSection({ appointmentId }: Props) {
       setQuestions(qs);
     } catch {
       setError(isOnline()
-        ? 'Questions didn’t load. Check your connection and try again.'
-        : 'Unavailable offline. These questions haven’t loaded on this phone yet; they will once you’re back online.');
+        ? { lead: 'Your questions didn’t load.', body: 'They’re still saved.', retry: true }
+        : { lead: 'Unavailable offline.', body: 'These questions haven’t loaded on this phone yet. They will once you’re back online.', retry: false });
     } finally {
       setLoading(false);
     }
@@ -107,12 +108,7 @@ export default function QuestionsSection({ appointmentId }: Props) {
       </View>
 
       {error && (
-        <View style={styles.errorBanner}>
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={loadQuestions} hitSlop={4}>
-            <Text style={styles.retryText}>Retry</Text>
-          </Pressable>
-        </View>
+        <Notice kind="alert" lead={error.lead} body={error.body} actionLabel={error.retry ? 'Try again' : undefined} onAction={loadQuestions} />
       )}
 
       {loading ? (
@@ -192,11 +188,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
   sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
   countText: { fontSize: 13, color: th.colors.inkMuted },
-  errorBanner: { marginBottom: 12, padding: 10, paddingHorizontal: 12, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.danger, borderRadius: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  errorText: { fontSize: 13, color: th.colors.danger, flex: 1 },
-  retryText: { fontSize: 13, fontWeight: '600', color: th.colors.danger },
-  skeleton: { paddingVertical: 8 },
-  skeletonLine: { height: 14, backgroundColor: th.colors.raised, borderRadius: 4, marginBottom: 10, opacity: 0.6 },
+    skeleton: { paddingVertical: 8 },
+  skeletonLine: { height: 14, backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, marginBottom: 10, opacity: 0.6 },
   emptyText: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted, paddingVertical: 12 },
   groupLabelPriority: { fontSize: 13, fontWeight: '600', color: b.text, marginTop: 8 },
   groupLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, marginTop: 12 },
@@ -204,9 +197,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   addText: { fontSize: 13, fontWeight: '500', color: b.text },
   addInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, padding: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
   addActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
-  addButtonDisabled: { backgroundColor: th.colors.raised },
-  addButtonText: { fontSize: 13, fontWeight: '500', color: b.onFill },
+  // Secondary: Generate PDF is Prepare's one primary.
+  addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
+  addButtonDisabled: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },
+  addButtonText: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink },
   addButtonTextDisabled: { color: th.colors.inkMuted },
   cancelText: { fontSize: 13, color: th.colors.inkMuted, paddingVertical: 7, paddingHorizontal: 14 },
 }));

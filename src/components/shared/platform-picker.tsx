@@ -2,6 +2,7 @@ import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/dat
 import { Platform, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { RADIUS } from '@/theme/tokens.generated';
 
 /**
  * The platform date/time picker, with each platform's dismissal handled in
@@ -83,7 +84,7 @@ export function PlatformPicker({
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  wrap: { backgroundColor: th.colors.ground, borderRadius: 10, overflow: 'hidden' },
+  wrap: { backgroundColor: th.colors.ground, borderRadius: RADIUS.field, overflow: 'hidden' },
   done: { padding: 12, alignItems: 'center', borderTopWidth: 1, borderTopColor: th.colors.line },
   doneText: { color: b.text, fontSize: 14, fontWeight: '600' },
   plainDone: { fontSize: 14, color: b.text, textAlign: 'center', paddingVertical: 8 },

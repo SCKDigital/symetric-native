@@ -122,7 +122,7 @@ export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeForma
   return (
     <View style={styles.pendingCard}>
       <View style={styles.pendingText}>
-        <Text style={styles.pendingTitle}>Mind check-in · snoozed</Text>
+        <Text style={styles.pendingTitle}>Mind check-in snoozed</Text>
         <Text style={styles.pendingMeta}>
           {active || isLate ? 'Still available to complete' : closesLabel(checkIn, nowMs, timeFormat)}
         </Text>
@@ -163,7 +163,9 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     pendingText: { flex: 1 },
     pendingTitle: { fontSize: t.fs(17), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
     pendingMeta: { fontSize: t.fs(13), color: th.colors.inkMuted, marginTop: 2 },
-    resume: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: t.accent, flexShrink: 0 },
-    resumeText: { fontSize: t.fs(14), fontWeight: '700', color: t.accentOn },
+    // Secondary: a snoozed check-in sits in Today's stream, where the one
+    // brand-filled action belongs to whatever is due now.
+    resume: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, flexShrink: 0 },
+    resumeText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
   });
 }

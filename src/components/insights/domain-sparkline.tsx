@@ -6,6 +6,7 @@ import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { sansFor } from '@/theme/fonts';
+import { RADIUS } from '@/theme/tokens.generated';
 
 // The tracked-symptom row and its inline chart, shared by both drill-downs.
 //
@@ -193,7 +194,7 @@ export function DomainSparklineRow({
 
 const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
-  compactRow: { borderRadius: 12, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
+  compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
   compactRowLabelWrap: { minWidth: 116 },
   compactRowLabel: { fontSize: th.fs(13), fontWeight: '600' },

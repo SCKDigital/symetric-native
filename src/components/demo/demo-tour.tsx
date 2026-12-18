@@ -2,7 +2,6 @@ import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { useAccent } from '@/contexts/accent-context';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
@@ -48,7 +47,6 @@ export function DemoTour() {
   const styles = useStyles();
   const pathname = usePathname();
   const router = useRouter();
-  const accent = useAccent();
   const [open, setOpen] = useState(true);
   const seen = useRef(new Set<string>());
   const cardRef = useRef<View>(null);
@@ -77,8 +75,8 @@ export function DemoTour() {
 
   if (!open) {
     return (
-      <Pressable onPress={() => setOpen(true)} style={[styles.pill, { borderColor: accent.border }]}>
-        <Text style={[styles.pillText, { color: accent.text }]}>Tour</Text>
+      <Pressable onPress={() => setOpen(true)} style={styles.pill}>
+        <Text style={styles.pillText}>Tour</Text>
       </Pressable>
     );
   }
@@ -87,7 +85,7 @@ export function DemoTour() {
   const next = STEPS[index + 1];
 
   return (
-    <View ref={cardRef} style={[styles.card, { borderColor: accent.border, backgroundColor: accent.surface }]}>
+    <View ref={cardRef} style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.counter}>A quick look around</Text>
         <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityLabel="Close the tour">
@@ -96,47 +94,54 @@ export function DemoTour() {
       </View>
       <Text style={styles.title}>{step.title}</Text>
       <Text style={styles.body}>{step.body}</Text>
+      {/* Secondary, not brand-filled: the screen underneath already has its
+          one primary action, and the tour must not compete with it. */}
       <Pressable
         onPress={() => (next ? router.navigate(next.path as never) : setOpen(false))}
-        style={({ pressed }) => [styles.button, { backgroundColor: accent.fill }, pressed && styles.pressed]}>
-        <Text style={[styles.buttonText, { color: accent.onFill }]}>{next ? 'Next' : 'Explore on your own'}</Text>
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+        <Text style={styles.buttonText}>{next ? 'Next' : 'Explore on your own'}</Text>
       </Pressable>
     </View>
   );
 }
 
 const useStyles = makeThemeStyles(th => ({
+  // Floats over the screen, so it stands off by one surface step (raised on
+  // surface cards) rather than by a shadow: the brand is almost flat.
   card: {
     position: 'absolute',
     left: 12,
     right: 12,
     bottom: ABOVE_TAB_BAR,
     padding: 16,
-    borderRadius: 16,
+    borderRadius: RADIUS.tile,
     borderWidth: 1,
+    borderColor: th.colors.lineStrong,
+    backgroundColor: th.colors.raised,
     gap: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.5,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  counter: { fontSize: 13, color: th.colors.inkMuted },
-  close: { fontSize: 14, color: th.colors.inkMuted },
-  title: { fontSize: 17, fontWeight: '700', color: th.colors.ink },
-  body: { fontSize: 14, lineHeight: 20, color: th.colors.inkMuted },
-  button: { marginTop: 8, paddingVertical: 11, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
-  buttonText: { fontSize: 15, fontWeight: '700' },
-  pressed: { opacity: 0.8 },
+  counter: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  close: { fontSize: th.fs(14), color: th.colors.inkMuted },
+  title: { fontSize: th.fs(17), fontWeight: '600', color: th.colors.ink },
+  body: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted },
+  button: {
+    marginTop: 8, paddingVertical: 11, borderRadius: RADIUS.pill, minHeight: SIZE.control,
+    justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: th.colors.lineStrong,
+  },
+  buttonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
+  pressed: { backgroundColor: th.colors.surface, borderRadius: RADIUS.field },
   pill: {
     position: 'absolute',
     right: 12,
     bottom: ABOVE_TAB_BAR,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: RADIUS.pill,
     borderWidth: 1,
+    borderColor: th.colors.line,
     backgroundColor: th.colors.surface,
   },
-  pillText: { fontSize: 13, fontWeight: '700' },
+  pillText: { fontSize: th.fs(13), fontWeight: '700', color: th.colors.link },
 }));

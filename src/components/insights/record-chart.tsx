@@ -371,7 +371,7 @@ export default function RecordChart({ checkIns, domains, baselines, fromDate, to
       )}
 
       <Text style={styles.caption}>
-        {`Last ${n} days · ${missed} day${missed === 1 ? '' : 's'} with no check-in`.toUpperCase()}
+        {`Last ${n} days, ${missed} day${missed === 1 ? '' : 's'} with no check-in`.toUpperCase()}
       </Text>
       {!stack && typical.some(t => t != null) && (
         <Text style={styles.note}>{long ? 'The dashed outline is typical for you. A thicker ribbon is a higher score.' : 'The dashed line is typical for you.'}</Text>

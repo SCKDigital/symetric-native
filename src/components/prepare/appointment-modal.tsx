@@ -6,7 +6,6 @@ import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { addDays, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
@@ -147,7 +146,7 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
 
 const useStyles = makeAccentStyles((b, th) => ({
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 40, maxHeight: '90%' },
+  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 40, maxHeight: '90%' },
   handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
   title: { fontSize: 18, fontWeight: '600', color: th.colors.ink },
@@ -159,9 +158,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   pickerWrap: { marginTop: 10 },
   bubbleRow: { flexDirection: 'row', gap: 8 },
   bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: RADIUS.chip, borderWidth: 1.5, borderColor: th.colors.lineStrong },
-  bubbleActive: { borderColor: b.text, backgroundColor: brandTint(b.text, 0.15) },
+  // Selected: brand fill, and rounder, so state never rests on colour alone.
+  bubbleActive: { borderColor: th.colors.brand, backgroundColor: th.colors.brand, borderRadius: RADIUS.chipOn },
   bubbleText: { fontSize: 13, color: th.colors.inkMuted },
-  bubbleTextActive: { color: b.text, fontWeight: '600' },
+  bubbleTextActive: { color: th.colors.onBrand, fontWeight: '600' },
   focusLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 },
   optionalText: { fontSize: 13, fontWeight: '400', color: th.colors.inkMuted, textTransform: 'none' },
   hint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 8 },

@@ -6,7 +6,6 @@ import { PlatformPicker } from '@/components/shared/platform-picker';
 import { dateToString, parseDateString } from '@/lib/date-utils';
 import { MARKER_TYPES, markerTypeLabels, MarkerType } from '@/lib/marker-colors';
 import type { CreateMarkerInput, InterventionMarker, MedicationAction } from '@/types/marker';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
@@ -353,14 +352,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   pill: { paddingVertical: 10, paddingHorizontal: 8, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
   pillHalf: { flexBasis: '48%', flexGrow: 1 },
   pillText: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'center' },
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  dot: { width: 9, height: 9, borderRadius: RADIUS.pill },
   hint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 6 },
   errorText: { fontSize: 13, color: th.colors.danger, marginTop: 4 },
   quickDateRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
   quickDatePill: { flex: 1, paddingVertical: 7, paddingHorizontal: 4, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong, backgroundColor: th.colors.ground, alignItems: 'center' },
-  quickDatePillActive: { borderColor: b.fillAlt, backgroundColor: brandTint(b.fillAlt, 0.15) },
+  quickDatePillActive: { borderColor: th.colors.brand, backgroundColor: th.colors.brand },
   quickDateText: { fontSize: 13, color: th.colors.inkMuted },
-  quickDateTextActive: { color: b.text },
+  quickDateTextActive: { color: th.colors.onBrand, fontWeight: '600' },
   dateInput: { padding: 11, paddingHorizontal: 14, backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field },
   dateInputError: { borderColor: th.colors.danger },
   dateInputText: { fontSize: 15, color: th.colors.ink },

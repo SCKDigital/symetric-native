@@ -4,7 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { BASE_THEME_NAMES, THEMES, type BaseThemeName } from '@/theme/theme';
 import { useTheme, useThemeChoice } from '@/theme/theme-context';
-import { THEME_LABELS } from '@/theme/tokens.generated';
+import { THEME_LABELS, RADIUS } from '@/theme/tokens.generated';
 
 const DESCRIPTIONS: Record<BaseThemeName, string> = {
   tidepool: 'Dark. Deep teal with pale lemon.',
@@ -100,7 +100,7 @@ const useStyles = makeThemeStyles(th => ({
     alignItems: 'center',
     gap: 8,
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: RADIUS.tile,
     borderWidth: 2,
     // Transparent rather than absent, so selecting one does not shift the
     // other by the ring's width.
@@ -109,13 +109,14 @@ const useStyles = makeThemeStyles(th => ({
   },
   swatchOn: { borderColor: th.colors.brand },
   pressed: { opacity: 0.75 },
-  preview: { width: 72, height: 48, borderRadius: 10, borderWidth: 1, padding: 6, justifyContent: 'flex-end' },
-  previewCard: { borderRadius: 6, borderWidth: 1, padding: 5, gap: 4 },
-  previewText: { width: 26, height: 3, borderRadius: 2, opacity: 0.85 },
-  previewButton: { height: 8, borderRadius: 4 },
+  // A miniature screen, nested concentrically in the swatch (padding 12).
+  preview: { width: 72, height: 48, borderRadius: RADIUS.tile - 12, borderWidth: 1, padding: 6, justifyContent: 'flex-end' },
+  previewCard: { borderRadius: RADIUS.tile - 12 - 6, borderWidth: 1, padding: 5, gap: 4 },
+  previewText: { width: 26, height: 3, borderRadius: RADIUS.pill, opacity: 0.85 },
+  previewButton: { height: 8, borderRadius: RADIUS.pill },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 18 },
   name: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '500' },
   nameOn: { color: th.colors.ink, fontWeight: '700' },
   note: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 10, lineHeight: th.fs(19) },
-  error: { fontSize: th.fs(13), color: th.colors.danger, marginTop: 8 },
+  error: { fontSize: th.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 8 },
 }));

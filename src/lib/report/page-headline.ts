@@ -104,17 +104,47 @@ function featureChartFor(lead: UnifiedFinding, data: HeadlineChartData): string 
   });
 }
 
-/** The headline as a row the flow engine can place: it opens the section's
- *  first page and its height is counted like any other row. */
-export function buildPageHeadline(findings: UnifiedFinding[], section: HeadlineSection, chartData?: HeadlineChartData): FlowRow {
-  const lead = leadFinding(findings, section);
-  const chart = lead && chartData ? featureChartFor(lead, chartData) : '';
-  const sentence = asHeadline(lead ? lead.headline : NONE[section]);
-  const basis = lead
-    ? `<p class="page-headline-basis"><span class="page-headline-tier">${tierGlyphHtml(lead.tier)}${tierLabel(lead.tier)}</span>${esc(lead.statLine)}</p>`
-    : `<p class="page-headline-basis">A pattern is shown only once it has enough data behind it. An absence of findings is not an absence of symptoms.</p>`;
-  const basisText = lead ? `${tierLabel(lead.tier)} ${lead.statLine}` : 'A pattern is shown only once it has enough data behind it. An absence of findings is not an absence of symptoms.';
+/** A page's hero when it is a measurement rather than a finding: the key
+ *  figure as a sentence, and what it rests on beneath. The Sleep and Data
+ *  Quality pages open this way. */
+export function figureHeadline(sentence: string, basis: string): FlowRow {
   return {
+    html: `<div class="page-headline-block"><p class="page-headline">${esc(asHeadline(sentence))}</p>${basis ? `<p class="page-headline-basis">${esc(basis)}</p>` : ''}</div>`,
+    heightPt: textHeightPt(sentence, HEADLINE_FONT_PT, CONTENT_WIDTH) + (basis ? textHeightPt(basis, theme.fontSize.small, CONTENT_WIDTH) : 0) + 16,
+  };
+}
+
+/** A section's opening row, and whether a finding leads it. */
+export interface PageHeadline extends FlowRow {
+  /** False when the section has no finding and the row is the one-line
+   *  "nothing cleared the threshold" note instead of a headline. */
+  hasLead: boolean;
+}
+
+const NONE_BASIS = 'A pattern is shown only once it has enough data behind it. An absence of findings is not an absence of symptoms.';
+
+/** The headline as a row the flow engine can place: it opens the section's
+ *  first page and its height is counted like any other row.
+ *
+ *  Only a finding is set as a headline. A section without one opens on a
+ *  single line at body size: printing "No pattern cleared the threshold" in
+ *  the page's largest type made the absence the loudest thing on it. */
+export function buildPageHeadline(findings: UnifiedFinding[], section: HeadlineSection, chartData?: HeadlineChartData): PageHeadline {
+  const lead = leadFinding(findings, section);
+  if (!lead) {
+    const text = `${NONE[section]}. ${NONE_BASIS}`;
+    return {
+      hasLead: false,
+      html: `<p class="page-headline-none">${esc(NONE[section])}. <span>${esc(NONE_BASIS)}</span></p>`,
+      heightPt: textHeightPt(text, theme.fontSize.body, CONTENT_WIDTH) + 12,
+    };
+  }
+  const chart = chartData ? featureChartFor(lead, chartData) : '';
+  const sentence = asHeadline(lead.headline);
+  const basis = `<p class="page-headline-basis"><span class="page-headline-tier">${tierGlyphHtml(lead.tier)}${tierLabel(lead.tier)}</span>${esc(lead.statLine)}</p>`;
+  const basisText = `${tierLabel(lead.tier)} ${lead.statLine}`;
+  return {
+    hasLead: true,
     html: `<div class="page-headline-block"><p class="page-headline">${esc(sentence)}</p>${basis}${chart ? `<div class="feature-chart">${chart}</div>` : ''}</div>`,
     // The headline is set tighter than body text; textHeightPt assumes 1.4
     // leading, so this errs tall, which is the safe direction.

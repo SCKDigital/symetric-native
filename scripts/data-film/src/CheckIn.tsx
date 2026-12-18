@@ -119,7 +119,7 @@ export const CheckIn = () => {
           <Finger ms={frame < LEAD ? -1e6 : ms} />
         </div>
       </div>
-      <Foot frame={frame} at={10} note="Sample data · the app, recorded" />
+      <Foot frame={frame} at={10} note="Sample data, recorded in the app" />
     </Stage>
   );
 };

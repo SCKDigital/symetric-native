@@ -112,7 +112,8 @@ export function buildBodyOverviewSections(data: Omit<BodyOverviewData, 'sparklin
   const eventsSection: FlowSection = {
     title: 'Notable body events',
     rows: bodyEventOccurrences.map(ev => {
-      const detail = [ev.detail, ev.context].filter(Boolean).join(' · ') || '-';
+      // An event logged without detail leaves the cell blank, not a dash.
+      const detail = [ev.detail, ev.context].filter(Boolean).join(', ');
       return {
         html: `
         <div class="event-table-row">
@@ -132,7 +133,10 @@ export function buildBodyOverviewSections(data: Omit<BodyOverviewData, 'sparklin
       </div>`,
       heightPt: fitted(14),
     },
-    empty: { html: `<p class="empty-muted">No events logged in this period.</p>`, heightPt: fitted(16) },
+    // Said once, with the sites' absence, when neither was logged; see below.
+    empty: bodySiteFrequency.length === 0
+      ? { html: `<p class="empty-muted">No body events, and no pain or instability sites, were logged in this period.</p>`, heightPt: fitted(16) }
+      : { html: `<p class="empty-muted">No body events were logged in this period.</p>`, heightPt: fitted(16) },
   };
 
   const sitesSection: FlowSection = {
@@ -153,7 +157,9 @@ export function buildBodyOverviewSections(data: Omit<BodyOverviewData, 'sparklin
         heightPt: fitted(18),
       };
     }),
-    empty: { html: `<p class="empty-muted">No sites logged in this period.</p>`, heightPt: fitted(16) },
+    empty: bodyEventOccurrences.length === 0
+      ? undefined
+      : { html: `<p class="empty-muted">No pain or instability sites were logged in this period.</p>`, heightPt: fitted(16) },
   };
 
   // The app's "where it shows up" heatmap, front and back, above the list it

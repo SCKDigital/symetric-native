@@ -40,7 +40,7 @@ function findStrongestTimePattern(dowPatterns: DayOfWeekPattern[], circadianPatt
 interface ContextConnectionsData {
   /** The finding this section is about, set as the heading that opens its
    *  first page. See page-headline.ts. */
-  headline?: FlowRow;
+  headline?: FlowRow & { hasLead?: boolean };
   dayOfWeekPatterns: DayOfWeekPattern[];
   circadianPatterns: CircadianPattern[];
   /** The detector's own persisted connections, grouped — mind AND body, the
@@ -131,18 +131,18 @@ function buildCycleSections({ proximity, preDayOne, intervals }: CycleSectionDat
   const lengthsHtml = intervals.length > 0
     ? `<p class="sleep-note">Days between logged Day 1s: ${intervals.map(c => `${c.lengthDays}${c.usable ? '' : '*'}`).join(', ')}.${unusual.length > 0 ? ` *Outside ${MIN_CYCLE_LENGTH}-${MAX_CYCLE_LENGTH} days, so possibly a missed or repeated log; left out of the week-before comparison.` : ''}</p>`
     : '';
-  const caveat = 'Mean comparisons only &middot; no phase is inferred, and this is not a test of cause';
+  const caveat = 'Mean comparisons only. No phase is inferred, and this is not a test of cause';
 
   const sections: FlowSection[] = [];
   if (proximity.length > 0) {
     sections.push(cycleSection('Around cycle day 1', proximity, `Within ${CYCLE_WINDOW_DAYS} days`, 'Other days',
-      `${proximity[0].cycles} cycle start${proximity[0].cycles !== 1 ? 's' : ''} &middot; the ${CYCLE_WINDOW_DAYS} days either side of each Day 1 against every other day &middot; ${caveat}`, lengthsHtml));
+      `${proximity[0].cycles} cycle start${proximity[0].cycles !== 1 ? 's' : ''}. The ${CYCLE_WINDOW_DAYS} days either side of each Day 1 against every other day. ${caveat}`, lengthsHtml));
   } else if (lengthsHtml) {
     sections.push({ title: 'Around cycle day 1', rows: [{ html: lengthsHtml, heightPt: fitted(30) }] });
   }
   if (preDayOne.length > 0) {
     sections.push(cycleSection('The week before cycle day 1', preDayOne, `${PRE_DAY_ONE_WINDOW_DAYS} days before`, 'Rest of cycle',
-      `${preDayOne[0].cycles} completed cycle${preDayOne[0].cycles !== 1 ? 's' : ''} &middot; counted back from the Day 1 that ends each, against the rest of the same cycles &middot; ${caveat}`));
+      `${preDayOne[0].cycles} completed cycle${preDayOne[0].cycles !== 1 ? 's' : ''}, counted back from the Day 1 that ends each, against the rest of the same cycles. ${caveat}`));
   }
   return sections;
 }
@@ -174,9 +174,9 @@ function groupBlock(group: CorrelationGroup): string {
       <span class="group-title">${esc(groupHeadline(group))}</span>
       <span class="group-grade">${esc(CONFIDENCE_COPY[group.grade].short)}</span>
     </div>
-    <p class="group-members">${group.members.map(factorHtml).join(' &middot; ')}</p>
+    <p class="group-members">${group.members.map(factorHtml).join(', ')}</p>
     <p class="group-claim">${esc(groupClaimLine(group))}</p>
-    <p class="group-evidence">${esc(groupEvidenceLine(group))}${crossSystem ? ' &middot; <strong>links mind and body</strong>' : ''}</p>
+    <p class="group-evidence">${esc(groupEvidenceLine(group))}${crossSystem ? '. <strong>Links mind and body</strong>' : ''}</p>
   </div>`;
 }
 
@@ -202,10 +202,9 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
   const { dayOfWeekPatterns, circadianPatterns, grouping, domainConnections, cycleProximity, preDayOne, cycleIntervals, checkedNotFound, headline } = data;
   const strongest = findStrongestTimePattern(dayOfWeekPatterns, circadianPatterns);
 
-  let timePatternsHtml: string;
-  if (strongest == null) {
-    timePatternsHtml = `<p class="empty-muted">No day-of-week or time-of-day pattern detected above confidence threshold this period.</p>`;
-  } else {
+  let timePatternsHtml = '';
+  let timePatternsPt = 0;
+  if (strongest != null) {
     let leftHtml: string;
     if (strongest.type === 'dow') {
       const p = strongest.pattern;
@@ -220,23 +219,24 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
       const highestAvg = p[`${p.highest_block.toLowerCase()}_avg` as keyof CircadianPattern] as number | null;
       leftHtml = `<p class="chart-title">${esc(DOMAIN_LABELS[p.domain] ?? p.domain)} - Time of day</p>
         ${buildCircadianBarChartSvg(p)}
-        <p class="empty-muted chart-note">Highest: ${esc(p.highest_block)} (avg ${fmtAvg(highestAvg)}), lowest: ${esc(p.lowest_block)} &middot; range ${fmtAvg(p.range)} pts</p>`;
+        <p class="empty-muted chart-note">Highest: ${esc(p.highest_block)}${highestAvg != null ? ` (avg ${fmtAvg(highestAvg)})` : ''}, lowest: ${esc(p.lowest_block)}, range ${fmtAvg(p.range)} pts</p>`;
     }
 
     const secondDow = dayOfWeekPatterns.find(p => strongest.type !== 'dow' || p !== strongest.pattern);
     const secondCirc = circadianPatterns.find(p => strongest.type !== 'circadian' || p !== strongest.pattern);
     const second = strongest.type === 'dow' ? secondCirc : secondDow;
 
-    let rightHtml: string;
-    if (!second) {
-      rightHtml = `<div class="chart-empty"><p class="empty-muted">No second pattern detected.</p></div>`;
-    } else if ('morning_avg' in second) {
+    // A second chart when there is a second pattern; otherwise nothing, not a
+    // box saying so.
+    let rightHtml = '';
+    if (second && 'morning_avg' in second) {
       rightHtml = `<p class="chart-title">${esc(DOMAIN_LABELS[second.domain] ?? second.domain)} - Time of day</p>${buildCircadianBarChartSvg(second)}`;
-    } else {
+    } else if (second) {
       rightHtml = `<p class="chart-title">${esc(DOMAIN_LABELS[second.domain] ?? second.domain)} - Day of week</p>${buildDayOfWeekBarChartSvg(second)}`;
     }
 
-    timePatternsHtml = `<div class="chart-block">${leftHtml}</div><div class="chart-block">${rightHtml}</div>`;
+    timePatternsHtml = `<div class="chart-block">${leftHtml}</div>${rightHtml ? `<div class="chart-block">${rightHtml}</div>` : ''}`;
+    timePatternsPt = rightHtml ? 300 : 160;
   }
 
   // What the app itself found, not a weaker re-derivation of it. The detector
@@ -252,7 +252,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
     ? `<p class="group-standalone-label">On their own</p>
        ${grouping.pairs.map(pair => `<div class="group-standalone">
          <span class="standalone-text">${esc(forClinician(pairSentence(pair)))}</span>
-         <span class="standalone-meta">${pair.sampleSize} days &middot; ${esc(CONFIDENCE_COPY[pair.grade].short)}</span>
+         <span class="standalone-meta">${pair.sampleSize} days (${esc(CONFIDENCE_COPY[pair.grade].short)})</span>
        </div>`).join('')}`
     : '';
 
@@ -262,11 +262,12 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
     ? `${groupBlocksHtml && standaloneHtml
         ? `${groupBlocksHtml}${standaloneHtml}`
         : `${groupBlocksHtml}${standaloneHtml}`}
-      <p class="empty-muted chart-note">Body factors in italics. A block is a chain of measured pairs, not a claim that every factor in it was compared with every other &middot; correlation is not causation</p>`
+      <p class="empty-muted chart-note">Body factors in italics. A block is a chain of measured pairs, not a claim that every factor in it was compared with every other. Correlation is not causation</p>`
     : '';
 
-  const fallbackHtml = domainConnections.length === 0
-    ? `<p class="empty-muted">No domain pairs above threshold (min ${CORRELATION_MIN_OVERLAP} overlapping check-ins, |r| &gt;= ${CORRELATION_MIN_ABS_R}).</p>`
+  const hasConnections = hasGrouped || domainConnections.length > 0;
+  const fallbackHtml = !hasConnections
+    ? ''
     : `<table class="connections-table">
         <thead><tr><th class="col-pair">Domain pair</th><th class="col-dir">Relationship</th><th class="col-n">Mind check-ins</th></tr></thead>
         <tbody>
@@ -277,14 +278,14 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
           </tr>`).join('')}
         </tbody>
       </table>
-      <p class="empty-muted chart-note">Mind domains only, computed for this report &middot; threshold: min ${CORRELATION_MIN_OVERLAP} overlapping check-ins &middot; correlation not causation</p>`;
+      <p class="empty-muted chart-note">Mind domains only, computed for this report. Threshold: min ${CORRELATION_MIN_OVERLAP} overlapping check-ins. Correlation is not causation</p>`;
 
   const connectionsHtml = hasGrouped ? groupedHtml : fallbackHtml;
 
   // Estimated, like every flowed row. The blocks run the full width.
   const halfWidth = CONTENT_WIDTH;
   const groupsPt = (grouping?.groups ?? []).reduce((sum, g) => sum + 34
-    + textHeightPt(g.members.map(factorLabel).join(' · '), theme.fontSize.small, halfWidth - 24)
+    + textHeightPt(g.members.map(factorLabel).join(', '), theme.fontSize.small, halfWidth - 24)
     + textHeightPt(groupClaimLine(g), theme.fontSize.small, halfWidth - 24)
     + textHeightPt(groupEvidenceLine(g), theme.fontSize.tiny, halfWidth - 24), 0);
   const pairsPt = grouping != null && grouping.pairs.length > 0
@@ -297,10 +298,25 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
   // All one flow: the cycle comparison and the pairs that showed nothing
   // follow on the same sheet when there is room. On a sheet of their own the
   // time patterns and connections left half of it blank.
+  // A section with nothing in it is a line. When neither has anything and the
+  // headline already says no timing pattern or connection cleared the
+  // threshold, it is not even that: the headline has said it.
+  const bothEmpty = strongest == null && !hasConnections;
+  const sayAbsence = !(bothEmpty && headline?.hasLead === false);
+  const timeEmpty = `No day-of-week or time-of-day pattern cleared the confidence threshold in this period.`;
+  const connectionsEmpty = `No two measures moved together clearly enough to report (at least ${CORRELATION_MIN_OVERLAP} overlapping check-ins and a correlation of ${CORRELATION_MIN_ABS_R} or more).`;
   return flowPages([
     ...(headline ? [{ rows: [headline] }] : []),
-    { title: 'Time-based patterns', rows: [{ html: timePatternsHtml, heightPt: strongest == null ? 16 : 300 }] },
-    { title: 'What moves with what', rows: [{ html: connectionsHtml, heightPt: connectionsPt }] },
+    {
+      title: 'Time-based patterns',
+      rows: strongest == null ? [] : [{ html: timePatternsHtml, heightPt: timePatternsPt }],
+      empty: sayAbsence ? { html: `<p class="empty-muted">${esc(timeEmpty)}</p>`, heightPt: fitted(16) } : undefined,
+    },
+    {
+      title: 'What moves with what',
+      rows: hasConnections ? [{ html: connectionsHtml, heightPt: connectionsPt }] : [],
+      empty: sayAbsence ? { html: `<p class="empty-muted">${esc(connectionsEmpty)}</p>`, heightPt: textHeightPt(connectionsEmpty) + 8 } : undefined,
+    },
     ...buildCycleSections({ proximity: cycleProximity, preDayOne, intervals: cycleIntervals }),
     ...(checkedNotFound ? [checkedNotFound] : []),
   ]);

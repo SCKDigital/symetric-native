@@ -1,4 +1,3 @@
-import { brandTint } from '@/constants/brand';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -167,7 +166,7 @@ export default function SleepCard({ onLogged }: Props) {
                   ))}
                 </View>
                 {sleepLog.hours_slept != null && (
-                  <Text style={styles.loggedHours}>· {sleepLog.hours_slept}h</Text>
+                  <Text style={styles.loggedHours}>{sleepLog.hours_slept}h</Text>
                 )}
               </View>
             )}
@@ -266,8 +265,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   tick: { fontSize: t.fs(14), color: th.colors.inkMuted },
 
   editButton: {
-    marginTop: 8, backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1,
-    borderColor: brandTint(b.fillAlt, 0.15), borderRadius: RADIUS.pill, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16,
+    marginTop: 8, backgroundColor: th.colors.raised,
+    borderRadius: RADIUS.pill, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   editButtonText: { fontSize: t.fs(13), color: b.text },
@@ -285,7 +284,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   },
   options: { gap: 6, marginBottom: 12 },
   option: {
-    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: 10,
+    backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.chip,
     paddingVertical: 12, paddingHorizontal: 16,
   },
   optionText: { fontSize: t.fs(14), color: th.colors.ink },

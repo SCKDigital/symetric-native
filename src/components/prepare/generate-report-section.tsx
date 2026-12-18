@@ -17,6 +17,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 function fmtDate(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -151,8 +152,9 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       privacy.done();
     } catch (e) {
       console.error('[GenerateReportSection]', e);
-      const msg = e instanceof Error ? e.message : String(e);
-      setError(`The report couldn’t be made (${msg}). Try again.`);
+      // The detail goes to the log, not to her: a stack message on screen
+      // reads as her fault and tells her nothing she can act on.
+      setError('The report didn’t generate. Your entries are all still here. Try again.');
     } finally {
       setGenerating(false);
     }
@@ -251,6 +253,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
         onSharePdf={handleGenerate}
         sharing={generating}
         canShare={!disabled || generating}
+        shareError={error}
       />
     </View>
   );
@@ -302,12 +305,12 @@ const useStyles = makeAccentStyles((b, th) => ({
   includeList: { gap: 12, marginBottom: 16 },
   includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: {
-    width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: th.colors.lineStrong,
+    width: 22, height: 22, borderRadius: INNER_RADIUS.tile, borderWidth: 1, borderColor: th.colors.lineStrong,
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: b.fill, borderColor: b.fill },
   checkboxTick: { fontSize: 13, color: b.onFill, fontWeight: '700' },
-  radio: { borderRadius: 11 },
+  radio: { borderRadius: RADIUS.pill },
   includeRowNested: { marginLeft: 34, alignItems: 'flex-start' },
   includeRowNested2: { marginLeft: 68 },
   includeText: { flex: 1, gap: 2 },
@@ -315,7 +318,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   includeHint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
   patternCount: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
   statusText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
-  errorText: { fontSize: 13, color: th.colors.danger, marginBottom: 12 },
+  errorText: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   successText: { fontSize: 13, color: b.text, marginBottom: 12 },
   generateButton: { width: '100%', padding: 13, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
   generateButtonDisabled: { backgroundColor: th.colors.raised },

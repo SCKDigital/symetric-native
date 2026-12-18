@@ -7,7 +7,7 @@ export const SLEEP_COPY = {
   hoursLabel: 'Hours slept (optional)',
   hoursPlaceholder: 'e.g. 7.5',
   skipForToday: 'Skip for today',
-  loggedLabel: 'Sleep · logged',
+  loggedLabel: 'Sleep logged',
   skippedLabel: 'Skipped for today',
   card: {
     sectionLabel: 'Sleep',

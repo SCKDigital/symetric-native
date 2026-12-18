@@ -193,7 +193,7 @@ export default function NumbersCheckIn({
         <View style={styles.card}>
           <View style={styles.labelRow}>
             <View style={[styles.dot, { backgroundColor: th.dataColor(domain) }]} />
-            <Text style={styles.qlabel}>{label} · {step + 1} of {domains.length}</Text>
+            <Text style={styles.qlabel}>{label} ({step + 1} of {domains.length})</Text>
           </View>
           <Text style={styles.question} accessibilityRole="header">{QUESTIONS[domain]}</Text>
 
@@ -284,5 +284,5 @@ const useStyles = makeThemeStyles(th => ({
   notesInput: { color: th.colors.ink, fontSize: th.fs(15), minHeight: 22, textAlignVertical: 'top', padding: 0 },
   notesCount: { fontSize: th.fs(13), color: th.colors.inkMuted, textAlign: 'right', marginTop: 8 },
   foot: { marginTop: 16 },
-  saveError: { fontSize: th.fs(13), color: th.colors.danger, lineHeight: th.fs(19) },
+  saveError: { fontSize: th.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', lineHeight: th.fs(19) },
 }));

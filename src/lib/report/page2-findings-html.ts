@@ -141,7 +141,10 @@ export function buildDomainSparklineSectionHtml(params: {
   } = params;
 
   if (!chartHasEnoughData) {
-    return `<div class="section-gap"><p class="section-label">${esc(label)}</p><p class="empty-muted">Fewer than 7 days of data, so no charts.</p></div>`;
+    // One line, not a heading over an empty space.
+    const logged = Math.max(0, ...chartDomains.map(cd => cd.points.filter(p => p.value != null).length));
+    const days = logged === 0 ? 'No day in this period has a reading' : `The most any measure has is ${logged} day${logged !== 1 ? 's' : ''} of readings`;
+    return `<p class="empty-muted">${esc(days)}, and a day-by-day chart needs at least 7, so none is drawn.</p>`;
   }
 
   // Stated once at the top of the section too — a reader landing on a chart
@@ -171,8 +174,8 @@ export function buildDomainSparklineSectionHtml(params: {
       : 'no trend: too few readings';
     const noDataHeight = (height * 0.75).toFixed(1); // px -> pt, matching the chart it stands in for
     return `<div class="spark-cell">
-        <div class="spark-header"><span style="font-weight:bold; color:${theme.colors.heading};">${esc(label)} <span class="spark-direction">${esc(direction)}</span></span><span class="spark-meta">base ${fmtVal(baseline)} &middot; ${trendText} &middot; ${logged}/${dates.length} days</span></div>
-        ${svg || `<div class="spark-no-data" style="height:${noDataHeight}pt;">Insufficient data</div>`}
+        <div class="spark-header"><span style="font-weight:bold; color:${theme.colors.heading};">${esc(label)} <span class="spark-direction">${esc(direction)}</span></span><span class="spark-meta">${baseline != null ? `base ${fmtVal(baseline)}, ` : ''}${trendText}, ${logged}/${dates.length} days</span></div>
+        ${svg || `<div class="spark-no-data" style="height:${noDataHeight}pt;">Too few readings to draw</div>`}
       </div>`;
   }).join('');
 
@@ -307,9 +310,10 @@ export function layOutSparklines(
   if (chartDomains.length === 0) return { inline: '', pages: [] };
 
   // Too little data is one short note, which belongs with the sections that
-  // introduce it rather than alone on a page of its own.
+  // introduce it rather than alone on a page of its own. The explainer stays
+  // behind: it explains charts that are not drawn.
   if (!chartHasEnoughData) {
-    return { inline: buildDomainSparklineSectionHtml(sectionParams) + trailingHtml, pages: [] };
+    return { inline: buildDomainSparklineSectionHtml(sectionParams), pages: [] };
   }
 
   const pageCount = Math.ceil(chartDomains.length / SPARKLINES_PER_PAGE);
@@ -360,7 +364,7 @@ export function buildEpisodeTimelineSection(params: {
       const dateRange = !c.end_date ? `${startFmt}-ongoing` : c.end_date === c.start_date ? startFmt : `${startFmt}-${fmtDay(c.end_date)}`;
       const label = clusterTypeLabel(c.cluster_type);
       const domains = (c.domains_involved ?? []).map(d => DOMAIN_LABELS[d] ?? d).join(', ');
-      const text = `${dateRange} · ${label} · ${domains}`;
+      const text = `${dateRange}: ${label} (${domains})`;
       return {
         html: `<div class="timeline-row">
         <span class="timeline-dot-square" style="background:${clusterColor(c.cluster_type)};"></span>
@@ -370,7 +374,7 @@ export function buildEpisodeTimelineSection(params: {
       };
     }
     const m = entry.marker;
-    const dateFmt = entry.date ? fmtDay(entry.date) : '-';
+    const dateFmt = entry.date ? fmtDay(entry.date) : 'Undated';
     const typeLabel = MARKER_TYPE_LABELS[m.markerType] ?? m.markerType;
     const impact = (m.markerType === 'medication' || m.markerType === 'therapy') ? impactFindingByMarker.get(`${entry.date}|${m.markerType}`) : undefined;
     const markerNumber = markerNumbers.get(entry.index);
@@ -382,7 +386,7 @@ export function buildEpisodeTimelineSection(params: {
       : (m.markerType === 'medication' || m.markerType === 'therapy')
       ? 'Not enough data before/after yet to read an effect.'
       : '';
-    const text = `${dateFmt} · ${typeLabel} · ${m.label}`;
+    const text = `${dateFmt}: ${typeLabel}, ${m.label}`;
     return {
       html: `<div>
       <div class="timeline-row">${dotHtml}<span class="timeline-text">${esc(text)}</span></div>
@@ -396,7 +400,7 @@ export function buildEpisodeTimelineSection(params: {
   return {
     title: 'Event and intervention timeline',
     rows,
-    empty: { html: `<p class="empty-muted">No events or interventions to display.</p>`, heightPt: fitted(16) },
+    empty: { html: `<p class="empty-muted">No flagged episodes, medication or therapy changes, or life events in this period.</p>`, heightPt: fitted(16) },
   };
 }
 

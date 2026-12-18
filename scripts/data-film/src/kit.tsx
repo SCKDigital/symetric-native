@@ -96,7 +96,7 @@ export const Foot = ({ frame, at, note }: { frame: number; at: number; note?: st
       <Mark size={52} />
       <span style={{ fontWeight: 600, fontSize: 36, letterSpacing: '-0.02em' }}>symetric</span>
     </div>
-    <span style={{ fontSize: 24, color: DIM, opacity: ramp(frame, 8, 12) }}>{note ?? `Sample data · ${data.totals.checkIns} check-ins`}</span>
+    <span style={{ fontSize: 24, color: DIM, opacity: ramp(frame, 8, 12) }}>{note ?? `Sample data, ${data.totals.checkIns} check-ins`}</span>
   </div>
 );
 

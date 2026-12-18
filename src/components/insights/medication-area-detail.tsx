@@ -8,7 +8,7 @@ import { parseDateString } from '@/lib/date-utils';
 import { CONFIDENCE_COPY, interventionImpactFindings, type PatternFinding } from '@/lib/pattern-findings';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, TYPE } from '@/theme/tokens.generated';
 
 // Ported from the web app's components/insights/MedicationAreaDetail.tsx —
 // before/after effects of the events you log. No new detection logic; reuses
@@ -82,13 +82,16 @@ export default function MedicationAreaDetail({ onBack, impacts, awaitingMarkers:
           {cycleFindings.length === 0 ? (
             <Text style={styles.emptyText}>Nothing standing out around Day 1 yet. This looks at the three days either side of each logged Day 1, and at the week before each Day 1 that ends a cycle, within the range you’ve picked. It needs at least two logged Day 1s in that range, and three for the week before, so try 60 or 90 days.</Text>
           ) : (
-            <View style={styles.list}>
-              {cycleFindings.map(f => (
-                <View key={f.id} style={styles.impactCard}>
+            // Rows in one group rather than a card each: these all answer one
+            // question (what's different around Day 1), so a stack of
+            // identical cards only repeated the frame.
+            <View style={styles.group}>
+              {cycleFindings.map((f, i) => (
+                <View key={f.id} style={[styles.groupRow, i > 0 && styles.groupRowDivided]}>
                   <Text style={styles.impactSentence}>
                     <HighlightedSentence sentence={f.sentence} highlights={f.sentenceHighlights} />
                   </Text>
-                  <Text style={styles.impactEvidence}>{f.evidenceLine} · {CONFIDENCE_COPY[f.grade].short}</Text>
+                  <Text style={styles.impactEvidence}>{f.evidenceLine} ({CONFIDENCE_COPY[f.grade].short})</Text>
                 </View>
               ))}
             </View>
@@ -108,11 +111,15 @@ const useStyles = makeAccentStyles((b, th) => ({
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
   impactCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
-  impactHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
-  impactLabel: { fontSize: 13, color: b.textSoft, fontWeight: '600' },
-  impactDate: { fontSize: 13, color: th.colors.inkMuted },
-  impactSentence: { fontSize: 13, color: th.colors.ink, marginBottom: 4, lineHeight: 19 },
-  impactEvidence: { fontSize: 13, color: th.colors.inkMuted },
+  impactHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 6 },
+  // The event's name leads the card; the date and evidence sit under it.
+  impactLabel: { fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight), color: th.colors.ink, fontWeight: '600', flexShrink: 1 },
+  impactDate: { fontSize: th.fs(13), color: th.colors.inkMuted, flexShrink: 0 },
+  group: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, paddingHorizontal: 16 },
+  groupRow: { paddingVertical: 14 },
+  groupRowDivided: { borderTopWidth: 1, borderTopColor: th.colors.line },
+  impactSentence: { fontSize: th.fs(TYPE.body.fontSize), color: th.colors.ink, marginBottom: 6, lineHeight: th.fs(TYPE.body.lineHeight) },
+  impactEvidence: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
   section: { gap: 0 },
   sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 10 },
   tooEarlyList: { gap: 6 },

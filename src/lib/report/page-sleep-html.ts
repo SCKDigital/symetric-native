@@ -7,6 +7,7 @@ import { flowPages, textHeightPt, type FlowSection } from '@/lib/report/flow-pag
 import { buildDomainSparklineSectionHtml, markerRowCount, MARKER_ROW_PT } from '@/lib/report/page2-findings-html';
 import type { DomainTrends } from '@/lib/report/period-trend';
 import { SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
+import { figureHeadline } from '@/lib/report/page-headline';
 import { DOMAIN_LABELS, theme } from '@/lib/report/theme';
 import { esc } from '@/lib/report/esc';
 import { fitted } from './page-geometry';
@@ -74,10 +75,29 @@ export function buildSleepPages(data: SleepPageData): string[] {
     hoursPoints, medianHours, persistedConnections, fallbackConnections, hoursConnections, lagRelationships,
   } = data;
 
+  const hoursSummary = summariseHoursSlept(hoursPoints);
+  // Nothing rated and nothing timed: no page. The Data Quality page lists
+  // sleep among what was not recorded, which is one line rather than a sheet
+  // of empty charts and an explainer for them.
+  if (!qualityDomain && !hoursSummary) return [];
+
   const sleepBaseline = baselineMap['sleep'] ?? 3;
-  const sleepCurrent = currentRollingMedians['sleep'];
+  const sleepCurrent = qualityDomain ? currentRollingMedians['sleep'] : undefined;
   const deviating = sleepCurrent != null && Math.abs(sleepCurrent - sleepBaseline) >= 0.5;
-  const deviationSuffix = deviating ? (sleepCurrent! < sleepBaseline ? ' - below baseline' : ' - above baseline') : '';
+  const deviation = deviating ? (sleepCurrent! < sleepBaseline ? ', below it' : ', above it') : ', in line with it';
+
+  // ── Headline ──────────────────────────────────────────────────────────────
+  // The page's two figures, as its hero: how long, and how it was rated.
+  const hoursFigure = hoursSummary && medianHours != null ? `${fmtVal(medianHours)} hours a night` : '';
+  const ratingFigure = sleepCurrent != null ? `rated ${fmtVal(sleepCurrent)} out of 5` : '';
+  const sentence = hoursFigure && ratingFigure
+    ? `Median ${hoursFigure}, ${ratingFigure}`
+    : hoursFigure ? `Median ${hoursFigure}` : ratingFigure ? `Sleep ${ratingFigure} (median)` : 'Sleep in this period';
+  const basisParts = [
+    sleepCurrent != null ? `Rating against a personal baseline of ${fmtVal(sleepBaseline)}${deviation}.` : '',
+    hoursSummary ? `Duration recorded on ${hoursSummary.nights} of ${hoursPoints.length} nights.` : '',
+  ].filter(Boolean);
+  const headline = figureHeadline(sentence, basisParts.join(' '));
 
   // ── Quality ───────────────────────────────────────────────────────────────
   // Half-width (SPARKLINE_WIDTH), sitting beside the duration chart
@@ -95,24 +115,19 @@ export function buildSleepPages(data: SleepPageData): string[] {
       label: 'Sleep quality, rated 1-5 each morning',
       width: SPARKLINE_WIDTH,
     })
-    : `<div class="section-gap"><p class="section-label">Sleep quality</p><p class="empty-muted">No sleep quality ratings in this period.</p></div>`;
-
-  const qualitySummary = sleepCurrent != null
-    ? `<p class="sleep-note">Median rating ${fmtVal(sleepCurrent)} / 5 against a personal baseline of ${fmtVal(sleepBaseline)}${deviationSuffix}.</p>`
-    : '';
+    : `<p class="empty-muted">No sleep quality ratings in this period.</p>`;
 
   // ── Duration ──────────────────────────────────────────────────────────────
-  const hoursSummary = summariseHoursSlept(hoursPoints);
   const hoursSvg = medianHours != null ? renderHoursSleptSvg(hoursPoints, medianHours, SPARKLINE_WIDTH) : '';
   const hoursSection = hoursSvg && hoursSummary
     ? `<div class="section-gap">
         <p class="section-label">Hours slept per night</p>
         <div class="sleep-chart">
           ${hoursSvg}
-          <p class="sleep-chart-caption">${hoursSummary.nights} of ${hoursPoints.length} nights have a duration recorded &middot; shortest ${fmtVal(hoursSummary.min)} h, longest ${fmtVal(hoursSummary.max)} h &middot; gaps are nights not logged.</p>
+          <p class="sleep-chart-caption">${hoursSummary.nights} of ${hoursPoints.length} nights have a duration recorded. Shortest ${fmtVal(hoursSummary.min)} h, longest ${fmtVal(hoursSummary.max)} h. Gaps are nights not logged.</p>
         </div>
       </div>`
-    : `<div class="section-gap"><p class="section-label">Hours slept per night</p><p class="empty-muted">No sleep durations recorded in this period.</p></div>`;
+    : `<p class="empty-muted">No hours slept recorded in this period.</p>`;
 
   // ── Relationships ─────────────────────────────────────────────────────────
   // The persisted detector is preferred: it compares each domain's mean after
@@ -206,13 +221,14 @@ export function buildSleepPages(data: SleepPageData): string[] {
   const tail: FlowSection = {
     rows: [
       ...(lagText ? [{ html: `<p class="sleep-note">${esc(lagText)}</p>`, heightPt: textHeightPt(lagText) + 6 }] : []),
-      {
+      // About the two charts moving apart, so only when both are drawn.
+      ...(qualityDomain && hoursSvg && hoursSummary ? [{
         html: `<div class="explainer-box">
       <p class="explainer-title">Reading this page</p>
       <p class="explainer-text">${esc(explainerText)}</p>
     </div>`,
         heightPt: textHeightPt(explainerText) + 34,
-      },
+      }] : []),
     ],
   };
 
@@ -222,12 +238,14 @@ export function buildSleepPages(data: SleepPageData): string[] {
   const chartsHtml = `
     <div class="chart-block">
       ${qualityChart}
-      ${qualitySummary}
     </div>
     <div class="chart-block">
       ${hoursSection}
     </div>`;
-  const chartsPt = 300 + MARKER_ROW_PT * markerRowCount(chartMarkers, dates.length, SPARKLINE_WIDTH);
+  // Each chart is about 150pt with its label and caption; a missing one is a
+  // line. The quality chart's marker numbers add rows beneath it.
+  const chartsPt = (qualityDomain ? 150 + MARKER_ROW_PT * markerRowCount(chartMarkers, dates.length, SPARKLINE_WIDTH) : 24)
+    + (hoursSvg && hoursSummary ? 150 : 24);
 
-  return flowPages([connectionsSection, hoursConnectionsSection, tail], { html: chartsHtml, heightPt: chartsPt });
+  return flowPages([connectionsSection, hoursConnectionsSection, tail], { html: headline.html + chartsHtml, heightPt: headline.heightPt + chartsPt });
 }

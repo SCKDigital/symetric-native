@@ -1,6 +1,7 @@
 import type { WeeklyCompletion } from '@/lib/report/weekly-completion';
 import { TIME_BLOCK_LABELS, type MissedByTimeOfDay, type OneTapSummary } from '@/lib/report/how-collected';
 import { esc } from '@/lib/report/esc';
+import { figureHeadline } from '@/lib/report/page-headline';
 import { SPARKLINE_WIDTH } from '@/lib/report/sparkline-svg';
 import { theme } from '@/lib/report/theme';
 
@@ -80,6 +81,20 @@ interface DataQualityData {
   totalScheduled: number;
   oneTap: OneTapSummary;
   missed: MissedByTimeOfDay;
+  /** What the patient asked the report to include but has nothing for in
+   *  this period ("sleep", "body check-ins"). Each would otherwise be a page
+   *  of empty charts; here they are one line. */
+  notRecorded?: string[];
+}
+
+function notRecordedHtml(items: string[]): string {
+  if (items.length === 0) return '';
+  const list = items.length === 1 ? items[0] : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  const text = `Nothing was recorded in this period for ${list}, so the report has no ${items.length === 1 ? 'page' : 'pages'} for ${items.length === 1 ? 'it' : 'them'}.`;
+  return `<div class="section-gap">
+    <p class="section-label">Not recorded</p>
+    <p class="meth-text">${esc(text)}</p>
+  </div>`;
 }
 
 /**
@@ -118,9 +133,11 @@ function buildMissedHtml(missed: MissedByTimeOfDay): string {
         <td class="center">${Math.round((m / sch) * 100)}%</td>
       </tr>`;
     }).join('');
+  // No block with a scheduled slot means no table, not a header over nothing.
+  if (!blocks) return '';
 
   const standout = missed.standout
-    ? `<p class="meth-text"><strong>${missed.standout.missed} of the missed check-ins fall in the ${TIME_BLOCK_LABELS[missed.standout.block].toLowerCase()}</strong> (${Math.round(missed.standout.missRate * 100)}% of that block's slots, against a lower rate across the rest of the day). Consistently missing one part of the day may be a finding in itself rather than a gap in the data.</p>`
+    ? `<p class="meth-text">${missed.standout.missed} of the missed check-ins fall in the ${TIME_BLOCK_LABELS[missed.standout.block].toLowerCase()} (${Math.round(missed.standout.missRate * 100)}% of that block's slots, against a lower rate across the rest of the day). Consistently missing one part of the day may be a finding in itself rather than a gap in the data.</p>`
     : '';
 
   return `<div class="section-gap">
@@ -147,12 +164,26 @@ function buildMissedHtml(missed: MissedByTimeOfDay): string {
 // chunk 1 dropped since no methodology page existed yet — generate-report.ts
 // passes the real page number back into Page 1 for this.
 export function buildDataQualityHtml(data: DataQualityData): string {
-  const { weeklyCompletion, completedCheckIns, totalScheduled, oneTap, missed } = data;
-  const overallPct = totalScheduled > 0 ? Math.round((completedCheckIns / totalScheduled) * 100) : 0;
+  const { weeklyCompletion, completedCheckIns, totalScheduled, oneTap, missed, notRecorded = [] } = data;
 
+  // The completion figure is the page's hero; the weeks beneath show where it
+  // came from. With nothing scheduled there is no figure and no weeks, and the
+  // page says that in one line.
+  if (totalScheduled === 0) {
+    return `
+    <p class="page-headline-none">No mind check-ins were scheduled in this period. <span>There is no completion rate to give, and no week-by-week record to chart.</span></p>
+    ${notRecordedHtml(notRecorded)}`;
+  }
+
+  const overallPct = Math.round((completedCheckIns / totalScheduled) * 100);
+  const weeks = weeklyCompletion.length;
   return `
+    ${figureHeadline(
+      `${overallPct}% of scheduled mind check-ins completed`,
+      `${completedCheckIns} of ${totalScheduled} over ${weeks} week${weeks !== 1 ? 's' : ''}. Findings rest on the check-ins that were done; the weeks below show where the gaps fall.`,
+    ).html}
     <div class="section-gap">
-      <p class="section-label">Mind check-in completion: ${completedCheckIns} of ${totalScheduled} (${overallPct}%)</p>
+      <p class="section-label">Week by week</p>
       ${buildCompletionChartHtml(weeklyCompletion)}
     </div>
 
@@ -162,6 +193,7 @@ export function buildDataQualityHtml(data: DataQualityData): string {
 
     ${buildMissedHtml(missed)}
 
+    ${notRecordedHtml(notRecorded)}
   `;
 }
 

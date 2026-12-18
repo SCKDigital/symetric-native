@@ -6,11 +6,11 @@ import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils
 import { DOMAIN_ORDER, domainHeadingLabel } from '@/lib/domains';
 import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
-import { brandTint } from '@/constants/brand';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
+import { INNER_RADIUS } from '@/theme/theme';
 
 // Ported from the web app's components/ClusterCard.tsx. Mechanic swap: the
 // web version hand-rolls a 500ms touch-hold timer (onTouchStart/End/Move)
@@ -106,11 +106,14 @@ interface Props {
   onToggleFlag: () => void;
   timezone?: string | null;
   timeFormat?: '12hr' | '24hr';
+  /** Under a heading that already names the domain: a single-domain card
+   *  leads with its dates instead of repeating the name. */
+  underDomainHeading?: boolean;
 }
 
 export function ClusterCard({
   cluster, days, baselines, contextTags, checkIns = [], expanded, onToggle, onViewTimeline, onToggleFlag,
-  timezone, timeFormat,
+  timezone, timeFormat, underDomainHeading = false,
 }: Props) {
   const th = useTheme();
   const styles = useStyles();
@@ -171,7 +174,9 @@ export function ClusterCard({
     <Pressable onPress={onToggle} onLongPress={onToggleFlag} style={styles.card}>
       <View style={styles.headerRow}>
         <View style={styles.headerLeft}>
-          <DomainLabel color={domainColor} style={styles.heading}>{headingLabel}</DomainLabel>
+          {underDomainHeading && (cluster.domains_involved ?? []).length <= 1
+            ? <Text style={styles.headingDates}>{dateRange}</Text>
+            : <DomainLabel color={domainColor} style={styles.heading}>{headingLabel}</DomainLabel>}
           {cluster.flagged_for_report && <FlagIcon color={accent.fillAlt} filled />}
         </View>
         <View style={styles.viewPatternRow}>
@@ -183,7 +188,9 @@ export function ClusterCard({
       </View>
 
       <Text style={styles.summary}>
-        {dateRange} <Text style={styles.summaryMuted}>({duration})</Text> - {description}
+        {underDomainHeading && (cluster.domains_involved ?? []).length <= 1
+          ? <><Text style={styles.summaryMuted}>{duration}.</Text> {description}</>
+          : <>{dateRange} <Text style={styles.summaryMuted}>({duration})</Text> - {description}</>}
       </Text>
 
       {cluster.ongoing && (
@@ -303,8 +310,8 @@ export function ClusterCard({
           {cluster.data_points_used != null && (
             <Text style={styles.dataQualityText}>
               Based on {cluster.data_points_used} check-in{cluster.data_points_used !== 1 ? 's' : ''} over this period
-              {cluster.data_quality === 'partial' && <Text style={styles.dataQualityWarning}> · Some days in this stretch have no check-in</Text>}
-              {cluster.data_quality === 'limited' && <Text style={styles.dataQualityWarning}> · Limited data, so this may be incomplete</Text>}
+              {cluster.data_quality === 'partial' && <Text style={styles.dataQualityWarning}>. Some days in this stretch have no check-in</Text>}
+              {cluster.data_quality === 'limited' && <Text style={styles.dataQualityWarning}>. Limited data, so this may be incomplete</Text>}
             </Text>
           )}
 
@@ -332,15 +339,16 @@ const useStyles = makeAccentStyles((b, th) => ({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heading: { fontSize: th.fs(13), fontWeight: '600' },
+  headingDates: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, fontVariant: ['tabular-nums'] },
   viewPatternRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
   viewPatternText: { fontSize: 13, color: th.colors.inkMuted },
   summary: { fontSize: 14, color: th.colors.ink, lineHeight: 20 },
   summaryMuted: { color: th.colors.inkMuted, fontSize: 13 },
   ongoingPill: { alignSelf: 'flex-start', marginTop: 6, paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
   ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
-  expanded: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: brandTint(b.fillAlt, 0.15), gap: 0 },
+  expanded: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 0 },
   expandedDescription: { fontSize: 14, color: th.colors.ink, lineHeight: 21, marginBottom: 14 },
-  primaryStatsBox: { backgroundColor: brandTint(b.fillAlt, 0.06), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.15), borderRadius: 10, padding: 12, paddingHorizontal: 14, marginBottom: 12 },
+  primaryStatsBox: { backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 12, paddingHorizontal: 14, marginBottom: 12 },
   primaryStatsLabelWrap: { marginBottom: 8 },
   primaryStatsLabel: { fontSize: th.fs(13), fontWeight: '600' },
   intradayRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 3 },
@@ -368,7 +376,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   contextTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   contextTag: { backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 8 },
   contextTagText: { fontSize: 13, color: th.colors.inkMuted },
-  sleepBox: { backgroundColor: brandTint(b.fillAlt, 0.04), borderWidth: 1, borderColor: brandTint(b.fillAlt, 0.1), borderRadius: 10, padding: 10, paddingHorizontal: 14, marginBottom: 12 },
+  sleepBox: { backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 10, paddingHorizontal: 14, marginBottom: 12 },
   sleepLabel: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
   sleepText: { fontSize: 13, color: th.colors.ink },
   sleepValue: { color: th.colors.ink, fontWeight: '700' },

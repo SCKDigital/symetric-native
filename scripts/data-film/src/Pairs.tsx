@@ -45,7 +45,7 @@ export const Pairs = () => {
   const opposite = findPair('brain_fog', 'concentration');
   const pairs: { left: End; right: End; label: string; dashed: boolean }[] = [
     { left: { domain: together.a }, right: { domain: together.b }, label: together.together ? 'move together' : 'move in opposite directions', dashed: !together.together },
-    { left: { day: WEEKDAY_NAMES[f.peakWeekday] }, right: { domain: f.domain }, label: `+${f.gap.toFixed(1)} · ${f.weeksHeld} of ${f.weeksTotal} weeks`, dashed: false },
+    { left: { day: WEEKDAY_NAMES[f.peakWeekday] }, right: { domain: f.domain }, label: `+${f.gap.toFixed(1)}, ${f.weeksHeld} of ${f.weeksTotal} weeks`, dashed: false },
     { left: { domain: opposite.a }, right: { domain: opposite.b }, label: opposite.together ? 'move together' : 'one rises, the other falls', dashed: !opposite.together },
   ];
   return (

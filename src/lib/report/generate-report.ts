@@ -647,6 +647,12 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     weeklyCompletion,
     completedCheckIns,
     totalScheduled,
+    // Asked for, and nothing there: one line here instead of a page each.
+    // buildSleepPages returns no page when neither series has anything.
+    notRecorded: [
+      ...(sleepPages.length === 0 ? ['sleep'] : []),
+      ...(includeBody && !hasBodyContent ? ['body check-ins'] : []),
+    ],
   });
 
   // The on-device view wants the numbers, not the pages. Everything it shows

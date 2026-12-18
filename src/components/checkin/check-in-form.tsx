@@ -1,4 +1,3 @@
-import { brandTint } from '@/constants/brand';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
@@ -45,12 +44,12 @@ interface CheckInFormProps {
   timeFormat?: TimeFormat;
 }
 
-/** "Wednesday 2 December · 9:10 am": which check-in this is, in plain words. */
+/** "Wednesday 2 December, 9:10 am": which check-in this is, in plain words. */
 function describeSlot(scheduledAt: string | undefined, timeFormat: TimeFormat): string {
   const at = scheduledAt ? new Date(scheduledAt) : new Date();
   if (Number.isNaN(at.getTime())) return '';
   const day = at.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  return scheduledAt ? `${day} · ${formatTime(scheduledAt, timeFormat)}` : day;
+  return scheduledAt ? `${day}, ${formatTime(scheduledAt, timeFormat)}` : day;
 }
 
 // Ported from the web app's CheckInForm.tsx — same props, same save shape
@@ -120,7 +119,7 @@ export default function CheckInForm({
       });
       if (result.status === 'rejected') {
         console.error('[CheckInForm] save rejected:', result.error);
-        setSaveError("Couldn't save that. Try again.");
+        setSaveError('That didn’t save. Your answers are still here. Try again.');
         setSaving(false);
         return;
       }
@@ -136,7 +135,7 @@ export default function CheckInForm({
       }
     } catch (e) {
       console.error('[CheckInForm] save threw:', e);
-      setSaveError("Couldn't save that. Try again.");
+      setSaveError('That didn’t save. Your answers are still here. Try again.');
       setSaving(false);
     }
   };
@@ -244,7 +243,7 @@ const useStyles = makeComfortStyles(makeStyles);
 function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: th.colors.ground },
-  saveError: { fontSize: t.fs(13), color: th.colors.danger, marginBottom: 12, lineHeight: 19 },
+  saveError: { fontSize: t.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 19 },
   content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 96 },
   header: { gap: 2, marginBottom: 12 },
   title: { fontSize: t.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
@@ -261,9 +260,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: brandTint(b.fillAlt, 0.15),
-    borderWidth: 1,
-    borderColor: brandTint(b.fillAlt, 0.3),
+    backgroundColor: th.colors.raised,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
