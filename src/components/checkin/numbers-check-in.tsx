@@ -69,6 +69,9 @@ export interface CardQuestion {
 interface QuestionCardsProps {
   /** Above the card on every step: the title, and whatever else belongs there. */
   header: ReactNode;
+  /** Under the header on the first question only, e.g. a sentence that should
+   *  be read once rather than above every card. */
+  aboveFirstCard?: ReactNode;
   questions: CardQuestion[];
   answers: Partial<Record<string, number>>;
   /** A value when Next confirms one; null when the question is skipped. */
@@ -88,6 +91,13 @@ interface QuestionCardsProps {
   notesPlaceholder?: string;
   /** A line above Save, e.g. that the entry was kept on the phone. */
   status?: string;
+  /** Whether Save is allowed. Defaults to "at least one question answered"; body
+   *  also allows a day of events or a note alone, the thing most worth
+   *  recording on the worst days. */
+  canSave?: boolean;
+  /** Read out on a disabled Save when canSave says why; the default speaks of
+   *  answering a question. */
+  cannotSaveHint?: string;
   saving: boolean;
   saveError: string | null;
   saveLabel: string;
@@ -98,8 +108,8 @@ interface QuestionCardsProps {
 }
 
 export function QuestionCards({
-  header, questions, answers, onAnswer, initialStep = 0, groupLabel, renderExtra, summaryExtra,
-  notes = '', onNotesChange, notesMax = 200, notesPlaceholder = 'Note (optional)', status,
+  header, aboveFirstCard, questions, answers, onAnswer, initialStep = 0, groupLabel, renderExtra, summaryExtra,
+  notes = '', onNotesChange, notesMax = 200, notesPlaceholder = 'Note (optional)', status, canSave: canSaveProp, cannotSaveHint,
   saving, saveError, saveLabel, onSave, contentStyle, avoidKeyboard = true,
 }: QuestionCardsProps) {
   const th = useTheme();
@@ -121,6 +131,7 @@ export function QuestionCards({
   const onward = (from: number) => goTo(reviewed ? questions.length : from + 1);
 
   const answered = questions.filter(q => answers[q.key] != null);
+  const canSave = canSaveProp ?? answered.length > 0;
   // Inside a Modal the keyboard is already handled, and iOS needs the
   // ScrollView to adjust its own insets instead (see ModalKeyboardView).
   const scrollKeyboardProps = avoidKeyboard ? {} : { automaticallyAdjustKeyboardInsets: true };
@@ -151,7 +162,7 @@ export function QuestionCards({
               </View>
             </>
           ) : (
-            <Text style={styles.caption}>Nothing answered yet. Answer at least one question to save.</Text>
+            <Text style={styles.caption}>{canSave ? 'No questions answered. What you add below is still saved.' : 'Nothing answered yet. Answer at least one question to save.'}</Text>
           )}
 
           {summaryExtra}
@@ -179,9 +190,9 @@ export function QuestionCards({
             large
             label={saveError ? 'Try again' : saveLabel}
             onPress={onSave}
-            disabled={answered.length === 0}
+            disabled={!canSave}
             saving={saving}
-            accessibilityHint={answered.length === 0 ? 'Answer at least one question to save' : undefined}
+            accessibilityHint={canSave ? undefined : cannotSaveHint ?? 'Answer at least one question to save'}
           />
           {answered.length < questions.length && (
             <Pressable
@@ -222,6 +233,7 @@ export function QuestionCards({
     <View style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, contentStyle]} {...scrollKeyboardProps}>
         {header}
+        {step === 0 && aboveFirstCard}
 
         <View style={styles.card}>
           <View style={styles.labelRow}>
@@ -292,8 +304,9 @@ export function QuestionCards({
   );
 }
 
-/** Grounded in the domain and in "right now", never "How do you feel?". */
-const QUESTIONS: Record<DomainType, string> = {
+/** Grounded in the domain and in "right now", never "How do you feel?".
+ *  Exported for the bonus check-in on Today, which asks the same questions. */
+export const QUESTIONS: Record<DomainType, string> = {
   mood: 'How are your spirits right now?',
   energy: 'How much energy do you have right now?',
   anxiety: 'How much tension, worry or unease right now?',

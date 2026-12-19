@@ -1,7 +1,9 @@
 // How check-ins take an answer: by dragging a slider, or by tapping a number.
-// The mind check-in's numbers style is one question at a time (the design
-// system's QuestionCard), and so are the body check-ins, through the same
-// QuestionCards component. Both styles save the same values.
+// In the numbers style every check-in is one question at a time (the design
+// system's QuestionCard): the scheduled mind check-in, the bonus and first
+// check-in on Today, and the body check-ins, all through the same
+// QuestionCards component. Both styles save the same values, except that a
+// skipped card saves nothing for that question.
 //
 // ── Why this is kept on the phone, not on the profile ──────────────────────
 //

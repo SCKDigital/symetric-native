@@ -566,6 +566,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
               }}
               initialStep={firstOpen === -1 ? questions.length : firstOpen}
               groupLabel="Body"
+              canSave={Object.keys(values).length > 0 || tickedEvents.size > 0 || painSites.length > 0 || note.trim().length > 0}
               renderExtra={(key, value) => characterTagsFor(key as BodyDomainType, { ...values, [key]: value })}
               summaryExtra={(
                 <>

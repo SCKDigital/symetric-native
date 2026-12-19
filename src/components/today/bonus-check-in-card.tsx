@@ -2,9 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import DomainChips from '@/components/checkin/domain-chips';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import DomainSlider from '@/components/checkin/domain-slider';
 import EditCheckInModal from '@/components/checkin/edit-check-in-modal';
+import { QUESTIONS, QuestionCards, type CardQuestion } from '@/components/checkin/numbers-check-in';
 import { ModalKeyboardView, useModalTopPadding } from '@/components/shared/modal-keyboard-view';
 import { useAuth } from '@/contexts/auth-context';
 import { trackCheckInCompleted } from '@/lib/analytics';
@@ -18,7 +20,7 @@ import { overlayCheckIns, pendingBonusCheckIns } from '@/lib/offline/overlays';
 import { CheckIn, DomainType, supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import PrimaryButton from '@/components/shared/primary-button';
 import { SupportNowLink } from '@/components/shared/support-now';
 
@@ -32,6 +34,10 @@ import { SupportNowLink } from '@/components/shared/support-now';
 // stored value has been read. Without the cooldown a bad evening could be
 // logged a dozen times and swamp the day's real scheduled check-ins in every
 // average the detectors compute.
+//
+// In the Numbers style the sheet is the same one-question cards as the
+// scheduled check-in (QuestionCards). It once showed ten chips per domain on
+// one screen; brand-decisions.md ("Check-in") turned that layout down.
 
 const COOLDOWN_MS = 60 * 60 * 1000;
 
@@ -87,8 +93,16 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
   const closeModal = () => {
     setModalOpen(false);
     onForceOpenHandled?.();
+    // The cards start again from the first question next time (the Modal
+    // unmounts them), so answers from a closed sheet would show up as pills
+    // she never gave on this go.
+    setAnswers({});
   };
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const [values, setValues] = useState<Record<string, number>>({});
+  // Numbers style only: what each card's Next confirmed. A skipped question
+  // has no entry and saves nothing, as in the scheduled check-in.
+  const [answers, setAnswers] = useState<Partial<Record<string, number>>>({});
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -208,7 +222,12 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
       status: 'completed',
       notes: notes || undefined,
     };
-    for (const d of domains) payload[d] = values[d] ?? restingValue(d);
+    if (checkInStyle === 'numbers') {
+      for (const d of domains) if (answers[d] != null) payload[d] = answers[d];
+    } else {
+      for (const d of domains) payload[d] = values[d] ?? restingValue(d);
+    }
+    const answeredCount = domains.filter(d => payload[d] != null).length;
 
     const result = await submit(user.id, 'checkIn.bonus', { row: payload });
     setSaving(false);
@@ -224,7 +243,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
     // is not in Today's list to be found again.
     setLastBonus(payload as unknown as CheckIn);
     setNowMs(Date.now());
-    trackCheckInCompleted(domains.length);
+    trackCheckInCompleted(answeredCount);
 
     const until = Date.now() + COOLDOWN_MS;
     await AsyncStorage.setItem(cooldownKey(user.id), String(until));
@@ -242,6 +261,33 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
 
   const bonusCompletedAt = lastBonus?.completed_at ?? null;
   const bonusEditable = bonusCompletedAt !== null && isWithinEditWindow(bonusCompletedAt, nowMs);
+
+  // Pieces both styles show.
+  const sheetTitle = first ? 'Your first check-in' : 'Bonus mind check-in';
+  const privacyLine = first && (
+    <Text style={[styles.privacy, checkInStyle === 'numbers' && styles.privacyAboveCard]}>
+      Stored in your own encrypted account. Patterns are worked out on this phone, and no AI reads your entries.
+    </Text>
+  );
+  // The cooldown used to be invisible until Done was pressed, which read as a
+  // dead button. Say so up front, and don't offer a control that cannot do
+  // anything.
+  const cooldownNotice = isOnCooldown && (
+    <Text style={styles.cooldownNotice}>
+      You have logged a bonus check-in in the last hour. You can log another in {formatTimeRemaining(timeRemaining)}.
+    </Text>
+  );
+  // The scheduled check-in's questions. The first check-in starts every card
+  // on 5 with no typical mark: there is no baseline yet (06-first-run.md).
+  const cardQuestions: CardQuestion[] = domains.map(d => ({
+    key: d,
+    label: DOMAIN_COPY[d]?.label ?? d,
+    question: QUESTIONS[d],
+    low: SLIDER_LABELS[d]?.low,
+    high: SLIDER_LABELS[d]?.high,
+    color: th.dataColor(d),
+    typical: first ? undefined : baselines?.[d],
+  }));
 
   return (
     <>
@@ -292,29 +338,60 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
       )}
 
       <Modal visible={sheetVisible} animationType="slide" onRequestClose={closeModal}>
+        {checkInStyle === 'numbers' ? (
+          <ModalKeyboardView fullScreen style={styles.sheet}>
+            <QuestionCards
+              header={(
+                <View style={styles.cardsHeader}>
+                  <View style={styles.cardsTitleRow}>
+                    <Text style={styles.cardsTitle} accessibilityRole="header">{sheetTitle}</Text>
+                    <Pressable
+                      onPress={closeModal}
+                      disabled={saving}
+                      accessibilityRole="button"
+                      accessibilityLabel="Close"
+                      style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+                      <Text style={styles.closeText}>Close</Text>
+                    </Pressable>
+                  </View>
+                  <Text style={styles.cardsMeta}>How are you right now?</Text>
+                  {/* On every card, so it is known before the answers are
+                      given, not discovered at a Save that will not go. */}
+                  {cooldownNotice}
+                </View>
+              )}
+              aboveFirstCard={privacyLine}
+              questions={cardQuestions}
+              answers={answers}
+              onAnswer={(key, value) => setAnswers(prev => {
+                const next = { ...prev };
+                if (value == null) delete next[key];
+                else next[key] = value;
+                return next;
+              })}
+              notes={notes}
+              onNotesChange={setNotes}
+              notesPlaceholder="Anything worth noting? (optional)"
+              // The cooldown blocks Save here as it does in the sliders sheet;
+              // handleSubmit checks it again in case it is reached anyway.
+              canSave={!isOnCooldown && domains.some(d => answers[d] != null)}
+              cannotSaveHint={isOnCooldown ? `You can log another in ${formatTimeRemaining(timeRemaining)}` : undefined}
+              saving={saving}
+              saveError={error || null}
+              saveLabel="Save"
+              onSave={handleSubmit}
+              contentStyle={{ paddingTop: sheetPaddingTop, paddingBottom: 48 + bottomInset }}
+              avoidKeyboard={false}
+            />
+          </ModalKeyboardView>
+        ) : (
         <ModalKeyboardView fullScreen style={styles.sheet}>
           <ScrollView contentContainerStyle={[styles.sheetContent, { paddingTop: sheetPaddingTop }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
-            <Text style={styles.sheetLabel}>{first ? 'Your first check-in' : 'Bonus mind check-in'}</Text>
+            <Text style={styles.sheetLabel}>{sheetTitle}</Text>
             <Text style={styles.sheetHeading} accessibilityRole="header">How are you right now?</Text>
-            {first && (
-              <Text style={styles.privacy}>
-                Stored in your own encrypted account. Patterns are worked out on this phone, and no AI reads your entries.
-              </Text>
-            )}
+            {privacyLine}
 
-            {domains.map(d => checkInStyle === 'numbers' ? (
-              <DomainChips
-                key={d}
-                label={DOMAIN_COPY[d]?.label ?? d}
-                value={values[d] ?? restingValue(d)}
-                // No typical mark on the first one: there is no baseline yet.
-                baseline={first ? undefined : baselines?.[d]}
-                color={th.dataColor(d)}
-                lowLabel={SLIDER_LABELS[d]?.low}
-                highLabel={SLIDER_LABELS[d]?.high}
-                onChange={v => setValues(prev => ({ ...prev, [d]: v }))}
-              />
-            ) : (
+            {domains.map(d => (
               <DomainSlider
                 key={d}
                 domain={d}
@@ -336,14 +413,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
 
             {error !== '' && <Text style={styles.error}>{error}</Text>}
 
-            {/* The cooldown used to be invisible until Done was pressed, which
-                read as a dead button. Say so up front, and don't offer a
-                control that cannot do anything. */}
-            {isOnCooldown && (
-              <Text style={styles.cooldownNotice}>
-                You have logged a bonus check-in in the last hour. You can log another in {formatTimeRemaining(timeRemaining)}.
-              </Text>
-            )}
+            {cooldownNotice}
 
             <View style={styles.submitWrap}>
               <PrimaryButton large label="Save" onPress={handleSubmit} disabled={isOnCooldown} saving={saving} />
@@ -354,6 +424,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
             <SupportNowLink />
           </ScrollView>
         </ModalKeyboardView>
+        )}
       </Modal>
     </>
   );
@@ -388,6 +459,16 @@ const useStyles = makeAccentStyles((b, th) => ({
   sheetLabel: { fontSize: th.fs(13), color: th.colors.inkMuted },
   sheetHeading: { fontSize: th.fs(24), lineHeight: th.fs(27), fontWeight: '800', color: th.colors.ink, marginTop: -8 },
   privacy: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  privacyAboveCard: { marginBottom: 16 },
+
+  // Numbers: the header above every card, laid out as the body check-in's
+  // (title with Close beside it) and the scheduled one's (a line under it).
+  cardsHeader: { gap: 2, marginBottom: 16 },
+  cardsTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  cardsTitle: { flexShrink: 1, fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
+  cardsMeta: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
+  closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   notes: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field,
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
