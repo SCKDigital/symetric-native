@@ -18,9 +18,9 @@ listing is created or updated.
 
 symetric: Track Between Visits
 
-**Short description** (74/80 characters)
+**Short description** (77/80 characters)
 
-Two minutes a day. In six weeks, get the whole picture for your clinician.
+Twenty seconds at a time. In six weeks, the whole picture for your clinician.
 
 **Category and rating**
 
@@ -38,7 +38,7 @@ symetric is a small, quiet fix for it. I built it because I kept walking out of 
 
 **WHAT IT ASKS OF YOU**
 
-A few times a day, during hours you choose, it asks how you're doing in the areas you picked. Thirty seconds at a time. Tap, tap, done.
+A few times a day, during hours you choose, it asks how you're doing in the areas you picked. Twenty seconds at a time. Tap, tap, done.
 
 You choose the domains you want to track: mood, energy, anxiety, concentration, irritability, social depletion, sensory overwhelm, motivation. Track two of them or all eight. You can change your mind whenever you like.
 
@@ -91,7 +91,7 @@ symetric isn't a health device nor diagnostic tool and doesn't replace medical c
 Most people never expand the description. These five captions are the real listing, written to be read as a sequence, so keep the order.
 
 1. Fifteen minutes to describe the last three months? Nobody can do that.
-2. So answer it thirty seconds at a time.
+2. So answer it twenty seconds at a time.
 3. Miss one. Miss a week. Nothing breaks.
 4. By about week six, it has something to say.
 5. A PDF to hand across the desk.
