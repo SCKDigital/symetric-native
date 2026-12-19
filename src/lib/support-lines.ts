@@ -2,7 +2,8 @@
 // are written: no screen types a number of its own.
 //
 // Source: docs/design-system/guides/01-support.md, which records them as
-// checked against government sources on 16 December 2026. The guide asks for
+// checked against government sources on 16 December 2026 and again,
+// from the services' own sites, on 19 December 2026 before the 2.0.0 build. The guide asks for
 // them to be checked again every three months and before every release, by
 // ringing or from the service's own site. Change them here and nowhere else.
 //

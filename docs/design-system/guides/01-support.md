@@ -10,7 +10,7 @@ Symetric is used by people who log low mood several times a day. It isn't a cris
   - **13YARN 13 92 76**, for Aboriginal and Torres Strait Islander people, any time.
   - **Suicide Call Back Service 1300 659 467**, phone and online counselling, any time, ages 15 and over.
   - **Kids Helpline 1800 55 1800**, counselling for ages 5 to 25, any time.
-- **One source for the numbers.** They live in a single file that the app, the website and the store listing all read. Nobody types a number into a screen. Checked against government sources on 16 December 2026; check again every three months and before every release, by ringing or by the service's own site.
+- **One source for the numbers.** They live in a single file that the app, the website and the store listing all read. Nobody types a number into a screen. Checked against government sources on 16 December 2026, and again on 19 December 2026 before the 2.0.0 build; check again every three months and before every release, by ringing or by the service's own site.
 - **Words follow Mindframe.** Plain and hopeful. Say “suicide” plainly where it's needed; never “commit suicide”, never detail of method, never “if you're thinking of hurting yourself” as an opener to a pop-up. Lead with what the service does: “Crisis support, any time.”
 - **Say what Symetric is not,** in the same sentence everywhere (the Support screen, the terms, the store listing): “Symetric keeps a record. It isn't a crisis service, and nobody is watching your entries.”
 - **Outside Australia** (the waitlist launch): show 000's local equivalent and a link to a maintained international directory rather than guessing numbers.

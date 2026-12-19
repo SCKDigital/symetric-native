@@ -1,5 +1,5 @@
-import { FooterRow, SelectTile, SetupScreen, TileGrid, Note } from '@/components/setup/setup-kit';
-import { DOMAIN_ORDER } from '@/lib/domains';
+import { GroupedPicker, TextAction, type PickerGroup } from '@/components/setup/grouped-picker';
+import { FooterRow, SetupScreen, Note } from '@/components/setup/setup-kit';
 import { DomainType } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-context';
 
@@ -20,30 +20,46 @@ const MIN_DOMAINS = 2;
 export const STARTING_DOMAINS: DomainType[] = ['mood', 'energy', 'anxiety'];
 
 /**
- * Short enough for a half-width tile. The full sentences in DOMAIN_COPY stay
- * for Settings and the check-in form.
+ * The eight, under the three headings chosen on 2026-12-19. Short copy for
+ * this screen only: the full sentences in DOMAIN_COPY stay for Settings and
+ * the check-in form.
  */
-const TILE_COPY: Record<DomainType, { label: string; description: string }> = {
-  anxiety: { label: 'Anxiety', description: 'Tension, worry or unease' },
-  concentration: { label: 'Concentration', description: 'How easy it is to focus' },
-  energy: { label: 'Energy', description: 'How much fuel you have' },
-  irritability: { label: 'Irritability', description: 'How on-edge you feel' },
-  mood: { label: 'Mood', description: 'Your overall emotional tone' },
-  motivation: { label: 'Motivation', description: 'Drive to do things' },
-  sensory_sensitivity: { label: 'Sensory overwhelm', description: 'How much input is affecting you' },
-  social_battery: { label: 'Social depletion', description: 'How drained by people' },
-};
+const GROUPS: { title: string; items: { key: DomainType; label: string; description: string }[] }[] = [
+  {
+    title: 'How you feel',
+    items: [
+      { key: 'mood', label: 'Mood', description: 'Your overall emotional tone' },
+      { key: 'anxiety', label: 'Anxiety', description: 'Tension, worry or unease' },
+      { key: 'irritability', label: 'Irritability', description: 'How on edge you feel' },
+    ],
+  },
+  {
+    title: 'What you have in the tank',
+    items: [
+      { key: 'energy', label: 'Energy', description: 'How much fuel you have' },
+      { key: 'concentration', label: 'Concentration', description: 'How easy it is to focus' },
+      { key: 'motivation', label: 'Motivation', description: 'Drive to do things' },
+    ],
+  },
+  {
+    title: 'What wears you down',
+    items: [
+      { key: 'social_battery', label: 'Social depletion', description: 'How drained you are by people' },
+      { key: 'sensory_sensitivity', label: 'Sensory overwhelm', description: 'Noise, light and touch' },
+    ],
+  },
+];
 
 /**
- * What to track, redesigned 2026-11-14 to be less intimidating.
+ * What to track. Redesigned 2026-12-19 from the two-column tile grid to a
+ * grouped list (see grouped-picker.tsx for why).
  *
- * It used to open with about 80 words of explanation above eight full-width
- * cards, with Continue under the last one, and told people "this is the only
- * time you'll need to do this" one sentence before saying they could add more
- * in Settings. Now: one true line, all eight as two columns of tiles that fit
- * without scrolling, three already picked, and Continue always in view.
+ * It opens with Mood, Energy and Anxiety picked, and while those three are
+ * untouched the button says "Use these three": the lowest-effort route is one
+ * tap, and it says what it will do. Change anything and it becomes "Continue"
+ * with a count, plus a way back to the three.
  *
- * Each tile's dot is the domain's own chart colour, so the key that History
+ * Each row's dot is the domain's own chart colour, so the key that History
  * and Insights use is learned here.
  */
 export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext, onClose, error, saving }: DomainSelectionStepProps) {
@@ -54,28 +70,24 @@ export default function DomainSelectionStep({ selectedDomains, onUpdate, onNext,
       : [...selectedDomains, domain]);
   };
 
+  const groups: PickerGroup<DomainType>[] = GROUPS.map(g => ({
+    title: g.title,
+    items: g.items.map(it => ({ ...it, color: th.dataColor(it.key) })),
+  }));
+
   const n = selectedDomains.length;
-  const note = n === 0 ? 'Pick 2 or more' : n === 1 ? '1 picked, 1 more to go' : `${n} picked`;
+  const unchanged = n === STARTING_DOMAINS.length && STARTING_DOMAINS.every(d => selectedDomains.includes(d));
+  const note = unchanged ? '' : n < MIN_DOMAINS ? 'Pick at least 2' : `${n} picked`;
 
   return (
     <SetupScreen
       stepLabel="Setting up"
       title="What do you want to keep an eye on?"
-      lede="Pick 2 to 8. Three are picked to start with. Change them any time."
+      lede="We've picked three to start. Use them as they are, or change any. You can pick up to 8."
       onClose={onClose}
-      footer={<FooterRow note={note} label="Continue" onPress={onNext} disabled={n < MIN_DOMAINS} busy={saving} />}>
-      <TileGrid>
-        {DOMAIN_ORDER.map(d => (
-          <SelectTile
-            key={d}
-            label={TILE_COPY[d].label}
-            description={TILE_COPY[d].description}
-            color={th.dataColor(d)}
-            selected={selectedDomains.includes(d)}
-            onPress={() => toggle(d)}
-          />
-        ))}
-      </TileGrid>
+      footer={<FooterRow note={note} label={unchanged ? 'Use these three' : 'Continue'} onPress={onNext} disabled={n < MIN_DOMAINS} busy={saving} />}>
+      {!unchanged && <TextAction label="Go back to the three" onPress={() => onUpdate([...STARTING_DOMAINS])} />}
+      <GroupedPicker groups={groups} picked={selectedDomains} onToggle={toggle} />
       {error ? <Note tone="error">{error}</Note> : null}
     </SetupScreen>
   );

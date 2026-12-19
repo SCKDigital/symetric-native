@@ -111,46 +111,6 @@ export function SuggestRow({ title, detail, onUse }: { title: string; detail: st
   );
 }
 
-export function TileGrid({ children }: { children: ReactNode }) {
-  const styles = useStyles();
-  return <View style={styles.tiles}>{children}</View>;
-}
-
-/**
- * A choice tile. The item's own chart colour appears only as the small dot
- * before its name, which is how the colour key is learned while choosing.
- * Being picked is shown in chrome: a brand tick, a stronger edge and a rounder
- * corner. A data colour never fills or outlines the tile, because that would
- * make a choice look like a measurement.
- */
-export function SelectTile({ label, description, color, selected, onPress }: {
-  label: string; description?: string; color: string; selected: boolean; onPress: () => void;
-}) {
-  const th = useTheme();
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={description ? `${label}. ${description}` : label}
-      style={({ pressed }) => [styles.tile, selected && styles.tileOn, pressed && styles.pressed]}>
-      <View style={styles.tileHead}>
-        <View style={[styles.dotKey, { backgroundColor: color }]} />
-        <Text style={styles.tileLabel}>{label}</Text>
-        <View style={[styles.tick, selected && styles.tickOn]}>
-          {selected && (
-            <Svg width={10} height={10} viewBox="0 0 12 12" fill="none">
-              <Path d="M2 6l2.5 2.5L10 3.5" stroke={th.colors.onBrand} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>
-          )}
-        </View>
-      </View>
-      {description ? <Text style={styles.tileDesc}>{description}</Text> : null}
-    </Pressable>
-  );
-}
-
 /** A row of equal buttons, one of which is chosen. */
 export function Segmented<T extends string | number>({ options, value, onChange }: {
   options: { value: T; label: string }[]; value: T; onChange: (v: T) => void;
@@ -343,15 +303,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   mini: { borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 16 },
   miniText: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink },
 
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { flexBasis: '47%', flexGrow: 1, minHeight: SIZE.control, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 12, gap: 4 },
-  tileOn: { backgroundColor: th.colors.raised, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile },
-  tileHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dotKey: { width: 9, height: 9, borderRadius: 4.5 },
   tick: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center' },
   tickOn: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },
-  tileLabel: { flex: 1, fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, lineHeight: th.fs(20) },
-  tileDesc: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18), paddingLeft: 17 },
 
   seg: { flexDirection: 'row', gap: 8 },
   segBtn: { flex: 1, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 11, alignItems: 'center' },

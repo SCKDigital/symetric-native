@@ -3,8 +3,9 @@ import { Text, View } from 'react-native';
 
 import { TimePair } from '@/components/onboarding/check-in-preferences-step';
 import {
-  DayBar, FooterRow, Note, OptOutLink, SelectTile, SetupScreen, SuggestRow, TileGrid,
+  DayBar, FooterRow, Note, OptOutLink, SetupScreen, SuggestRow,
 } from '@/components/setup/setup-kit';
+import { AlwaysAsked, GroupedPicker } from '@/components/setup/grouped-picker';
 import { Toggle } from '@/components/settings/settings-primitives';
 import { ChoiceChip } from '@/components/shared/choice-chip';
 import { useAuth } from '@/contexts/auth-context';
@@ -22,8 +23,8 @@ import type { TimeFormat } from '@/lib/time-format';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
 
-/** Half-width tile copy, cut down from each domain's hint in body/constants. */
-const TILE_COPY: Partial<Record<BodyDomainType, string>> = {
+/** One line per row, cut down from each domain's hint in body/constants. */
+const ROW_COPY: Partial<Record<BodyDomainType, string>> = {
   fatigue: 'How heavy your body felt',
   pain_mechanical: 'Places you could point to',
   pain_widespread: 'Aching or burning all over',
@@ -39,6 +40,25 @@ const SUGGESTED: BodyDomainType[] = ['fatigue', 'pain_mechanical', 'orthostatic'
 
 const PICKABLE = CHECKIN_BODY_DOMAIN_ORDER.filter(d => !BODY_DOMAINS[d].required);
 const REQUIRED = CHECKIN_BODY_DOMAIN_ORDER.filter(d => BODY_DOMAINS[d].required);
+
+/**
+ * The headings chosen on 2026-12-19. Nothing here is ever preselected: body
+ * symptoms are personal enough that a default would steer (the user's rule).
+ * "Start with three" stays as an offer the person has to tap.
+ */
+const GROUP_PLAN: { title: string; domains: BodyDomainType[] }[] = [
+  { title: 'Getting through the day', domains: ['fatigue', 'brain_fog', 'orthostatic'] },
+  { title: 'Pain and joints', domains: ['pain_mechanical', 'pain_widespread', 'joint_instability'] },
+  { title: 'Inside', domains: ['breathlessness', 'gut'] },
+];
+const GROUPED = GROUP_PLAN.flatMap(g => g.domains);
+/** A symptom added to the app later still shows up, under its own heading,
+ *  rather than silently going missing from setup. */
+const UNGROUPED = PICKABLE.filter(d => !GROUPED.includes(d));
+const BODY_GROUPS = [
+  ...GROUP_PLAN.map(g => ({ title: g.title, domains: g.domains.filter(d => PICKABLE.includes(d)) })),
+  ...(UNGROUPED.length ? [{ title: 'More', domains: UNGROUPED }] : []),
+];
 
 /**
  * Body tracking setup as two short screens (2026-11-14 redesign), replacing
@@ -141,25 +161,20 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
             {optOut}
           </>
         )}>
-        <SuggestRow title="Not sure? Start with three" detail="Fatigue, joint & muscle pain, dizziness" onUse={() => setPicks(SUGGESTED)} />
-        <TileGrid>
-          {PICKABLE.map(d => (
-            <SelectTile
-              key={d}
-              label={BODY_DOMAINS[d].label}
-              description={TILE_COPY[d]}
-              color={th.data.body}
-              selected={picks.includes(d)}
-              onPress={() => togglePick(d)}
-            />
-          ))}
-        </TileGrid>
-        <View style={styles.fixed}>
-          <View style={styles.fixedDot} />
-          <Text style={styles.fixedText}>
-            <Text style={styles.fixedStrong}>{REQUIRED.map(d => BODY_DOMAINS[d].label).join(', ')}</Text> is always asked.
-          </Text>
-        </View>
+        {n === 0 && (
+          <SuggestRow title="Not sure? Start with three" detail="Fatigue, joint & muscle pain, dizziness" onUse={() => setPicks(SUGGESTED)} />
+        )}
+        <GroupedPicker
+          groups={BODY_GROUPS.map(g => ({
+            title: g.title,
+            items: g.domains.map(d => ({ key: d, label: BODY_DOMAINS[d].label, description: ROW_COPY[d] ?? '', color: th.data.body })),
+          }))}
+          picked={picks}
+          onToggle={togglePick}
+        />
+        {REQUIRED.map(d => (
+          <AlwaysAsked key={d} label={BODY_DOMAINS[d].label} description="So every evening has one answer" color={th.data.body} />
+        ))}
         {turningOn && (
           <Note>
             Finishing this turns body tracking on. You consent to symetric collecting and storing information on the physical domains you select, and any additional data you provide, for the purposes of record keeping and finding patterns.
@@ -250,11 +265,6 @@ export function KeyItem({ color, label, round }: { color: string; label: string;
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  fixed: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 },
-  fixedDot: { width: 9, height: 9, borderRadius: 4.5, backgroundColor: th.data.body },
-  fixedText: { flex: 1, fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
-  fixedStrong: { color: th.colors.ink, fontWeight: '600' },
-
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   keyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   keySwatch: { width: 12, height: 7, borderRadius: 4 },
