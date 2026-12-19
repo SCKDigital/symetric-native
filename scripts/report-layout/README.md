@@ -80,9 +80,18 @@ node scripts/report-layout/measure-report.mjs .tmp-report.html --font "Arial, sa
 ```
 
 Noto Sans stands in for Roboto because it is present on most build machines
-and is slightly wider, which makes it the conservative choice. Embedding a
-font in the report would remove the whole problem, at roughly a megabyte of
-base64 per generated document.
+and is slightly wider, which makes it the conservative choice. The report
+embeds its own fonts now (above), so this is the check for the fallback, when
+a device cannot read them.
+
+## The basic report's five sheets
+
+The basic report is promised as at most five sheets: one of summary, two of
+mind, two of body. `fitPages` in `basic-report.ts` trims to that, but the
+summary's findings and questions are never trimmed, so a tight summary can
+spill onto a sixth. Neither fixture fails on that. After changing anything on
+the basic summary, build the basic sample report
+(`scripts/sample-report/README.md`) and check it is still five pages.
 
 ## When a page overflows
 

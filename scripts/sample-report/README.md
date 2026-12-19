@@ -112,8 +112,8 @@ unset NODE_OPTIONS
 `pin-clock.cjs` holds the clock at 14 November 2026, 12:53 AEDT, when the
 committed `src/lib/demo/aisha-tables.json` was built. The tables it writes
 then match the committed ones apart from timestamps, so don't commit them:
-`git checkout -- src/lib/demo/aisha-tables.json`. Last done on 16 December
-2026 (marketing 9cd4de8), for the A4 report redesign.
+`git checkout -- src/lib/demo/aisha-tables.json`. Last done on 19 December
+2026 (marketing 77568c1), for the confidence words Clear, Likely, Early.
 
 Re-anchor only on purpose. Then rerun the website scripts above, re-make the
 report images, commit `aisha-tables.json` with the PDFs, push `main` to
@@ -129,11 +129,11 @@ report page (`src/content/pages/report.md`):
 - `basic-page-01.webp`: page 1 of the basic PDF, 960 pixels wide (A4
   portrait, so 960x1359).
 - `mobile-report.webp`: the same report on a phone, the in-app view behind
-  Prepare's "View on device" button. A screenshot of the web demo at 390x844,
+  Prepare's "View on phone" button. A screenshot of the web demo at 390x844,
   2x (780x1688). Take it with `scripts/drive-demo.cjs`:
 
   ```
-  node scripts/drive-demo.cjs <out-dir> "✕" "Prepare" wait:1500 "View on device" wait:4000 shot:mobile-report
+  node scripts/drive-demo.cjs <out-dir> "✕" "Prepare" wait:1500 "View on phone" wait:4000 shot:mobile-report
   ```
 
   The demo's 90 days end today, not on the PDF's anchor, so its figures can

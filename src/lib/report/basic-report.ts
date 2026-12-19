@@ -3,10 +3,10 @@ import { isBodyDomain } from '@/lib/pattern-findings';
 import type { ChartDomain, ChartMarker } from '@/lib/report/chart-coordinates';
 import type { InterventionImpact } from '@/lib/detection/intervention-impact';
 import type { RareEvent } from '@/lib/detection/rare-events';
-import { flowPages, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
+import { flowPages, PAGE_BODY_BUDGET_PT, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import { buildBodyOverviewSections, type BodyOverviewData } from '@/lib/report/page-body-overview-html';
 import { BODY_MAP_HEIGHT_PT, buildBodyMapHtml } from '@/lib/report/body-map-svg';
-import { combineTimeOfDay, coverageHtml, findingRowHtml, patternCardHtml, type Page1Data } from '@/lib/report/page1-html';
+import { combineTimeOfDay, coverageHtml, findingRowHtml, patternCardHtml, SUMMARY_EXTRA_PT, type Page1Data } from '@/lib/report/page1-html';
 import {
   buildDomainSparklineSectionHtml, buildEpisodeTimelineSection, buildRareEventsSection,
   MARKER_ROW_PT, markerKeyHeightPt, markerRowCount,
@@ -50,10 +50,10 @@ function trimmed(s: FitSection, cut: number): FlowSection {
 
 /** Lays the sections out on at most `maxPages` sheets, trimming from the
  *  back. Returns more only if every section is already at its minimum. */
-export function fitPages(sections: FitSection[], lead: FlowRow | undefined, maxPages: number): string[] {
+export function fitPages(sections: FitSection[], lead: FlowRow | undefined, maxPages: number, budgetPt: number = PAGE_BODY_BUDGET_PT): string[] {
   const cut = sections.map(() => 0);
   for (;;) {
-    const pages = flowPages(sections.map((s, i) => trimmed(s, cut[i])), lead);
+    const pages = flowPages(sections.map((s, i) => trimmed(s, cut[i])), lead, budgetPt);
     if (pages.length <= maxPages) return pages;
     let j = sections.length - 1;
     while (j >= 0) {
@@ -220,7 +220,10 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
       })),
     },
     { ...changes, title: 'Changes this period', empty: undefined, minRows: 3 },
-  ], lead, 1).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })));
+    // The same allowance the comprehensive summary has (page1-html.ts): these
+    // rows are estimated cautiously, and at the usual budget Aisha's three
+    // changes spilled onto a second Summary sheet with a sixth of a page used.
+  ], lead, 1, PAGE_BODY_BUDGET_PT + SUMMARY_EXTRA_PT).map(bodyHtml => ({ sectionTitle: 'Summary', bodyHtml })));
 
   // A findings list past the summary's three says either that there are no
   // more, or that there were none at all.

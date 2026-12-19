@@ -1,6 +1,6 @@
 # Symetric brand guide
 
-Last updated 16 December 2026.
+Last updated 19 December 2026.
 
 **The brand book is the design system**, not this file. It lives in
 [`docs/design-system/`](design-system/README.md), which is a snapshot of the

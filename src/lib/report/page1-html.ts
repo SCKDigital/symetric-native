@@ -121,7 +121,7 @@ function moved(trend: PeriodTrend | undefined): number {
 }
 
 /** How far past the usual page budget the summary may fill. See buildPage1Pages. */
-const SUMMARY_EXTRA_PT = 18;
+export const SUMMARY_EXTRA_PT = 18;
 
 const TOP_FINDINGS = 3;
 /** How many measures the first page shows under "Biggest changes". */
@@ -280,7 +280,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
     open: otherFindings.length > 0 && topFindings.length === 0 ? confidenceKey : undefined,
   };
   if (deferredCount > 0) {
-    const text = `${deferredCount} more partial or early-signal pattern${deferredCount !== 1 ? 's are' : ' is'} set out in full later in the report: in the event timeline, rare events & pattern evolution, and what moves with what.`;
+    const text = `${deferredCount} more likely or early pattern${deferredCount !== 1 ? 's are' : ' is'} set out in full later in the report: in the event timeline, rare events & pattern evolution, and what moves with what.`;
     const note = {
       html: `<p class="deferred-note">${esc(text)}</p>`,
       heightPt: textHeightPt(text, theme.fontSize.small) + 8,

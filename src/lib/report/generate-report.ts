@@ -145,14 +145,13 @@ function buildMorningEveningPairs(rows: Record<string, unknown>[], domains: Body
  * assembles them via report-document.ts, then hands the whole document to
  * expo-print and opens the native share sheet — the RN equivalent of the
  * web version's auto-download anchor click (there's no browser download
- * folder on native to drop a file into). NOT ported yet: report name
- * field (uses profile.report_display_name / display_name / email
- * directly, no in-place edit), a mind/body/cycle include-toggle UI (body
- * content is included automatically whenever bodyTrackingEnabled is
- * passed true — see GenerateReportInput's own comment), copy-as-markdown,
- * cycle-day computation, and persisted domain connections (the "held
- * steady across two windows" annotation on the connections table —
- * sourced from the weekly-cron domain_connections table, not ported).
+ * folder on native to drop a file into). Since ported: the report name
+ * field, the mind/body/cycle include options, the cycle Day 1 analyses and
+ * the weekly detector's stored connections (domain_connections). Still not
+ * ported: copy-as-markdown. Which pages go in is decided by
+ * decidePageInclusion (page-inclusion.ts); the basic variant is
+ * basic-report.ts; the on-device view reads the same run through
+ * loadReportSummary.
  *
  * Body Overview (a later pass, after body tracking + its own Insights
  * detector sub-series both shipped): a third page, inserted between Mind
