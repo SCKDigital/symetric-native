@@ -103,9 +103,9 @@ Two families, both on Google Fonts. The app bundles them as files.
 
 ## Shape and space
 
-- Radii are big and soft: `radius-chip` (15px) for an unselected scale chip, `radius-chip-on` (21px) for the selected one, `radius-tile` (22px) for marketing tiles, `radius-card` (30px) for the question card, and `radius-pill` for buttons, answered pills and the tab bar.
+- Radii are big and soft: `radius-chip` (15px) for an unselected scale chip, `radius-chip-on` (21px) for the selected one, `radius-tile` (22px) for marketing tiles and, in the app, list items and grouped rows (History days, Settings groups, symptom rows), `radius-card` (30px) for the question card and other standalone cards (Today's cards, sheets), and `radius-pill` for buttons, answered pills and the tab bar.
 - **Shape carries state.** A selected chip rounds further as well as filling with `brand`, so selection never depends on colour alone.
-- Space on a 4px base. Screens take a `space-5` (20px) gutter, cards sit `space-3` in from it, card padding is `space-4`, and sections are separated by `space-6`.
+- Space on a 4px base. Screens take a `space-5` (20px) gutter, and cards sit on it, so a card's edge lines up with the screen title. Card padding is `space-4`. `space-3` is the gap between rows inside a card, and sections are separated by `space-6`.
 - Separate things with surface steps (`ground` → `surface` → `raised`), not borders or shadows. No coloured left-border cards.
 
 ## Controls and boxes

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CheckInForm from '@/components/checkin/check-in-form';
@@ -92,6 +92,12 @@ function TodayHome() {
   const [showRescheduleList, setShowRescheduleList] = useState(false);
   const [reschedulingCheckIn, setReschedulingCheckIn] = useState<CheckIn | null>(null);
   const [startedCheckIn, setStartedCheckIn] = useState<CheckIn | null>(null);
+  // The check-in last opened, kept after it closes so the form (or its
+  // "Logged" screen) stays in the Modal while it slides away, as the body
+  // check-in's does. Without it the sheet slid down empty. The Modal unmounts
+  // its children once hidden, so the next open still starts a fresh form.
+  const [shownCheckIn, setShownCheckIn] = useState<CheckIn | null>(null);
+  if (startedCheckIn && startedCheckIn !== shownCheckIn) setShownCheckIn(startedCheckIn);
   // A snooze is per check-in id, not just a timer: if a snoozed check-in
   // crosses from active into the rescue window while still snoozed, it should
   // stay a dashboard card rather than suddenly seize the screen again.
@@ -207,26 +213,32 @@ function TodayHome() {
     ? 'checkIn'
     : PRIMARY_ORDER.find(key => wantsPrimary[key]) ?? null;
 
-  // The form itself only opens once the user chooses to start it.
-  if (startedCheckIn) {
-    return (
-      <CheckInForm
-        checkIn={startedCheckIn}
-        activeDomains={activeDomains}
-        baselines={baselines}
-        completedCount={completedCount}
-        totalCount={totalCount}
-        timeFormat={timeFormat}
-        onClose={() => setStartedCheckIn(null)}
-        onComplete={() => {
-          setStartedCheckIn(null);
-          // Detection re-runs once the answer reaches the server — see
-          // use-outbox-runner.ts — not here, where it may still be queued.
-          refresh();
-        }}
-      />
-    );
-  }
+  // The form itself only opens once the user chooses to start it. It opens
+  // full screen, over the tab bar, as the body check-in does: one focused
+  // task with Close as its way out. It sits beside each version of Today
+  // below, in the same place, so Today changing underneath it (the check-in
+  // moving from due to late, say) doesn't remount the form and lose answers.
+  const checkInModal = (
+    <Modal visible={startedCheckIn !== null} animationType="slide" onRequestClose={() => setStartedCheckIn(null)}>
+      {shownCheckIn && (
+        <CheckInForm
+          checkIn={shownCheckIn}
+          activeDomains={activeDomains}
+          baselines={baselines}
+          completedCount={completedCount}
+          totalCount={totalCount}
+          timeFormat={timeFormat}
+          onClose={() => setStartedCheckIn(null)}
+          onComplete={() => {
+            setStartedCheckIn(null);
+            // Detection re-runs once the answer reaches the server — see
+            // use-outbox-runner.ts — not here, where it may still be queued.
+            refresh();
+          }}
+        />
+      )}
+    </Modal>
+  );
 
   const lastCompletedAt = lastCompleted?.completed_at ?? null;
   const timezone = profile?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -323,6 +335,7 @@ function TodayHome() {
   // web app gives it, rather than being buried in the dashboard.
   if (activeCheckIn && !activeIsSnoozed) {
     return (
+      <>
       <SafeAreaView style={styles.root} edges={['top']}>
         <View style={styles.staticPage}>
           {header}
@@ -340,11 +353,14 @@ function TodayHome() {
         </View>
         {showComfortSheet && <ComfortSheet comfort={comfort} onClose={() => setShowComfortSheet(false)} />}
       </SafeAreaView>
+      {checkInModal}
+      </>
     );
   }
 
   if (rescuableCheckIn && !rescuableIsSnoozed) {
     return (
+      <>
       <SafeAreaView style={styles.root} edges={['top']}>
         <View style={styles.staticPage}>
           {header}
@@ -358,10 +374,13 @@ function TodayHome() {
         </View>
         {showComfortSheet && <ComfortSheet comfort={comfort} onClose={() => setShowComfortSheet(false)} />}
       </SafeAreaView>
+      {checkInModal}
+      </>
     );
   }
 
   return (
+    <>
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {header}
@@ -565,6 +584,8 @@ function TodayHome() {
       )}
       {showComfortSheet && <ComfortSheet comfort={comfort} onClose={() => setShowComfortSheet(false)} />}
     </SafeAreaView>
+    {checkInModal}
+    </>
   );
 }
 

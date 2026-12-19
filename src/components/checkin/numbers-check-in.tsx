@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import ScaleChips from '@/components/checkin/scale-chips';
 import PrimaryButton from '@/components/shared/primary-button';
@@ -18,6 +18,12 @@ import { SupportNowLink } from '@/components/shared/support-now';
  * the 1–10 chips opening on the person's own typical value, Next, and a way
  * out. A typical moment is one tap on Next per question.
  *
+ * QuestionCards below is the card flow itself and knows nothing about mind
+ * or body: it is fed a list of questions. The mind check-in (the default
+ * export) and both body check-ins use it, so the three cannot drift apart.
+ * Body once had its own Numbers layout, ten chips per symptom down one long
+ * screen; brand-decisions.md ("Check-in") turned that down in favour of this.
+ *
  * ── What is different from the design system's drawing ─────────────────────
  *
  * There the last question's button is Save. Here the questions are followed
@@ -25,7 +31,8 @@ import { SupportNowLink } from '@/components/shared/support-now';
  * it), the optional note, and Save. The slider check-in has a note field, and
  * a check-in that could not take a note would be a lesser one; a last step is
  * also where the low-energy route lands, so stopping early and finishing
- * normally end on the same screen.
+ * normally end on the same screen. The body check-in puts its events, body
+ * map and day choice on that step too (`summaryExtra`).
  *
  * ── Skipping ───────────────────────────────────────────────────────────────
  *
@@ -33,10 +40,257 @@ import { SupportNowLink } from '@/components/shared/support-now';
  * typical value: that would be an answer the person did not give. Skipping is
  * never commented on.
  *
- * Answers are held in this component, so they are lost if the app is closed
- * mid-check-in. The design system asks for them to be kept; that needs the
- * draft stored against the check-in and is not done yet.
+ * Answers live with the caller (`answers` / `onAnswer`). The mind check-in
+ * holds them in state, so they are lost if the app is closed mid-check-in;
+ * the design system asks for them to be kept, which needs a draft stored
+ * against the check-in and is not done yet. The body check-in already keeps
+ * a draft, and every answered card goes into it.
  */
+
+export interface CardQuestion {
+  key: string;
+  /** Short name: the small label above the question, and the answered pill. */
+  label: string;
+  /** The question in words. Without one, the label is the card's heading and `hint` sits under it. */
+  question?: string;
+  hint?: string;
+  low?: string | null;
+  high?: string;
+  /** The measurement's data colour, the dot beside its name. */
+  color: string;
+  /** The person's typical value: where the card opens, marked under its chip. */
+  typical?: number;
+  /** An extra line under the chips. */
+  note?: string;
+  /** Always asked: stopping early still comes here before "Ready to save". */
+  required?: boolean;
+}
+
+interface QuestionCardsProps {
+  /** Above the card on every step: the title, and whatever else belongs there. */
+  header: ReactNode;
+  questions: CardQuestion[];
+  answers: Partial<Record<string, number>>;
+  /** A value when Next confirms one; null when the question is skipped. */
+  onAnswer: (key: string, value: number | null) => void;
+  /** Where to open. Past the last question opens on "Ready to save". */
+  initialStep?: number;
+  /** Named in the small label for a question with no wording of its own: "Body (2 of 7)". */
+  groupLabel?: string;
+  /** Extra controls on a question's card, given the number showing on it. */
+  renderExtra?: (key: string, value: number) => ReactNode;
+  /** On "Ready to save", between the answers and the note. */
+  summaryExtra?: ReactNode;
+  /** Omit onNotesChange for a check-in that takes no note. */
+  notes?: string;
+  onNotesChange?: (notes: string) => void;
+  notesMax?: number;
+  notesPlaceholder?: string;
+  /** A line above Save, e.g. that the entry was kept on the phone. */
+  status?: string;
+  saving: boolean;
+  saveError: string | null;
+  saveLabel: string;
+  onSave: () => void;
+  contentStyle?: StyleProp<ViewStyle>;
+  /** False inside a Modal that already handles the keyboard (ModalKeyboardView). */
+  avoidKeyboard?: boolean;
+}
+
+export function QuestionCards({
+  header, questions, answers, onAnswer, initialStep = 0, groupLabel, renderExtra, summaryExtra,
+  notes = '', onNotesChange, notesMax = 200, notesPlaceholder = 'Note (optional)', status,
+  saving, saveError, saveLabel, onSave, contentStyle, avoidKeyboard = true,
+}: QuestionCardsProps) {
+  const th = useTheme();
+  const styles = useStyles();
+
+  // `questions.length` is the "Ready to save" step.
+  const [step, setStep] = useState(Math.min(initialStep, questions.length));
+  // The number showing on the current card before Next confirms it.
+  const [draft, setDraft] = useState<number | null>(null);
+
+  // Once the last step has been seen, changing one answer returns to it
+  // rather than walking the remaining questions again.
+  const [reviewed, setReviewed] = useState(initialStep >= questions.length);
+  const goTo = (next: number) => {
+    setDraft(null);
+    setStep(next);
+    if (next >= questions.length) setReviewed(true);
+  };
+  const onward = (from: number) => goTo(reviewed ? questions.length : from + 1);
+
+  const answered = questions.filter(q => answers[q.key] != null);
+  // Inside a Modal the keyboard is already handled, and iOS needs the
+  // ScrollView to adjust its own insets instead (see ModalKeyboardView).
+  const scrollKeyboardProps = avoidKeyboard ? {} : { automaticallyAdjustKeyboardInsets: true };
+
+  if (step >= questions.length) {
+    const summary = (
+      <ScrollView contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" {...scrollKeyboardProps}>
+        {header}
+
+        <View style={styles.card}>
+          <Text style={styles.question}>Ready to save</Text>
+          {answered.length > 0 ? (
+            <>
+              <Text style={styles.caption}>Tap an answer to change it.</Text>
+              <View style={styles.pills}>
+                {questions.map((q, index) => answers[q.key] != null && (
+                  <Pressable
+                    key={q.key}
+                    onPress={() => goTo(index)}
+                    hitSlop={{ top: 6, bottom: 6 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${q.label}, ${answers[q.key]}. Change`}
+                    style={({ pressed }) => [styles.pill, pressed && styles.pressedFaint]}>
+                    <View style={[styles.dot, { backgroundColor: q.color }]} />
+                    <Text style={styles.pillText}>{q.label} {answers[q.key]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          ) : (
+            <Text style={styles.caption}>Nothing answered yet. Answer at least one question to save.</Text>
+          )}
+
+          {summaryExtra}
+
+          {onNotesChange && (
+            <View style={styles.notesBox}>
+              <TextInput
+                value={notes}
+                onChangeText={text => onNotesChange(text.slice(0, notesMax))}
+                placeholder={notesPlaceholder}
+                placeholderTextColor={th.colors.inkMuted}
+                accessibilityLabel="Note, optional"
+                multiline
+                maxLength={notesMax}
+                style={styles.notesInput}
+              />
+              {notes.length > 0 && <Text style={styles.notesCount}>{notes.length} / {notesMax}</Text>}
+            </View>
+          )}
+
+          {saveError && <Text style={styles.saveError}>{saveError}</Text>}
+          {status && <Text style={styles.caption}>{status}</Text>}
+
+          <PrimaryButton
+            large
+            label={saveError ? 'Try again' : saveLabel}
+            onPress={onSave}
+            disabled={answered.length === 0}
+            saving={saving}
+            accessibilityHint={answered.length === 0 ? 'Answer at least one question to save' : undefined}
+          />
+          {answered.length < questions.length && (
+            <Pressable
+              onPress={() => goTo(Math.max(0, questions.findIndex(q => answers[q.key] == null)))}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
+              <Text style={styles.textActionLabel}>
+                {answered.length === 0 ? 'Back to the questions' : 'Answer the ones I skipped'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+        <View style={styles.foot}>
+          <SupportNowLink />
+        </View>
+      </ScrollView>
+    );
+    return avoidKeyboard
+      ? <KeyboardAvoidingView style={styles.root} behavior="padding">{summary}</KeyboardAvoidingView>
+      : <View style={styles.root}>{summary}</View>;
+  }
+
+  const q = questions[step];
+  const typical = q.typical == null ? undefined : Math.round(q.typical);
+  const value = draft ?? answers[q.key] ?? typical ?? 5;
+  const counter = `(${step + 1} of ${questions.length})`;
+
+  const next = () => {
+    onAnswer(q.key, value);
+    onward(step);
+  };
+  const skip = () => {
+    onAnswer(q.key, null);
+    onward(step);
+  };
+
+  return (
+    <View style={styles.root}>
+      <ScrollView contentContainerStyle={[styles.content, contentStyle]} {...scrollKeyboardProps}>
+        {header}
+
+        <View style={styles.card}>
+          <View style={styles.labelRow}>
+            <View style={[styles.dot, { backgroundColor: q.color }]} />
+            <Text style={styles.qlabel}>{q.question || !groupLabel ? q.label : groupLabel} {counter}</Text>
+          </View>
+          {q.question ? (
+            <Text style={styles.question} accessibilityRole="header">{q.question}</Text>
+          ) : (
+            <View style={styles.headingBlock}>
+              <Text style={styles.question} accessibilityRole="header">{q.label}</Text>
+              {q.hint && <Text style={styles.hint}>{q.hint}</Text>}
+            </View>
+          )}
+
+          <ScaleChips
+            value={value}
+            onChange={setDraft}
+            typical={typical}
+            low={q.low}
+            high={q.high}
+            label={q.label}
+          />
+
+          <Text style={styles.caption}>
+            {typical != null
+              ? `Starts on ${typical}, typical for you. Tap another number to change it.`
+              : 'Starts on 5. Tap another number to change it.'}
+          </Text>
+          {q.note && <Text style={styles.caption}>{q.note}</Text>}
+
+          {renderExtra?.(q.key, value)}
+
+          <PrimaryButton large label="Next" onPress={next} />
+          <View style={styles.exits}>
+            {step > 0 ? (
+              <Pressable onPress={() => goTo(step - 1)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
+                <Text style={styles.textActionLabel}>Back</Text>
+              </Pressable>
+            ) : <View />}
+            <Pressable onPress={skip} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
+              <Text style={styles.textActionLabel}>Skip this one</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {/* The low-energy route: stop here and save what has been answered. */}
+        {step > 0 && step < questions.length - 1 && (
+          <Pressable
+            onPress={() => {
+              // A question that is always asked (body's End of day exhaustion)
+              // still comes first, so every saved evening has its one answer.
+              const mustAsk = questions.findIndex((cq, i) => i > step && cq.required && answers[cq.key] == null);
+              goTo(mustAsk >= 0 ? mustAsk : questions.length);
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.lowEnergy, pressed && styles.pressedFaint]}>
+            <Text style={styles.lowEnergyText}>
+              Low on energy? <Text style={styles.lowEnergyLink}>Stop here and save.</Text>
+            </Text>
+          </Pressable>
+        )}
+        <View style={styles.foot}>
+          <SupportNowLink />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
 
 /** Grounded in the domain and in "right now", never "How do you feel?". */
 const QUESTIONS: Record<DomainType, string> = {
@@ -64,190 +318,60 @@ interface NumbersCheckInProps {
   onSave: (values: DomainValues) => void;
 }
 
+/** The mind check-in in Numbers style. */
 export default function NumbersCheckIn({
   title, meta, domains, baselines, notes, onNotesChange, saving, saveError, saveLabel, onSave,
 }: NumbersCheckInProps) {
   const th = useTheme();
   const styles = useStyles();
-
-  // `domains.length` is the "Ready to save" step.
-  const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<DomainValues>({});
-  // The number showing on the current card before Next confirms it.
-  const [draft, setDraft] = useState<number | null>(null);
 
-  const typicalFor = (domain: DomainType) => (baselines[domain] == null ? undefined : Math.round(baselines[domain]!));
-  // Once the last step has been seen, changing one answer returns to it
-  // rather than walking the remaining questions again.
-  const [reviewed, setReviewed] = useState(false);
-  const goTo = (next: number) => {
-    setDraft(null);
-    setStep(next);
-    if (next >= domains.length) setReviewed(true);
-  };
-  const onward = (from: number) => goTo(reviewed ? domains.length : from + 1);
+  const questions: CardQuestion[] = domains.map(domain => ({
+    key: domain,
+    label: DOMAIN_COPY[domain].label,
+    question: QUESTIONS[domain],
+    low: SLIDER_LABELS[domain]?.low,
+    high: SLIDER_LABELS[domain]?.high,
+    color: th.dataColor(domain),
+    typical: baselines[domain],
+  }));
 
-  const answered = domains.filter(d => answers[d] != null);
-
-  if (step >= domains.length) {
-    return (
-      <KeyboardAvoidingView style={styles.root} behavior="padding">
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.meta}>{meta}</Text>
-          </View>
-
-          <View style={styles.card}>
-            <Text style={styles.question}>Ready to save</Text>
-            {answered.length > 0 ? (
-              <>
-                <Text style={styles.caption}>Tap an answer to change it.</Text>
-                <View style={styles.pills}>
-                  {domains.map((domain, index) => answers[domain] != null && (
-                    <Pressable
-                      key={domain}
-                      onPress={() => goTo(index)}
-                      hitSlop={{ top: 6, bottom: 6 }}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${DOMAIN_COPY[domain].label}, ${answers[domain]}. Change`}
-                      style={({ pressed }) => [styles.pill, pressed && styles.pressedFaint]}>
-                      <View style={[styles.dot, { backgroundColor: th.dataColor(domain) }]} />
-                      <Text style={styles.pillText}>{DOMAIN_COPY[domain].label} {answers[domain]}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </>
-            ) : (
-              <Text style={styles.caption}>Nothing answered yet. Answer at least one question to save.</Text>
-            )}
-
-            <View style={styles.notesBox}>
-              <TextInput
-                value={notes}
-                onChangeText={text => onNotesChange(text.slice(0, 200))}
-                placeholder="Note (optional)"
-                placeholderTextColor={th.colors.inkMuted}
-                accessibilityLabel="Note, optional"
-                multiline
-                maxLength={200}
-                style={styles.notesInput}
-              />
-              {notes.length > 0 && <Text style={styles.notesCount}>{notes.length} / 200</Text>}
-            </View>
-
-            {saveError && <Text style={styles.saveError}>{saveError}</Text>}
-
-            <PrimaryButton
-              large
-              label={saveError ? 'Try again' : saveLabel}
-              onPress={() => onSave(answers)}
-              disabled={answered.length === 0}
-              saving={saving}
-              accessibilityHint={answered.length === 0 ? 'Answer at least one question to save' : undefined}
-            />
-            {answered.length < domains.length && (
-              <Pressable
-                onPress={() => goTo(Math.max(0, domains.findIndex(d => answers[d] == null)))}
-                accessibilityRole="button"
-                style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
-                <Text style={styles.textActionLabel}>
-                  {answered.length === 0 ? 'Back to the questions' : 'Answer the ones I skipped'}
-                </Text>
-              </Pressable>
-            )}
-          </View>
-          <View style={styles.foot}>
-          <SupportNowLink />
-        </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
-    );
-  }
-
-  const domain = domains[step];
-  const typical = typicalFor(domain);
-  const value = draft ?? answers[domain] ?? typical ?? 5;
-  const label = DOMAIN_COPY[domain].label;
-  const anchors = SLIDER_LABELS[domain];
-
-  const next = () => {
-    setAnswers({ ...answers, [domain]: value });
-    onward(step);
-  };
-  const skip = () => {
-    const rest = { ...answers };
-    delete rest[domain];
-    setAnswers(rest);
-    onward(step);
+  const onAnswer = (key: string, value: number | null) => {
+    setAnswers(prev => {
+      const next = { ...prev };
+      if (value == null) delete next[key as DomainType];
+      else next[key as DomainType] = value;
+      return next;
+    });
   };
 
   return (
-    <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <QuestionCards
+      header={(
         <View style={styles.header}>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.meta}>{meta}</Text>
         </View>
-
-        <View style={styles.card}>
-          <View style={styles.labelRow}>
-            <View style={[styles.dot, { backgroundColor: th.dataColor(domain) }]} />
-            <Text style={styles.qlabel}>{label} ({step + 1} of {domains.length})</Text>
-          </View>
-          <Text style={styles.question} accessibilityRole="header">{QUESTIONS[domain]}</Text>
-
-          <ScaleChips
-            value={value}
-            onChange={setDraft}
-            typical={typical}
-            low={anchors?.low}
-            high={anchors?.high}
-            label={label}
-          />
-
-          <Text style={styles.caption}>
-            {typical != null
-              ? `Starts on ${typical}, typical for you. Tap another number to change it.`
-              : 'Starts on 5. Tap another number to change it.'}
-          </Text>
-
-          <PrimaryButton large label="Next" onPress={next} />
-          <View style={styles.exits}>
-            {step > 0 ? (
-              <Pressable onPress={() => goTo(step - 1)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
-                <Text style={styles.textActionLabel}>Back</Text>
-              </Pressable>
-            ) : <View />}
-            <Pressable onPress={skip} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
-              <Text style={styles.textActionLabel}>Skip this one</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* The low-energy route: stop here and save what has been answered. */}
-        {step > 0 && step < domains.length - 1 && (
-          <Pressable
-            onPress={() => goTo(domains.length)}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.lowEnergy, pressed && styles.pressedFaint]}>
-            <Text style={styles.lowEnergyText}>
-              Low on energy? <Text style={styles.lowEnergyLink}>Stop here and save.</Text>
-            </Text>
-          </Pressable>
-        )}
-        <View style={styles.foot}>
-          <SupportNowLink />
-        </View>
-      </ScrollView>
-    </View>
+      )}
+      questions={questions}
+      answers={answers}
+      onAnswer={onAnswer}
+      notes={notes}
+      onNotesChange={onNotesChange}
+      saving={saving}
+      saveError={saveError}
+      saveLabel={saveLabel}
+      onSave={() => onSave(answers)}
+    />
   );
 }
 
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
-  content: { paddingHorizontal: SPACE[3], paddingTop: 8, paddingBottom: 48 },
-  header: { gap: 2, marginBottom: 16, paddingHorizontal: SPACE[2] },
+  // The screen's 20px gutter, so the card's edge lines up with the title
+  // above it (design system: "cards sit on it").
+  content: { paddingHorizontal: SPACE[5], paddingTop: 8, paddingBottom: 48 },
+  header: { gap: 2, marginBottom: 16 },
   title: { fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   meta: { fontSize: th.fs(13), color: th.colors.inkMuted },
   card: {
@@ -265,6 +389,8 @@ const useStyles = makeThemeStyles(th => ({
     fontSize: th.fs(TYPE.question.fontSize), lineHeight: th.fs(TYPE.question.lineHeight),
     fontWeight: '800', letterSpacing: TYPE.question.letterSpacing, color: th.colors.ink,
   },
+  headingBlock: { gap: 6 },
+  hint: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.ink },
   caption: { fontSize: th.fs(TYPE.caption.fontSize), lineHeight: th.fs(TYPE.caption.lineHeight), color: th.colors.inkMuted },
   exits: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -6 },
   textAction: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 8, alignSelf: 'center' },

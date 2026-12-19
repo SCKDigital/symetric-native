@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ConfidenceMark } from '@/components/insights/finding-card';
 import RecordChart from '@/components/insights/record-chart';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -201,7 +202,12 @@ const RANGE_TOO_SHORT =
 // sentences rather than behind bordered panels. Native had them as boxed cards
 // with an evidence line underneath and no domain colouring, which buried three
 // short sentences under three screens of chrome. The evidence line is dropped
-// here for the same reason the web drops it — the grading lives in Prepare.
+// here for the same reason the web drops it. Confidence is not: the Findings
+// guide asks for a confidence word on every finding, so each sentence carries
+// the same word-and-dots mark FindingCard shows on the detail screens (Clear
+// or Likely; 'limited' findings never reach this list, see standout-ranking).
+// The mark is FindingCard's own (ConfidenceMark), so it matches the detail screens.
+
 function WhatStandsOut({ findings, rangeDays }: { findings: PatternFinding[]; rangeDays: RangeDays }) {
   const styles = useStyles();
   return (
@@ -216,9 +222,12 @@ function WhatStandsOut({ findings, rangeDays }: { findings: PatternFinding[]; ra
           {/* The first is the strongest: it leads in larger type, so the
               screen opens on one sentence rather than three equal ones. */}
           {findings.map((f, i) => (
-            <Text key={`${f.patternSource ?? 'x'}-${f.id}`} style={[styles.standoutSentence, i === 0 && styles.standoutLead]}>
-              <HighlightedSentence sentence={f.sentence} highlights={f.sentenceHighlights} />
-            </Text>
+            <View key={`${f.patternSource ?? 'x'}-${f.id}`} style={styles.standoutItem}>
+              <Text style={[styles.standoutSentence, i === 0 && styles.standoutLead]}>
+                <HighlightedSentence sentence={f.sentence} highlights={f.sentenceHighlights} />
+              </Text>
+              <ConfidenceMark grade={f.grade} />
+            </View>
           ))}
         </View>
       )}
@@ -1123,7 +1132,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   standoutList: { gap: 10 },
   standoutSentence: { fontSize: th.fs(15), color: th.colors.ink, lineHeight: th.fs(23) },
-  standoutLead: { fontSize: th.fs(20), lineHeight: th.fs(28), marginBottom: 4 },
+  standoutLead: { fontSize: th.fs(20), lineHeight: th.fs(28) },
+  standoutItem: { gap: 4 },
   standoutEmpty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 22 },
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 8 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 },

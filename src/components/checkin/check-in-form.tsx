@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FooterRow } from '@/components/setup/setup-kit';
-import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
 import Svg, { Path } from 'react-native-svg';
 
 import DomainSlider from '@/components/checkin/domain-slider';
@@ -79,6 +78,10 @@ export default function CheckInForm({
   const styles = useStyles(comfortActive);
   const accent = useAccent();
   const checkInStyle = useCheckInStyle();
+  // Today shows this form in a full-screen Modal (as the body check-in is),
+  // so nothing of the app's frame is around it: the status bar and the home
+  // indicator are what it has to clear, not the tab bar.
+  const insets = useSafeAreaInsets();
   // Sliders live inside this ScrollView. A horizontal drag that starts with
   // any vertical component gets claimed by the scroll, which is what made the
   // sliders feel sticky — worst on the last domain, where there is the most
@@ -147,7 +150,7 @@ export default function CheckInForm({
 
   if (showConfirmation) {
     return (
-      <View style={styles.confirmationRoot}>
+      <View style={[styles.confirmationRoot, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         <View style={styles.confirmationIcon}>
           <Svg width={16} height={16} viewBox="0 0 16 16" fill="none">
             <Path d="M3 8l3.5 3.5L13 5" stroke={comfortActive ? accent.quiet.text : accent.text} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
@@ -172,7 +175,7 @@ export default function CheckInForm({
   // already given, which is what one screen of sliders shows best.
   if (checkInStyle === 'numbers' && !initialValues) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <View style={styles.top}>
         {onClose && (
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={styles.close}>
@@ -192,13 +195,13 @@ export default function CheckInForm({
         saveLabel={submitButtonText ?? 'Save'}
         onSave={handleSave}
       />
-      </SafeAreaView>
+      </View>
     );
   }
 
   return (
     // 'padding' on Android too — see auth-screen.tsx.
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
     <View style={styles.top}>
       {onClose && (
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={styles.close}>
@@ -255,11 +258,11 @@ export default function CheckInForm({
           <SupportNowLink />
         </View>
       </ScrollView>
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: 8 + insets.bottom }]}>
         <FooterRow label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} busy={saving} />
       </View>
     </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -273,7 +276,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   top: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 20, paddingTop: 4, minHeight: 44 },
   close: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
   closeText: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.link },
-  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 + TAB_BAR_HEIGHT, backgroundColor: th.colors.ground },
+  // paddingBottom is set inline: 8 plus the home-indicator inset.
+  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
   header: { gap: 2, marginBottom: 12 },
   title: { fontSize: t.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   meta: { fontSize: t.fs(13), color: th.colors.inkMuted },

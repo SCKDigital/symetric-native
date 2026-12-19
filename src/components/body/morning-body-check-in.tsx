@@ -15,7 +15,7 @@ import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { FooterRow } from '@/components/setup/setup-kit';
-import DomainChips from '@/components/checkin/domain-chips';
+import { QuestionCards, type CardQuestion } from '@/components/checkin/numbers-check-in';
 import { SupportNowLink } from '@/components/shared/support-now';
 import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
 import { useCheckInStyle } from '@/lib/check-in-style';
@@ -176,7 +176,14 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
       morning_logged_at: new Date().toISOString(),
     };
     for (const d of morningDomains) {
-      payload[`morning_${d}`] = values[d] ?? baselines[d] ?? 5;
+      // Numbers can skip a question or stop early, and saves nothing for one
+      // not answered (as the mind check-in's Numbers does). Sliders show a
+      // number for every domain, so every domain saves what it showed.
+      if (checkInStyle === 'numbers') {
+        if (values[d] != null) payload[`morning_${d}`] = values[d];
+      } else {
+        payload[`morning_${d}`] = values[d] ?? baselines[d] ?? 5;
+      }
     }
 
     // Through the outbox. Keyed on the day rather than the row id, so it
@@ -207,17 +214,72 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
 
   if (!user) return null;
 
+  const titleRow = (
+    <View style={styles.header}>
+      <Text style={styles.title} accessibilityRole="header">Morning body check-in</Text>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+        <Text style={styles.closeText}>Close</Text>
+      </Pressable>
+    </View>
+  );
+  const subtitle = <Text style={styles.subtitle}>How you woke up, separate from your end of day check-in.</Text>;
+  const saveLabel = saved ? 'Saved' : checkinId ? 'Save changes' : 'Save';
+
+  // Numbers: one question per card, the mind check-in's QuestionCards fed the
+  // morning questions (see body-check-in.tsx). No note, events or day choice
+  // here: the morning check-in is always today. Reopened on a saved morning,
+  // the cards start at the first question with no answer, or on "Ready to
+  // save" when every one has one.
+  if (checkInStyle === 'numbers') {
+    const questions: CardQuestion[] = morningDomains.map(d => ({
+      key: d,
+      label: MORNING_LABELS[d] ?? BODY_DOMAINS[d].label,
+      hint: MORNING_HINTS[d] ?? BODY_DOMAINS[d].hint,
+      low: BODY_DOMAINS[d].lowAnchor,
+      high: MORNING_HIGH_ANCHORS[d] ?? BODY_DOMAINS[d].highAnchor,
+      color: th.data.body,
+      typical: baselines[d],
+    }));
+    const firstOpen = morningDomains.findIndex(d => values[d] == null);
+    const contentStyle = { paddingTop, paddingBottom: 48 + bottomInset };
+    const header = <View>{titleRow}{subtitle}</View>;
+    return (
+      <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        {loading ? (
+          <View style={styles.root}>
+            <ScrollView contentContainerStyle={[styles.content, contentStyle]}>{header}</ScrollView>
+          </View>
+        ) : (
+          <QuestionCards
+            header={header}
+            questions={questions}
+            answers={values}
+            onAnswer={(key, value) => setValues(prev => {
+              const next = { ...prev };
+              if (value == null) delete next[key as BodyDomainType];
+              else next[key as BodyDomainType] = value;
+              return next;
+            })}
+            initialStep={firstOpen === -1 ? questions.length : firstOpen}
+            groupLabel="Body"
+            status={savedOffline ? 'Saved on this phone. It will sync when you’re back online.' : undefined}
+            saving={saving}
+            saveError={error || null}
+            saveLabel={saveLabel}
+            onSave={handleSave}
+            contentStyle={contentStyle}
+          />
+        )}
+      </Modal>
+    );
+  }
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={styles.root}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} showsVerticalScrollIndicator={false} scrollEnabled={scrollEnabled}>
-          <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">Morning body check-in</Text>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-              <Text style={styles.closeText}>Close</Text>
-            </Pressable>
-          </View>
-          <Text style={styles.subtitle}>How you woke up, separate from your end of day check-in.</Text>
+          {titleRow}
+          {subtitle}
 
           {!loading && (
             <>
@@ -226,19 +288,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                   const config = BODY_DOMAINS[d];
                   const shown = values[d] ?? baselines[d] ?? 5;
                   const change = (v: number) => setValues(prev => ({ ...prev, [d]: v }));
-                  return checkInStyle === 'numbers' ? (
-                    <DomainChips
-                      key={d}
-                      label={MORNING_LABELS[d] ?? config.label}
-                      hint={MORNING_HINTS[d] ?? config.hint}
-                      lowLabel={config.lowAnchor}
-                      highLabel={MORNING_HIGH_ANCHORS[d] ?? config.highAnchor}
-                      value={shown}
-                      baseline={baselines[d]}
-                      onChange={change}
-                      color={th.data.body}
-                    />
-                  ) : (
+                  return (
                     <DomainSlider
                       onSlidingStart={() => setScrollEnabled(false)}
                       onSlidingComplete={() => setScrollEnabled(true)}
@@ -271,7 +321,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
             {savedOffline && (
               <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
             )}
-            <FooterRow label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} busy={saving} />
+            <FooterRow label={error ? 'Try again' : saveLabel} onPress={handleSave} busy={saving} />
           </View>
         )}
       </View>

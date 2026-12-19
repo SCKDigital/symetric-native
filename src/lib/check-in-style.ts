@@ -1,7 +1,7 @@
 // How check-ins take an answer: by dragging a slider, or by tapping a number.
 // The mind check-in's numbers style is one question at a time (the design
-// system's QuestionCard); the body check-ins keep one screen and swap each
-// slider for a row of number chips. Both styles save the same values.
+// system's QuestionCard), and so are the body check-ins, through the same
+// QuestionCards component. Both styles save the same values.
 //
 // ── Why this is kept on the phone, not on the profile ──────────────────────
 //

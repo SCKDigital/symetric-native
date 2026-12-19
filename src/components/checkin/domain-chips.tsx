@@ -5,9 +5,11 @@ import { makeThemeStyles } from '@/lib/accent-styles';
 
 /**
  * One measurement answered by tapping a number: the tap-only counterpart of
- * DomainSlider, for a form that asks several things on one screen (the body
- * check-ins). The mind check-in's Numbers style uses one question per card
- * instead; this is the same chips in a row of a longer form.
+ * DomainSlider, for a form that asks several things on one screen (now only
+ * the bonus mind check-in sheet on Today). The scheduled mind check-in and
+ * both body check-ins use one question per card instead (QuestionCards in
+ * numbers-check-in.tsx); brand-decisions.md ("Check-in") turned down the
+ * ten-chips-per-domain screen for those.
  *
  * Takes the same props as DomainSlider where they overlap, so a form can
  * render either from one set of values.

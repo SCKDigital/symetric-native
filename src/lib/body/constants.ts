@@ -290,7 +290,8 @@ export const BODY_EVENTS: Record<BodyEventType, BodyEventConfig> = {
   },
   migraine_onset: {
     key: 'migraine_onset',
-    label: 'Migraine started',
+    // Described, not diagnosed: the app names no conditions (design-system README).
+    label: 'Bad headache started',
     hint: 'Onset, not a continuing one',
     sitePrompt: false,
   },

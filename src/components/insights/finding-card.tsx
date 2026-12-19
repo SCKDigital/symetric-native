@@ -46,14 +46,23 @@ export default function FindingCard({ finding, lead = false, accent: accentProp 
         </Text>
       </View>
       <Text style={styles.evidence}>{finding.evidenceLine}</Text>
-      <View style={styles.confidence} accessible accessibilityLabel={'Confidence: ' + CONFIDENCE_COPY[finding.grade].short}>
-        <View style={styles.dots}>
-          {[1, 2, 3].map(n => (
-            <View key={n} style={[styles.confidenceDot, n <= DOTS[finding.grade] && styles.confidenceDotOn]} />
-          ))}
-        </View>
-        <Text style={styles.evidence}>{CONFIDENCE_COPY[finding.grade].short}</Text>
+      <ConfidenceMark grade={finding.grade} />
+    </View>
+  );
+}
+
+/** The confidence word and its one to three dots. Also used by Insights'
+ *  "What stands out", so a finding is graded the same way wherever it shows. */
+export function ConfidenceMark({ grade }: { grade: Grade }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.confidence} accessible accessibilityLabel={'Confidence: ' + CONFIDENCE_COPY[grade].short}>
+      <View style={styles.dots}>
+        {[1, 2, 3].map(n => (
+          <View key={n} style={[styles.confidenceDot, n <= DOTS[grade] && styles.confidenceDotOn]} />
+        ))}
       </View>
+      <Text style={styles.evidence}>{CONFIDENCE_COPY[grade].short}</Text>
     </View>
   );
 }

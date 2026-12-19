@@ -14,7 +14,7 @@ import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
 // The card gets out of the way as soon as the visitor touches anything else,
 // leaving a small pill to bring it back. It has to: step one asks them to
 // fill in a check-in, and a card parked over the bottom of the screen would
-// sit on that form's Done button. Web only, like the demo, hence the
+// sit on that form's Save button. Web only, like the demo, hence the
 // document listener.
 
 const STEPS = [

@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import DomainChips from '@/components/checkin/domain-chips';
 import DomainSlider from '@/components/checkin/domain-slider';
 import BodyMap, { type PainSite } from '@/components/body/body-map';
 import CharacterTags from '@/components/body/character-tags';
 import EventSitePicker, { type EventSite } from '@/components/body/event-site-picker';
+import { QuestionCards, type CardQuestion } from '@/components/checkin/numbers-check-in';
 import { ModalKeyboardView, useModalTopPadding } from '@/components/shared/modal-keyboard-view';
 import { useAuth } from '@/contexts/auth-context';
 import {
@@ -288,8 +288,6 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   };
 
   const showBodyMap = (values.pain_mechanical ?? 0) > 0 || (values.joint_instability ?? 0) > 0;
-  const showPainCharacter = (values.pain_mechanical ?? 0) > 0 || (values.pain_widespread ?? 0) > 0;
-  const showBreathlessnessCharacter = (values.breathlessness ?? 0) > 0;
   const painCharacterAnchor = activeDomains.includes('pain_widespread')
     ? 'pain_widespread'
     : activeDomains.includes('pain_mechanical')
@@ -346,7 +344,15 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       // as null, which is the rule the morning form already states: writes
       // touch only what is currently asked, so turning a domain off never
       // nulls the readings taken while it was on.
-      payload[d] = values[d] ?? domainBaselines[d] ?? 5;
+      //
+      // Numbers asks one question per card and can skip one, or stop early.
+      // There nothing was showing for a question not answered, so nothing is
+      // saved for it: the same rule as the mind check-in's Numbers.
+      if (checkInStyle === 'numbers') {
+        if (values[d] != null) payload[d] = values[d];
+      } else {
+        payload[d] = values[d] ?? domainBaselines[d] ?? 5;
+      }
     }
 
     // The whole entry goes as one command: the day's row, its pain sites and
@@ -408,6 +414,183 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   // only needed for a day the chips don't cover (opened on an older date).
   const dateOffShortcuts = !dateShortcuts.some(s => s.value === selectedDate);
 
+  // Pieces both styles show.
+  const titleRow = (
+    // A plain title, as the mind check-in has. The body colour marks body
+    // measurements (the dot beside each rating), not headings.
+    <View style={styles.header}>
+      <Text style={styles.title} accessibilityRole="header">Body check-in</Text>
+      <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+        <Text style={styles.closeText}>Close</Text>
+      </Pressable>
+    </View>
+  );
+  const dateChoice = (
+    <View style={styles.dateBlock}>
+      {dateOffShortcuts && <Text style={styles.dateLabel}>{friendlyDate(selectedDate, today)}</Text>}
+      <View style={styles.dateShortcutRow} accessibilityRole="radiogroup">
+        {dateShortcuts.map(({ label, value }) => (
+          <ChoiceChip key={value} role="radio" label={label} selected={selectedDate === value} onPress={() => { dirtyRef.current = false; setSelectedDate(value); }} />
+        ))}
+      </View>
+    </View>
+  );
+  const draftNotice = restoredDraft && (
+    <View style={styles.draftNote}>
+      <Text style={styles.draftNoteText}>Picked up where you left off. Nothing is saved until you press Save.</Text>
+      <Pressable onPress={startOver} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+        <Text style={styles.textActionLabel}>Start over</Text>
+      </Pressable>
+    </View>
+  );
+  const bodyMapSection = (
+    <>
+      <Text style={styles.cardTitle}>Where does it hurt or feel unstable?</Text>
+      <BodyMap sites={painSites} onChange={sites => { markDirty(); setPainSites(sites); }} />
+      <Pressable
+        onPress={() => { markDirty(); setPainDiffuse(prev => !prev); }}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: painDiffuse }}
+        style={({ pressed }) => [styles.checkRow, styles.checkRowSeparate, pressed && styles.pressed]}>
+        <View style={[styles.checkbox, painDiffuse && styles.checkboxOn]}>
+          {painDiffuse && <Text style={styles.checkboxTick}>✓</Text>}
+        </View>
+        <Text style={styles.checkLabel}>All over: can’t pin it anywhere</Text>
+      </Pressable>
+    </>
+  );
+  const eventsSection = (
+    <>
+      <Text style={styles.cardTitle}>Anything happen {selectedDate === today ? 'today' : 'that day'}?</Text>
+      <View>
+        {BODY_EVENT_ORDER.map(type => {
+          const config = BODY_EVENTS[type];
+          const ticked = tickedEvents.has(type);
+          return (
+            <View key={type}>
+              <Pressable
+                onPress={() => toggleEvent(type)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: ticked }}
+                accessibilityLabel={config.hint ? `${config.label}. ${config.hint}` : config.label}
+                style={({ pressed }) => [styles.checkRow, pressed && styles.pressed]}>
+                <View style={[styles.checkbox, ticked && styles.checkboxOn]}>
+                  {ticked && <Text style={styles.checkboxTick}>✓</Text>}
+                </View>
+                <View style={styles.checkText}>
+                  <Text style={styles.checkLabel}>{config.label}</Text>
+                  {config.hint && <Text style={styles.checkHint}>{config.hint}</Text>}
+                </View>
+              </Pressable>
+              {ticked && config.sitePrompt && (
+                <EventSitePicker eventType={type} sites={eventSites[type] ?? []} onChange={sites => { markDirty(); setEventSites(prev => ({ ...prev, [type]: sites })); }} />
+              )}
+              {ticked && config.characterPrompt && (
+                <CharacterTags options={REACTION_CHARACTER_TAGS} selected={eventCharacter[type] ?? []} onChange={tags => { markDirty(); setEventCharacter(prev => ({ ...prev, [type]: tags })); }} />
+              )}
+            </View>
+          );
+        })}
+      </View>
+    </>
+  );
+  const earlyLogNote = (d: BodyDomainType) => (isEarlyLog && BODY_EARLY_LOG_SENSITIVE_DOMAINS.includes(d)
+    ? "The day isn't over yet. You can come back and edit this later."
+    : undefined);
+  // Pain and breathlessness ask what it felt like once there is a rating to
+  // go with it. `shown` lets a Numbers card count the number on it before
+  // Next confirms it.
+  const characterTagsFor = (d: BodyDomainType, shown: DomainValues) => {
+    if (d === painCharacterAnchor && ((shown.pain_mechanical ?? 0) > 0 || (shown.pain_widespread ?? 0) > 0)) {
+      return <CharacterTags options={PAIN_CHARACTER_TAGS} selected={painCharacter} onChange={tags => { markDirty(); setPainCharacter(tags); }} />;
+    }
+    if (d === 'breathlessness' && (shown.breathlessness ?? 0) > 0) {
+      return <CharacterTags options={BREATHLESSNESS_CHARACTER_TAGS} selected={breathlessnessCharacter} onChange={tags => { markDirty(); setBreathlessnessCharacter(tags); }} />;
+    }
+    return null;
+  };
+  const saveLabel = saved ? 'Saved' : checkinId ? 'Save changes' : 'Save';
+
+  // ── Numbers: one question per card ──────────────────────────────────────
+  //
+  // The mind check-in's QuestionCards, fed the body questions: the label is
+  // the card's heading and the hint is the question, all in the one body
+  // colour. Exhaustion is required and last in CHECKIN_BODY_DOMAIN_ORDER, so
+  // it is always the final card. The day choice stays at the top of every
+  // card (changing it loads that day, as on the sliders screen), and the
+  // body map, events and note are on "Ready to save", before Save.
+  //
+  // Each answered card goes into `values`, so the draft keeps it. Reopened on
+  // a draft or a saved entry, the cards start at the first question with no
+  // answer, or on "Ready to save" when every one has one.
+  if (checkInStyle === 'numbers') {
+    const header = (
+      <View>
+        {titleRow}
+        {dateChoice}
+        {!loading && draftNotice}
+      </View>
+    );
+    const questions: CardQuestion[] = activeDomains.map(d => ({
+      key: d,
+      label: BODY_DOMAINS[d].label,
+      hint: BODY_DOMAINS[d].hint,
+      required: BODY_DOMAINS[d].required,
+      low: BODY_DOMAINS[d].lowAnchor,
+      high: BODY_DOMAINS[d].highAnchor,
+      color: th.data.body,
+      typical: domainBaselines[d],
+      note: earlyLogNote(d),
+    }));
+    const firstOpen = activeDomains.findIndex(d => values[d] == null);
+    const contentStyle = { paddingTop, paddingBottom: 48 + bottomInset };
+    return (
+      <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        <ModalKeyboardView fullScreen style={styles.root}>
+          {loading ? (
+            <ScrollView contentContainerStyle={[styles.numbersLoading, contentStyle]}>{header}</ScrollView>
+          ) : (
+            <QuestionCards
+              key={`${selectedDate}:${reloadKey}`}
+              header={header}
+              questions={questions}
+              answers={values}
+              onAnswer={(key, value) => {
+                markDirty();
+                setValues(prev => {
+                  const next = { ...prev };
+                  if (value == null) delete next[key as BodyDomainType];
+                  else next[key as BodyDomainType] = value;
+                  return next;
+                });
+              }}
+              initialStep={firstOpen === -1 ? questions.length : firstOpen}
+              groupLabel="Body"
+              renderExtra={(key, value) => characterTagsFor(key as BodyDomainType, { ...values, [key]: value })}
+              summaryExtra={(
+                <>
+                  {showBodyMap && <View style={styles.summarySection}>{bodyMapSection}</View>}
+                  <View style={styles.summarySection}>{eventsSection}</View>
+                </>
+              )}
+              notes={note}
+              onNotesChange={t => { markDirty(); setNote(t); }}
+              notesMax={500}
+              notesPlaceholder="Anything else worth remembering?"
+              status={savedOffline ? 'Saved on this phone. It will sync when you’re back online.' : undefined}
+              saving={saving}
+              saveError={error || null}
+              saveLabel={saveLabel}
+              onSave={handleSave}
+              contentStyle={contentStyle}
+              avoidKeyboard={false}
+            />
+          )}
+        </ModalKeyboardView>
+      </Modal>
+    );
+  }
+
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <ModalKeyboardView fullScreen style={styles.root}>
@@ -417,133 +600,42 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
           scrollEnabled={scrollEnabled}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets>
-          {/* A plain title, as the mind check-in has. The body colour marks
-              body measurements (the dot beside each rating), not headings. */}
-          <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">Body check-in</Text>
-            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-              <Text style={styles.closeText}>Close</Text>
-            </Pressable>
-          </View>
-
-          <View style={styles.dateBlock}>
-            {dateOffShortcuts && <Text style={styles.dateLabel}>{friendlyDate(selectedDate, today)}</Text>}
-            <View style={styles.dateShortcutRow} accessibilityRole="radiogroup">
-              {dateShortcuts.map(({ label, value }) => (
-                <ChoiceChip key={value} role="radio" label={label} selected={selectedDate === value} onPress={() => { dirtyRef.current = false; setSelectedDate(value); }} />
-              ))}
-            </View>
-          </View>
+          {titleRow}
+          {dateChoice}
 
           {!loading && (
             <>
-              {restoredDraft && (
-                <View style={styles.draftNote}>
-                  <Text style={styles.draftNoteText}>Picked up where you left off. Nothing is saved until you press Save.</Text>
-                  <Pressable onPress={startOver} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
-                    <Text style={styles.textActionLabel}>Start over</Text>
-                  </Pressable>
-                </View>
-              )}
+              {draftNotice}
 
               <View style={styles.ratings}>
                 {activeDomains.map(d => {
                   const config = BODY_DOMAINS[d];
-                  const note2 = isEarlyLog && BODY_EARLY_LOG_SENSITIVE_DOMAINS.includes(d)
-                    ? "The day isn't over yet. You can come back and edit this later."
-                    : undefined;
                   const shown = values[d] ?? domainBaselines[d] ?? 5;
                   const change = (v: number) => { markDirty(); setValues(prev => ({ ...prev, [d]: v })); };
                   return (
                     <View key={d}>
-                      {checkInStyle === 'numbers' ? (
-                        <DomainChips
-                          label={config.label}
-                          hint={config.hint}
-                          lowLabel={config.lowAnchor}
-                          highLabel={config.highAnchor}
-                          value={shown}
-                          baseline={domainBaselines[d]}
-                          onChange={change}
-                          color={th.data.body}
-                          note={note2}
-                        />
-                      ) : (
-                        <DomainSlider
-                          onSlidingStart={() => setScrollEnabled(false)}
-                          onSlidingComplete={() => setScrollEnabled(true)}
-                          domain={d}
-                          label={config.label}
-                          hint={config.hint}
-                          lowLabel={config.lowAnchor}
-                          highLabel={config.highAnchor}
-                          value={shown}
-                          onChange={change}
-                          color={th.data.body}
-                          note={note2}
-                        />
-                      )}
-                      {d === painCharacterAnchor && showPainCharacter && (
-                        <CharacterTags options={PAIN_CHARACTER_TAGS} selected={painCharacter} onChange={tags => { markDirty(); setPainCharacter(tags); }} />
-                      )}
-                      {d === 'breathlessness' && showBreathlessnessCharacter && (
-                        <CharacterTags options={BREATHLESSNESS_CHARACTER_TAGS} selected={breathlessnessCharacter} onChange={tags => { markDirty(); setBreathlessnessCharacter(tags); }} />
-                      )}
+                      <DomainSlider
+                        onSlidingStart={() => setScrollEnabled(false)}
+                        onSlidingComplete={() => setScrollEnabled(true)}
+                        domain={d}
+                        label={config.label}
+                        hint={config.hint}
+                        lowLabel={config.lowAnchor}
+                        highLabel={config.highAnchor}
+                        value={shown}
+                        onChange={change}
+                        color={th.data.body}
+                        note={earlyLogNote(d)}
+                      />
+                      {characterTagsFor(d, values)}
                     </View>
                   );
                 })}
               </View>
 
-              {showBodyMap && (
-                <View style={styles.card}>
-                  <Text style={styles.cardTitle}>Where does it hurt or feel unstable?</Text>
-                  <BodyMap sites={painSites} onChange={sites => { markDirty(); setPainSites(sites); }} />
-                  <Pressable
-                    onPress={() => { markDirty(); setPainDiffuse(prev => !prev); }}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: painDiffuse }}
-                    style={({ pressed }) => [styles.checkRow, styles.checkRowSeparate, pressed && styles.pressed]}>
-                    <View style={[styles.checkbox, painDiffuse && styles.checkboxOn]}>
-                      {painDiffuse && <Text style={styles.checkboxTick}>✓</Text>}
-                    </View>
-                    <Text style={styles.checkLabel}>All over: can’t pin it anywhere</Text>
-                  </Pressable>
-                </View>
-              )}
+              {showBodyMap && <View style={styles.card}>{bodyMapSection}</View>}
 
-              <View style={styles.card}>
-                <Text style={styles.cardTitle}>Anything happen {selectedDate === today ? 'today' : 'that day'}?</Text>
-                <View>
-                  {BODY_EVENT_ORDER.map(type => {
-                    const config = BODY_EVENTS[type];
-                    const ticked = tickedEvents.has(type);
-                    return (
-                      <View key={type}>
-                        <Pressable
-                          onPress={() => toggleEvent(type)}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked: ticked }}
-                          accessibilityLabel={config.hint ? `${config.label}. ${config.hint}` : config.label}
-                          style={({ pressed }) => [styles.checkRow, pressed && styles.pressed]}>
-                          <View style={[styles.checkbox, ticked && styles.checkboxOn]}>
-                            {ticked && <Text style={styles.checkboxTick}>✓</Text>}
-                          </View>
-                          <View style={styles.checkText}>
-                            <Text style={styles.checkLabel}>{config.label}</Text>
-                            {config.hint && <Text style={styles.checkHint}>{config.hint}</Text>}
-                          </View>
-                        </Pressable>
-                        {ticked && config.sitePrompt && (
-                          <EventSitePicker eventType={type} sites={eventSites[type] ?? []} onChange={sites => { markDirty(); setEventSites(prev => ({ ...prev, [type]: sites })); }} />
-                        )}
-                        {ticked && config.characterPrompt && (
-                          <CharacterTags options={REACTION_CHARACTER_TAGS} selected={eventCharacter[type] ?? []} onChange={tags => { markDirty(); setEventCharacter(prev => ({ ...prev, [type]: tags })); }} />
-                        )}
-                      </View>
-                    );
-                  })}
-                </View>
-              </View>
+              <View style={styles.card}>{eventsSection}</View>
 
               {noteExpanded ? (
                 <View style={styles.noteBox}>
@@ -602,6 +694,10 @@ const useStyles = makeThemeStyles(th => ({
   draftNote: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20, padding: 14, borderRadius: RADIUS.field, backgroundColor: th.colors.raised },
   draftNoteText: { flex: 1, fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink },
   ratings: { gap: 32, marginBottom: 28 },
+  numbersLoading: { paddingHorizontal: 20 },
+  // A part of "Ready to save" (body map, events), split from the rest by a
+  // hairline rather than drawn as a card inside the card.
+  summarySection: { gap: 12, paddingTop: 16, borderTopWidth: 1, borderTopColor: th.colors.line },
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card, padding: SPACE['4'], marginBottom: 16, gap: 12 },
   cardTitle: { fontSize: th.fs(16), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
   // A tick box and its words, as one target at least 44px tall.

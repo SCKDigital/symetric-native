@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/shared/chevrons';
 import { useAuth } from '@/contexts/auth-context';
@@ -35,6 +35,9 @@ interface Props {
   onWantsPrimary?: (wants: boolean) => void;
 }
 
+/** The mind check-in's words for a save that only reached this phone. */
+const SAVED_OFFLINE = 'Saved on this phone. It will sync when you’re back online.';
+
 /** The fields a night has before the server has given it an id. Nothing reads
  *  the id; the card only needs the score and created_at. */
 function pendingRow(userId: string, logDate: string) {
@@ -52,6 +55,12 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [hoursInput, setHoursInput] = useState('');
+  // The answer just saved, held on screen for a moment before the card
+  // collapses — see handleSelect.
+  const [confirming, setConfirming] = useState<{ score: number; offline: boolean } | null>(null);
+  const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedOfflineRef = useRef(false);
+  useEffect(() => () => { if (confirmTimer.current) clearTimeout(confirmTimer.current); }, []);
 
   const minutesRemaining = useEditWindowCountdown(sleepLog?.created_at ?? null);
   const isWithinEditWindow = minutesRemaining > 0;
@@ -106,24 +115,43 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
       : { score, skipped, hours_slept: hoursSlept, created_at: now };
     const result = await submit(user.id, 'sleep.save', { logDate: today, fields });
     if (result.status === 'rejected') { console.error('[SleepCard] save rejected:', result.error); return null; }
+    if (result.status === 'queued') savedOfflineRef.current = true;
     return { ...(sleepLog ?? pendingRow(user.id, today)), ...fields } as SleepLog;
   };
 
+  // Still one tap to save, but the answer is shown before the card closes:
+  // the tapped option turns selected (brand fill and a rounder shape, so it
+  // doesn't rest on colour alone) with "Logged" under it for a second and a
+  // half (the States guide's Success rule), longer when it only reached this
+  // phone so the offline line can be read, then the card collapses to the
+  // logged row. Further taps are ignored meanwhile. A plain swap, no
+  // animation, so there is nothing for reduced motion to turn off.
   const handleSelect = async (score: number) => {
-    if (!user || saving) return;
+    if (!user || saving || confirming) return;
     setSaving(true);
     try {
       const parsedHours = parseFloat(hoursInput);
       const hoursSlept = hoursInput.trim() !== '' && !isNaN(parsedHours) ? parsedHours : null;
       const wasEdit = editing;
+      savedOfflineRef.current = false;
       const saved = await saveSleepLog(score, false, hoursSlept);
       if (saved) {
         // An edit corrects a night already counted — don't log it as a second one.
         if (!wasEdit) trackSleepLogged();
-        setSleepLog(saved);
-        setEditing(false);
-        setExpanded(false);
-        onLogged?.();
+        const offline = savedOfflineRef.current;
+        setConfirming({ score, offline });
+        AccessibilityInfo.announceForAccessibility(offline ? `Logged. ${SAVED_OFFLINE}` : 'Logged');
+        // The row and onLogged wait for the collapse: setting sleepLog now
+        // would switch straight to the logged state, and Today's refresh
+        // could re-render the card mid-confirmation.
+        confirmTimer.current = setTimeout(() => {
+          confirmTimer.current = null;
+          setSleepLog(saved);
+          setConfirming(null);
+          setEditing(false);
+          setExpanded(false);
+          onLogged?.();
+        }, offline ? 2500 : 1500);
       }
     } catch (e) {
       console.error('[SleepCard] handleSelect threw:', e);
@@ -133,7 +161,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
   };
 
   const handleSkip = async () => {
-    if (!user || saving) return;
+    if (!user || saving || confirming) return;
     setSaving(true);
     try {
       const saved = await saveSleepLog(null, true);
@@ -196,7 +224,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
     );
   }
 
-  if (expanded || editing) {
+  if (expanded || editing || confirming) {
     return (
       <View style={styles.expanded}>
         <Text style={styles.question}>{copy.question}</Text>
@@ -209,34 +237,47 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
           placeholder={copy.hoursPlaceholder}
           placeholderTextColor={th.colors.inkMuted}
           keyboardType="decimal-pad"
-          editable={!saving}
+          editable={!saving && !confirming}
           style={styles.hoursInput}
         />
 
         <View style={styles.options}>
-          {SLEEP_OPTIONS.map(option => (
-            <Pressable
-              key={option.score}
-              onPress={() => handleSelect(option.score)}
-              disabled={saving}
-              accessibilityRole="button"
-              accessibilityLabel={option.label}
-              style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
-              <Text style={styles.optionText}>{option.label}</Text>
-            </Pressable>
-          ))}
+          {SLEEP_OPTIONS.map(option => {
+            const selected = confirming?.score === option.score;
+            return (
+              <Pressable
+                key={option.score}
+                onPress={() => handleSelect(option.score)}
+                disabled={saving || !!confirming}
+                accessibilityRole="button"
+                accessibilityLabel={option.label}
+                accessibilityState={{ selected, disabled: saving || !!confirming }}
+                style={({ pressed }) => [styles.option, selected && styles.optionOn, pressed && !selected && styles.pressed]}>
+                <Text style={[styles.optionText, selected && styles.optionTextOn]}>{option.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
 
-        <View style={styles.footerRow}>
-          <Pressable onPress={handleSkip} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
-            <Text style={styles.footerLink}>{copy.skipForToday}</Text>
-          </Pressable>
-          {editing && (
-            <Pressable onPress={() => setEditing(false)} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
-              <Text style={styles.footerLink}>{copy.edit.cancel}</Text>
+        {confirming && (
+          <View style={styles.confirmation}>
+            <Text style={styles.confirmationLogged}>Logged</Text>
+            {confirming.offline && <Text style={styles.confirmationOffline}>{SAVED_OFFLINE}</Text>}
+          </View>
+        )}
+
+        {!confirming && (
+          <View style={styles.footerRow}>
+            <Pressable onPress={handleSkip} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
+              <Text style={styles.footerLink}>{copy.skipForToday}</Text>
             </Pressable>
-          )}
-        </View>
+            {editing && (
+              <Pressable onPress={() => setEditing(false)} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
+                <Text style={styles.footerLink}>{copy.edit.cancel}</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
       </View>
     );
   }
@@ -300,6 +341,12 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16,
   },
   optionText: { fontSize: t.fs(14), color: th.colors.ink },
+  // Selected, as the shared chips do it: brand fill and a rounder corner.
+  optionOn: { backgroundColor: th.colors.brand, borderColor: th.colors.brand, borderRadius: RADIUS.chipOn },
+  optionTextOn: { color: th.colors.onBrand, fontWeight: '600' },
+  confirmation: { gap: 4, marginBottom: 4 },
+  confirmationLogged: { fontSize: t.fs(14), fontWeight: '600', color: th.colors.ink },
+  confirmationOffline: { fontSize: t.fs(13), lineHeight: t.fs(18), color: th.colors.inkMuted },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   footerAction: { minHeight: SIZE.target, justifyContent: 'center' },
   footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted },
