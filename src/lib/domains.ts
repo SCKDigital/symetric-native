@@ -93,7 +93,7 @@ export function domainHeadingLabel(domains: string[], domainLabels: Record<strin
 // ── Slider anchor copy ───────────────────────────────────────────────────────
 
 export const SLIDER_LABELS: Record<DomainType, { low: string; high: string }> = {
-  mood: { low: 'Very low spirits', high: 'Very high spirits' },
+  mood: { low: 'Very low', high: 'Very good' },
   energy: { low: 'Completely drained', high: 'Fully energised' },
   anxiety: { low: 'Calm', high: 'Extremely tense' },
   concentration: { low: "Can't focus at all", high: 'Laser focused' },

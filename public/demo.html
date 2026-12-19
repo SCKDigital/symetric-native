@@ -26,17 +26,28 @@
   <title>Symetric Demo</title>
   <meta name="description" content="Try the Symetric app with sample data. Nothing you enter leaves your browser.">
   <style>
+    /* The brand's Tidepool theme (design system tokens.json) and its two
+       faces, from the app's own font files (demo-assets/, copied from
+       assets/fonts with their licences). Restyled 2026-12-19: this page
+       predated the brand and still wore the November look. */
+    @font-face { font-family: Figtree; src: url(demo-assets/Figtree-Regular.ttf) format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: Figtree; src: url(demo-assets/Figtree-Bold.ttf) format('truetype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Bricolage Grotesque'; src: url(demo-assets/BricolageGrotesque-ExtraBold.ttf) format('truetype'); font-weight: 800; font-display: swap; }
     :root {
-      --bg: #0a0c12;
-      --bezel: #1b1f2a;
-      --text: #e2e8f0;
-      --muted: #8892a4;
-      --accent: #e5e0d8;
-      --on-accent: #0a0c12;
+      --bg: #071518;
+      --bezel: #142C31;
+      --line: #1F3B41;
+      --line-strong: #557A80;
+      --text: #E7F2EF;
+      --muted: #9FB9B6;
+      --accent: #F4EDB8;
+      --on-accent: #071518;
       --phone-w: 390px;
       --phone-h: 844px;
       --frame: 12px;
-      color-scheme: dark;
+      /* No color-scheme here: the website declares none, and when an embedded
+         page's scheme differs from its host's, Chrome paints an opaque dark
+         backing behind the frame instead of letting the host show through. */
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; }
@@ -44,7 +55,7 @@
       /* Transparent so the frame sits on whatever section of the website
          embeds it. The pill and the phone carry their own backgrounds. */
       background: transparent;
-      font-family: 'Spline Sans', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-family: Figtree, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -64,7 +75,7 @@
       padding: var(--frame);
       border-radius: 56px;
       background: var(--bezel);
-      box-shadow: 0 0 0 1px #2a2f3d inset, 0 30px 80px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 0 0 1px var(--line) inset;
       transform-origin: top center;
       flex: none;
     }
@@ -85,24 +96,29 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      padding: 32px;
+      gap: 18px;
+      padding: 32px 28px;
       text-align: center;
-      background: radial-gradient(120% 70% at 50% 30%, #161b29 0%, var(--bg) 70%);
+      background: var(--bg);
     }
-    .wordmark { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
-    .start p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 280px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 26px; height: 35px; }
+    .start h1 { margin: 6px 0 0; font-family: 'Bricolage Grotesque', Figtree, sans-serif; font-weight: 800; font-size: 34px; line-height: 1.02; letter-spacing: -0.03em; max-width: 300px; }
+    .start p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.5; max-width: 290px; }
     .start button {
       font: inherit;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
-      padding: 16px 32px;
+      min-height: 56px;
+      padding: 0 32px;
+      margin-top: 6px;
       border: 0;
-      border-radius: 14px;
+      border-radius: 9999px;
       background: var(--accent);
       color: var(--on-accent);
       cursor: pointer;
     }
+    .start button:active { border-radius: 16px; background: #DDD59C; }
     .start button:focus-visible, .bar button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
     .start small { color: var(--muted); font-size: 13px; }
 
@@ -112,8 +128,8 @@
       gap: 12px;
       padding: 8px 8px 8px 16px;
       border-radius: 999px;
-      background: rgba(16, 19, 28, 0.92);
-      border: 1px solid #1e2533;
+      background: var(--bg);
+      border: 1px solid var(--line);
       font-size: 13px;
       color: var(--muted);
       flex: none;
@@ -122,8 +138,10 @@
       font: inherit;
       font-weight: 600;
       color: var(--text);
-      background: #1e2533;
+      background: transparent;
       border: 0;
+      box-shadow: inset 0 0 0 1.5px var(--line-strong);
+      min-height: 36px;
       border-radius: 999px;
       padding: 6px 14px;
       cursor: pointer;
@@ -155,15 +173,16 @@
   <div class="phone" id="phone">
     <div class="screen" id="screen">
       <div class="start" id="start">
-        <div class="wordmark">symetric</div>
-        <p>Track how you feel, spot the patterns, and walk into appointments prepared.</p>
+        <div class="brand"><img src="demo-assets/symetric-symbol.svg" alt="" width="26" height="35">symetric</div>
+        <h1>Your experience is evidence.</h1>
+        <p>The real app, on ninety days of sample check-ins. Try a check-in, then see what it found and the report it makes.</p>
         <button type="button" id="go">Try the app</button>
         <small>Sample data. Nothing you enter leaves your browser.</small>
       </div>
     </div>
   </div>
   <div class="bar">
-    <a id="back" href="https://symetric.app/#demo" hidden>&larr; Back</a>
+    <a id="back" href="https://symetric.app/" hidden>&larr; Back</a>
     <span>Demo with sample data</span>
     <button type="button" id="reset" hidden>Reset</button>
   </div>

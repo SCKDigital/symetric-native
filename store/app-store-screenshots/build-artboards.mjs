@@ -339,7 +339,7 @@ screens.today = {
 const ANCHORS = { // SLIDER_LABELS, src/lib/domains.ts
   anxiety: ['Calm', 'Extremely tense'],
   energy: ['Completely drained', 'Fully energised'],
-  mood: ['Very low spirits', 'Very high spirits'],
+  mood: ['Very low', 'Very good'],
   sensory_sensitivity: ['Not bothered', 'Overwhelmed'],
 };
 // Three domains, not four, so Done clears the tab bar instead of hiding

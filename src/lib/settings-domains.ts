@@ -5,7 +5,7 @@ import { DomainType } from '@/lib/supabase';
 // track. Distinct from DOMAIN_COPY in lib/domains.ts, which carries the short
 // one-liners the check-in form shows.
 export const ALL_DOMAINS: { type: DomainType; label: string; description: string }[] = [
-  { type: 'mood', label: 'Mood', description: 'How low or high your spirits feel' },
+  { type: 'mood', label: 'Mood', description: 'How low or good your mood is' },
   { type: 'energy', label: 'Energy', description: 'How depleted or energised you feel, in body and mind' },
   { type: 'anxiety', label: 'Anxiety', description: 'Tension, worry, or a sense of unease' },
   { type: 'concentration', label: 'Concentration', description: 'Your ability to focus and follow through on tasks' },

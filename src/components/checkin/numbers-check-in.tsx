@@ -374,9 +374,9 @@ export function QuestionCards({
 /** Grounded in the domain and in "right now", never "How do you feel?".
  *  Exported for the bonus check-in on Today, which asks the same questions. */
 export const QUESTIONS: Record<DomainType, string> = {
-  mood: 'How are your spirits right now?',
+  mood: 'How’s your mood right now?',
   energy: 'How much energy do you have right now?',
-  anxiety: 'How much tension, worry or unease right now?',
+  anxiety: 'How anxious do you feel right now?',
   concentration: 'How easy is it to focus right now?',
   irritability: 'How on edge do you feel right now?',
   social_battery: 'How much do you have left for other people right now?',

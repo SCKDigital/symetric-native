@@ -53,7 +53,7 @@ Calm, plain-spoken, low-hype. Write like a competent friend, not a wellness bran
 
 Real copy, in the voice:
 - “Evening check-in, open until 8:16 pm”
-- “How much tension, worry or unease right now?”
+- “How anxious do you feel right now?”
 - “Low on energy? Answer just two and save.”
 - “Skip this one”
 - “Three months, in one picture.”

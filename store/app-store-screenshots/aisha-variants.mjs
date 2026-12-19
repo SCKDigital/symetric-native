@@ -380,7 +380,7 @@ ${body}
       <p style="font-size: 64px; color: ${TEXT}; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 60px;">Mind check-in</p>
       <div style="display: flex; flex-direction: column; gap: 72px;">
       ${bigSlider({ label: 'Energy', value: sw[0].v, c: C.energy, low: 'Completely drained', high: 'Fully energised' })}
-      ${bigSlider({ label: 'Mood', value: swing.rows[0].mood, c: C.mood, low: 'Very low spirits', high: 'Very high spirits' })}
+      ${bigSlider({ label: 'Mood', value: swing.rows[0].mood, c: C.mood, low: 'Very low', high: 'Very good' })}
       ${bigSlider({ label: 'Concentration', value: swing.rows[0].concentration, c: C.conc, low: 'Can&rsquo;t focus at all', high: 'Laser focused' })}
       </div>
     </div>
