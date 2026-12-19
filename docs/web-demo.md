@@ -220,3 +220,7 @@ check-in. Run `git diff` afterwards to be sure nothing was left behind.
 What this cannot show: anything native (fonts loading from the bundle, the
 keyboard, system alerts, notifications, haptics, PDF printing, iOS page
 margins). Those need a phone build.
+
+To review a whole flow for spacing, cohesion and accessibility and mock up
+the fixes, paste [`screen-review-prompt.md`](screen-review-prompt.md) into a
+fresh session.
