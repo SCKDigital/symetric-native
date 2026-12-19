@@ -106,7 +106,7 @@ export default function PrepareScreen() {
 
   // Visits and events are re-read whenever the tab comes into view, not once
   // on mount: tabs stay mounted, so an appointment logged as an event on
-  // Today never reached "Since appointment" until the app restarted. Also
+  // Today never reached "Since last appointment" until the app restarted. Also
   // re-read after an appointment is saved or marked done (pastRefresh).
   // The list counts both sources (buildPastVisits).
   useFocusEffect(useCallback(() => {
@@ -190,7 +190,7 @@ export default function PrepareScreen() {
                 fromDate={range.start}
                 toDate={range.end}
                 rangeLabel={rangeLabel}
-                rangeControl={<DateRangeControl bare range={range} onChange={handleRangeChange} pastVisits={pastVisits} mostRecentMarker={mostRecentMarker} />}
+                rangeControl={<DateRangeControl bare range={range} onChange={handleRangeChange} pastVisits={pastVisits} />}
               />
             )}
 

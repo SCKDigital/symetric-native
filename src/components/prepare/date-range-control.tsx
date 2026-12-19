@@ -6,7 +6,6 @@ import { PlatformPicker } from '@/components/shared/platform-picker';
 import { addDays, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import { visitCategoryLabel, visitDescription, type PastVisit } from '@/lib/past-visits';
 import { defaultRangeForPreset, weeksBetween, type PrepareRange } from '@/lib/prepare-range';
-import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
@@ -26,12 +25,11 @@ interface Props {
   onChange: (r: PrepareRange) => void;
   /** Newest first (buildPastVisits). */
   pastVisits: PastVisit[];
-  mostRecentMarker: InterventionMarker | null;
-  /** Inside a sheet: no card of its own and no heading. */
+  /** Inside a sheet: no card of its own. */
   bare?: boolean;
 }
 
-const PRESETS: ('14' | '30' | '60' | '90')[] = ['14', '30', '60', '90'];
+const PRESETS: ('30' | '90')[] = ['30', '90'];
 const VISIT_PAGE = 5;
 
 // Ported from the web app's DateRangeControl (defined inline in
@@ -39,11 +37,15 @@ const VISIT_PAGE = 5;
 // one @react-native-community/datetimepicker shared between the start/end
 // pills, tracked by which field is currently being edited.
 //
-// "Since appointment" opens a list of past appointments to start from, five
-// at a time: the visit that matters for this one is not always the latest.
-// This list replaced Prepare's separate Past appointments card, so it is
-// also where past appointment notes are read: tapping a visit shows them.
-export default function DateRangeControl({ range, onChange, pastVisits, mostRecentMarker, bare = false }: Props) {
+// Four choices: 30 days, 90 days, since the last appointment, or custom dates.
+//
+// "Since last appointment" starts from the most recent past appointment in
+// one tap. Under it, "Other appointments and notes" opens the list of past
+// appointments, five at a time: the visit that matters for this one is not
+// always the latest. That list replaced Prepare's separate Past appointments
+// card, so it is also where past appointment notes are read: tapping a visit
+// shows them.
+export default function DateRangeControl({ range, onChange, pastVisits, bare = false }: Props) {
   const styles = useStyles();
   const [today] = useState(() => todayDateString());
   const [editingField, setEditingField] = useState<'start' | 'end' | null>(null);
@@ -51,8 +53,12 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
   const [visitCount, setVisitCount] = useState(VISIT_PAGE);
   const isCustom = range.preset === 'custom';
   const sinceVisit = range.preset === 'since_visit';
+  const lastVisit = pastVisits[0] ?? null;
+  const pickedVisit = sinceVisit ? pastVisits.find(v => v.date === range.start) ?? null : null;
+  // An earlier appointment than the last one names its date on the chip.
+  const sinceLabel = sinceVisit && lastVisit && range.start !== lastVisit.date ? `Since ${fmtShort(range.start)}` : 'Since last appointment';
 
-  function applyPreset(p: '14' | '30' | '60' | '90') {
+  function applyPreset(p: '30' | '90') {
     setPickingVisit(false);
     onChange(defaultRangeForPreset(p, today));
   }
@@ -69,9 +75,10 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
     onChange({ preset: 'since_visit', start: visit.date, end: today });
   }
 
-  function applySinceMarker() {
-    if (!mostRecentMarker) return;
-    onChange({ preset: 'since_marker', start: mostRecentMarker.marker_date, end: today });
+  function applySinceLastVisit() {
+    setEditingField(null);
+    setPickingVisit(false);
+    if (lastVisit) applySinceVisit(lastVisit);
   }
 
   function applyCustom(start: string, end: string) {
@@ -95,22 +102,28 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
         {PRESETS.map(p => (
           <ChoiceChip key={p} role="radio" label={`${p} days`} selected={range.preset === p} onPress={() => applyPreset(p)} />
         ))}
-        {pastVisits.length > 0 && (
-          <ChoiceChip
-            role="radio"
-            label={sinceVisit ? `Since ${fmtShort(range.start)}` : 'Since appointment'}
-            selected={sinceVisit}
-            onPress={toggleVisitPicker}
-            accessibilityLabel={`${sinceVisit ? `Since ${fmtShort(range.start)}` : 'Since appointment'}, ${pickingVisit ? 'list open' : 'opens a list of appointments'}`}
-          />
-        )}
-        {mostRecentMarker && (
-          <ChoiceChip role="radio" label={`Since ${mostRecentMarker.label}`} selected={range.preset === 'since_marker'} onPress={() => { setPickingVisit(false); applySinceMarker(); }} />
+        {lastVisit && (
+          <ChoiceChip role="radio" label={sinceLabel} selected={sinceVisit} onPress={applySinceLastVisit} />
         )}
         <ChoiceChip role="radio" label="Custom" selected={isCustom} onPress={() => { setPickingVisit(false); if (!isCustom) applyCustom(addDays(today, -30), today); }} />
       </View>
 
-      {pickingVisit && (
+      {sinceVisit && lastVisit && (
+        <View style={styles.sinceRow}>
+          <Text style={styles.sinceText}>
+            From {fmtLabel(range.start)}{pickedVisit && visitDescription(pickedVisit) ? `, ${visitDescription(pickedVisit)}` : ''}
+          </Text>
+          <Pressable
+            onPress={toggleVisitPicker}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: pickingVisit }}
+            style={({ pressed }) => [styles.loadMore, pressed && { opacity: 0.7 }]}>
+            <Text style={styles.sinceAction}>{pickingVisit ? 'Hide appointments' : 'Other appointments and notes'}</Text>
+          </Pressable>
+        </View>
+      )}
+
+      {sinceVisit && pickingVisit && (
         <View style={styles.visitList}>
           <Text style={styles.visitPrompt}>Start the report from which appointment?</Text>
           {pastVisits.slice(0, visitCount).map(visit => {
@@ -185,6 +198,9 @@ const useStyles = makeAccentStyles((b, th) => ({
   label: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   bare: { marginBottom: 8 },
   labelBare: { marginTop: 14, fontSize: th.fs(14), fontWeight: '400' },
+  sinceRow: { marginBottom: 8 },
+  sinceText: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  sinceAction: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   pillRow: { flexDirection: 'row', gap: SIZE.gap, flexWrap: 'wrap', marginBottom: 12 },
   visitList: { marginBottom: 12, borderTopWidth: 1, borderTopColor: th.colors.line, paddingTop: 12 },
   visitPrompt: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6 },

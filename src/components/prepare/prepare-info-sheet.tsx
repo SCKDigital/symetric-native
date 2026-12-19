@@ -26,7 +26,7 @@ const STEPS = [
   },
   {
     title: 'The report',
-    body: 'Change sets the dates, how much it includes and your name. Make the report gives you a PDF to send ahead or bring on the day.',
+    body: 'Change sets the dates (30 days, 90 days, since your last appointment, or your own), how much it includes and your name. Make the report gives you a PDF to send ahead or bring on the day.',
   },
   {
     title: 'After your appointment',

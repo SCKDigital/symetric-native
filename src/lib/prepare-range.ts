@@ -12,8 +12,12 @@ import type { InterventionMarker } from '@/types/marker';
 // load/save are async now (same throttle-key pattern as
 // pattern-detection-scheduler.ts).
 
-// 'since_visit' starts on whichever past appointment was picked, not
-// necessarily the latest; range.start is that appointment's date.
+// What Prepare offers: 30 days, 90 days, since an appointment, or custom.
+// 'since_visit' starts on whichever past appointment was picked (the last
+// one by default); range.start is that appointment's date.
+//
+// '14', '60' and 'since_marker' were offered until December 2026 and may
+// still be in a saved range; loadSavedRange turns them into a current choice.
 export type DatePreset ='14' | '30' | '60' | '90' | 'since_visit' | 'since_marker' | 'custom';
 
 export interface PrepareRange {
@@ -43,6 +47,9 @@ export async function loadSavedRange(userId: string): Promise<PrepareRange> {
       const parsed = JSON.parse(raw) as PrepareRange;
       // "Last 30 days" means the 30 days up to today, not up to whenever it
       // was picked, so a day preset is re-anchored rather than restored.
+      // A choice no longer offered becomes the nearest one that is.
+      if (parsed.preset === '14' || parsed.preset === '60') return defaultRangeForPreset('30', today);
+      if (parsed.preset === 'since_marker') parsed.preset = 'custom';
       if (isDayPreset(parsed.preset)) return defaultRangeForPreset(parsed.preset, today);
       if (parsed.end > today) parsed.end = today;
       if (parsed.start > parsed.end) parsed.start = addDays(parsed.end, -30);
