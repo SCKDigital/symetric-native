@@ -74,12 +74,12 @@ const useStyles = makeThemeStyles(th => ({
   statRow: { flexDirection: 'row', gap: 10 },
   statCardHalf: { flex: 1, padding: 14 },
   statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18 },
-  statLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 6 },
+  statLabel: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
   // The `stat` style: these two figures are what the screen is about.
   statValue: { fontSize: th.fs(TYPE.stat.fontSize), lineHeight: th.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', letterSpacing: TYPE.stat.letterSpacing, color: th.colors.ink, marginBottom: 4, fontVariant: ['tabular-nums'] },
   statMeta: { fontSize: 13, color: th.colors.inkMuted },
   section: { gap: 0 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
 }));

@@ -195,13 +195,16 @@ const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
-  compactRowLabelWrap: { width: 140, gap: 2 },
+  // One width for every row so the bars line up, grown with the type in
+  // Comfort mode; flexShrink so a narrow phone squeezes the column (its text
+  // wraps) instead of pushing the bar and chevron off the card.
+  compactRowLabelWrap: { width: th.fs(140), flexShrink: 1, gap: 2 },
   compactRowLabel: { fontSize: th.fs(13), fontWeight: '600' },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
   compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
   compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  compactRowTrend: { fontSize: 13, color: th.colors.inkMuted },
+  compactRowTrend: { fontSize: th.fs(13), color: th.colors.inkMuted },
   compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: th.colors.line },
   compactRowNoData: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
 }));

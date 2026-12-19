@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import BodyCheckIn from '@/components/body/body-check-in';
-import MorningBodyCheckIn from '@/components/body/morning-body-check-in';
+import MorningBodyCheckIn, { MORNING_LABELS } from '@/components/body/morning-body-check-in';
 import { useAuth } from '@/contexts/auth-context';
 import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
@@ -21,7 +21,7 @@ import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
 
 // Ports of the web app's BodyCheckInCard.tsx and MorningBodyCheckInCard.tsx —
 // the Today entry points into the body check-in forms. Native already had both
@@ -222,7 +222,16 @@ export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
   const enabled = profile?.body_morning_enabled ?? false;
   const morningTime = profile?.body_morning_time ?? '08:00';
   const morningDomains = profile?.body_morning_domains?.length ? profile.body_morning_domains : DEFAULT_MORNING_DOMAINS;
-  const morningNames = morningDomains.map(d => BODY_DOMAINS[d]?.label).filter(Boolean).join(', ');
+  // The form's own morning wording ("Fatigue on waking", not the evening
+  // "Fatigue across the day"), read as one sentence: "Fatigue on waking, joint
+  // & muscle pain and dizziness".
+  const morningLabels = morningDomains
+    .map(d => MORNING_LABELS[d] ?? BODY_DOMAINS[d]?.label)
+    .filter((l): l is string => Boolean(l))
+    .map((l, i) => (i === 0 ? l : l.toLowerCase()));
+  const morningNames = morningLabels.length > 1
+    ? `${morningLabels.slice(0, -1).join(', ')} and ${morningLabels[morningLabels.length - 1]}`
+    : morningLabels.join('');
 
   const refreshLoggedState = useCallback(async () => {
     if (!user || !enabled) return;
@@ -278,7 +287,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   card: {
     marginTop: 16, marginBottom: 16, backgroundColor: b.surface,
     borderWidth: 1, borderColor: b.border, borderRadius: RADIUS.card,
-    paddingTop: 32, paddingHorizontal: 28, paddingBottom: 28, gap: 24,
+    paddingVertical: 24, paddingHorizontal: SPACE['4'], gap: 24,
   },
   eyebrow: { fontSize: t.fs(13), color: th.colors.inkMuted },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -294,8 +303,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   },
 
   morningCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile,
-    padding: 16, marginBottom: 12, gap: 12,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card,
+    padding: SPACE['4'], marginBottom: 12, gap: 12,
   },
   morningText: { gap: 3 },
   morningLabel: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink },

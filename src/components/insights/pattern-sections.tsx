@@ -94,9 +94,9 @@ function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
       ? <>Higher sleep scores tend to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>
       : <>Lower <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> tends to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>;
   } else if (rel.direction === 'positive') {
-    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>elevated</Text> {lagStr}</>;
+    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>higher than typical</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>higher</Text> {lagStr}</>;
   } else {
-    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>elevated</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to <Text style={styles.bold}>drop</Text> {lagStr}</>;
+    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>higher than typical</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>lower</Text> {lagStr}</>;
   }
 
   return (
@@ -200,7 +200,7 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
       occurrences: clusters
         .slice()
         .sort((a, b) => b.start_date.localeCompare(a.start_date))
-        .map(c => ({ when: formatRange(c), note: 'Swung more than usual within the day' })),
+        .map(c => ({ when: formatRange(c), note: 'Swung more than typical within the day' })),
     });
   });
 
@@ -226,7 +226,7 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
       const domain = e.affected_domains[0] ?? CROSS_DOMAIN;
       push(domain, {
         key: `spike:${domain}:${i}`,
-        kind: 'a reading three or more points from your baseline',
+        kind: 'a reading three or more points from typical',
         count: e.frequency,
         unit: 'days',
         occurrences,
@@ -235,8 +235,8 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
     }
 
     const kind =
-      e.event_type === 'all_elevated' ? 'every tracked domain elevated at once'
-      : e.event_type === 'all_suppressed' ? 'every tracked domain suppressed at once'
+      e.event_type === 'all_elevated' ? 'every tracked domain higher than typical at once'
+      : e.event_type === 'all_suppressed' ? 'every tracked domain lower than typical at once'
       : 'three or more domains dropping within 48 hours';
     push(CROSS_DOMAIN, { key: `${e.event_type}:${i}`, kind, count: e.frequency, unit: 'days', occurrences });
   });
@@ -440,8 +440,8 @@ const useStyles = makeThemeStyles(th => ({
   rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
   rareCardConsequence: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 18 },
   rareCardDates: { fontSize: 13, color: th.colors.inkMuted },
-  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  collapsibleLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: SIZE.target },
+  collapsibleLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', flex: 1 },
   collapsibleMeta: { fontSize: 13, color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
   collapsibleIntro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },

@@ -127,7 +127,7 @@ export default function BodyTrackingSheet({
                 ends. Choose what it asks about on the Settings page.
               </Text>
             </View>
-            <Toggle value={morningOn} onValueChange={setMorningOn} />
+            <Toggle value={morningOn} onValueChange={setMorningOn} accessibilityLabel="Morning check-in" />
           </View>
           {morningOn && (
             <TimePair left={{ label: 'Opens', value: morningAt }} timeFormat={timeFormat} onChange={(_, v) => setMorningAt(v)} />

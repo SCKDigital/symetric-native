@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import DomainChips from '@/components/checkin/domain-chips';
 import DomainSlider from '@/components/checkin/domain-slider';
@@ -28,8 +29,8 @@ import { useCheckInStyle } from '@/lib/check-in-style';
 import { ChoiceChip } from '@/components/shared/choice-chip';
 import { SupportNowLink } from '@/components/shared/support-now';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
-import PrimaryButton from '@/components/shared/primary-button';
+import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
+import { FooterRow } from '@/components/setup/setup-kit';
 import { INNER_RADIUS } from '@/theme/theme';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
@@ -62,6 +63,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   const th = useTheme();
   const styles = useStyles();
   const paddingTop = useModalTopPadding(40);
+  const { bottom: bottomInset } = useSafeAreaInsets();
   const { user, profile } = useAuth();
   // Sliders live inside this ScrollView. A horizontal drag that starts with
   // any vertical component gets claimed by the scroll, which is what made the
@@ -402,6 +404,9 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     { label: 'Today', value: today },
     { label: 'Yesterday', value: addDays(today, -1) },
   ];
+  // The selected chip already names Today or Yesterday; a written date is
+  // only needed for a day the chips don't cover (opened on an older date).
+  const dateOffShortcuts = !dateShortcuts.some(s => s.value === selectedDate);
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
@@ -422,7 +427,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
           </View>
 
           <View style={styles.dateBlock}>
-            <Text style={styles.dateLabel}>{friendlyDate(selectedDate, today)}</Text>
+            {dateOffShortcuts && <Text style={styles.dateLabel}>{friendlyDate(selectedDate, today)}</Text>}
             <View style={styles.dateShortcutRow} accessibilityRole="radiogroup">
               {dateShortcuts.map(({ label, value }) => (
                 <ChoiceChip key={value} role="radio" label={label} selected={selectedDate === value} onPress={() => { dirtyRef.current = false; setSelectedDate(value); }} />
@@ -560,18 +565,24 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
 
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-              <PrimaryButton large label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
-
-              {savedOffline && (
-                <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
-              )}
-
               <View style={styles.foot}>
                 <SupportNowLink />
               </View>
             </>
           )}
         </ScrollView>
+        {/* Save pinned in a footer, as in the mind check-in's Sliders form:
+            inline it sat far below the fold, under every rating and event.
+            This is a full-screen modal, so the tab bar isn't under it; only
+            the home indicator is. */}
+        {!loading && (
+          <View style={[styles.footer, { paddingBottom: 8 + bottomInset }]}>
+            {savedOffline && (
+              <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
+            )}
+            <FooterRow label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} busy={saving} />
+          </View>
+        )}
       </ModalKeyboardView>
     </Modal>
   );
@@ -580,7 +591,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
-  content: { paddingHorizontal: 20, paddingBottom: 64 },
+  content: { paddingHorizontal: 20, paddingBottom: 24 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
   title: { fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
@@ -591,7 +602,7 @@ const useStyles = makeThemeStyles(th => ({
   draftNote: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20, padding: 14, borderRadius: RADIUS.field, backgroundColor: th.colors.raised },
   draftNoteText: { flex: 1, fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink },
   ratings: { gap: 32, marginBottom: 28 },
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16, gap: 12 },
+  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card, padding: SPACE['4'], marginBottom: 16, gap: 12 },
   cardTitle: { fontSize: th.fs(16), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
   // A tick box and its words, as one target at least 44px tall.
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.control, paddingVertical: 6 },
@@ -610,7 +621,8 @@ const useStyles = makeThemeStyles(th => ({
   addNote: { alignSelf: 'flex-start', marginBottom: 12 },
   textActionLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
-  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
+  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
+  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
   foot: { marginTop: 20 },
   pressed: { opacity: 0.6 },
 }));

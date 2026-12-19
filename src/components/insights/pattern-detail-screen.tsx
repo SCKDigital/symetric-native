@@ -57,11 +57,11 @@ function DomainStatCard({ domain, baselines, avgInCluster }: {
     <View style={styles.statCard}>
       <View style={styles.statCardHeader}>
         <DomainLabel color={th.dataColor(domain)} style={styles.statCardDomain}>{factorLabel(domain)}</DomainLabel>
-        <Text style={styles.statCardBaseline}>baseline {baseline}</Text>
+        <Text style={styles.statCardBaseline}>typical {baseline}</Text>
       </View>
       {deviation !== null && deviationAbs !== null && dir && (
         <Text style={styles.statCardBody}>
-          Averaged <Text style={styles.statCardValue}>{avgInCluster!.toFixed(1)}</Text> - {deviationAbs.toFixed(1)} pts {dir} than baseline
+          Averaged <Text style={styles.statCardValue}>{avgInCluster!.toFixed(1)}</Text>, {deviationAbs.toFixed(1)} points {dir} than typical
         </Text>
       )}
     </View>
@@ -334,7 +334,7 @@ export default function PatternDetailScreen({
                 value={
                   cluster.cluster_type === 'intraday_volatility' ? 'Large swings within a day' :
                   cluster.cluster_type === 'rapid_cycling' ? 'Alternated between high and low' :
-                  cluster.cluster_type === 'sustained_deviation' ? 'Stayed away from your usual' :
+                  cluster.cluster_type === 'sustained_deviation' ? (cluster.direction === 'elevated' ? 'Stayed higher than typical' : 'Stayed lower than typical') :
                   cluster.cluster_type
                 }
               />
@@ -345,7 +345,7 @@ export default function PatternDetailScreen({
               if (avg === null) return null;
               const bl = baselines[primaryDomain] ?? 5;
               const direction = cluster.cluster_type === 'sustained_deviation' ? cluster.direction : null;
-              return <MetaRow label="Deviation from usual" value={describeDeviationFromUsual(avg, bl, direction)} />;
+              return <MetaRow label="Compared with typical" value={describeDeviationFromUsual(avg, bl, direction)} />;
             })()}
             {coAffected.length > 0 && (
               <MetaRow label="Domains also affected" value={coAffected.map(d => factorLabel(d.domain)).join(', ')} />
@@ -378,13 +378,13 @@ const useStyles = makeAccentStyles((b, th) => ({
   ongoingPill: { paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
   ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
   notesBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, padding: 14, paddingHorizontal: 16, marginBottom: 20 },
-  notesLabel: { fontSize: 11, color: th.colors.inkMuted,textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 6 },
+  notesLabel: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
   notesText: { fontSize: 14, color: th.colors.ink, lineHeight: 22 },
   contextRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 24 },
   contextTag: { backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 10 },
   contextTagText: { fontSize: 13, color: th.colors.inkMuted },
   sections: { gap: 20 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   list: { gap: 14 },
   statCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20 },
   statCardHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 4 },

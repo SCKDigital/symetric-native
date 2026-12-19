@@ -304,7 +304,7 @@ export default function BodyAreaDetail({
 const useStyles = makeThemeStyles(th => ({
   content: { padding: 20, gap: 24, paddingBottom: 48 },
   section: { gap: 0 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
   list: { gap: 10 },
   daysLoggedText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 10, lineHeight: 18 },

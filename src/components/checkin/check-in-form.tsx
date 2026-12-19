@@ -22,7 +22,6 @@ import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
 import NumbersCheckIn from '@/components/checkin/numbers-check-in';
-import PrimaryButton from '@/components/shared/primary-button';
 import { useCheckInStyle } from '@/lib/check-in-style';
 import { SupportNowLink } from '@/components/shared/support-now';
 

@@ -36,12 +36,12 @@ import { submit } from '@/lib/offline/outbox';
 import { CHECK_IN_EXPIRY_MINUTES } from '@/lib/constants';
 import { timeOfDayInTZ } from '@/lib/scheduler';
 import { formatTime, formatWindowTime } from '@/lib/time-format';
-import { type Appointment, type CheckIn } from '@/lib/supabase';
+import { IS_DEMO, type Appointment, type CheckIn } from '@/lib/supabase';
 import { type ComfortTokens } from '@/lib/comfort-theme';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import type { Theme } from '@/theme/theme';
-import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, SPACE, TYPE } from '@/theme/tokens.generated';
 
 /**
  * Who gets Today's one brand-filled action, in order. A snoozed check-in that
@@ -53,7 +53,7 @@ const PRIMARY_ORDER = ['body', 'morningBody', 'sleep', 'setup'] as const;
 type PrimaryKey = typeof PRIMARY_ORDER[number];
 
 function formatDate(): string {
-  return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
+  return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 export default function TodayScreen() {
@@ -425,13 +425,13 @@ function TodayHome() {
             </>
           ) : nextScheduled ? (
             <>
-              <Text style={styles.nextLabel}>NEXT MIND CHECK-IN</Text>
+              <Text style={styles.nextLabel}>Next mind check-in</Text>
               <Text style={styles.nextTime}>{formatTime(nextScheduled.scheduled_at, timeFormat)}</Text>
               {afterNextScheduled && (
                 <Text style={styles.nextThen}>then {formatTime(afterNextScheduled.scheduled_at, timeFormat)}</Text>
               )}
               {checkInSettings && (
-                <Pressable onPress={() => setShowRescheduleList(true)} style={({ pressed }) => pressed && styles.pressed}>
+                <Pressable onPress={() => setShowRescheduleList(true)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
                   <Text style={styles.reschedule}>Reschedule</Text>
                 </Pressable>
               )}
@@ -457,7 +457,7 @@ function TodayHome() {
                       : "Today's check-ins haven't been set up yet."}
               </Text>
               {(schedulingError || (!windowNotYetOpen && checkInSettings)) && (
-                <Pressable onPress={refresh} style={({ pressed }) => pressed && styles.pressed}>
+                <Pressable onPress={refresh} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
                   <Text style={styles.reschedule}>Try again</Text>
                 </Pressable>
               )}
@@ -479,7 +479,7 @@ function TodayHome() {
         )}
 
         {lastCompletedAt && wasRecentlyCompleted(lastCompletedAt) && (
-          <Text style={styles.windowClosed}>(Editing window closed)</Text>
+          <Text style={styles.windowClosed}>Editing window closed</Text>
         )}
 
         {/* The first check-in is a setup step now, offered by SetupCards
@@ -575,9 +575,14 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   root: { flex: 1, backgroundColor: th.colors.ground },
   page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60 },
   staticPage: { flex: 1, paddingHorizontal: 20, paddingTop: 20 },
-  heroWrap: { flex: 1, paddingTop: 24 },
+  // The due card sits at the foot of the screen, within thumb reach, rather
+  // than under the header with the rest of the screen empty. The scene already
+  // ends above the tab bar, so this padding is breathing room, not clearance.
+  // In the website demo the tour's first card sits in that same spot and
+  // would cover the Log now it asks the visitor to tap, so there it stays up top.
+  heroWrap: { flex: 1, paddingTop: 24, paddingBottom: SPACE['4'], justifyContent: IS_DEMO ? 'flex-start' : 'flex-end' },
   pressed: { opacity: 0.7 },
-  date: { fontSize: t.fs(12), color: th.colors.inkMuted, letterSpacing: 0.5 },
+  date: { fontSize: t.fs(TYPE.caption.fontSize), lineHeight: t.fs(TYPE.caption.lineHeight), color: th.colors.inkMuted },
   headerTrailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 
   addEvent: {
@@ -588,11 +593,13 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   error: { fontSize: t.fs(13), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
 
   statusBlock: { paddingTop: 12, marginBottom: 24 },
-  nextLabel: { fontSize: t.fs(TYPE.label.fontSize), lineHeight: t.fs(TYPE.label.lineHeight), fontWeight: '600', color: th.colors.inkMuted, letterSpacing: TYPE.label.letterSpacing, marginBottom: 8 },
+  // Caption, not the uppercase `label` style: that is for chart captions only.
+  nextLabel: { fontSize: t.fs(TYPE.caption.fontSize), lineHeight: t.fs(TYPE.caption.lineHeight), fontWeight: '600', color: th.colors.inkMuted, marginBottom: 8 },
   // The one figure on Today's dashboard, in the `stat` style.
   nextTime: { fontSize: t.fs(TYPE.stat.fontSize), lineHeight: t.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', color: th.colors.ink, letterSpacing: TYPE.stat.letterSpacing },
   nextThen: { fontSize: t.fs(14), color: th.colors.inkMuted, marginTop: 4 },
-  reschedule: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingTop: 10 },
+  textAction: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start', marginTop: 2 },
+  reschedule: { fontSize: t.fs(14), fontWeight: '600', color: th.colors.link },
   statusHeading: { fontSize: t.fs(20), fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
   statusBody: { fontSize: t.fs(15), color: th.colors.ink, lineHeight: 22 },
 

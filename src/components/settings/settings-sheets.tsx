@@ -7,7 +7,7 @@ import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { dateToTimeString, timeStringToDate } from '@/lib/date-utils';
 import { clampToWindow, defaultQuietHours, fitQuietHours, quietHoursProblem, type TimeRange } from '@/lib/quiet-hours';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, TYPE } from '@/theme/tokens.generated';
 
 // The scheduling and preference sheets, ported from the web app's
 // ActiveWindowSheet.tsx, FrequencySheet.tsx and sheets/SettingsSheets.tsx.
@@ -28,7 +28,7 @@ function TimeField({ label, value, timeFormat, onChange }: {
   const [picking, setPicking] = useState(false);
   return (
     <View style={styles.timeField}>
-      <Text style={styles.timeFieldLabel}>{label.toUpperCase()}</Text>
+      <Text style={styles.timeFieldLabel}>{label}</Text>
       <Pressable onPress={() => setPicking(true)} style={({ pressed }) => [styles.timeInput, pressed && styles.pressed]}>
         <Text style={styles.timeInputText}>{formatWindowTime(value, timeFormat)}</Text>
       </Pressable>
@@ -243,7 +243,8 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   timeRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
   timeField: { flex: 1 },
-  timeFieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
+  // Caption style, sentence case: uppercase is kept for chart captions.
+  timeFieldLabel: { fontSize: th.fs(TYPE.caption.fontSize), lineHeight: th.fs(TYPE.caption.lineHeight), color: th.colors.inkMuted, marginBottom: 6 },
   timeInput: {
     backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
     paddingVertical: 11, paddingHorizontal: 14,

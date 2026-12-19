@@ -17,6 +17,8 @@ interface Props {
 
 const morningCapable = new Set(MORNING_READABLE_DOMAIN_ORDER);
 
+const spoken = (v: number | null) => (v === null ? 'no reading' : `${v}`);
+
 // Ported from the web app's BodySection.tsx — an HTML <table> there,
 // View/Text rows here since RN has no table primitive.
 export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLabels }: Props) {
@@ -43,7 +45,10 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
 
       {rows.length > 0 && (
         <View>
-          <View style={styles.headerRow}>
+          {/* Without a table primitive a screen reader can't tie a cell to its
+              column, so the header row is hidden from it and each row reads
+              as one line that names its columns: "Fatigue, am 4, pm 6". */}
+          <View style={styles.headerRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <View style={styles.labelCol} />
             {columnMode === 'twice' ? (
               <>
@@ -54,13 +59,17 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
               <Text style={styles.headerCell}>value</Text>
             )}
           </View>
-          {rows.map(({ domain, am, pm }) => (
-            <View key={domain} style={styles.row}>
-              <Text style={styles.rowLabel}>{BODY_DOMAINS[domain as BodyDomainType].label}</Text>
-              {columnMode === 'twice' && <Text style={styles.cell}>{am === null ? '-' : am}</Text>}
-              <Text style={styles.cell}>{pm === null ? '-' : pm}</Text>
-            </View>
-          ))}
+          {rows.map(({ domain, am, pm }) => {
+            const label = BODY_DOMAINS[domain as BodyDomainType].label;
+            const summary = columnMode === 'twice' ? `${label}, am ${spoken(am)}, pm ${spoken(pm)}` : `${label}, ${spoken(pm)}`;
+            return (
+              <View key={domain} style={styles.row} accessible accessibilityLabel={summary}>
+                <Text style={styles.rowLabel}>{label}</Text>
+                {columnMode === 'twice' && <Text style={styles.cell}>{am === null ? '-' : am}</Text>}
+                <Text style={styles.cell}>{pm === null ? '-' : pm}</Text>
+              </View>
+            );
+          })}
         </View>
       )}
 
@@ -70,13 +79,14 @@ export default function BodySection({ bodyEntry, columnMode, sitesLabel, eventLa
 }
 
 const useStyles = makeThemeStyles(th => ({
-  heading: { fontSize: 11, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
+  heading: { fontSize: th.fs(11), fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 10 },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   labelCol: { flex: 1 },
-  headerCell: { fontSize: 11, fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', textAlign: 'right', width: 44, paddingVertical: 5 },
+  // Column width grows with the type so a Comfort-mode "10" still fits.
+  headerCell: { fontSize: th.fs(11), fontWeight: '600', color: th.colors.inkMuted, textTransform: 'uppercase', textAlign: 'right', width: th.fs(44), paddingVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  rowLabel: { flex: 1, fontSize: 13, color: th.colors.ink, paddingVertical: 5 },
-  cell: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'right', width: 44, paddingVertical: 5 },
-  mutedText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  rowLabel: { flex: 1, fontSize: th.fs(13), color: th.colors.ink, paddingVertical: 5 },
+  cell: { fontSize: th.fs(13), color: th.colors.inkMuted, textAlign: 'right', width: th.fs(44), paddingVertical: 5 },
+  mutedText: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
   mutedTextSpaced: { marginTop: 8 },
 }));

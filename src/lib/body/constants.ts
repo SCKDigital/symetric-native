@@ -116,7 +116,7 @@ export const BODY_DOMAINS: Record<BodyDomainType, BodyDomainConfig> = {
     label: 'Gut',
     hint: 'Nausea, bloating, cramping, or things moving too fast or too slow.',
     lowAnchor: 'Settled',
-    highAnchor: 'Bad',
+    highAnchor: 'Very unsettled',
   },
   brain_fog: {
     key: 'brain_fog',

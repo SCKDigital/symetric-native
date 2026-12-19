@@ -4,12 +4,23 @@
 
 export type TimeFormat = '12hr' | '24hr';
 
+/**
+ * The house clock: "8:16 pm" (lowercase, with a space, as in the design
+ * system's voice samples) or "20:16". Built by hand rather than with
+ * toLocaleTimeString, which wrote "8:16 PM", "8:16 p.m." or "20:16" depending
+ * on the phone's locale and JS engine, so one screen could disagree with the
+ * next.
+ */
+function clock(h: number, m: string, format: TimeFormat): string {
+  if (format === '24hr') return `${String(h).padStart(2, '0')}:${m}`;
+  const period = h < 12 ? 'am' : 'pm';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${m} ${period}`;
+}
+
 export function formatTime(dateString: string, format: TimeFormat): string {
   const date = new Date(dateString);
-  if (format === '24hr') {
-    return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
-  return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', hour12: true });
+  return clock(date.getHours(), String(date.getMinutes()).padStart(2, '0'), format);
 }
 
 /**
@@ -24,9 +35,5 @@ export function formatTime(dateString: string, format: TimeFormat): string {
 export function formatWindowTime(time: string, fmt: TimeFormat): string {
   const [hStr, mStr] = time.split(':');
   const h = parseInt(hStr, 10);
-  const m = mStr ?? '00';
-  if (fmt === '24hr') return `${String(h).padStart(2, '0')}:${m}`;
-  const period = h < 12 ? 'am' : 'pm';
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${m}${period}`;
+  return clock(h, mStr ?? '00', fmt);
 }

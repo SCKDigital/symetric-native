@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import DomainSlider from '@/components/checkin/domain-slider';
 import { useModalTopPadding } from '@/components/shared/modal-keyboard-view';
@@ -13,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import PrimaryButton from '@/components/shared/primary-button';
+import { FooterRow } from '@/components/setup/setup-kit';
 import DomainChips from '@/components/checkin/domain-chips';
 import { SupportNowLink } from '@/components/shared/support-now';
 import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
@@ -47,9 +48,16 @@ const MORNING_HINTS: Partial<Record<BodyDomainType, string>> = {
 // One label reads wrong at 8am: "Fatigue across the day" is a question about a
 // day that has not happened yet. Only override where the evening wording
 // actually breaks — orthostatic's "Dizziness" is if anything more apt on
-// standing up for the first time.
-const MORNING_LABELS: Partial<Record<BodyDomainType, string>> = {
+// standing up for the first time. Exported so Today's morning card names the
+// same questions this form asks.
+export const MORNING_LABELS: Partial<Record<BodyDomainType, string>> = {
   fatigue: 'Fatigue on waking',
+};
+
+// The same goes for fatigue's high anchor: "Heavy all day" describes a day
+// that has not happened yet.
+const MORNING_HIGH_ANCHORS: Partial<Record<BodyDomainType, string>> = {
+  fatigue: 'Heavy',
 };
 
 // The domains asked are the person's own choice now (profiles
@@ -70,6 +78,9 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   const styles = useStyles();
   const { user, profile } = useAuth();
   const paddingTop = useModalTopPadding(40);
+  // The form opens as a full-screen modal, so the tab bar isn't under the
+  // pinned Save; only the home indicator is.
+  const { bottom: bottomInset } = useSafeAreaInsets();
   // What this person asked to be asked. Resolved rather than read straight off
   // the profile — see resolveMorningDomains for why it is intersected with the
   // evening list.
@@ -221,7 +232,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                       label={MORNING_LABELS[d] ?? config.label}
                       hint={MORNING_HINTS[d] ?? config.hint}
                       lowLabel={config.lowAnchor}
-                      highLabel={config.highAnchor}
+                      highLabel={MORNING_HIGH_ANCHORS[d] ?? config.highAnchor}
                       value={shown}
                       baseline={baselines[d]}
                       onChange={change}
@@ -236,7 +247,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                       label={MORNING_LABELS[d] ?? config.label}
                       hint={MORNING_HINTS[d] ?? config.hint}
                       lowLabel={config.lowAnchor}
-                      highLabel={config.highAnchor}
+                      highLabel={MORNING_HIGH_ANCHORS[d] ?? config.highAnchor}
                       value={shown}
                       onChange={change}
                       color={th.data.body}
@@ -247,18 +258,22 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
 
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-              <PrimaryButton large label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
-
-              {savedOffline && (
-                <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
-              )}
-
               <View style={styles.foot}>
                 <SupportNowLink />
               </View>
             </>
           )}
         </ScrollView>
+        {/* Save pinned in a footer, as in the mind check-in's Sliders form,
+            so it is in reach without scrolling past every domain. */}
+        {!loading && (
+          <View style={[styles.footer, { paddingBottom: 8 + bottomInset }]}>
+            {savedOffline && (
+              <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
+            )}
+            <FooterRow label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} busy={saving} />
+          </View>
+        )}
       </View>
     </Modal>
   );
@@ -267,7 +282,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
-  content: { paddingHorizontal: 20, paddingBottom: 64 },
+  content: { paddingHorizontal: 20, paddingBottom: 24 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 },
   title: { flex: 1, fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
@@ -275,7 +290,8 @@ const useStyles = makeThemeStyles(th => ({
   subtitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 24 },
   ratings: { gap: 32, marginBottom: 28 },
   errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
-  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
+  savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
+  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
   foot: { marginTop: 20 },
   pressed: { opacity: 0.6 },
 }));

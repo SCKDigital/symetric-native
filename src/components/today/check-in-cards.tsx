@@ -7,7 +7,7 @@ import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import { formatTime, type TimeFormat } from '@/lib/time-format';
 import type { Theme } from '@/theme/theme';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
 
 // Ports of ActiveCheckInCard, LateCheckInCard and PendingCheckInCard from the
 // web app's today/TodayCards.tsx.
@@ -80,7 +80,7 @@ export function ActiveCheckInCard({ checkIn, nowMs, onStart, onSnooze, onLogAsUs
           <Text style={styles.ctaText}>Log now</Text>
         </Pressable>
         {reducesDemand && onLogAsUsual ? <AsUsualButton onPress={onLogAsUsual} styles={styles} /> : null}
-        <Pressable onPress={onSnooze} style={({ pressed }) => pressed && styles.pressed}>
+        <Pressable onPress={onSnooze} accessibilityRole="button" style={({ pressed }) => [styles.snoozeButton, pressed && styles.pressed]}>
           <Text style={styles.snooze}>Snooze 5 min</Text>
         </Pressable>
       </View>
@@ -144,14 +144,15 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
 
     hero: {
       backgroundColor: b.surface, borderWidth: 1, borderColor: t.accentBorder, borderRadius: RADIUS.card,
-      paddingTop: 26, paddingHorizontal: 24, paddingBottom: 24, gap: 24,
+      paddingVertical: 24, paddingHorizontal: SPACE['4'], gap: 24,
     },
     heroTitle: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4, marginBottom: 6 },
     heroMeta: { fontSize: t.fs(15), color: th.colors.inkMuted },
     heroActions: { gap: 10 },
     cta: { paddingVertical: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: t.accent, alignItems: 'center' },
     ctaText: { fontSize: t.fs(17), fontWeight: '700', color: t.accentOn, letterSpacing: -0.2 },
-    snooze: { fontSize: t.fs(14), fontWeight: '500', color: th.colors.inkMuted, textAlign: 'center', paddingVertical: 8 },
+    snoozeButton: { minHeight: SIZE.target, justifyContent: 'center' },
+    snooze: { fontSize: t.fs(14), fontWeight: '500', color: th.colors.inkMuted, textAlign: 'center' },
     asUsual: {
       fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, textAlign: 'center',
       paddingVertical: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: t.accentBorder,
@@ -159,7 +160,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
 
     pendingCard: {
       backgroundColor: b.surface, borderWidth: 1, borderColor: t.accentBorder, borderRadius: RADIUS.card,
-      paddingVertical: 24, paddingHorizontal: 28, marginBottom: 16,
+      paddingVertical: 24, paddingHorizontal: SPACE['4'], marginBottom: 16,
       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16,
     },
     pendingText: { flex: 1 },

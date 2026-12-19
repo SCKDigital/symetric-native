@@ -108,6 +108,8 @@ export default function DomainSlider({
           step={1}
           value={value}
           onValueChange={onChange}
+          accessibilityLabel={label}
+          accessibilityValue={{ min: 1, max: 10, now: value }}
           tapToSeek
           minimumTrackTintColor="transparent"
           maximumTrackTintColor="transparent"
@@ -141,8 +143,11 @@ const useStyles = makeComfortStyles(makeStyles);
 function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: {},
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
-  swatch: { width: 9, height: 9, borderRadius: 4.5 },
+  // Top-aligned: with a hint under the label, centring pushed the dot and the
+  // number down to the middle of two or three lines, away from the title.
+  headerRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 6 },
+  // Nudged down to sit on the label's first line.
+  swatch: { width: 9, height: 9, borderRadius: 4.5, marginTop: t.fs(6) },
   headerLabels: { flex: 1 },
   // No textTransform: the labels are authored with their own capitalisation
   // ('End of day exhaustion', 'Joint & muscle pain'), and 'capitalize' turned

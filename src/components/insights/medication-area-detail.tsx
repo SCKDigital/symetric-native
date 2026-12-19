@@ -121,7 +121,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   impactSentence: { fontSize: th.fs(TYPE.body.fontSize), color: th.colors.ink, marginBottom: 6, lineHeight: th.fs(TYPE.body.lineHeight) },
   impactEvidence: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
   section: { gap: 0 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 10 },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 10 },
   tooEarlyList: { gap: 6 },
   tooEarlyText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   disclaimer: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },

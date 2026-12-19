@@ -6,7 +6,7 @@ import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
 
 // Ports of the web SettingsScreen.tsx's own layout primitives — the grouped
 // card, its labelled sections, and the icon + label + subtitle + accessory row
@@ -14,9 +14,13 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
 // with a few hand-rolled toggle rows bolted to its footer, which is why the
 // two screens looked nothing alike even where they offered the same control.
 
-export function SectionLabel({ children, danger }: { children: React.ReactNode; danger?: boolean }) {
+/** A section heading: sentence case in the `section` style, in ink. It used
+ *  to be uppercased and tracked, which the design system keeps for chart
+ *  captions alone, and the Account heading was drawn in `danger` -- that colour
+ *  belongs to the destructive row itself, not to the label above it. */
+export function SectionLabel({ children }: { children: React.ReactNode }) {
   const styles = useStyles();
-  return <Text style={[styles.sectionLabel, danger && styles.sectionLabelDanger]}>{String(children).toUpperCase()}</Text>;
+  return <Text style={styles.sectionLabel} accessibilityRole="header">{children}</Text>;
 }
 
 export function SectionCard({ children }: { children: React.ReactNode }) {
@@ -42,8 +46,11 @@ export function ChevronRight({ color: colorProp }: { color?: string }) {
 /** The app's switch, in one place. Lifted out of settings.tsx once the Today
  *  setup sheets needed the same control — a second hand-styled Switch would
  *  have drifted from this one within a release. */
-export function Toggle({ value, onValueChange, disabled }: {
+export function Toggle({ value, onValueChange, disabled, accessibilityLabel }: {
   value: boolean; onValueChange: (v: boolean) => void; disabled?: boolean;
+  /** What the switch is for. Without it a screen reader says "switch, off"
+   *  and nothing else. SettingsRow fills it in from the row's label. */
+  accessibilityLabel?: string;
 }) {
   const accent = useAccent();
   const th = useTheme();
@@ -52,6 +59,7 @@ export function Toggle({ value, onValueChange, disabled }: {
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
+      accessibilityLabel={accessibilityLabel}
       trackColor={{ true: accent.fillAlt, false: th.colors.lineStrong }}
       thumbColor={value ? th.colors.onBrand : th.colors.surface}
       // react-native-web ignores thumbColor while the switch is on and paints
@@ -86,10 +94,17 @@ interface SettingsRowProps {
   right?: React.ReactNode;
   onPress?: () => void;
   danger?: boolean;
+  /** A switch row. The Toggle is drawn on the right, named after the row's
+   *  label, and tapping anywhere on the row flips it, so the target is the
+   *  row and not the small switch alone. Use this instead of `right`. */
+  toggle?: { value: boolean; onValueChange: (v: boolean) => void; disabled?: boolean };
 }
 
-export function SettingsRow({ icon, iconColor = 'indigo', label, subtitle, right, onPress, danger }: SettingsRowProps) {
+export function SettingsRow({ icon, iconColor = 'indigo', label, subtitle, right: rightProp, onPress, danger, toggle }: SettingsRowProps) {
   const styles = useStyles();
+  const right = toggle
+    ? <Toggle value={toggle.value} onValueChange={toggle.onValueChange} disabled={toggle.disabled} accessibilityLabel={label} />
+    : rightProp;
   const inner = (
     <View style={styles.row}>
       <RowIcon color={danger ? 'danger' : iconColor}>{icon}</RowIcon>
@@ -101,6 +116,23 @@ export function SettingsRow({ icon, iconColor = 'indigo', label, subtitle, right
     </View>
   );
 
+  if (toggle) {
+    // The row carries the switch's role, name and state so a screen reader
+    // meets one control ("Comfort mode, switch, off"), not a label and then
+    // an unnamed switch.
+    return (
+      <Pressable
+        onPress={() => toggle.onValueChange(!toggle.value)}
+        disabled={toggle.disabled}
+        accessibilityRole="switch"
+        accessibilityLabel={label}
+        accessibilityHint={subtitle}
+        accessibilityState={{ checked: toggle.value, disabled: !!toggle.disabled }}
+        style={({ pressed }) => pressed && !toggle.disabled && styles.pressed}>
+        {inner}
+      </Pressable>
+    );
+  }
   if (onPress) {
     return (
       <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => pressed && styles.pressed}>
@@ -193,7 +225,7 @@ export function SheetButton({ label, onPress, disabled, danger }: {
 export function SheetCancel({ onPress, label = 'Cancel' }: { onPress: () => void; label?: string }) {
   const styles = useStyles();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button">
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.sheetCancelTarget}>
       <Text style={styles.sheetCancel}>{label}</Text>
     </Pressable>
   );
@@ -203,10 +235,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
 
   sectionLabel: {
-    fontSize: 13, fontWeight: '600', color: th.colors.inkMuted,
-    letterSpacing: 0.9, paddingTop: 20, paddingBottom: 8, paddingHorizontal: 4,
+    fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight),
+    fontWeight: TYPE.section.fontWeight, color: th.colors.ink,
+    paddingTop: 20, paddingBottom: 8, paddingHorizontal: 4,
   },
-  sectionLabelDanger: { color: th.colors.danger },
 
   sectionCard: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
@@ -214,7 +246,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   },
   divider: { height: 1, backgroundColor: th.colors.raised, marginHorizontal: 16 },
 
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16, minHeight: SIZE.target },
   rowIcon: { width: 22, alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: 0.8 },
   rowText: { flex: 1, minWidth: 0 },
   rowLabel: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
@@ -248,5 +280,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   sheetButtonDisabled: { backgroundColor: th.colors.raised },
   sheetButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
   sheetButtonTextDisabled: { color: th.colors.inkMuted },
-  sheetCancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center', paddingTop: 14 },
+  sheetCancelTarget: { minHeight: SIZE.target, marginTop: 6, justifyContent: 'center', alignItems: 'center' },
+  sheetCancel: { fontSize: 14, color: th.colors.inkMuted, textAlign: 'center' },
 }));

@@ -386,7 +386,9 @@ const useStyles = makeThemeStyles(th => ({
 
   // The design system's segmented toggle: two choices, the current one in a pill.
   seg: { alignSelf: 'flex-start', flexDirection: 'row', gap: 2, padding: 4, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised },
-  segButton: { minHeight: SIZE.target - 4, paddingHorizontal: 16, borderRadius: RADIUS.pill, justifyContent: 'center' },
+  // Full SIZE.target: nothing tappable under 44px, the track's padding sits
+  // outside it.
+  segButton: { minHeight: SIZE.target, paddingHorizontal: 16, borderRadius: RADIUS.pill, justifyContent: 'center' },
   segButtonOn: { backgroundColor: th.colors.brand },
   segText: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.inkMuted },
   segTextOn: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.onBrand },

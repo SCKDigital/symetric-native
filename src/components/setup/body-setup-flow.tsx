@@ -224,7 +224,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
             <Text style={styles.blockTitle}>Morning check-in too</Text>
             <Text style={styles.blockSub}>Optional. Lets symetric compare how you wake with how the day ends.</Text>
           </View>
-          <Toggle value={morningOn} onValueChange={setMorningOn} />
+          <Toggle value={morningOn} onValueChange={setMorningOn} accessibilityLabel="Morning check-in too" />
         </View>
         {morningOn && (
           <>

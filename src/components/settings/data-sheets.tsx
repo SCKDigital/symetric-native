@@ -18,7 +18,7 @@ import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import { supabase } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, TYPE } from '@/theme/tokens.generated';
 
 // The "Your data" and "Account" sheets, ported from the web app's
 // sheets/SettingsSheets.tsx (ExportSheet), DeleteRangeSheet.tsx,
@@ -136,7 +136,7 @@ function DateField({ label, value, onChange }: { label: string; value: Date | nu
   const [picking, setPicking] = useState(false);
   return (
     <View style={styles.dateField}>
-      <Text style={styles.fieldLabel}>{label.toUpperCase()}</Text>
+      <Text style={styles.fieldLabel}>{label}</Text>
       <Pressable onPress={() => setPicking(true)} style={({ pressed }) => [styles.input, pressed && styles.pressed]}>
         <Text style={[styles.inputText, !value && styles.inputPlaceholder]}>{value ? displayDate(value) : 'Choose a date'}</Text>
       </Pressable>
@@ -263,12 +263,15 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
     await signOut();
   };
 
+  // "Straight away" because delete-account is one synchronous deleteUser call
+  // that every table cascades from; the 7 days is the privacy policy's backup
+  // expiry (section 10). The privacy guide asks for what happens and how long.
   return (
     <SheetShell
       title="Delete all data and account"
-      description="Everything you have recorded, mind, body, cycle, markers and appointments, is removed along with your account and sign-in. This is permanent and cannot be undone."
+      description="Everything you have recorded, mind, body, cycle, markers and appointments, is removed along with your account and sign-in. It happens straight away, then you are signed out, and encrypted backups holding it expire within 7 days. This is permanent and cannot be undone."
       onClose={onClose}>
-      <Text style={styles.fieldLabel}>TYPE DELETE TO CONFIRM</Text>
+      <Text style={styles.fieldLabel}>Type DELETE to confirm</Text>
       <TextInput
         value={confirmText}
         onChangeText={setConfirmText}
@@ -394,7 +397,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
   error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 18 },
   hint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
-  fieldLabel: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6, marginBottom: 6 },
+  // Caption style, sentence case: uppercase is kept for chart captions.
+  fieldLabel: { fontSize: th.fs(TYPE.caption.fontSize), lineHeight: th.fs(TYPE.caption.lineHeight), color: th.colors.inkMuted, marginBottom: 6 },
 
   segmented: {
     flexDirection: 'row', backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,

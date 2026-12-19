@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -17,6 +17,8 @@ import { addDays, parseDateString, todayDateString } from '@/lib/date-utils';
 import { deleteMarker, updateMarker } from '@/lib/queries/markers';
 import type { InterventionMarker } from '@/types/marker';
 import { makeThemeStyles } from '@/lib/accent-styles';
+import { overlayBaselines } from '@/lib/offline/overlays';
+import { supabase, type Baseline, type DomainType } from '@/lib/supabase';
 
 function formatDayLabel(dateStr: string): string {
   // Read per call, not once at module load: a module-level "today" went stale
@@ -42,10 +44,28 @@ function formatFullDate(dateStr: string): string {
 // specific scoping notes.
 export default function HistoryScreen() {
   const styles = useStyles();
-  const { profile } = useAuth();
+  const { user, profile } = useAuth();
   const { loading, days, timeFormat, refresh, offlineUnavailable, offlineCopy } = useHistory();
   const [editingMarker, setEditingMarker] = useState<InterventionMarker | null>(null);
+  const [baselines, setBaselines] = useState<Partial<Record<DomainType, number>>>({});
   const online = useIsOnline();
+
+  // Her current baselines, for the dashed "typical" line on each day's
+  // sparklines. Read here rather than in useHistory, which has no cache for
+  // them: when the read fails (offline) the lines are simply left out, as the
+  // Sparklines component says to do before a baseline exists.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.from('baselines').select('*').eq('user_id', user.id).eq('is_current', true);
+      if (cancelled || error) return;
+      const map: Partial<Record<DomainType, number>> = {};
+      overlayBaselines((data ?? []) as Baseline[]).forEach(b => { map[b.domain] = b.baseline_score; });
+      setBaselines(map);
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
 
   if (loading) return <ScreenSkeleton what="your history" />;
 
@@ -87,6 +107,7 @@ export default function HistoryScreen() {
             bodyEvents={item.bodyEvents}
             cycleDay={item.cycleDay}
             timeFormat={timeFormat}
+            baselines={baselines}
             onEditMarker={setEditingMarker}
           />
         )}

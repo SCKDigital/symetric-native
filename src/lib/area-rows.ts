@@ -76,7 +76,7 @@ function buildMindRow({ findings, trackedDomainCount }: MindInput): AreaRow {
   return {
     area: 'mind',
     label: 'Mind',
-    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''}, ${steady} domain${steady !== 1 ? 's' : ''} steady` : `${count} pattern${count !== 1 ? 's' : ''} found`,
+    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''}, ${steady} domain${steady !== 1 ? 's' : ''} steady` : `${count} pattern${count !== 1 ? 's' : ''}`,
     state: 'active',
   };
 }
@@ -88,7 +88,7 @@ function buildBodyRow({ daysLogged, findingCount }: BodyInput): AreaRow {
   if (findingCount === 0) {
     return { area: 'body', label: 'Body', subtitle: `${daysLogged} days logged, nothing standing out`, state: 'empty' };
   }
-  return { area: 'body', label: 'Body', subtitle: `${findingCount} pattern${findingCount !== 1 ? 's' : ''} found`, state: 'active' };
+  return { area: 'body', label: 'Body', subtitle: `${findingCount} pattern${findingCount !== 1 ? 's' : ''}`, state: 'active' };
 }
 
 function buildSleepRow({ findings }: SleepInput): AreaRow {
@@ -96,7 +96,7 @@ function buildSleepRow({ findings }: SleepInput): AreaRow {
   if (count === 0) {
     return { area: 'sleep', label: 'Sleep', subtitle: 'No clear connections yet', state: 'empty' };
   }
-  return { area: 'sleep', label: 'Sleep', subtitle: count === 1 ? 'Affects 1 area' : `Affects ${count} areas`, state: 'active' };
+  return { area: 'sleep', label: 'Sleep', subtitle: `${count} pattern${count !== 1 ? 's' : ''}`, state: 'active' };
 }
 
 function buildMedicationRow({ markerCount, tooRecentLabel, findings }: MedicationInput): AreaRow {
@@ -112,5 +112,5 @@ function buildMedicationRow({ markerCount, tooRecentLabel, findings }: Medicatio
   if (count === 0) {
     return { area: 'medication', label: 'Events', subtitle: 'No standout effects yet', state: 'empty' };
   }
-  return { area: 'medication', label: 'Events', subtitle: `${count} effect${count !== 1 ? 's' : ''} observed`, state: 'active' };
+  return { area: 'medication', label: 'Events', subtitle: `${count} effect${count !== 1 ? 's' : ''}`, state: 'active' };
 }

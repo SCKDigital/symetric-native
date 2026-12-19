@@ -54,10 +54,10 @@ function patternSummaryLine(cluster: DetectedCluster): string {
   const s = fmt(cluster.start_date);
   const e = cluster.ongoing ? 'now' : cluster.end_date ? fmt(cluster.end_date) : s;
   if (cluster.cluster_type === 'rapid_cycling') {
-    return `Swung between higher and lower than baseline, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
+    return `Swung between higher and lower than typical, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
   }
   const qualifier = cluster.direction === 'elevated' ? 'higher' : 'lower';
-  return `Consistently ${qualifier} than baseline, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
+  return `Consistently ${qualifier} than typical, ${s} to ${e} (${n} day${n !== 1 ? 's' : ''})`;
 }
 
 function volatilityGroupSummaryLine(group: VolatilityGroup): string {
@@ -107,9 +107,9 @@ function HighDespitePoorSleepCard({ cluster, onView }: { cluster: DetectedCluste
       <View style={styles.diffCardContent}>
         <View style={styles.diffCardTagRow}>
           <View style={[styles.diffCardDot, { backgroundColor: domainColor }]} />
-          <Text style={styles.diffCardTag}>An unusual combination, worth raising on its own</Text>
+          <Text style={styles.diffCardTag}>A rare combination, worth raising on its own</Text>
         </View>
-        <Text style={styles.diffCardTitle}>{domLabel} stayed elevated even when sleep was poor</Text>
+        <Text style={styles.diffCardTitle}>{domLabel} stayed higher than typical even after poor nights</Text>
         <Text style={styles.diffCardDate}>{start}{end !== start ? ` to ${end}` : ''}</Text>
       </View>
       <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
@@ -288,10 +288,8 @@ function VolatilityGroupRow({ vg, summaryLine, onView }: { vg: VolatilityGroup; 
         <Text style={styles.volRowTitle}>Within-day swings</Text>
         <Text style={styles.volCardSummary}>{summaryLine}</Text>
       </View>
-      <View style={styles.viewRow}>
-        <Text style={styles.viewText}>View</Text>
-        <ChevronRightIcon size={12} />
-      </View>
+      {/* Chevron only, matching the pattern rows beside it. */}
+      <ChevronRightIcon />
     </Pressable>
   );
 }
@@ -301,7 +299,9 @@ const useStyles = makeAccentStyles((b, th) => ({
   intro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12, lineHeight: 18 },
   list: { gap: 10 },
   emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', marginBottom: 12 },
+  // `section` role: sentence case. Uppercase is the `label` role, kept for
+  // chart captions only.
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   domainGroup: { gap: 8 },
   subBlock: { gap: 8, marginTop: 4 },
   subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3 },
@@ -313,8 +313,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   volRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16 },
   volRowPressed: { backgroundColor: th.colors.raised },
   volRowTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
-  viewRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
-  viewText: { fontSize: 13, color: th.colors.inkMuted },
   volCardText: { flex: 1, minWidth: 0, gap: 3 },
   volCardSummary: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   diffCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -334,7 +332,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   rareCardConsequence: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 18 },
   rareCardDates: { fontSize: 13, color: th.colors.inkMuted },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 0 },
-  collapsibleLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600', flex: 1 },
+  collapsibleLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', flex: 1 },
   collapsibleMeta: { fontSize: 13, color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
   collapsibleIntro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },

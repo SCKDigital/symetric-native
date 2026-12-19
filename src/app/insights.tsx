@@ -55,7 +55,7 @@ import { isOnline, subscribeOnline } from '@/lib/offline/connectivity';
 import { submit } from '@/lib/offline/outbox';
 import { overlayClusters } from '@/lib/offline/overlays';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 type RangeDays = 7 | 14 | 30 | 60 | 90;
 const RANGE_OPTIONS: RangeDays[] = [7, 14, 30, 60, 90];
@@ -343,7 +343,13 @@ export default function InsightsScreen() {
   const [cycleProximity, setCycleProximity] = useState<CycleProximityResult[]>([]);
   const [preDayOne, setPreDayOne] = useState<CycleProximityResult[]>([]);
   const [days, setDays] = useState<DayScores[]>([]);
-  const [days90dCount, setDays90dCount] = useState(0);
+  // Days the rare-day detector actually saw, per area, for the "Based on N
+  // days of data" footer. This was days90d.length: a fixed window starting
+  // today - 90 (91 calendar days), while rare days are detected over the
+  // selected range (today - range + 1), so the Mind screen said 87 days where
+  // Insights said 86. The Body screen also printed the mind count.
+  const [rareDayCount, setRareDayCount] = useState(0);
+  const [bodyRareDayCount, setBodyRareDayCount] = useState(0);
   const [contextTags, setContextTags] = useState<ContextTag[]>([]);
   const [rangeCheckInRows, setRangeCheckInRows] = useState<CheckIn[]>([]);
   const [bodyCheckInRows, setBodyCheckInRows] = useState<Record<string, unknown>[]>([]);
@@ -496,7 +502,6 @@ export default function InsightsScreen() {
     const resolvedDomains = resolveActiveDomains(settings);
     setActiveDomains(resolvedDomains);
     const days90d = buildDayScores(checkIns90d as CheckIn[] | null, sleepLogs90d as SleepLog[] | null);
-    setDays90dCount(days90d.length);
 
     // ── Body day-scores + baseline — computed early so day-of-week/lag-
     // relationship/intervention-impact detection below can merge them in.
@@ -558,8 +563,10 @@ export default function InsightsScreen() {
     setBaselineMap(baselineMap);
     setPatternEvolutions(detectPatternEvolution(daysRangeScoped, resolvedDomains, baselineMap));
     setRareEvents(detectRareEvents(daysRangeScoped, resolvedDomains, baselineMap));
+    setRareDayCount(daysRangeScoped.length);
     setBodyPatternEvolutions(detectPatternEvolution(bodyDaysRangeScoped, resolvedBodyDomains, bodyBaselineMap));
     setBodyRareEvents(detectRareEvents(bodyDaysRangeScoped, resolvedBodyDomains, bodyBaselineMap));
+    setBodyRareDayCount(bodyDaysRangeScoped.length);
     // Scoped the same way as body events: which markers are *reported* follows
     // the selected range, while the maths still sees the full 90 days. A marker
     // needs MIN_DAYS of scores either side of it, so truncating the day data to
@@ -930,7 +937,7 @@ export default function InsightsScreen() {
           connectionRows={mindConnectionRows}
           rareEvents={rareEvents}
           circadianPatterns={circadianPatterns}
-          days90dCount={days90dCount}
+          days90dCount={rareDayCount}
           timeFormat={timeFormat}
           onViewCluster={setViewingCluster}
           onViewVolatilityGroup={group => {
@@ -963,7 +970,7 @@ export default function InsightsScreen() {
           lagRelationships={bodyLag}
           dayOfWeekPatterns={bodyDayOfWeek}
           circadianPatterns={[]}
-          daysOfData={days90dCount}
+          daysOfData={bodyRareDayCount}
         />
       </SafeAreaView>
     );
@@ -1076,16 +1083,16 @@ const useStyles = makeAccentStyles((b, th) => ({
   list: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40, gap: 8 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 20 },
   // Slate, not indigo — matches the web app's section labels on this screen.
-  sectionLabel: { fontSize: 16, color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   section: { marginBottom: 24 },
-  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginBottom: 4 },
+  collapsibleHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: SIZE.target, paddingVertical: 8, marginBottom: 4 },
   collapsibleLabel: { marginBottom: 0 },
   collapsibleMeta: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   collapsibleCount: { fontSize: 13, color: th.colors.inkMuted },
   chevronOpen: { transform: [{ rotate: '180deg' }] },
   sectionList: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
   rangeControl: { marginBottom: 24 },
-  rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: RADIUS.tile, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
+  rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: SIZE.target, paddingVertical: 9, paddingHorizontal: 14, borderRadius: RADIUS.tile, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
   rangeSelectText: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   rangeStats: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
   rangeBackdrop: { flex: 1, backgroundColor: th.scrim, justifyContent: 'center', paddingHorizontal: 40 },

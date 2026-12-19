@@ -4,6 +4,7 @@ import { ChevronRightIcon } from '@/components/shared/chevrons';
 import Svg, { Polygon } from 'react-native-svg';
 
 import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
+import { formatTime } from '@/lib/time-format';
 import { DOMAIN_ORDER, domainHeadingLabel } from '@/lib/domains';
 import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pattern-findings';
@@ -38,13 +39,13 @@ export function clusterDescription(cluster: DetectedCluster): string {
     return swing != null ? `Swung ${swing} points` : 'Swung widely within the day';
   }
   if (cluster.cluster_type === 'rapid_cycling') {
-    return 'Shifting between higher and lower than your baseline';
+    return 'Shifting between higher and lower than typical';
   }
   const domains = cluster.domains_involved ?? [];
   const dir = cluster.direction;
   const dirWord = dir === 'elevated' ? 'higher' : 'lower';
   if (domains.length === 0) return `Several domains ${dirWord} than typical`;
-  if (domains.length === 1) return `Consistently ${dirWord} than your baseline`;
+  if (domains.length === 1) return `Consistently ${dirWord} than typical`;
   if (domains.length <= 3) return `Both ${dirWord} than typical`;
   return `${dirWord.charAt(0).toUpperCase() + dirWord.slice(1)} than typical`;
 }
@@ -158,10 +159,10 @@ export function ClusterCard({
             {duration === 'ongoing' ? 'Ongoing' : duration}. {description}
           </Text>
         </View>
-        <View style={styles.viewPatternRow}>
-          <Text style={styles.viewPatternText}>View pattern</Text>
-          <ChevronRightIcon size={12} />
-        </View>
+        {/* Chevron only, as The evidence rows use: a "View pattern" column
+            took ~90px from every row and pushed each sentence onto two
+            lines. The hint still says where the row goes. */}
+        <ChevronRightIcon />
       </Pressable>
     );
   }
@@ -241,8 +242,7 @@ export function ClusterCard({
                   <View>
                     {intradayCheckIns.map((ci, i) => {
                       const val = ci[primaryDomain!] as number;
-                      const t = new Date(ci.completed_at || ci.scheduled_at);
-                      const timeStr = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: (timeFormat ?? '12hr') === '12hr' });
+                      const timeStr = formatTime(ci.completed_at || ci.scheduled_at, timeFormat ?? '12hr');
                       return (
                         <View key={i} style={styles.intradayRow}>
                           <Text style={styles.intradayTime}>{timeStr}</Text>
@@ -265,16 +265,19 @@ export function ClusterCard({
                 <>
                   <Text style={styles.averageLine}>
                     Averaged <Text style={styles.averageValue}>{primaryStats.average.toFixed(1)}</Text>
-                    <Text style={styles.averageMuted}> (baseline: {primaryStats.baseline})</Text>
-                    <Text style={styles.averageMuted}> - {Math.abs(primaryStats.deviation).toFixed(1)} pts {primaryStats.deviation < 0 ? 'lower' : 'higher'}</Text>
+                    <Text style={styles.averageMuted}> (typical: {primaryStats.baseline})</Text>
+                    <Text style={styles.averageMuted}>, {Math.abs(primaryStats.deviation).toFixed(1)} points {primaryStats.deviation < 0 ? 'lower' : 'higher'}</Text>
                   </Text>
                   {primaryStats.count >= 2 && (
                     <Text style={styles.trendLine}>
+                      {/* computeDomainStat's 'improving' is always a rise and
+                          'declining' always a fall, so the words say which way
+                          the number went rather than judging it. */}
                       {primaryStats.trend === 'stable'
                         ? '→ Stable across the period'
                         : primaryStats.trend === 'declining'
-                        ? `↓ Declining (${primaryStats.startValue.toFixed(1)} → ${primaryStats.endValue.toFixed(1)})`
-                        : `↗ Gradually improving (${primaryStats.startValue.toFixed(1)} → ${primaryStats.endValue.toFixed(1)})`}
+                        ? `↓ Gradually falling (${primaryStats.startValue.toFixed(1)} → ${primaryStats.endValue.toFixed(1)})`
+                        : `↗ Gradually rising (${primaryStats.startValue.toFixed(1)} → ${primaryStats.endValue.toFixed(1)})`}
                     </Text>
                   )}
                 </>
@@ -290,14 +293,14 @@ export function ClusterCard({
                   <Text key={s.domain} style={styles.coOccurringLine}>
                     <Text style={NAME_IN_SENTENCE}>{factorLabel(s.domain)}</Text>
                     {' '}averaged <Text style={styles.coOccurringValue}>{s.average.toFixed(1)}</Text>
-                    <Text style={styles.coOccurringMuted}> (baseline: {s.baseline})</Text>
-                    {' '}- {Math.abs(s.deviation).toFixed(1)} pts {s.deviation < 0 ? 'lower' : 'higher'}
+                    <Text style={styles.coOccurringMuted}> (typical: {s.baseline})</Text>
+                    , {Math.abs(s.deviation).toFixed(1)} points {s.deviation < 0 ? 'lower' : 'higher'}
                   </Text>
                 ))}
               </View>
             </View>
           ) : (primaryStats && cluster.cluster_type !== 'intraday_volatility' && cluster.cluster_type !== 'rapid_cycling') && (
-            <Text style={styles.isolatedNote}>Only this one moved. Your other tracked symptoms stayed near baseline.</Text>
+            <Text style={styles.isolatedNote}>Only this one moved. Your other tracked symptoms stayed typical for you.</Text>
           )}
 
           {periodNotes.length > 0 && (

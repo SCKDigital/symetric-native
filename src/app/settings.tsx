@@ -16,13 +16,13 @@ import { Notice, ScreenSkeleton } from '@/components/shared/states';
 import AppLockPinSheet from '@/components/settings/app-lock-pin-sheet';
 import { DeleteAllSheet, DeleteRangeSheet, ExportSheet, ResetBaselineSheet } from '@/components/settings/data-sheets';
 import {
-  BellIcon, BellSlashIcon, BodyIcon, BrainIcon, CalendarIcon, ChartIcon, ClockIcon, ClockSimpleIcon,
-  CycleIcon, DocumentIcon, DownloadIcon, LockIcon, PaperPlaneIcon, RefreshIcon, XDangerIcon,
-  EyeIcon,
+  BellIcon, BellSlashIcon, BodyIcon, BrainIcon, CalendarIcon, ChartIcon, ClipboardIcon, ClockIcon,
+  ClockSimpleIcon, CycleIcon, DocumentIcon, DownloadIcon, LifebuoyIcon, LockIcon, PaperPlaneIcon,
+  PauseIcon, RefreshIcon, XDangerIcon, EyeIcon,
 } from '@/components/settings/settings-icons';
 import {
   ChevronRight, InlineMessage, RowValue, SectionCard, SectionLabel, SettingsRow, RowDivider,
-  Toast, Toggle,
+  Toast,
 } from '@/components/settings/settings-primitives';
 import {
   ActiveWindowSheet, BaselineModal, ConfirmDisableSheet, DndSheet, FrequencySheet,
@@ -87,7 +87,7 @@ function DomainPills({ activeDomains, onToggle }: { activeDomains: DomainType[];
       {ALL_DOMAINS.map(d => {
         const active = activeDomains.includes(d.type);
         return (
-          <ChoiceChip key={d.type} label={d.label} selected={active} onPress={() => onToggle(d.type)} />
+          <ChoiceChip key={d.type} label={d.label} selected={active} onPress={() => onToggle(d.type)} style={styles.chip} />
         );
       })}
     </View>
@@ -116,7 +116,7 @@ function MorningDomainPills({ activeDomains, morningDomains, onToggle }: {
         const active = morningDomains.includes(d);
         const disabled = !active && atLimit;
         return (
-          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} disabled={disabled} onPress={() => onToggle(d)} />
+          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} disabled={disabled} onPress={() => onToggle(d)} style={styles.chip} />
         );
       })}
     </View>
@@ -130,7 +130,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
       {CHECKIN_BODY_DOMAIN_ORDER.filter(d => !BODY_DOMAINS[d].required).map(d => {
         const active = activeDomains.includes(d);
         return (
-          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} onPress={() => onToggle(d)} />
+          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} onPress={() => onToggle(d)} style={styles.chip} />
         );
       })}
     </View>
@@ -485,7 +485,7 @@ export default function SettingsScreen() {
             icon={<ClockIcon />}
             label="Active window"
             subtitle={checkInSettings
-              ? `${formatWindowTime(checkInSettings.window_start, timeFormat)} - ${formatWindowTime(checkInSettings.window_end, timeFormat)}`
+              ? `${formatWindowTime(checkInSettings.window_start, timeFormat)} to ${formatWindowTime(checkInSettings.window_end, timeFormat)}`
               : undefined}
             right={<RowValue>Edit</RowValue>}
             onPress={() => setSheet('activeWindow')}
@@ -516,7 +516,7 @@ export default function SettingsScreen() {
             icon={<BodyIcon />}
             label="Body tracking"
             subtitle="Fatigue, pain, and other physical symptoms"
-            right={<Toggle value={bodyTrackingEnabled} onValueChange={() => toggleProfileField('body_tracking_enabled', bodyTrackingEnabled)} />}
+            toggle={{ value: bodyTrackingEnabled, onValueChange: () => toggleProfileField('body_tracking_enabled', bodyTrackingEnabled) }}
           />
           {bodyTrackingEnabled && (
             <>
@@ -537,8 +537,8 @@ export default function SettingsScreen() {
               <RowDivider />
               <SettingsRow
                 icon={<BellIcon />} label="Morning check-in"
-                subtitle="Optional. A short check-in before the day starts"
-                right={<Toggle value={bodyMorningEnabled} onValueChange={handleToggleMorning} />}
+                subtitle="Optional. A short check-in before the day starts."
+                toggle={{ value: bodyMorningEnabled, onValueChange: handleToggleMorning }}
               />
               {bodyMorningEnabled && (
                 <>
@@ -572,10 +572,10 @@ export default function SettingsScreen() {
             icon={<CycleIcon />}
             label="Cycle tracking"
             subtitle="Log Day 1 as an event, see the cycle day in History"
-            right={<Toggle
-              value={profile?.cycle_tracking_enabled ?? false}
-              onValueChange={() => toggleProfileField('cycle_tracking_enabled', profile?.cycle_tracking_enabled ?? false)}
-            />}
+            toggle={{
+              value: profile?.cycle_tracking_enabled ?? false,
+              onValueChange: () => toggleProfileField('cycle_tracking_enabled', profile?.cycle_tracking_enabled ?? false),
+            }}
           />
         </SectionCard>
 
@@ -586,14 +586,14 @@ export default function SettingsScreen() {
             icon={<BellSlashIcon />}
             label="Do not disturb"
             subtitle="Check-ins still appear when you open the app"
-            right={<Toggle value={dndEnabled} onValueChange={() => handleToggleDND(!dndEnabled)} />}
+            toggle={{ value: dndEnabled, onValueChange: () => handleToggleDND(!dndEnabled) }}
           />
           {dndEnabled && (
             <>
               <RowDivider />
               <SettingsRow
                 icon={<ClockIcon />} label="Do not disturb hours"
-                subtitle={`${formatWindowTime(dndStartTime, timeFormat)} - ${formatWindowTime(dndEndTime, timeFormat)}`}
+                subtitle={`${formatWindowTime(dndStartTime, timeFormat)} to ${formatWindowTime(dndEndTime, timeFormat)}`}
                 right={<RowValue>Edit</RowValue>} onPress={() => setSheet('dnd')}
               />
             </>
@@ -603,7 +603,7 @@ export default function SettingsScreen() {
             icon={<BellIcon />}
             label="Push notifications"
             subtitle="How symetric reaches you for check-ins"
-            right={<Toggle value={pushEnabled} onValueChange={guardOnline(handleTogglePush, 'Changing push notifications')} disabled={pushBusy} />}
+            toggle={{ value: pushEnabled, onValueChange: guardOnline(handleTogglePush, 'Changing push notifications'), disabled: pushBusy }}
           />
           {pushError && (
             <View style={styles.inlineWrap}>
@@ -616,10 +616,13 @@ export default function SettingsScreen() {
             </View>
           )}
 
-          <Pressable onPress={() => setShowMoreExpanded(p => !p)} style={styles.showMore}>
-            <Text style={styles.showMoreLabel}>Notification test</Text>
-            <Text style={styles.showMoreAction}>{showMoreExpanded ? 'Hide ›' : 'Show ›'}</Text>
-          </Pressable>
+          <RowDivider />
+          <SettingsRow
+            icon={<PaperPlaneIcon />}
+            label="Notification test"
+            right={<RowValue>{showMoreExpanded ? 'Hide' : 'Show'}</RowValue>}
+            onPress={() => setShowMoreExpanded(p => !p)}
+          />
 
           {showMoreExpanded && (
             <>
@@ -662,7 +665,7 @@ export default function SettingsScreen() {
             icon={<LockIcon />}
             label="App lock"
             subtitle="Require a PIN to open symetric"
-            right={<Toggle value={appLockEnabled} onValueChange={() => setAppLockSheetMode(appLockEnabled ? 'disable' : 'enable')} />}
+            toggle={{ value: appLockEnabled, onValueChange: () => setAppLockSheetMode(appLockEnabled ? 'disable' : 'enable') }}
           />
           {appLockEnabled && (
             <>
@@ -701,11 +704,8 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<EyeIcon />}
             label="Comfort mode"
-            subtitle="One calm colour, larger check-in text, no countdown"
-            right={<Toggle
-              value={comfort.standing}
-              onValueChange={() => comfort.setStanding(!comfort.standing)}
-            />}
+            subtitle="One calm colour, larger text, no countdown"
+            toggle={{ value: comfort.standing, onValueChange: () => comfort.setStanding(!comfort.standing) }}
           />
           <RowDivider />
           {/* Governs armed windows only — the standing toggle above has never
@@ -714,12 +714,9 @@ export default function SettingsScreen() {
               asked. See 20260918000005_comfort_reminder_pref.sql. */}
           <SettingsRow
             icon={<BellSlashIcon />}
-            label="Pause reminders in comfort mode"
-            subtitle="Only while comfort mode is switched on from Today, for a couple of hours or the rest of the day"
-            right={<Toggle
-              value={comfort.pausesReminders}
-              onValueChange={on => comfort.setPausesReminders(on)}
-            />}
+            label="Pause reminders in Comfort mode"
+            subtitle="Only while Comfort mode is switched on from Today, for a couple of hours or the rest of the day"
+            toggle={{ value: comfort.pausesReminders, onValueChange: on => comfort.setPausesReminders(on) }}
           />
           <RowDivider />
           <SettingsRow
@@ -760,13 +757,13 @@ export default function SettingsScreen() {
                 icon={<ChartIcon />}
                 label="Share usage analytics"
                 subtitle="Which features get used, never what you log"
-                right={<Toggle
-                  value={analyticsOn}
-                  onValueChange={on => {
+                toggle={{
+                  value: analyticsOn,
+                  onValueChange: on => {
                     setAnalyticsOn(on);
                     setAnalyticsEnabled(on);
-                  }}
-                />}
+                  },
+                }}
               />
               <RowDivider />
               {/* Its own row because the one above is a switch: straight to
@@ -786,7 +783,7 @@ export default function SettingsScreen() {
           />
           <RowDivider />
           <SettingsRow
-            icon={<DocumentIcon />} label="Terms of use"
+            icon={<ClipboardIcon />} label="Terms of use"
             right={<ChevronRight />} onPress={guardOnline(openTermsOfUse, 'The terms of use')}
           />
         </SectionCard>
@@ -797,7 +794,7 @@ export default function SettingsScreen() {
         <SectionLabel>Support</SectionLabel>
         <SectionCard>
           <SettingsRow
-            icon={<DocumentIcon />}
+            icon={<LifebuoyIcon />}
             label="Support now"
             subtitle="People who can help right now"
             right={<ChevronRight />}
@@ -805,9 +802,9 @@ export default function SettingsScreen() {
           />
           <RowDivider />
           <SettingsRow
-            icon={<BellSlashIcon />}
+            icon={<PauseIcon />}
             label={isOnBreak(profile) ? 'On a break' : 'Take a break'}
-            subtitle={isOnBreak(profile) ? breakEndSentence(profile) : 'Pause every reminder for a while'}
+            subtitle={isOnBreak(profile) ? breakEndSentence(profile).replace(/\.$/, '') : 'Pause every reminder for a while'}
             right={<ChevronRight />}
             onPress={() => setBreakOpen(true)}
           />
@@ -815,7 +812,7 @@ export default function SettingsScreen() {
         {supportOpen && <SupportNowSheet visible onClose={() => setSupportOpen(false)} />}
         {breakOpen && <BreakSheet visible onClose={() => setBreakOpen(false)} />}
 
-        <SectionLabel danger>Account</SectionLabel>
+        <SectionLabel>Account</SectionLabel>
         <SectionCard>
           <SettingsRow
             icon={<XDangerIcon />} danger
@@ -907,18 +904,13 @@ const useStyles = makeAccentStyles((b, th) => ({
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 4 },
 
 
-  // The shared ChoiceChip: 44px, chip/chipOn radii, brand fill when selected.
+  // The shared ChoiceChip, raised from its 44px floor to the 48px the design
+  // system sets for chips (SIZE.control).
+  chip: { minHeight: SIZE.control },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SIZE.gap, paddingHorizontal: 16, paddingBottom: 14 },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },
   openSettings: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginTop: 10 },
-
-  showMore: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 12, paddingHorizontal: 16, borderTopWidth: 1, borderTopColor: th.colors.line,
-  },
-  showMoreLabel: { fontSize: 13, color: th.colors.inkMuted },
-  showMoreAction: { fontSize: 13, color: th.colors.inkMuted },
 
   smallButton: { paddingVertical: 7, paddingHorizontal: 14, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
   smallButtonDisabled: { opacity: 0.6 },

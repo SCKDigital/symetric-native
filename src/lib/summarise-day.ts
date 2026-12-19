@@ -1,8 +1,10 @@
 import type { DomainType } from '@/lib/supabase';
 import { DOMAIN_NAMES } from '@/lib/domains';
 
-// Ported from the web app's src/lib/history/summariseDay.ts, unchanged —
-// pure string/math logic, no DOM/browser dependency.
+// Ported from the web app's src/lib/history/summariseDay.ts — pure
+// string/math logic, no DOM/browser dependency. Since changed: "today" only on
+// today's card, and a day without mind check-ins is described by what was
+// logged (isToday, alsoLogged).
 
 export interface DaySummaryCheckIn {
   /** ISO timestamp — completed_at (fall back to scheduled_at upstream). */
@@ -23,6 +25,12 @@ export interface BodyReadingPair {
 export interface SummariseDayInput {
   checkIns: DaySummaryCheckIn[];
   bodyPairs: BodyReadingPair[];
+  /** Only today's card may say "today": a past day read "Some movement today." */
+  isToday?: boolean;
+  /** What else was logged that day, as short phrases ("Body check-in",
+   *  "sleep"). Describes a day with no mind check-ins by what she did log,
+   *  rather than "No check-ins." beside her sleep and body data. */
+  alsoLogged?: string[];
 }
 
 const SWING_RANGE = 4;
@@ -59,10 +67,10 @@ function largestRange(checkIns: DaySummaryCheckIn[]): number {
   return max;
 }
 
-function variabilityClause(checkIns: DaySummaryCheckIn[]): string {
+function variabilityClause(checkIns: DaySummaryCheckIn[], isToday: boolean): string {
   const range = largestRange(checkIns);
   if (range >= SWING_RANGE) return 'Up and down';
-  if (range > LEVEL_RANGE) return 'Some movement today';
+  if (range > LEVEL_RANGE) return isToday ? 'Some movement today' : 'Some movement';
   return 'A fairly level day';
 }
 
@@ -118,17 +126,23 @@ function bodyDirectionClause(bodyPairs: BodyReadingPair[]): string | null {
 }
 
 export function summariseDay(input: SummariseDayInput): string {
-  const { checkIns, bodyPairs } = input;
+  const { checkIns, bodyPairs, isToday = false, alsoLogged = [] } = input;
 
   if (checkIns.length === 0) {
-    return 'No check-ins.';
+    // Never "No check-ins." next to data she did log: say what was logged.
+    if (alsoLogged.length > 0) {
+      const parts = alsoLogged.map((p, i) => (i === 0 ? `${p.charAt(0).toUpperCase()}${p.slice(1)}` : p));
+      const joined = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+      return `${joined} logged.`;
+    }
+    return 'Nothing logged.';
   }
 
   if (checkIns.length === 1) {
     return `One check-in, ${timeOfDay(checkIns[0].time)}. Not enough to describe the day.`;
   }
 
-  const sentence1 = `${variabilityClause(checkIns)}.`;
+  const sentence1 = `${variabilityClause(checkIns, isToday)}.`;
 
   const clauses = [directionClause(checkIns), bodyDirectionClause(bodyPairs)].filter((c): c is string => c !== null);
 

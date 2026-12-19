@@ -161,7 +161,7 @@ export default function AllEventsList({ onChanged, cycleTrackingEnabled }: Props
 
 const useStyles = makeAccentStyles((b, th) => ({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  sectionLabel: { fontSize: 11, color: th.colors.inkMuted, textTransform: 'uppercase', letterSpacing: 1.1, fontWeight: '600' },
+  sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600' },
   addText: { fontSize: 13, color: b.text, fontWeight: '500' },
   empty: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 8 },

@@ -17,11 +17,11 @@ import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import type { Theme } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
 
 // Port of the web app's SleepCard.tsx — the Today-screen sleep row, in its
 // three states: a CTA when nothing is logged, the expanded question when
-// tapped, and a dimmed summary once answered. Native had no sleep UI at all,
+// tapped, and a summary once answered. Native had no sleep UI at all,
 // so a night's sleep could only be recorded on the web app.
 //
 // Includes the ten-minute edit affordance the web card grew at the same time:
@@ -162,7 +162,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
       <View style={styles.block}>
         <View style={styles.loggedCard}>
           <View style={styles.loggedText}>
-            <Text style={styles.loggedLabel}>{copy.loggedLabel.toUpperCase()}</Text>
+            <Text style={styles.loggedLabel}>{copy.loggedLabel}</Text>
             {meta === null ? (
               <Text style={styles.loggedValue}>{copy.skippedLabel}</Text>
             ) : (
@@ -203,6 +203,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
 
         <Text style={styles.hoursLabel}>{copy.hoursLabel}</Text>
         <TextInput
+          accessibilityLabel={copy.hoursLabel}
           value={hoursInput}
           onChangeText={setHoursInput}
           placeholder={copy.hoursPlaceholder}
@@ -218,6 +219,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
               key={option.score}
               onPress={() => handleSelect(option.score)}
               disabled={saving}
+              accessibilityRole="button"
+              accessibilityLabel={option.label}
               style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
               <Text style={styles.optionText}>{option.label}</Text>
             </Pressable>
@@ -225,11 +228,11 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
         </View>
 
         <View style={styles.footerRow}>
-          <Pressable onPress={handleSkip} disabled={saving}>
+          <Pressable onPress={handleSkip} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
             <Text style={styles.footerLink}>{copy.skipForToday}</Text>
           </Pressable>
           {editing && (
-            <Pressable onPress={() => setEditing(false)} disabled={saving}>
+            <Pressable onPress={() => setEditing(false)} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
               <Text style={styles.footerLink}>{copy.edit.cancel}</Text>
             </Pressable>
           )}
@@ -241,7 +244,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
   return (
     <Pressable onPress={() => setExpanded(true)} accessibilityRole="button" style={({ pressed }) => [styles.ctaCard, primary && styles.ctaCardPrimary, pressed && styles.pressed]}>
       <View>
-        <Text style={[styles.ctaLabel, primary && styles.ctaOnBrand]}>{copy.card.sectionLabel.toUpperCase()}</Text>
+        <Text style={[styles.ctaLabel, primary && styles.ctaOnBrand]}>{copy.card.sectionLabel}</Text>
         <Text style={[styles.ctaText, primary && styles.ctaOnBrand]}>{copy.card.cta}</Text>
       </View>
       <ChevronRightIcon size={16} color={primary ? th.colors.onBrand : accent.text} />
@@ -257,18 +260,19 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   pressed: { opacity: 0.7 },
 
   loggedCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile,
-    paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center',
-    justifyContent: 'space-between', opacity: 0.7,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card,
+    paddingVertical: 14, paddingHorizontal: SPACE['4'], flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'space-between',
   },
   loggedText: { flex: 1 },
-  loggedLabel: { fontSize: t.fs(11), color: th.colors.inkMuted, letterSpacing: 0.9, marginBottom: 3 },
+  loggedLabel: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 3 },
   loggedValueRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   loggedValue: { fontSize: t.fs(15), color: th.colors.inkMuted },
   loggedHours: { fontSize: t.fs(15), color: th.colors.inkMuted },
   dots: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  dotOn: { backgroundColor: b.text },
+  // A sleep score is a measurement, so it takes sleep's data colour, not the accent.
+  dotOn: { backgroundColor: th.data.sleep },
   dotOff: { backgroundColor: th.colors.raised },
   tick: { fontSize: t.fs(14), color: th.colors.inkMuted },
 
@@ -281,30 +285,31 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   editButtonMeta: { fontSize: t.fs(13), color: th.colors.inkMuted },
 
   expanded: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.tile,
-    padding: 18, marginBottom: 12,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card,
+    padding: SPACE['4'], marginBottom: 12,
   },
   question: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 14 },
   hoursLabel: { fontSize: t.fs(13), color: th.colors.inkMuted, marginBottom: 6 },
   hoursInput: {
     backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
-    paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: th.colors.ink, marginBottom: 14,
+    minHeight: SIZE.control, paddingVertical: 12, paddingHorizontal: 16, fontSize: t.fs(14), color: th.colors.ink, marginBottom: 14,
   },
-  options: { gap: 6, marginBottom: 12 },
+  options: { gap: SIZE.gap, marginBottom: 12 },
   option: {
     backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.chip,
-    paddingVertical: 12, paddingHorizontal: 16,
+    minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16,
   },
   optionText: { fontSize: t.fs(14), color: th.colors.ink },
   footerRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted, paddingVertical: 4 },
+  footerAction: { minHeight: SIZE.target, justifyContent: 'center' },
+  footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted },
 
   ctaCard: {
-    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control,
-    paddingVertical: 14, paddingHorizontal: 18, marginBottom: 12,
+    backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.card, minHeight: SIZE.control,
+    paddingVertical: 14, paddingHorizontal: SPACE['4'], marginBottom: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
-  ctaLabel: { fontSize: t.fs(11), color: b.fillAlt, letterSpacing: 0.9, fontWeight: '700', marginBottom: 3 },
+  ctaLabel: { fontSize: t.fs(12), color: th.colors.inkMuted, marginBottom: 3 },
   ctaText: { fontSize: t.fs(15), color: th.colors.ink, fontWeight: '500' },
   // Today's one primary, when Today hands it to sleep.
   ctaCardPrimary: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },

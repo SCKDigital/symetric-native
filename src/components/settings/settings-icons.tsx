@@ -1,16 +1,16 @@
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
-import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 
 // Direct ports of the web app's settingsIcons.tsx — same 16-unit viewBox,
-// same path data, same 1.6 stroke. Row icons are indigo, the destructive one
-// is the danger red.
+// same path data, same 1.6 stroke. Row icons are `ink-muted`: they are
+// decoration beside a label, and `link` would make them read as links. The
+// destructive one is the danger red.
 
 const COMMON = { strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
 
 function Frame({ stroke, children }: { stroke?: string; children: React.ReactNode }) {
-  const accent = useAccent();
-  return <Svg width={16} height={16} viewBox="0 0 16 16" stroke={stroke ?? accent.textFlat} {...COMMON}>{children}</Svg>;
+  const th = useTheme();
+  return <Svg width={16} height={16} viewBox="0 0 16 16" stroke={stroke ?? th.colors.inkMuted} {...COMMON}>{children}</Svg>;
 }
 
 export function BrainIcon() {
@@ -64,6 +64,37 @@ export function DocumentIcon() {
       <Line x1={6} y1={11} x2={10.5} y2={11} />
     </Frame>
   );
+}
+
+/** Terms of use: a clipboard, so it isn't the privacy policy's page. */
+export function ClipboardIcon() {
+  return (
+    <Frame>
+      <Rect x={3} y={2.5} width={10} height={12} rx={1.5} />
+      <Rect x={5.5} y={1.5} width={5} height={2.5} rx={0.8} />
+      <Line x1={5.5} y1={8} x2={10.5} y2={8} />
+      <Line x1={5.5} y1={11} x2={9} y2={11} />
+    </Frame>
+  );
+}
+
+/** Support now: a lifebuoy. */
+export function LifebuoyIcon() {
+  return (
+    <Frame>
+      <Circle cx={8} cy={8} r={6} />
+      <Circle cx={8} cy={8} r={2.5} />
+      <Line x1={3.8} y1={3.8} x2={6.2} y2={6.2} />
+      <Line x1={12.2} y1={3.8} x2={9.8} y2={6.2} />
+      <Line x1={3.8} y1={12.2} x2={6.2} y2={9.8} />
+      <Line x1={12.2} y1={12.2} x2={9.8} y2={9.8} />
+    </Frame>
+  );
+}
+
+/** Take a break: a pause sign, not the crossed bell of Do not disturb. */
+export function PauseIcon() {
+  return <Frame><Circle cx={8} cy={8} r={6} /><Line x1={6.5} y1={5.5} x2={6.5} y2={10.5} /><Line x1={9.5} y1={5.5} x2={9.5} y2={10.5} /></Frame>;
 }
 
 export function ChartIcon() {
