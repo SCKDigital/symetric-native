@@ -304,7 +304,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
             <SetupCard
               primary={primary}
               title="Your first check-in"
-              body="Takes about 30 seconds. You don’t have to wait for a scheduled one."
+              body="Takes about 20 seconds. You don’t have to wait for a scheduled one."
               action="Check in now"
               onPress={() => { setError(null); onCheckInNow(); }}
             />

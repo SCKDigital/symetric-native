@@ -839,7 +839,8 @@ screens.report = {
 // store/play-store-copy.md (19 Aug 2026). Line breaks are
 // a layout choice; the words are untouched. The recommended set reuses four of
 // them as-is and changes one: "thirty seconds" -> "twenty seconds", to match
-// the in-product copy and .agents/product-marketing.md.
+// the in-product copy and .agents/product-marketing.md. Since 19 Dec 2026 the
+// store copy says twenty seconds too, so N2Answer uses answer20 as well.
 const CAP = {
   hook: ['Fifteen minutes to describe', 'the last three months?', 'Nobody can do that.'],
   answer30: ['So answer it', 'thirty seconds at a time.'],
@@ -862,7 +863,7 @@ boards['Report.dc.html'] = artboard({ lines: CAP.pdf, app: screens.report, accen
 
 // -- Narrative set: the five captions and nothing else, in the doc's order.
 boards['N1Hook.dc.html'] = artboard({ lines: CAP.hook, app: screens.today, accent: MIND.anxiety });
-boards['N2Answer.dc.html'] = artboard({ lines: CAP.answer30, app: screens.checkIn, accent: MIND.concentration });
+boards['N2Answer.dc.html'] = artboard({ lines: CAP.answer20, app: screens.checkIn, accent: MIND.concentration });
 boards['N3Miss.dc.html'] = artboard({ lines: CAP.miss, app: screens.history, accent: MIND.sensory });
 boards['N4Week6.dc.html'] = artboard({ lines: CAP.week6, app: screens.insights, accent: MIND.mood });
 boards['N5Pdf.dc.html'] = artboard({ lines: CAP.pdf, app: screens.report, accent: MIND.anxiety });
