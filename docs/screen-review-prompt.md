@@ -22,11 +22,11 @@ Review the [NAME OF FLOW OR SCREENS, e.g. "Settings and its sub-screens"] as the
 
 ## 2. Review
 View every screen at full size, not just the contact sheet. Measure in px (halve the 2× pixels). Check:
-- **Alignment.** Every screen uses the 20px gutter. Cards sit 12px in and have 16px padding. Text lines up across cards. The logo's artwork has built-in padding, so line it up by its visible edge.
+- **Alignment.** Every screen's text sits on the 20px gutter. `space-3` (12px) is the token for a card's inset from the screen edge, but most in-app cards sit on the 20px gutter today, so report a mismatch as a question, not a fault. Card padding is 16px. Text lines up across cards. The logo's artwork has built-in padding, so line it up by its visible edge.
 - **Space.** Content shouldn't float in the middle of a screen. There should be no dead areas that could hold something useful. The primary button must be visible without scrolling.
 - **Cohesion.**
   - Every screen in the flow has the same header strip (section label plus Close) and the same footer: status or Back on the left, a pill button on the right, and an opt-out line under it.
-  - Radii come from the tokens: card 30, field 16, chip 15/21, pill.
+  - Radii come from the tokens: card 30 (the question card), tile 22 (which most in-app cards use, though the README names it for marketing tiles), field 16, chip 15/21, pill. A radius that matches no token is a fault. Card against tile is an open question for the owner.
   - There's one style per kind of box, and no stray outlines or colours.
 - **Accessibility.**
   - Targets are at least 44px, with 8px between them.
