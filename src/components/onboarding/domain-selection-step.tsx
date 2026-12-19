@@ -39,12 +39,12 @@ const GROUPS: { title: string; items: { key: DomainType; label: string; descript
       { key: 'energy', label: 'Energy', description: 'How much fuel you have' },
       { key: 'concentration', label: 'Concentration', description: 'How easy it is to focus' },
       { key: 'motivation', label: 'Motivation', description: 'Drive to do things' },
+      { key: 'social_battery', label: 'Social battery', description: 'How much you have left for people' },
     ],
   },
   {
     title: 'What wears you down',
     items: [
-      { key: 'social_battery', label: 'Social depletion', description: 'How drained you are by people' },
       { key: 'sensory_sensitivity', label: 'Sensory overwhelm', description: 'Noise, light and touch' },
     ],
   },

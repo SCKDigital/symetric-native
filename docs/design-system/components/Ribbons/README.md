@@ -11,7 +11,7 @@ The brand's picture: every measurement stacked into one band of woven ribbons. I
 - **No numbers, no axis values, no totals.** A key with the domain names, always.
 - **Tapping a band or a name** goes to the lanes view with that measurement picked out.
 - **Colour names a measurement.** Each band takes its `data-*` token and nothing else does.
-- **Order is fixed:** Mood, Energy, Anxiety, Concentration, Irritability, Social depletion, Sensory overwhelm, Motivation, then Sleep and Body, drawing only what the person tracks.
+- **Order is fixed:** Mood, Energy, Anxiety, Concentration, Irritability, Social battery, Sensory overwhelm, Motivation, then Sleep and Body, drawing only what the person tracks.
 - **A missed day is a gap, never a guess.** The bands break and the day is a `raised` column. In a smoothed marketing view (a 7-day average over 90 days), the caption states how many days had no check-in.
 - **Edges** are a 0.9px stroke in the surface colour behind the chart.
 - **Caption** in the `label` style: the window, “Sample data” wherever the data is Aisha's, and the counts.

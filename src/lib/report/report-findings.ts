@@ -388,8 +388,8 @@ export function fmtVal(v: number): string {
 }
 
 // Polarity from domain-polarity.ts. This used theme.ts's LOWER_IS_BETTER,
-// which held three mind domains: it had no social_battery (now a depletion
-// scale), and no body domains at all, so every body row on the Domain
+// which held three mind domains: it had no social_battery (a depletion
+// scale at the time; a battery again since 2026-12-19), and no body domains at all, so every body row on the Domain
 // Summary was coloured as if a higher severity were an improvement.
 export function domainDeviationColor(domain: string, currentMedian: number | undefined, baseline: number | undefined): string {
   // Kept for its callers; it no longer says better or worse. A domain away

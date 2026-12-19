@@ -77,11 +77,8 @@ const CLUSTER_TYPE_LABEL: Record<string, string> = {
 };
 
 // factorLabel, not a local copy. This used DOMAIN_NAMES for mind domains,
-// which is History's deliberately different wording ("Social battery"), while
-// every other label on this screen comes from DOMAIN_COPY via factorLabel
-// ("Social depletion") — so one screen called the same domain two things, and
-// the History wording is the one that reads as higher-is-better, contradicting
-// the polarity fix in lib/domain-polarity.ts.
+// which once had its own wording for social_battery, so one screen called the
+// same domain two things. Every label on this screen comes from DOMAIN_COPY.
 const domainLabel = factorLabel;
 
 function formatRange(cluster: DetectedCluster): string {

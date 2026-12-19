@@ -104,7 +104,7 @@ export const DOMAIN_LABELS: Record<string, string> = {
   anxiety: 'Anxiety',
   concentration: 'Concentration',
   irritability: 'Irritability',
-  social_battery: 'Social depletion',
+  social_battery: 'Social battery',
   sensory_sensitivity: 'Sensory overwhelm',
   motivation: 'Motivation',
   sleep: 'Sleep quality',

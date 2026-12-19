@@ -508,7 +508,7 @@ screens.settings = {
           ${SECTION_LABEL('YOUR TRACKING SETUP')}
           ${sectionCard([
             settingsRow(ICONS.brain, 'Mind tracking', '4 of 8 active'),
-            pills([['Mood', true], ['Energy', true], ['Anxiety', true], ['Concentration', false], ['Irritability', false], ['Social depletion', false], ['Sensory overwhelm', true], ['Motivation', false]], 'mind'),
+            pills([['Mood', true], ['Energy', true], ['Anxiety', true], ['Concentration', false], ['Irritability', false], ['Social battery', false], ['Sensory overwhelm', true], ['Motivation', false]], 'mind'),
             divider,
             settingsRow(ICONS.clock, 'Active window', '8:00am - 9:00pm', rowValue('Edit')),
             divider,

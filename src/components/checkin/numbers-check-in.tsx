@@ -312,7 +312,7 @@ export const QUESTIONS: Record<DomainType, string> = {
   anxiety: 'How much tension, worry or unease right now?',
   concentration: 'How easy is it to focus right now?',
   irritability: 'How on edge do you feel right now?',
-  social_battery: 'How drained are you by other people right now?',
+  social_battery: 'How much do you have left for other people right now?',
   sensory_sensitivity: 'How much are noise, light and touch getting to you right now?',
   motivation: 'How much drive do you have right now?',
 };

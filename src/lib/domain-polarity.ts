@@ -20,12 +20,16 @@ import { BODY_DOMAINS } from '@/lib/body/constants';
 
 /** Mind domains that measure a burden rather than a resource — scoring high on
  *  these is a worse day, the same way it is for every body domain. The rest of
- *  the mind domains (mood, energy, concentration, motivation) and sleep score
- *  the other way round: high is good. */
+ *  the mind domains (mood, energy, concentration, motivation, social battery)
+ *  and sleep score the other way round: high is good.
+ *
+ *  social_battery was a depletion scale (10 = completely depleted) until
+ *  2026-12-19, when it became a battery again (1 = completely flat, 10 = fully
+ *  charged) and every stored score was turned over (x -> 11 - x) by migration
+ *  20261219000002_social_battery_flip.sql. */
 const HIGHER_IS_WORSE_MIND_DOMAINS = new Set([
   'anxiety',
   'irritability',
-  'social_battery',
   'sensory_sensitivity',
 ]);
 

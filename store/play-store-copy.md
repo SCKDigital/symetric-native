@@ -40,7 +40,7 @@ symetric is a small, quiet fix for it. I built it because I kept walking out of 
 
 A few times a day, during hours you choose, it asks how you're doing in the areas you picked. Twenty seconds at a time. Tap, tap, done.
 
-You choose the domains you want to track: mood, energy, anxiety, concentration, irritability, social depletion, sensory overwhelm, motivation. Track two of them or all eight. You can change your mind whenever you like.
+You choose the domains you want to track: mood, energy, anxiety, concentration, irritability, social battery, sensory overwhelm, motivation. Track two of them or all eight. You can change your mind whenever you like.
 
 You choose the hours, and how many times a day. Three is the default. Two is fine.
 

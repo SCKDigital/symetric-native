@@ -164,7 +164,7 @@ export const ACCENTS: Record<AccentName, AccentTokens> = {
 
   // The richest of the three, and the only one with a purple lineage — which
   // is the point, for anyone who liked the old indigo. It sits dE 26 from
-  // Social depletion, the nearest domain colour, so it is nobody's data.
+  // Social battery, the nearest domain colour, so it is nobody's data.
   plum: {
     fill: '#7A1A82',
     onFill: '#FFFFFF',

@@ -62,17 +62,13 @@ const TYPE_PRIORITY: Record<PatternEvolution['evolution_type'], number> = {
 // Body domains are intentionally absent — all of them run "higher = worse"
 // (symptom severity), so the default (not in this set) already gives the
 // correct improving/worsening direction without listing them explicitly.
-// `social_battery` is absent for the same reason the body domains are, and
-// used not to be. It was once framed as a battery — full meant good — but the
-// domain now asks "how drained do you feel by social interaction", and its
-// slider runs from "Fully recharged" to "Completely depleted". While it sat in
-// this set, someone getting steadily more socially drained was told that
-// domain was improving. Same trap as end of day exhaustion: a relabelled scale
-// that left a polarity assumption behind. See lib/domain-polarity.ts, which
-// this set agrees with.
+// `social_battery` has changed direction twice: a battery, then a depletion
+// scale, and since 2026-12-19 a battery again (10 = fully charged, high is
+// good). Each relabel risked leaving a polarity assumption behind, which is
+// why polarity now lives in one place.
 // Polarity comes from lib/domain-polarity.ts, not a second set kept here. The
 // two agreed today, but they were two places to update, and a stale polarity
-// set is exactly what made rising social depletion report as "improving" — the
+// set is exactly what made a draining social battery report as "improving" — the
 // bug that helper was written to end. Body domains and any future mind domain
 // are now covered by construction rather than by remembering this line.
 

@@ -50,7 +50,7 @@ Some symptoms come and go, so they're rarely there on the day you're seen. symet
 
 If you know something isn't right but it's hard to put into words, yes. You don't need a diagnosis, and symetric never suggests one.
 
-Pick what to track: mood, energy, anxiety, concentration, irritability, social depletion, sensory overwhelm, motivation. Two of them or all eight. Sleep, every morning. Your body too, if it's part of it: fatigue, pain, joint instability, breathing, dizziness, gut, brain fog, once each evening.
+Pick what to track: mood, energy, anxiety, concentration, irritability, social battery, sensory overwhelm, motivation. Two of them or all eight. Sleep, every morning. Your body too, if it's part of it: fatigue, pain, joint instability, breathing, dizziness, gut, brain fog, once each evening.
 
 **WILL IT HELP AT MY APPOINTMENT?**
 

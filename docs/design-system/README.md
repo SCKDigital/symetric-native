@@ -78,7 +78,7 @@ Ten measurement colours: eight mind domains, plus Sleep, plus one colour shared 
 | Anxiety | `#F5A23A` | `#ECA255` | `#834F01` | starfish orange |
 | Concentration | `#62D4CB` | `#94C8B9` | `#187872` | sea-glass |
 | Irritability | `#F47CBC` | `#E887AB` | `#7F275A` | anemone pink |
-| Social depletion | `#CDB0F5` | `#D2ADD6` | `#705C8D` | sea lavender |
+| Social battery | `#CDB0F5` | `#D2ADD6` | `#705C8D` | sea lavender |
 | Sensory overwhelm | `#EAC65C` | `#E7BF6E` | `#826B1A` | sand gold |
 | Motivation | `#5BE4A3` | `#92D69F` | `#027D50` | sea-lettuce green |
 | Sleep | `#74A8E6` | `#99A4C8` | `#1C4C77` | deep-water blue |

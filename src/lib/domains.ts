@@ -22,7 +22,7 @@ export const DOMAIN_COPY: Record<DomainType, { label: string; description: strin
   anxiety: { label: 'Anxiety', description: 'Tension, worry, or unease.' },
   concentration: { label: 'Concentration', description: 'How easy it is to focus.' },
   irritability: { label: 'Irritability', description: 'How on-edge or reactive you feel.' },
-  social_battery: { label: 'Social depletion', description: 'How drained you feel by social interaction.' },
+  social_battery: { label: 'Social battery', description: 'How much you have left for other people.' },
   sensory_sensitivity: { label: 'Sensory overwhelm', description: 'How much sensory input is affecting you.' },
   motivation: { label: 'Motivation', description: 'Drive and desire to do things.' },
 };
@@ -98,17 +98,15 @@ export const SLIDER_LABELS: Record<DomainType, { low: string; high: string }> = 
   anxiety: { low: 'Calm', high: 'Extremely tense' },
   concentration: { low: "Can't focus at all", high: 'Laser focused' },
   irritability: { low: 'Completely calm', high: 'Extremely on edge' },
-  social_battery: { low: 'Fully recharged', high: 'Completely depleted' },
+  social_battery: { low: 'Completely flat', high: 'Fully charged' },
   sensory_sensitivity: { low: 'Not bothered', high: 'Overwhelmed' },
   motivation: { low: 'No drive at all', high: 'Fully motivated' },
 };
 
 // ── History/summary domain names ─────────────────────────────────────────────
-// Ported from the web app's src/lib/dailySummary.ts. Deliberately a separate
-// copy set from DOMAIN_COPY above, not a dedup — the web app itself uses
-// different wording for the same domains in different contexts (onboarding's
-// "Social depletion" vs History's "Social battery"), so collapsing them here
-// would be a real behavior change, not a cleanup.
+// Ported from the web app's src/lib/dailySummary.ts. A separate copy set from
+// DOMAIN_COPY above. Since 2026-12-19 both call social_battery "Social
+// battery" (1 = completely flat, 10 = fully charged), so the two agree.
 
 export const ALL_DOMAINS: DomainType[] = ['mood', 'energy', 'anxiety', 'concentration', 'irritability', 'social_battery', 'sensory_sensitivity', 'motivation'];
 
