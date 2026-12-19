@@ -47,7 +47,8 @@ const VISIT_PAGE = 5;
 // shows them.
 export default function DateRangeControl({ range, onChange, pastVisits, bare = false }: Props) {
   const styles = useStyles();
-  const [today] = useState(() => todayDateString());
+  // Read each render, not once: Prepare stays mounted across midnight.
+  const today = todayDateString();
   const [editingField, setEditingField] = useState<'start' | 'end' | null>(null);
   const [pickingVisit, setPickingVisit] = useState(false);
   const [visitCount, setVisitCount] = useState(VISIT_PAGE);

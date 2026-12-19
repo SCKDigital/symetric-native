@@ -116,10 +116,12 @@ export default function PatternDetailScreen({
     setLoading(true);
 
     (async () => {
-      // Kept per pattern and window, so one opened online opens offline too.
-      // One never opened online has nothing to draw: the averages below would
-      // all read as empty, so the screen says it's unavailable instead.
-      const checkIns = await readThrough(`pattern.${cluster.id}.${displayFrom}.${displayTo}`, async () => {
+      // Kept per pattern, so one opened online opens offline too. One never
+      // opened online has nothing to draw: the averages below would all read
+      // as empty, so the screen says it's unavailable instead. Not per date
+      // window: an ongoing pattern's window moves every day, and a key per
+      // window piled up copies until the phone's store was full (pruneCache).
+      const checkIns = await readThrough(`pattern.${cluster.id}`, async () => {
         const { data, error } = await supabase
           .from('check_ins')
           .select('*')

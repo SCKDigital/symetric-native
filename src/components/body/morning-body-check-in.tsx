@@ -91,7 +91,13 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   // sliders feel sticky — worst on the last domain, where there is the most
   // scroll travel left to compete for. Locked while a slider is being dragged.
   const [scrollEnabled, setScrollEnabled] = useState(true);
-  const [selectedDate] = useState(() => todayDateString());
+  const [selectedDate, setSelectedDate] = useState(() => todayDateString());
+  // Kept mounted with Today, so read the date on each opening rather than
+  // once: otherwise a morning entry made the next day went to yesterday.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (visible) setSelectedDate(todayDateString());
+  }, [visible]);
 
   const [loading, setLoading] = useState(true);
   const [checkinId, setCheckinId] = useState<string | null>(null);
@@ -157,7 +163,11 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
         setValues({});
       }
       setLoading(false);
-    })();
+    })().catch(e => {
+      // Never leave the form on its loading state; start it empty instead.
+      console.warn('[body] could not load the morning entry:', e);
+      if (!cancelled) setLoading(false);
+    });
 
     return () => { cancelled = true; };
   }, [user, visible, selectedDate]);
@@ -177,10 +187,11 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
     };
     for (const d of morningDomains) {
       // Numbers can skip a question or stop early, and saves nothing for one
-      // not answered (as the mind check-in's Numbers does). Sliders show a
+      // not answered (as the mind check-in's Numbers does): null, not left
+      // out, so skipping one saved earlier clears it from the row. Sliders show a
       // number for every domain, so every domain saves what it showed.
       if (checkInStyle === 'numbers') {
-        if (values[d] != null) payload[`morning_${d}`] = values[d];
+        payload[`morning_${d}`] = values[d] ?? null;
       } else {
         payload[`morning_${d}`] = values[d] ?? baselines[d] ?? 5;
       }

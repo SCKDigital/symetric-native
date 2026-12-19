@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import ScaleChips from '@/components/checkin/scale-chips';
@@ -396,15 +396,19 @@ interface NumbersCheckInProps {
   saveLabel: string;
   /** Called with only the domains that were answered. */
   onSave: (values: DomainValues) => void;
+  /** How many questions have an answer, each time that changes. */
+  onAnsweredChange?: (count: number) => void;
 }
 
 /** The mind check-in in Numbers style. */
 export default function NumbersCheckIn({
-  title, meta, domains, baselines, notes, onNotesChange, saving, saveError, saveLabel, onSave,
+  title, meta, domains, baselines, notes, onNotesChange, saving, saveError, saveLabel, onSave, onAnsweredChange,
 }: NumbersCheckInProps) {
   const th = useTheme();
   const styles = useStyles();
   const [answers, setAnswers] = useState<DomainValues>({});
+  const answeredCount = Object.keys(answers).length;
+  useEffect(() => { onAnsweredChange?.(answeredCount); }, [answeredCount, onAnsweredChange]);
 
   const questions: CardQuestion[] = domains.map(domain => ({
     key: domain,

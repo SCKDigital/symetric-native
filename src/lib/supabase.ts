@@ -44,11 +44,52 @@ export interface SupabaseClient {
 // constructor and fetchWithAuth), so requests and the stored session are the
 // same as before. In particular the storage key must stay
 // `sb-<project ref>-auth-token`, or everyone is signed out on update.
+/**
+ * fetch with a time limit. React Native's Android HTTP client has no connect
+ * or read timeout (OkHttpClientProvider sets both to 0), so one request that
+ * stalls (a half-dead connection, a captive network) waits forever, and
+ * everything queued behind it waits too: the profile load behind the launch
+ * screen, every query behind a stuck token refresh, every outbox send behind
+ * the first. Named AbortError (the one failure the query layer doesn't retry)
+ * with "timed out" in the message, so isNetworkError() and the offline
+ * fallbacks treat it like any other lost connection.
+ */
+export function withTimeout(ms: number, base: typeof fetch = fetch): typeof fetch {
+  return (input, init) => {
+    const controller = new AbortController();
+    const outer = init?.signal;
+    if (outer) {
+      if (outer.aborted) controller.abort();
+      else outer.addEventListener('abort', () => controller.abort());
+    }
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, ms);
+    return base(input, { ...init, signal: controller.signal })
+      .catch((e: unknown) => {
+        if (!timedOut) throw e;
+        const err = new Error(`Network request timed out after ${ms / 1000} s`);
+        err.name = 'AbortError';
+        throw err;
+      })
+      .finally(() => clearTimeout(timer));
+  };
+}
+
+// Table reads and writes are small; 15 s is long past any healthy reply.
+// Edge functions get longer: delete-account removes every table's rows.
+const REQUEST_TIMEOUT_MS = 15_000;
+const FUNCTION_TIMEOUT_MS = 45_000;
+
 function createAppClient(url: string, key: string): SupabaseClient {
   const baseUrl = new URL(url.endsWith('/') ? url : `${url}/`);
   const headers = { 'X-Client-Info': 'supabase-js-react-native/2.112.3' };
+  const timedFetch = withTimeout(REQUEST_TIMEOUT_MS);
+  const functionFetch = withTimeout(FUNCTION_TIMEOUT_MS);
 
   const auth = new AuthClient({
+    // Sign-in, code exchange and token refresh. Every table request awaits
+    // getSession() first, so a refresh that never returned stalled them all.
+    fetch: timedFetch,
     url: new URL('auth/v1', baseUrl).href,
     headers: { Authorization: `Bearer ${key}`, apikey: key, ...headers },
     storageKey: `sb-${baseUrl.hostname.split('.')[0]}-auth-token`,
@@ -67,7 +108,7 @@ function createAppClient(url: string, key: string): SupabaseClient {
   // the project key when no one is signed in. New-format keys
   // (sb_publishable_…) aren't JWTs, so edge functions never get one as a Bearer.
   const isNewApiKey = key.startsWith('sb_publishable_') || key.startsWith('sb_secret_');
-  const authedFetch = (allowKeyAsBearer: boolean): typeof fetch => async (input, init) => {
+  const authedFetch = (allowKeyAsBearer: boolean, send: typeof fetch): typeof fetch => async (input, init) => {
     // The phone says there's no connection, so don't try. Trying cost 7 s per
     // read (the query layer retries a failed fetch after 1, 2 and 4 s) and,
     // with an expired token, ~25 s more in getSession() waiting on a refresh
@@ -88,17 +129,17 @@ function createAppClient(url: string, key: string): SupabaseClient {
       const bearer = token ?? (allowKeyAsBearer ? key : null);
       if (bearer) h.set('Authorization', `Bearer ${bearer}`);
     }
-    return fetch(input, { ...init, headers: h });
+    return send(input, { ...init, headers: h });
   };
 
   const rest = new PostgrestClient(new URL('rest/v1', baseUrl).href, {
     headers,
     schema: 'public',
-    fetch: authedFetch(true),
+    fetch: authedFetch(true, timedFetch),
   });
   const functions = new FunctionsClient(new URL('functions/v1', baseUrl).href, {
     headers,
-    customFetch: authedFetch(!isNewApiKey),
+    customFetch: authedFetch(!isNewApiKey, functionFetch),
   });
 
   return { auth, from: rest.from.bind(rest) as PostgrestClient['from'], functions };

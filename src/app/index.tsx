@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, AppState, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CheckInForm from '@/components/checkin/check-in-form';
@@ -92,6 +92,9 @@ function TodayHome() {
   const [showRescheduleList, setShowRescheduleList] = useState(false);
   const [reschedulingCheckIn, setReschedulingCheckIn] = useState<CheckIn | null>(null);
   const [startedCheckIn, setStartedCheckIn] = useState<CheckIn | null>(null);
+  // Whether the open check-in has answers not saved yet; see onCheckInBack.
+  const checkInDirtyRef = useRef(false);
+  const onCheckInDirtyChange = useCallback((dirty: boolean) => { checkInDirtyRef.current = dirty; }, []);
   // The check-in last opened, kept after it closes so the form (or its
   // "Logged" screen) stays in the Modal while it slides away, as the body
   // check-in's does. Without it the sheet slid down empty. The Modal unmounts
@@ -218,8 +221,24 @@ function TodayHome() {
   // task with Close as its way out. It sits beside each version of Today
   // below, in the same place, so Today changing underneath it (the check-in
   // moving from due to late, say) doesn't remount the form and lose answers.
+  // Android's back button closes the Modal from any card, and the answers
+  // live only in the form, so one stray press on the fourth question threw
+  // the first three away. With anything unsaved, ask first. Close at the top
+  // stays a plain close: pressing it is a choice, back is often a reflex.
+  const closeCheckIn = () => {
+    checkInDirtyRef.current = false;
+    setStartedCheckIn(null);
+  };
+  const onCheckInBack = () => {
+    if (!checkInDirtyRef.current) { closeCheckIn(); return; }
+    Alert.alert('Leave this check-in?', 'Your answers so far won’t be saved.', [
+      { text: 'Keep going', style: 'cancel' },
+      { text: 'Leave', style: 'destructive', onPress: closeCheckIn },
+    ]);
+  };
+
   const checkInModal = (
-    <Modal visible={startedCheckIn !== null} animationType="slide" onRequestClose={() => setStartedCheckIn(null)}>
+    <Modal visible={startedCheckIn !== null} animationType="slide" onRequestClose={onCheckInBack}>
       {shownCheckIn && (
         <CheckInForm
           checkIn={shownCheckIn}
@@ -228,9 +247,10 @@ function TodayHome() {
           completedCount={completedCount}
           totalCount={totalCount}
           timeFormat={timeFormat}
-          onClose={() => setStartedCheckIn(null)}
+          onClose={closeCheckIn}
+          onDirtyChange={onCheckInDirtyChange}
           onComplete={() => {
-            setStartedCheckIn(null);
+            closeCheckIn();
             // Detection re-runs once the answer reaches the server — see
             // use-outbox-runner.ts — not here, where it may still be queued.
             refresh();

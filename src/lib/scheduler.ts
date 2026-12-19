@@ -124,7 +124,7 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
     // as no break: scheduling is the safe default.
     const { data: breakRow } = await supabase
       .from('profiles')
-      .select('break_started_at, break_until')
+      .select('break_started_at, break_until, break_log')
       .eq('id', userId)
       .maybeSingle();
     if (isOnBreak(breakRow)) return;
@@ -140,7 +140,7 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
 
     const { data: existingCheckIns, error: existingError } = await supabase
       .from('check_ins')
-      .select('id')
+      .select('id, status, scheduled_at')
       .eq('user_id', userId)
       .eq('scheduled_date', todayLocal);
 
@@ -151,9 +151,22 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
       return;
     }
 
+    // Normally any row for today means today is done. The exception is a
+    // break that ended today: starting it deleted the day's open check-ins,
+    // so without this, ending it the same day gave nothing back until
+    // tomorrow. Then, if nothing is still to come, the day gets the ones it
+    // is short of, between now and the window's end. Only once: after that
+    // the day has its full count again.
+    let count = settings.check_ins_per_day;
     if (existingCheckIns && existingCheckIns.length > 0) {
-      console.log("Today's check-ins already exist");
-      return;
+      const log = Array.isArray(breakRow?.break_log) ? breakRow.break_log as { to?: string }[] : [];
+      const breakEndedToday = log.some(span => {
+        const to = span?.to ? new Date(span.to) : null;
+        return !!to && !Number.isNaN(to.getTime()) && to <= now && formatter.format(to) === todayLocal;
+      });
+      const stillToCome = existingCheckIns.some(c => c.status === 'pending' && new Date(c.scheduled_at) > now);
+      count = settings.check_ins_per_day - existingCheckIns.length;
+      if (!breakEndedToday || stillToCome || count <= 0) return;
     }
 
     // Compute window boundaries as correct UTC timestamps using the user's timezone.
@@ -173,7 +186,6 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
     }
 
     if (now > windowEndUTC) {
-      console.log('Window has closed for today');
       return;
     }
 
@@ -182,7 +194,7 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
     const checkInTimes = generateBandedTimes(
       effectiveStart,
       windowEndUTC,
-      settings.check_ins_per_day,
+      count,
       45, // minimum gap in minutes
     );
 
@@ -204,7 +216,6 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
       throw new Error("Could not save today's check-ins.");
     }
 
-    console.log(`Scheduled ${rows.length} check-ins for ${todayLocal}`);
   } catch (error) {
     // Rethrown, not swallowed. Swallowing here is precisely how a broken
     // timezone conversion went unnoticed for months: the screen showed "your

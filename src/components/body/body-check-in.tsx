@@ -88,9 +88,21 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   // sliders feel sticky — worst on the last domain, where there is the most
   // scroll travel left to compete for. Locked while a slider is being dragged.
   const [scrollEnabled, setScrollEnabled] = useState(true);
-  const [today] = useState(() => todayDateString());
+  const [today, setToday] = useState(() => todayDateString());
 
   const [selectedDate, setSelectedDate] = useState(initialDate ?? today);
+
+  // Today's card keeps this form mounted for as long as Today is (the tabs
+  // keep it alive), so a date read once at mount went stale overnight: opened
+  // the next evening, "Today" was yesterday, and the save overwrote
+  // yesterday's row as if it were same-day. Read the date on every opening.
+  useEffect(() => {
+    if (!visible) return;
+    const now = todayDateString();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setToday(now);
+    setSelectedDate(initialDate ?? now);
+  }, [visible, initialDate]);
   const [loading, setLoading] = useState(true);
   const [checkinId, setCheckinId] = useState<string | null>(null);
   const [values, setValues] = useState<DomainValues>({});
@@ -304,7 +316,16 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       setEventCharacter(nextCharacter);
       setEventTimes(nextTimes);
       setLoading(false);
-    })();
+    })().catch(e => {
+      // Anything thrown above (a draft that won't parse, storage) used to
+      // leave the form on its loading state for good: the header and the
+      // day toggle with nothing under them. Show the empty form and say the
+      // day couldn't be read instead.
+      console.warn('[body] could not load the day:', e);
+      if (cancelled) return;
+      setLoadFailed(true);
+      setLoading(false);
+    });
 
     return () => { cancelled = true; };
   }, [user, visible, selectedDate, reloadKey]);
@@ -386,9 +407,13 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       //
       // Numbers asks one question per card and can skip one, or stop early.
       // There nothing was showing for a question not answered, so nothing is
-      // saved for it: the same rule as the mind check-in's Numbers.
+      // saved for it: the same rule as the mind check-in's Numbers. Written
+      // as null rather than left out, because the save merges into the day's
+      // row: left out, skipping a rating saved earlier kept the old value,
+      // which came back the next time the form opened. Stopping early leaves
+      // earlier answers in `values`, so only an explicit skip clears one.
       if (checkInStyle === 'numbers') {
-        if (values[d] != null) payload[d] = values[d];
+        payload[d] = values[d] ?? null;
       } else {
         payload[d] = values[d] ?? domainBaselines[d] ?? 5;
       }

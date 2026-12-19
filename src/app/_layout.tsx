@@ -5,7 +5,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Linking from 'expo-linking';
 import * as Notifications from 'expo-notifications';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -69,14 +69,21 @@ export default function RootLayout() {
   // Nothing draws until the typefaces are in, so text never appears in the
   // system font and then jumps. The splash screen is still up: it is hidden
   // by AuthGate, which has not mounted yet. If loading fails the app carries
-  // on in the system font rather than staying on the splash.
+  // on in the system font rather than staying on the splash. Nor if it
+  // neither loads nor fails: after 4 s the app draws anyway, since a load
+  // that never settles would otherwise keep AuthGate (and with it the only
+  // code that hides the splash) from ever mounting.
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
-  if (!fontsLoaded && !fontError) return null;
+  const [fontWaitOver, setFontWaitOver] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setFontWaitOver(true), 4000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!fontsLoaded && !fontError && !fontWaitOver) return null;
 
   return (
     // Required at the app root for react-native-gesture-handler to work
-    // reliably (especially on Android) — needed once Prepare's question
-    // list added drag-to-reorder via react-native-draggable-flatlist.
+    // reliably (especially on Android); expo-router expects it.
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <AppThemeProvider>
@@ -125,7 +132,9 @@ function AuthGate() {
   }, []);
 
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync();
+    // Rejects if there is no splash to hide (already hidden, or a remount);
+    // nothing to do about that, so don't let it surface as an error.
+    if (!loading) SplashScreen.hideAsync().catch(() => {});
   }, [loading]);
 
   if (loading) return null;

@@ -104,14 +104,18 @@ export async function startBreak(userId: string, profile: BreakFields | null | u
   // Best effort: offline this does nothing, and the server stops reminding
   // either way.
   try {
-    await supabase.from('check_ins').delete().eq('user_id', userId).eq('status', 'pending').gt('expires_at', now.toISOString());
+    // Supabase hands a failure back rather than throwing, so check it too.
+    const { error: deleteError } = await supabase.from('check_ins').delete()
+      .eq('user_id', userId).eq('status', 'pending').gt('expires_at', now.toISOString());
+    if (deleteError) console.warn('[break] open check-ins left in place:', deleteError.message);
   } catch {
     // Left in place; see above.
   }
   return { error: null };
 }
 
-/** Ends the break now. Today's check-ins are scheduled again on the next load. */
+/** Ends the break now. Today's check-ins are scheduled again on the next
+ *  load; if the break began today, the scheduler tops the day back up. */
 export async function endBreak(userId: string, profile: BreakFields | null | undefined): Promise<{ error: string | null }> {
   const { error } = await saveProfile(userId, {
     break_started_at: null,

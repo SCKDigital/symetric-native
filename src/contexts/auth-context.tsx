@@ -71,7 +71,13 @@ async function fetchProfileWithRetry(userId: string) {
  *  phone. Without the fallback a failed read came back as "no profile", and
  *  AuthGate sent an onboarded account offline straight to Onboarding. */
 async function loadProfile(userId: string): Promise<{ profile: Profile | null | undefined; fromServer: boolean }> {
-  const fetched = await fetchProfileWithRetry(userId);
+  // The launch screen waits on this. Each request gives up after 15 s, but
+  // the signup-race retries could still stack three of them, so past 20 s
+  // stop waiting and use the phone's copy; a late answer is ignored.
+  const fetched = await Promise.race([
+    fetchProfileWithRetry(userId),
+    new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 20_000)),
+  ]);
   if (fetched !== undefined) {
     if (fetched) writeCache(userId, 'profile', fetched);
     return { profile: fetched, fromServer: true };

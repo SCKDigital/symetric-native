@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { pruneCache } from '@/lib/offline/cache';
 import { subscribeOnline, isOnline } from '@/lib/offline/connectivity';
 import { flush, getOutboxSnapshot, loadOutbox, onSynced, subscribeOutbox } from '@/lib/offline/outbox';
 import { forcePatternDetection } from '@/lib/pattern-detection-scheduler';
@@ -52,6 +53,8 @@ export function useOutboxRunner(userId: string | undefined) {
     };
 
     loadOutbox(userId).then(() => flush());
+    // Frees space before anything else writes. See OLD_PATTERN_KEY.
+    pruneCache(userId);
 
     const offSynced = onSynced(() => { runDetection(); });
     const offOnline = subscribeOnline(() => { if (isOnline()) flush(); });

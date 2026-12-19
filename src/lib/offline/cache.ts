@@ -47,6 +47,26 @@ export async function clearCache(userId: string): Promise<void> {
   }
 }
 
+// Up to 2.0.0 the pattern screen kept a copy per pattern *and date window*
+// (`read.pattern.<id>.<from>.<to>`). An ongoing pattern's window ends today,
+// so every day it was opened added another copy of up to a few hundred KB,
+// and nothing removed them: enough, in weeks, to fill Android's 6 MB store,
+// after which every write (saves, drafts, the sign-in token) fails. Keys are
+// per pattern now; this removes the old ones.
+const OLD_PATTERN_KEY = /\.read\.pattern\.[^.]+\.\d{4}-\d{2}-\d{2}\.\d{4}-\d{2}-\d{2}$/;
+
+/** Removes cache entries no current code reads. Cheap: one key listing. */
+export async function pruneCache(userId: string): Promise<void> {
+  try {
+    const prefix = `${PREFIX}.${userId}.`;
+    const stale = (await AsyncStorage.getAllKeys())
+      .filter(k => k.startsWith(prefix) && OLD_PATTERN_KEY.test(k));
+    if (stale.length) await AsyncStorage.multiRemove(stale);
+  } catch (e) {
+    console.warn('[cache] prune failed:', e);
+  }
+}
+
 /** True when a Supabase/PostgREST error means "couldn't reach the server"
  *  rather than "the server said no". supabase-js returns network failures as
  *  an error object with status 0 instead of throwing. */

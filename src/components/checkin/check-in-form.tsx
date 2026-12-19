@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FooterRow } from '@/components/setup/setup-kit';
@@ -45,6 +45,10 @@ interface CheckInFormProps {
   timeFormat?: TimeFormat;
   /** Leave without saving: the Close at the top. */
   onClose?: () => void;
+  /** Told whether anything has been answered or written that isn't saved
+   *  yet, so the screen holding the form can ask before Android's back
+   *  button throws it away. */
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 /** "Wednesday 2 December, 9:10 am": which check-in this is, in plain words. */
@@ -71,6 +75,7 @@ export default function CheckInForm({
   quickCheckInMode = false,
   timeFormat = '12hr',
   onClose,
+  onDirtyChange,
 }: CheckInFormProps) {
   const th = useTheme();
   const { user } = useAuth();
@@ -103,6 +108,12 @@ export default function CheckInForm({
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [doneCount, setDoneCount] = useState(0);
   const [savedOffline, setSavedOffline] = useState(false);
+  const [numbersAnswered, setNumbersAnswered] = useState(0);
+  const [slidersTouched, setSlidersTouched] = useState(false);
+
+  const dirty = !showConfirmation
+    && (numbersAnswered > 0 || slidersTouched || notes !== (initialNotes ?? ''));
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
 
   const handleSave = async (toSave: DomainValues = values) => {
     if (!user) return;
@@ -194,6 +205,7 @@ export default function CheckInForm({
         saveError={saveError}
         saveLabel={submitButtonText ?? 'Save'}
         onSave={handleSave}
+        onAnsweredChange={setNumbersAnswered}
       />
       </View>
     );
@@ -229,7 +241,7 @@ export default function CheckInForm({
                 label={DOMAIN_COPY[domain].label}
                 value={values[domain]}
                 baseline={baselines[domain]}
-                onChange={value => setValues({ ...values, [domain]: value })}
+                onChange={value => { setSlidersTouched(true); setValues({ ...values, [domain]: value }); }}
                 color={th.dataColor(domain)}
               />
             </View>
