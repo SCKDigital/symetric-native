@@ -39,7 +39,7 @@ most people decide on these alone. Real screens on sample data, each with
 1. **Mind and body, in one record.** No diagnosis needed. *(Picking what to track: mind measures and body measures.)*
 2. **A page your GP can read in two minutes.** *(Report page 1: the clearest findings, each with its count and confidence word.)*
 3. **AU$9.99 once. No streaks. Ever.** *(A check-in on a hard day: "Answer just two and save".)*
-4. **By about week six, it has something to say.** *(Insights, one pattern.)*
+4. **Four weeks in, a pattern you couldn't see.** *(Insights, one pattern from the first four weeks: dizziness higher first thing than by evening on 21 of 22 days, Clear. Not a 90-day finding, or the screen contradicts the caption.)*
 5. **Your entries stay yours.** *(Export and delete, in Settings.)*
 
 ## Description

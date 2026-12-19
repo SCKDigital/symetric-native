@@ -34,9 +34,9 @@ const LOW_DEMAND_SOLID_CEILING = 0.5;
  * Validates data quality for sustained deviation detection.
  * VALIDATION RULES:
  * - Completion rate (actualCheckIns / streakDays × checkInsPerDay) must be ≥40%
- * - Average check-ins per day must be ≥1.5
+ * - Average check-ins per day must be ≥1.5 (body: ≥1, see `density`)
  * QUALITY CLASSIFICATION (internal only):
- * - solid  : ≥75% coverage AND ≥2 pts/day
+ * - solid  : ≥75% coverage AND ≥2 pts/day (body: ≥1)
  * - partial: ≥50% coverage
  * - limited: 40–49% coverage (minimum acceptable)
  *
@@ -47,19 +47,29 @@ const LOW_DEMAND_SOLID_CEILING = 0.5;
  * stretch of them during a genuine flare would read as calm. They still count
  * toward coverage; they just cannot carry a finding to 'solid' on their own.
  * Shared by mind (check_ins.low_demand) and body (body_checkins.low_demand).
+ *
+ * `density` sets the per-day thresholds above (1.5 to pass, 2 for 'solid').
+ * They are written for mind's several check-ins a day. Body is logged once a
+ * day (body_checkins allows one row per date), so its average can never pass
+ * 1.5 — body passes BODY_DENSITY, where a full day of data is one row.
  */
+export interface DensityThresholds { min: number; solid: number; }
+export const MIND_DENSITY: DensityThresholds = { min: 1.5, solid: 2 };
+export const BODY_DENSITY: DensityThresholds = { min: 1, solid: 1 };
+
 export function checkSustainedDeviationQuality(
   checkInsInPeriod: number,
   streakDays: number,
   checkInsPerDay: number,
   lowDemandInPeriod = 0,
+  density: DensityThresholds = MIND_DENSITY,
 ): DataQualityCheck {
   const expectedPoints = streakDays * Math.max(checkInsPerDay, 1);
   const actualPoints = checkInsInPeriod;
   const coveragePct = (actualPoints / expectedPoints) * 100;
   const avgPerDay = actualPoints / Math.max(streakDays, 1);
 
-  if (coveragePct < 40 || avgPerDay < 1.5) {
+  if (coveragePct < 40 || avgPerDay < density.min) {
     debug.log('Data Quality', 'Sustained deviation rejected:', {
       actualPoints,
       expectedPoints,
@@ -71,7 +81,7 @@ export function checkSustainedDeviationQuality(
   }
 
   let dataQuality: 'solid' | 'partial' | 'limited';
-  if (coveragePct >= 75 && avgPerDay >= 2) {
+  if (coveragePct >= 75 && avgPerDay >= density.solid) {
     dataQuality = 'solid';
   } else if (coveragePct >= 50) {
     dataQuality = 'partial';

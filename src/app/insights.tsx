@@ -430,9 +430,9 @@ export default function InsightsScreen() {
         bodyTrackingEnabled
           ? supabase.from('body_events').select('*, body_event_sites(*)').eq('user_id', user.id).gte('event_date', from90).lte('event_date', to)
           : Promise.resolve({ data: [] as { event_date: string; event_type: string }[] }),
-        bodyTrackingEnabled
-          ? supabase.from('domain_connections').select('*').eq('user_id', user.id).gte('window_end', from90).order('strength', { ascending: false })
-          : Promise.resolve({ data: [] as BodyMindConnectionRow[] }),
+        // Not gated on body tracking: the weekly detector writes mind×mind
+        // rows too (domain-connections.ts), and those apply to everyone.
+        supabase.from('domain_connections').select('*').eq('user_id', user.id).gte('window_end', from90).order('strength', { ascending: false }),
         // Was fetchLatestSleepConnections, two queries deep, awaited *after*
         // this whole block and all the detection below it — three serial
         // network waits before the screen could paint. Its "pick the newest
@@ -626,7 +626,7 @@ export default function InsightsScreen() {
       resolvedDomains,
     ));
 
-    // ── Body × mind: persisted same-day correlations (chunk 3's weekly
+    // ── Persisted same-day correlations, mind×mind and body×mind (the weekly
     // scheduler pass writes these; de-duplicate to the highest-strength row
     // per pair, matching the web app's fetchLatestDomainConnections) ────────
     const seenConnectionPairs = new Set<string>();
@@ -647,10 +647,13 @@ export default function InsightsScreen() {
     // sleep-connections.ts already answers with its good-night/bad-night
     // comparison. The detector no longer writes them, but persisted rows stay
     // readable while their window overlaps the range, so they are filtered on
-    // the way in too. 20260918000004 removes the rows themselves.
+    // the way in too. 20260918000004 removes the rows themselves. Mind×mind
+    // rows are kept: they used to be dropped here, so they reached the report
+    // and Today's tip but never this screen. Rows involving a body domain still
+    // need body tracking on, as when the whole fetch was gated on it.
     setBodyMindConnectionRows(latestConnections.filter(r =>
       r.domain_a !== 'sleep' && r.domain_b !== 'sleep'
-      && (isBodyDomain(r.domain_a) || isBodyDomain(r.domain_b))));
+      && (bodyTrackingEnabled || (!isBodyDomain(r.domain_a) && !isBodyDomain(r.domain_b)))));
 
     // Written by the weekly sleep detector — a separate table from
     // domain_connections, with its own good/poor-sleep grouping rather than a
@@ -856,17 +859,23 @@ export default function InsightsScreen() {
   const allClusterFindings = clusterFindings(clusters);
   const allDowFindings = dayOfWeekFindings(dayOfWeekPatterns);
   const allLagFindings = lagRelationshipFindings(lagRelationships);
+  const connectionInput = bodyMindConnectionRows.map(r => ({
+    domain_a: r.domain_a, domain_b: r.domain_b, moves_together: r.moves_together,
+    strength: r.strength, sample_size: r.sample_size, window_end: r.window_end,
+  }));
+  // Rows involving a body domain are Body's findings (cross-area ones are also
+  // shown on Mind's drill-down, below); mind×mind rows are Mind's. Each row is
+  // a finding in exactly one list so "What stands out" can't pick it twice.
+  const bodyConnectionInput = connectionInput.filter(r => isBodyDomain(r.domain_a) || isBodyDomain(r.domain_b));
+  const mindOnlyConnectionInput = connectionInput.filter(r => !isBodyDomain(r.domain_a) && !isBodyDomain(r.domain_b));
   const mindFindings = [
     ...allClusterFindings.filter(f => f.areas.includes('mind')),
     ...allDowFindings.filter(f => f.areas.includes('mind')),
     ...allLagFindings.filter(f => f.areas.includes('mind') && !f.areas.includes('sleep')),
     ...(range >= EVOLUTION_MIN_SPAN_DAYS ? patternEvolutionFindings(patternEvolutions) : []),
     ...rareEventFindings(rareEvents, 'mind'),
+    ...bodyMindConnectionFindings(mindOnlyConnectionInput),
   ];
-  const bodyMindConnectionInput = bodyMindConnectionRows.map(r => ({
-    domain_a: r.domain_a, domain_b: r.domain_b, moves_together: r.moves_together,
-    strength: r.strength, sample_size: r.sample_size, window_end: r.window_end,
-  }));
   // The Body drill-down's buckets. Each finding has exactly one home there —
   // see pattern-sections.tsx. Day-of-week, lag and rare-event findings are
   // deliberately absent from this list: the drill-down renders those through
@@ -889,7 +898,7 @@ export default function InsightsScreen() {
     ...rareEventFindings(bodyRareEvents, 'body'),
     ...bodyTimeOfDayFindingList,
     ...bodyImpactFindings,
-    ...bodyMindConnectionFindings(bodyMindConnectionInput),
+    ...bodyMindConnectionFindings(bodyConnectionInput),
   ];
   const sleepFindings = [
     ...sleepConnectionFindings(sleepConnections),
@@ -910,10 +919,10 @@ export default function InsightsScreen() {
   const bodyDayOfWeek = dayOfWeekPatterns.filter(p => involvesBody([p.domain]));
   const mindLag = lagRelationships.filter(r => involvesMind([r.predictor, r.outcome]));
   const bodyLag = lagRelationships.filter(r => involvesBody([r.predictor, r.outcome]));
-  // Same rule for the same-day correlations. Every persisted row involves a
-  // body domain (they are filtered that way on fetch), so Body sees all of
-  // them and Mind sees the cross-area ones.
-  const mindConnectionRows = bodyMindConnectionInput.filter(r => involvesMind([r.domain_a, r.domain_b]));
+  // Same rule for the same-day correlations: Body sees every row involving a
+  // body domain, Mind sees every row involving a mind domain (mind×mind and
+  // the cross-area ones).
+  const mindConnectionRows = connectionInput.filter(r => involvesMind([r.domain_a, r.domain_b]));
 
   const standoutFindings = selectStandoutFindings([...mindFindings, ...sleepFindings, ...bodyFindings, ...medicationFindings], 3);
   const areaRows = buildAreaRows({
@@ -968,7 +977,7 @@ export default function InsightsScreen() {
           checkInRows={bodyCheckInRows}
           daysLogged={bodyDaysLogged}
           changedFindings={bodyChangedFindings}
-          connectionRows={bodyMindConnectionInput}
+          connectionRows={bodyConnectionInput}
           impactFindings={bodyImpactFindings}
           timeOfDayFindings={bodyTimeOfDayFindingList}
           rareEvents={bodyRareEvents}

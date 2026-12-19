@@ -75,7 +75,9 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
   if (days.length < MIN_SPAN_DAYS) return [];
 
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
-  const spanDays = Math.round((new Date(sorted[sorted.length - 1].date + 'T12:00:00Z').getTime() - new Date(sorted[0].date + 'T12:00:00Z').getTime()) / 86_400_000);
+  // Spans count calendar days inclusively, the way Insights builds its ranges
+  // (today-(N-1)..today), so a full 28 days of data meets MIN_SPAN_DAYS.
+  const spanDays = Math.round((new Date(sorted[sorted.length - 1].date + 'T12:00:00Z').getTime() - new Date(sorted[0].date + 'T12:00:00Z').getTime()) / 86_400_000) + 1;
   if (spanDays < MIN_SPAN_DAYS) return [];
 
   const results: DayOfWeekPattern[] = [];
@@ -94,7 +96,7 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
     const domainDates = sorted.filter(d => d.scores[domain] !== undefined).map(d => d.date);
     if (domainDates.length < 12) continue;
 
-    const domSpan = Math.round((new Date(domainDates[domainDates.length - 1] + 'T12:00:00Z').getTime() - new Date(domainDates[0] + 'T12:00:00Z').getTime()) / 86_400_000);
+    const domSpan = Math.round((new Date(domainDates[domainDates.length - 1] + 'T12:00:00Z').getTime() - new Date(domainDates[0] + 'T12:00:00Z').getTime()) / 86_400_000) + 1;
     if (domSpan < MIN_SPAN_DAYS) continue;
 
     // ── Weekday vs weekend ────────────────────────────────────────────────────

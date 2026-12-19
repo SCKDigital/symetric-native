@@ -54,7 +54,10 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
   if (sorted.length === 0) return [];
 
   const spanDays = Math.round((new Date(sorted[sorted.length - 1].date + 'T12:00:00Z').getTime() - new Date(sorted[0].date + 'T12:00:00Z').getTime()) / 86_400_000);
-  if (spanDays < MIN_SPAN_DAYS) return [];
+  // The gate counts calendar days inclusively (first and last both count), the
+  // way Insights builds its ranges: "Last 30 days" is today-29..today, whose
+  // end-minus-start difference is 29. isRare() keeps the plain difference.
+  if (spanDays + 1 < MIN_SPAN_DAYS) return [];
 
   const candidates: ScoredEvent[] = [];
 

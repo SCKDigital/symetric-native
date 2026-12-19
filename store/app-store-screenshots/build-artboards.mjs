@@ -846,7 +846,9 @@ const CAP = {
   answer30: ['So answer it', 'thirty seconds at a time.'],
   answer20: ['So answer it', 'twenty seconds at a time.'],
   miss: ['Miss one. Miss a week.', 'Nothing breaks.'],
-  week6: ['By about week six,', 'it has something to say.'],
+  // Was "By about week six, it has something to say." until 19 Dec 2026: the
+  // app's first patterns arrive around four weeks (docs/methodology.md).
+  week6: ['Four weeks in,', 'a pattern you couldn’t see.'],
   pdf: ['A PDF to hand', 'across the desk.'],
 };
 

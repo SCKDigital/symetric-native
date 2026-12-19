@@ -97,7 +97,10 @@ export function detectPatternEvolution(days: DayScores[], activeDomains: Tracked
 
   const firstDate = sorted[0].date;
   const lastDate = sorted[sorted.length - 1].date;
-  const spanDays = Math.round((new Date(lastDate + 'T12:00:00Z').getTime() - new Date(firstDate + 'T12:00:00Z').getTime()) / 86_400_000);
+  // Inclusive calendar days, the way Insights builds its ranges ("Last 60
+  // days" is today-59..today). 60 such days hold exactly the two disjoint
+  // 30-day periods below.
+  const spanDays = Math.round((new Date(lastDate + 'T12:00:00Z').getTime() - new Date(firstDate + 'T12:00:00Z').getTime()) / 86_400_000) + 1;
   if (spanDays < MIN_SPAN_DAYS) return [];
 
   const firstPeriodEnd = addDays(firstDate, PERIOD_DAYS - 1);

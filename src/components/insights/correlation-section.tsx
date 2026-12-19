@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { NAME_IN_SENTENCE } from '@/components/shared/domain-label';
+import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 
 import { CollapsibleRow } from '@/components/insights/pattern-sections';
@@ -25,11 +25,16 @@ import { RADIUS } from '@/theme/tokens.generated';
 // The pairs are not thrown away. They are one tap inside the block, with their
 // own day counts, for anyone who wants to check the working.
 
+// The measurement's colour goes on its dot only (docs/brand.md, The one rule);
+// the chip itself is chrome, so its text and edge stay neutral.
 function DomainChip({ factor }: { factor: string }) {
   const th = useTheme();
   const styles = useStyles();
-  const color = th.dataColor(factor);
-  return <Text style={[styles.chip, { color, borderColor: color }]}>{factorLabel(factor)}</Text>;
+  return (
+    <View style={styles.chip}>
+      <DomainLabel color={th.dataColor(factor)} style={styles.chipText}>{factorLabel(factor)}</DomainLabel>
+    </View>
+  );
 }
 
 function GroupCard({ group }: { group: CorrelationGroup }) {
@@ -138,9 +143,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
-    fontSize: 13, borderRadius: RADIUS.pill, borderWidth: 1,
-    paddingHorizontal: 10, paddingVertical: 3, overflow: 'hidden', lineHeight: 16,
+    borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.line,
+    paddingHorizontal: 10, paddingVertical: 3,
   },
+  chipText: { fontSize: 13, lineHeight: 16 },
   sub: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   evidence: { fontSize: 13, color: th.colors.inkMuted },
   toggle: { paddingTop: 2 },

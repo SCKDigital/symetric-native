@@ -18,9 +18,9 @@ listing is created or updated.
 
 symetric: Track Between Visits
 
-**Short description** (77/80 characters)
+**Short description** (68/80 characters)
 
-Twenty seconds at a time. In six weeks, the whole picture for your clinician.
+Twenty seconds at a time. Four weeks in, a pattern you couldn't see.
 
 **Category and rating**
 
@@ -56,7 +56,9 @@ Week 1: you're just logging. Nothing to read yet.
 
 Week 3: it knows your baseline and shows you what normal looks like for you, not for anyone else.
 
-Week 6: it starts recognising patterns. "Anxiety is worse the day after poor sleep." "Wednesdays are consistently your lowest." "All areas dropped at once on 29 June. That's happened once."
+Week 4: a pattern you couldn't see. "Dizziness is higher first thing than by evening." "Anxiety is worse the day after poor sleep." "Wednesdays are consistently your hardest." Miss a few days and it takes a little longer.
+
+Week 6: a pattern that keeps holding is marked Clear.
 
 By your next appointment: you have a record. Data to make the subjective a little more objective.
 
@@ -93,5 +95,5 @@ Most people never expand the description. These five captions are the real listi
 1. Fifteen minutes to describe the last three months? Nobody can do that.
 2. So answer it twenty seconds at a time.
 3. Miss one. Miss a week. Nothing breaks.
-4. By about week six, it has something to say.
+4. Four weeks in, a pattern you couldn't see.
 5. A PDF to hand across the desk.

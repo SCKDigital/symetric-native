@@ -1,4 +1,4 @@
-import { checkRapidCyclingQuality } from '@/lib/detection/data-quality-checks';
+import { BODY_DENSITY, checkRapidCyclingQuality } from '@/lib/detection/data-quality-checks';
 import { detectWeeklyOscillations } from '@/lib/detection/cluster-shape-detectors';
 import { rollingBodyBaseline } from '@/lib/detection/body-baseline';
 import { dailyBodyValue } from '@/lib/detection/body-daily-value';
@@ -139,13 +139,15 @@ export async function runBodyClusterDetection(userId: string): Promise<void> {
       if (existing) {
         await supabase.from('detected_clusters').update({
           start_date: existing.start_date < startDate ? existing.start_date : startDate,
-          end_date: endDate, volatility_score: numSwitches, severity_score: severity, sort_weight: sortWeight,
+          end_date: endDate, volatility_score: numSwitches, severity_score: severity,
+          data_quality: quality.dataQuality, sort_weight: sortWeight,
         }).eq('id', existing.id);
       } else {
         const { error } = await supabase.from('detected_clusters').insert({
           user_id: userId, start_date: startDate, end_date: endDate, ongoing: false,
           cluster_type: 'rapid_cycling', direction: null, domains_involved: [domain],
-          volatility_score: numSwitches, severity_score: severity, enrichment_completed: false, sort_weight: sortWeight,
+          volatility_score: numSwitches, severity_score: severity, enrichment_completed: false,
+          data_quality: quality.dataQuality, sort_weight: sortWeight,
         });
         if (error) debug.error('Body Cluster Detection', 'rapid_cycling insert failed:', error);
       }
@@ -201,6 +203,7 @@ async function upsertBodyStreakCluster(
     checkInsInPeriod,
     checkInsPerDay: CHECK_INS_PER_DAY,
     lowDemandInPeriod,
+    density: BODY_DENSITY,
     logSource: 'Body Cluster Detection',
     onInsertError: err => debug.error('Body Cluster Detection', 'sustained_deviation insert failed:', err),
   });

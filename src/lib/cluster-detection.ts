@@ -252,6 +252,7 @@ export async function runClusterDetection(userId: string): Promise<void> {
             end_date: endDate,
             volatility_score: numSwitches,
             severity_score: severity,
+            data_quality: cyclingQuality.dataQuality,
             sort_weight: cyclingSortWeight,
           })
           .eq('id', existing.id);
@@ -267,6 +268,7 @@ export async function runClusterDetection(userId: string): Promise<void> {
           volatility_score: numSwitches,
           severity_score: severity,
           enrichment_completed: false,
+          data_quality: cyclingQuality.dataQuality,
           sort_weight: cyclingSortWeight,
         });
       }
