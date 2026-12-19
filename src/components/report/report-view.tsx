@@ -133,7 +133,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare, shareErro
           )}
           {error && (
             <View style={styles.state}>
-              <Text style={styles.stateText}>{error}</Text>
+              <Text style={[styles.stateText, styles.errorText]} accessibilityLiveRegion="polite">{error}</Text>
               <Pressable
                 onPress={() => { setError(null); setAttempt(n => n + 1); }}
                 accessibilityRole="button"
@@ -305,7 +305,9 @@ const useStyles = makeThemeStyles(th => ({
   primaryText: { fontSize: th.fs(16), fontWeight: '700', color: th.colors.onBrand },
   primaryTextOff: { fontSize: th.fs(16), fontWeight: '700', color: th.colors.inkMuted },
   busyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  shareError: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.ink, textAlign: 'center', marginTop: -4 },
+  // Errors are danger red; the copy stays calm. Status notes stay ink.
+  errorText: { color: th.colors.danger },
+  shareError: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.danger, textAlign: 'center', marginTop: -4 },
   card: { backgroundColor: th.colors.surface, borderRadius: RADIUS.card, padding: 18, gap: 8, borderWidth: th.isLight ? 1 : 0, borderColor: th.colors.line },
   heading: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink, marginBottom: 2 },
   body: { flex: 1, fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.ink },

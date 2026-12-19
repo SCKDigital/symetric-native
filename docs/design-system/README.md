@@ -1,4 +1,4 @@
-Symetric is a quiet symptom tracker: thirty-second check-ins a few times a day, turned into a record and a PDF report someone can hand their clinician. It is built for sharp, capable people (mostly young Australian women) managing conditions that fluctuate and are often dismissed. Many of them have quit other trackers over streaks and blame, and many find bright screens hard, especially at night. Everything below follows from that.
+symetric is a quiet symptom tracker: thirty-second check-ins a few times a day, turned into a record and a PDF report someone can hand their clinician. It is built for sharp, capable people (mostly young Australian women) managing conditions that fluctuate and are often dismissed. Many of them have quit other trackers over streaks and blame, and many find bright screens hard, especially at night. Everything below follows from that.
 
 The look is **Ribbons**: bold, warm and expressive, one question at a time, with the person's own data drawn as woven ribbons. It runs in three themes: **Tidepool** (default, deep teal water with pale lemon), **Comfort mode** (the same, through a warm mineral filter) and **Shoreline** (light: pale paper with Tidepool's teal as the ink).
 
@@ -18,7 +18,7 @@ Calm, plain-spoken, low-hype. Write like a competent friend, not a wellness bran
 - **Plain.** Year 10 reading level, active voice, short sentences.
 - **Warm.** Acknowledge that it's hard without pity. Written for someone capable, never fragile.
 - **Precise.** Say what will happen: “Takes about 20 seconds” beats “a quick moment of reflection.”
-- **Non-clinical.** Symptoms and observations only. No condition or diagnosis names anywhere in the app. The homepage's “Built for bodies that don't fit one label” section is the one deliberate exception, and it always says “Symetric doesn't diagnose, and you don't need a diagnosis to start.”
+- **Non-clinical.** Symptoms and observations only. No condition or diagnosis names anywhere in the app. The homepage's “Built for bodies that don't fit one label” section is the one deliberate exception, and it always says “symetric doesn't diagnose, and you don't need a diagnosis to start.”
 - **Never a verdict.** A domain at baseline is “typical for you”, not “fine” or “good”. Never overclaim a finding: say what moved, over how many days, and print “Correlation is not causation” on every report page.
 - **Never blame.** Missed check-ins are acknowledged neutrally or not at all. No streaks.
 - Sentence case everywhere. No exclamation marks, no emoji, never the word “wellness”.
@@ -154,7 +154,7 @@ The mark is the **Ribbon S**: an S cut from five flat ribbons, with small gaps b
   - One-ink places (iOS tinted and clear icons, Android themed icons, embossing, watermarks): `symetric-symbol-mono.svg`, the same banded S in a single ink. The gaps keep it recognisable. For Android notification icons, use a solid single-ink S.
 - **Clear space:** two ribbon heights (40% of the S's height) on every side. **Minimum:** the ribbon mark 40px; the lockup 120px wide.
 - The launcher icon, splash and store art always use the Tidepool version, whatever theme the person has on.
-- The wordmark is “symetric” in Bricolage Grotesque 800, lowercase, `ink` on `ground`. Outline it before production use. In running text, write “Symetric”.
+- The wordmark is “symetric” in Bricolage Grotesque 800, lowercase, `ink` on `ground`. Outline it before production use. In running text, write “symetric” too, lowercase even at the start of a sentence. The app's name on the home screen and in the stores stays “Symetric”.
 
 ## Charts
 
@@ -169,7 +169,7 @@ One chart, which changes with the range.
 
 ## How it behaves
 
-How Symetric acts around her matters as much as how it looks. Each line has a guide with the full rules.
+How symetric acts around her matters as much as how it looks. Each line has a guide with the full rules.
 
 - **Help is always one tap away, and never triggered by a score.** “Support now” sits in Settings, at the foot of every check-in and on the “Logged” screen (Support now guide, SupportNow component).
 - **One quiet reminder, never a follow-up.** The lock screen only ever says “Check-in ready.” (Reminders guide, Reminder component).

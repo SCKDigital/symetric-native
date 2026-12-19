@@ -25,9 +25,12 @@ interface PrimaryButtonProps {
   saving?: boolean;
   savingLabel?: string;
   accessibilityHint?: string;
+  /** The same button, outlined instead of filled: for a card whose action is
+   *  not the screen's one primary (Today hands that to one card at a time). */
+  secondary?: boolean;
 }
 
-export default function PrimaryButton({ label, onPress, large, disabled, saving, savingLabel = 'Saving', accessibilityHint }: PrimaryButtonProps) {
+export default function PrimaryButton({ label, onPress, large, disabled, saving, savingLabel = 'Saving', accessibilityHint, secondary }: PrimaryButtonProps) {
   const styles = useStyles();
   const inert = disabled || saving;
   return (
@@ -39,8 +42,9 @@ export default function PrimaryButton({ label, onPress, large, disabled, saving,
       accessibilityHint={accessibilityHint}
       style={({ pressed }) => [
         styles.button,
+        secondary && styles.secondary,
         large && styles.large,
-        pressed && !inert && styles.pressed,
+        pressed && !inert && (secondary ? styles.secondaryPressed : styles.pressed),
         inert && styles.inert,
       ]}>
       {saving ? (
@@ -49,7 +53,7 @@ export default function PrimaryButton({ label, onPress, large, disabled, saving,
           <Text style={styles.labelInert}>{savingLabel}</Text>
         </View>
       ) : (
-        <Text style={disabled ? styles.labelInert : styles.label}>{label}</Text>
+        <Text style={disabled ? styles.labelInert : secondary ? styles.labelSecondary : styles.label}>{label}</Text>
       )}
     </Pressable>
   );
@@ -66,7 +70,10 @@ const useStyles = makeThemeStyles(th => ({
   },
   large: { minHeight: SIZE.controlLg, alignSelf: 'stretch' },
   pressed: { backgroundColor: th.colors.brandPress, borderRadius: RADIUS.field },
-  inert: { backgroundColor: th.colors.raised },
+  inert: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },
+  secondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong },
+  secondaryPressed: { backgroundColor: th.colors.raised, borderRadius: RADIUS.field },
+  labelSecondary: { fontSize: th.fs(TYPE.button.fontSize), lineHeight: th.fs(TYPE.button.lineHeight), fontWeight: '700', color: th.colors.ink },
   label: { fontSize: th.fs(TYPE.button.fontSize), lineHeight: th.fs(TYPE.button.lineHeight), fontWeight: '700', color: th.colors.onBrand },
   labelInert: { fontSize: th.fs(TYPE.button.fontSize), lineHeight: th.fs(TYPE.button.lineHeight), fontWeight: '700', color: th.colors.inkMuted },
   savingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

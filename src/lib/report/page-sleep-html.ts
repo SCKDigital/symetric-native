@@ -214,23 +214,20 @@ export function buildSleepPages(data: SleepPageData): string[] {
 
   const sleepLag = lagRelationships.find(r => r.predictor === 'sleep');
   const lagText = sleepLag
-    ? `Lag relationship: ${label(sleepLag.predictor as string)} predicts ${label(sleepLag.outcome as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later, on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
+    ? `${label(sleepLag.predictor as string)} predicts ${label(sleepLag.outcome as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
     : '';
-  const explainerText = 'Quality and duration are separate measurements: a rating out of 5 given each morning, and a count of hours. They are charted separately because they can move apart. A long night can still be rated poorly, and that gap is worth seeing.';
-
   const tail: FlowSection = {
-    rows: [
-      ...(lagText ? [{ html: `<p class="sleep-note">${esc(lagText)}</p>`, heightPt: textHeightPt(lagText) + 6 }] : []),
-      // About the two charts moving apart, so only when both are drawn.
-      ...(qualityDomain && hoursSvg && hoursSummary ? [{
-        html: `<div class="explainer-box">
-      <p class="explainer-title">Reading this page</p>
-      <p class="explainer-text">${esc(explainerText)}</p>
-    </div>`,
-        heightPt: textHeightPt(explainerText) + 34,
-      }] : []),
-    ],
+    rows: lagText ? [{ html: `<p class="sleep-note">${esc(lagText)}</p>`, heightPt: textHeightPt(lagText) + 6 }] : [],
   };
+
+  // Why there are two charts, as a caption directly under them rather than a
+  // boxed explainer at the foot of the tables: in a heavy report the box was
+  // what tipped Sleep onto a third sheet. About the two moving apart, so only
+  // when both are drawn.
+  const bothCharts = !!(qualityDomain && hoursSvg && hoursSummary);
+  const apartText = 'Quality and hours are charted apart: a long night can still be rated poorly.';
+  const apartHtml = bothCharts ? `<p class="sleep-chart-caption">${esc(apartText)}</p>` : '';
+  const apartPt = bothCharts ? textHeightPt(apartText, theme.fontSize.tiny) + 4 : 0;
 
   // The two charts open the first page, one above the other at full width so
   // their date axes line up. Their height is fixed but for the rows of marker
@@ -241,11 +238,13 @@ export function buildSleepPages(data: SleepPageData): string[] {
     </div>
     <div class="chart-block">
       ${hoursSection}
-    </div>`;
+    </div>
+    ${apartHtml}`;
   // Each chart is about 150pt with its label and caption; a missing one is a
   // line. The quality chart's marker numbers add rows beneath it.
   const chartsPt = (qualityDomain ? 150 + MARKER_ROW_PT * markerRowCount(chartMarkers, dates.length, SPARKLINE_WIDTH) : 24)
-    + (hoursSvg && hoursSummary ? 150 : 24);
+    + (hoursSvg && hoursSummary ? 150 : 24)
+    + apartPt;
 
   return flowPages([connectionsSection, hoursConnectionsSection, tail], { html: headline.html + chartsHtml, heightPt: headline.heightPt + chartsPt });
 }

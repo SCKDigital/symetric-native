@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { ChoiceChip } from '@/components/shared/choice-chip';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { addDays, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import { visitCategoryLabel, visitDescription, type PastVisit } from '@/lib/past-visits';
 import { defaultRangeForPreset, weeksBetween, type PrepareRange } from '@/lib/prepare-range';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 function fmtLabel(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -26,6 +27,8 @@ interface Props {
   /** Newest first (buildPastVisits). */
   pastVisits: PastVisit[];
   mostRecentMarker: InterventionMarker | null;
+  /** Inside a sheet: no card of its own and no heading. */
+  bare?: boolean;
 }
 
 const PRESETS: ('14' | '30' | '60' | '90')[] = ['14', '30', '60', '90'];
@@ -40,7 +43,7 @@ const VISIT_PAGE = 5;
 // at a time: the visit that matters for this one is not always the latest.
 // This list replaced Prepare's separate Past appointments card, so it is
 // also where past appointment notes are read: tapping a visit shows them.
-export default function DateRangeControl({ range, onChange, pastVisits, mostRecentMarker }: Props) {
+export default function DateRangeControl({ range, onChange, pastVisits, mostRecentMarker, bare = false }: Props) {
   const styles = useStyles();
   const [today] = useState(() => todayDateString());
   const [editingField, setEditingField] = useState<'start' | 'end' | null>(null);
@@ -85,33 +88,26 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
   }
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.label}>Date range</Text>
+    <View style={bare ? styles.bare : styles.card}>
+      <Text style={[styles.label, bare && styles.labelBare]}>Date range</Text>
 
       <View style={styles.pillRow}>
         {PRESETS.map(p => (
-          <Pressable key={p} onPress={() => applyPreset(p)} style={[styles.pill, range.preset === p && styles.pillActive]}>
-            <Text style={[styles.pillText, range.preset === p && styles.pillTextActive]}>{p} days</Text>
-          </Pressable>
+          <ChoiceChip key={p} role="radio" label={`${p} days`} selected={range.preset === p} onPress={() => applyPreset(p)} />
         ))}
         {pastVisits.length > 0 && (
-          <Pressable
+          <ChoiceChip
+            role="radio"
+            label={sinceVisit ? `Since ${fmtShort(range.start)}` : 'Since appointment'}
+            selected={sinceVisit}
             onPress={toggleVisitPicker}
-            accessibilityState={{ expanded: pickingVisit }}
-            style={[styles.pill, sinceVisit && styles.pillActive, pickingVisit && !sinceVisit && styles.pillOpen]}>
-            <Text style={[styles.pillText, sinceVisit && styles.pillTextActive]}>
-              {sinceVisit ? `Since ${fmtShort(range.start)}` : 'Since appointment'} {pickingVisit ? '▴' : '▾'}
-            </Text>
-          </Pressable>
+            accessibilityLabel={`${sinceVisit ? `Since ${fmtShort(range.start)}` : 'Since appointment'}, ${pickingVisit ? 'list open' : 'opens a list of appointments'}`}
+          />
         )}
         {mostRecentMarker && (
-          <Pressable onPress={() => { setPickingVisit(false); applySinceMarker(); }} style={[styles.pill, range.preset === 'since_marker' && styles.pillActive]}>
-            <Text style={[styles.pillText, range.preset === 'since_marker' && styles.pillTextActive]}>Since {mostRecentMarker.label}</Text>
-          </Pressable>
+          <ChoiceChip role="radio" label={`Since ${mostRecentMarker.label}`} selected={range.preset === 'since_marker'} onPress={() => { setPickingVisit(false); applySinceMarker(); }} />
         )}
-        <Pressable onPress={() => { setPickingVisit(false); if (!isCustom) applyCustom(addDays(today, -30), today); }} style={[styles.pill, isCustom && styles.pillActive]}>
-          <Text style={[styles.pillText, isCustom && styles.pillTextActive]}>Custom</Text>
-        </Pressable>
+        <ChoiceChip role="radio" label="Custom" selected={isCustom} onPress={() => { setPickingVisit(false); if (!isCustom) applyCustom(addDays(today, -30), today); }} />
       </View>
 
       {pickingVisit && (
@@ -155,14 +151,14 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
           <View style={styles.customField}>
             <Text style={styles.customLabel}>Start</Text>
             <Pressable onPress={() => setEditingField('start')} style={styles.customInput}>
-              <Text style={styles.customInputText}>{range.start}</Text>
+              <Text style={styles.customInputText}>{fmtLabel(range.start)}</Text>
             </Pressable>
           </View>
-          <Text style={styles.customDash}>-</Text>
+          <Text style={styles.customDash}>to</Text>
           <View style={styles.customField}>
             <Text style={styles.customLabel}>End</Text>
             <Pressable onPress={() => setEditingField('end')} style={styles.customInput}>
-              <Text style={styles.customInputText}>{range.end}</Text>
+              <Text style={styles.customInputText}>{fmtLabel(range.end)}</Text>
             </Pressable>
           </View>
         </View>
@@ -187,12 +183,9 @@ export default function DateRangeControl({ range, onChange, pastVisits, mostRece
 const useStyles = makeAccentStyles((b, th) => ({
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 18, paddingHorizontal: 20, marginBottom: 16 },
   label: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
-  pillRow: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 10 },
-  pill: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.lineStrong },
-  pillActive: { borderWidth: 0, backgroundColor: b.fill },
-  pillText: { fontSize: 13, fontWeight: '500', color: th.colors.inkMuted },
-  pillTextActive: { color: b.onFill },
-  pillOpen: { borderColor: b.text },
+  bare: { marginBottom: 8 },
+  labelBare: { marginTop: 14, fontSize: th.fs(14), fontWeight: '400' },
+  pillRow: { flexDirection: 'row', gap: SIZE.gap, flexWrap: 'wrap', marginBottom: 12 },
   visitList: { marginBottom: 12, borderTopWidth: 1, borderTopColor: th.colors.line, paddingTop: 12 },
   visitPrompt: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6 },
   visitRow: { paddingVertical: 10, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: RADIUS.field },
@@ -205,14 +198,14 @@ const useStyles = makeAccentStyles((b, th) => ({
   visitNotes: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginTop: 8 },
   categoryPill: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: RADIUS.pill, backgroundColor: th.colors.raised },
   categoryText: { fontSize: 13, fontWeight: '600', color: b.text },
-  loadMore: { paddingTop: 10, alignSelf: 'flex-start' },
+  loadMore: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
   loadMoreText: { fontSize: 13, fontWeight: '500', color: b.text },
   customRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-end', marginBottom: 8, flexWrap: 'wrap' },
   customField: { gap: 3 },
   customLabel: { fontSize: 13, color: th.colors.inkMuted },
-  customInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, paddingVertical: 7, paddingHorizontal: 10 },
-  customInputText: { fontSize: 13, color: th.colors.ink },
-  customDash: { color: th.colors.inkMuted, marginBottom: 8 },
+  customInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 12 },
+  customInputText: { fontSize: th.fs(15), color: th.colors.ink },
+  customDash: { color: th.colors.inkMuted, marginBottom: 12 },
   pickerWrap: { marginBottom: 10 },
   summary: { fontSize: 13, color: th.colors.inkMuted },
 }));

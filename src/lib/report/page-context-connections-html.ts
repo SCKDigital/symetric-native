@@ -15,6 +15,7 @@ import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { CircadianPattern } from '@/lib/circadian-detection';
 import type { DomainConnection } from '@/lib/report/chart-coordinates';
 import { esc } from '@/lib/report/esc';
+import { parseDateString } from '@/lib/date-utils';
 import { fitted } from './page-geometry';
 import { forClinician } from '@/lib/report/report-findings';
 
@@ -58,6 +59,10 @@ interface ContextConnectionsData {
   /** Every gap between consecutive Day 1s in the period, unusual ones
    *  included. Empty when cycle tracking is off or excluded. */
   cycleIntervals: (CompletedCycle & { usable: boolean })[];
+  /** Set when cycle tracking is on and in the report but no Day 1 was logged
+   *  in the range (page-inclusion.ts decides). One line stands where the
+   *  cycle comparison would go. */
+  cycleNoDayOne?: { dateFrom: string; dateTo: string } | null;
   /** Pairs that were compared and showed nothing — rendered by its own
    *  module, passed in as HTML. */
   /** buildCheckedNotFoundSection's output; null when nothing was compared. */
@@ -71,6 +76,7 @@ interface CycleSectionData {
   preDayOne: CycleProximityResult[];
   /** Every gap between consecutive Day 1s in the period. */
   intervals: (CompletedCycle & { usable: boolean })[];
+  noDayOne?: { dateFrom: string; dateTo: string } | null;
 }
 
 const TABLE_HEADER_PT = fitted(14);
@@ -124,8 +130,23 @@ function cycleSection(title: string, results: CycleProximityResult[], nearHeadin
  * say whether a long gap was a missed log or a long cycle. Every factor is
  * listed in both tables; they used to share a three-row budget.
  */
-function buildCycleSections({ proximity, preDayOne, intervals }: CycleSectionData): FlowSection[] {
-  if (proximity.length === 0 && preDayOne.length === 0 && intervals.length === 0) return [];
+function fmtDayMonth(d: string, withYear: boolean): string {
+  return parseDateString(d).toLocaleDateString('en-GB', withYear ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' });
+}
+
+/** "Cycle tracking is on, but no Day 1 was logged between 1 September and
+ *  14 September 2026." Under the cycle heading, where the comparison would be. */
+export function cycleNoDayOneText(dateFrom: string, dateTo: string): string {
+  const sameYear = dateFrom.slice(0, 4) === dateTo.slice(0, 4);
+  return `Cycle tracking is on, but no Day 1 was logged between ${fmtDayMonth(dateFrom, !sameYear)} and ${fmtDayMonth(dateTo, true)}.`;
+}
+
+function buildCycleSections({ proximity, preDayOne, intervals, noDayOne }: CycleSectionData): FlowSection[] {
+  if (proximity.length === 0 && preDayOne.length === 0 && intervals.length === 0) {
+    if (!noDayOne) return [];
+    const text = cycleNoDayOneText(noDayOne.dateFrom, noDayOne.dateTo);
+    return [{ title: 'Around cycle day 1', rows: [{ html: `<p class="empty-muted">${esc(text)}</p>`, heightPt: textHeightPt(text) + 8 }] }];
+  }
 
   const unusual = intervals.filter(c => !c.usable);
   const lengthsHtml = intervals.length > 0
@@ -199,7 +220,7 @@ function groupBlock(group: CorrelationGroup): string {
  *  of their own. Together they measured 102% of a sheet on the sample
  *  report, spilling onto an unnumbered page. */
 export function buildContextConnectionsPages(data: ContextConnectionsData): string[] {
-  const { dayOfWeekPatterns, circadianPatterns, grouping, domainConnections, cycleProximity, preDayOne, cycleIntervals, checkedNotFound, headline } = data;
+  const { dayOfWeekPatterns, circadianPatterns, grouping, domainConnections, cycleProximity, preDayOne, cycleIntervals, cycleNoDayOne, checkedNotFound, headline } = data;
   const strongest = findStrongestTimePattern(dayOfWeekPatterns, circadianPatterns);
 
   let timePatternsHtml = '';
@@ -317,7 +338,7 @@ export function buildContextConnectionsPages(data: ContextConnectionsData): stri
       rows: hasConnections ? [{ html: connectionsHtml, heightPt: connectionsPt }] : [],
       empty: sayAbsence ? { html: `<p class="empty-muted">${esc(connectionsEmpty)}</p>`, heightPt: textHeightPt(connectionsEmpty) + 8 } : undefined,
     },
-    ...buildCycleSections({ proximity: cycleProximity, preDayOne, intervals: cycleIntervals }),
+    ...buildCycleSections({ proximity: cycleProximity, preDayOne, intervals: cycleIntervals, noDayOne: cycleNoDayOne }),
     ...(checkedNotFound ? [checkedNotFound] : []),
   ]);
 }

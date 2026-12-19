@@ -151,7 +151,7 @@ export function CycleDayOneScreen({ onSaved, onClose, onOptOut, turningOn }: {
       <Text style={styles.why}>Only you see this. It adds day counts to History and your report.</Text>
       {turningOn && (
         <Text style={styles.why}>
-          Saving turns cycle tracking on. You consent to Symetric collecting and storing the date of Day 1 of your cycle, and any additional data you provide, for the purposes of record keeping and finding patterns.
+          Saving turns cycle tracking on. You consent to symetric collecting and storing the date of Day 1 of your cycle, and any additional data you provide, for the purposes of record keeping and finding patterns.
         </Text>
       )}
       {error && <Note tone="error">{error}</Note>}

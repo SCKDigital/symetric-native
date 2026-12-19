@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 
 import BackRow from '@/components/insights/back-row';
+import { ChevronRightIcon } from '@/components/shared/chevrons';
 import { ClusterCard } from '@/components/insights/cluster-card';
 import { DomainSparklineRow } from '@/components/insights/domain-sparkline';
 import WhatGoesWithWhatSection from '@/components/insights/correlation-section';
@@ -23,7 +24,7 @@ import { aggregateVolatilityGroups, VolatilityGroup } from '@/lib/volatility-agg
 import type { CheckIn, ContextTag, DetectedCluster, DomainType } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import { INNER_RADIUS } from '@/theme/theme';
 
 // Ported from the web app's components/insights/MindAreaDetail.tsx —
@@ -62,8 +63,8 @@ function patternSummaryLine(cluster: DetectedCluster): string {
 function volatilityGroupSummaryLine(group: VolatilityGroup): string {
   const fmt = formatShortDate;
   if (group.dayCount > 1) {
-    const rangeStr = group.swingMin === group.swingMax ? `${group.swingMin} points` : `${group.swingMin}-${group.swingMax} points`;
-    return `Swung ${rangeStr} on ${group.dayCount} days (${fmt(group.startDate)}-${fmt(group.endDate)})`;
+    const rangeStr = group.swingMin === group.swingMax ? `${group.swingMin} points` : `${group.swingMin} to ${group.swingMax} points`;
+    return `Swung ${rangeStr} on ${group.dayCount} days (${fmt(group.startDate)} to ${fmt(group.endDate)})`;
   }
   const swing = group.clusters[0]?.volatility_score;
   return swing != null ? `Swung ${swing} points on ${fmt(group.startDate)}` : `Swung widely within the day on ${fmt(group.startDate)}`;
@@ -109,7 +110,7 @@ function HighDespitePoorSleepCard({ cluster, onView }: { cluster: DetectedCluste
           <Text style={styles.diffCardTag}>An unusual combination, worth raising on its own</Text>
         </View>
         <Text style={styles.diffCardTitle}>{domLabel} stayed elevated even when sleep was poor</Text>
-        <Text style={styles.diffCardDate}>{start}{end !== start ? ` - ${end}` : ''}</Text>
+        <Text style={styles.diffCardDate}>{start}{end !== start ? ` to ${end}` : ''}</Text>
       </View>
       <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
         <Polyline points="9 18 15 12 9 6" />
@@ -147,8 +148,8 @@ export default function MindAreaDetail({
   dayOfWeekPatterns, lagRelationships, connectionRows, rareEvents, circadianPatterns,
   days90dCount, timeFormat, onViewCluster, onViewVolatilityGroup, onToggleFlag,
 }: Props) {
+  const th = useTheme();
   const styles = useStyles();
-  const [expandedClusterId, setExpandedClusterId] = useState<string | null>(null);
   const [showAllGroups, setShowAllGroups] = useState(false);
   const [expandedDomain, setExpandedDomain] = useState<DomainType | null>(null);
 
@@ -207,34 +208,40 @@ export default function MindAreaDetail({
                 are the evidence. */}
             {visibleGroups.map(g => (
               <View key={g.domain} style={styles.domainGroup}>
-                <Text style={styles.domainGroupLabel}>
+                <DomainLabel color={th.dataColor(g.domain)} style={styles.domainGroupLabel}>
                   {factorLabel(g.domain)}
                   {g.entries.length > 1 ? ` (${g.entries.length} periods)` : ''}
-                </Text>
-                {g.entries.map((entry, i) =>
-              entry.cluster ? (
-                <ClusterCard
-                  key={entry.cluster.id}
-                  cluster={entry.cluster}
-                  days={days}
-                  baselines={baselines}
-                  contextTags={contextTags.filter(t => t.cluster_id === entry.cluster!.id)}
-                  checkIns={checkIns}
-                  expanded={expandedClusterId === entry.cluster.id}
-                  onToggle={() => setExpandedClusterId(prev => prev === entry.cluster!.id ? null : entry.cluster!.id)}
-                  onViewTimeline={() => onViewCluster(entry.cluster!)}
-                  onToggleFlag={() => onToggleFlag(entry.cluster!.id)}
-                  timeFormat={timeFormat}
-                  underDomainHeading
-                />
-              ) : entry.vg ? (
-                <VolatilityGroupCard key={`vol-${i}`} vg={entry.vg} summaryLine={entry.summaryLine} onView={() => onViewVolatilityGroup(entry.vg!)} />
-              ) : null
-                )}
+                </DomainLabel>
+                {/* One group card per domain, a row per period. */}
+                <View style={styles.periodGroup}>
+                  {g.entries.map((entry, i) => (
+                    <View key={entry.cluster?.id ?? `vol-${i}`}>
+                      {i > 0 && <View style={styles.periodDivider} />}
+                      {entry.cluster ? (
+                        <ClusterCard
+                          asRow
+                          cluster={entry.cluster}
+                          days={days}
+                          baselines={baselines}
+                          contextTags={contextTags.filter(t => t.cluster_id === entry.cluster!.id)}
+                          checkIns={checkIns}
+                          expanded={false}
+                          onToggle={() => onViewCluster(entry.cluster!)}
+                          onViewTimeline={() => onViewCluster(entry.cluster!)}
+                          onToggleFlag={() => onToggleFlag(entry.cluster!.id)}
+                          timeFormat={timeFormat}
+                          underDomainHeading
+                        />
+                      ) : entry.vg ? (
+                        <VolatilityGroupRow vg={entry.vg} summaryLine={entry.summaryLine} onView={() => onViewVolatilityGroup(entry.vg!)} />
+                      ) : null}
+                    </View>
+                  ))}
+                </View>
               </View>
             ))}
             {!showAllGroups && hiddenCount > 0 && (
-              <Pressable onPress={() => setShowAllGroups(true)}>
+              <Pressable onPress={() => setShowAllGroups(true)} accessibilityRole="button" style={styles.showMore}>
                 <Text style={styles.showMoreText}>Show {hiddenCount} more {hiddenCount === 1 ? 'domain' : 'domains'}</Text>
               </Pressable>
             )}
@@ -267,19 +274,24 @@ export default function MindAreaDetail({
   );
 }
 
-function VolatilityGroupCard({ vg, summaryLine, onView }: { vg: VolatilityGroup; summaryLine: string; onView: () => void }) {
-  const th = useTheme();
+/** Within-day swings as a row in the domain's group: the heading above
+ *  already names the domain, so the row leads with what happened. */
+function VolatilityGroupRow({ vg, summaryLine, onView }: { vg: VolatilityGroup; summaryLine: string; onView: () => void }) {
   const styles = useStyles();
-  const color = th.dataColor(vg.domain);
   return (
-    <Pressable onPress={onView} style={styles.volCard}>
+    <Pressable
+      onPress={onView}
+      accessibilityRole="button"
+      accessibilityHint="Opens these days"
+      style={({ pressed }) => [styles.volRow, pressed && styles.volRowPressed]}>
       <View style={styles.volCardText}>
-        <DomainLabel color={color} style={styles.volCardDomain}>{factorLabel(vg.domain)}</DomainLabel>
+        <Text style={styles.volRowTitle}>Within-day swings</Text>
         <Text style={styles.volCardSummary}>{summaryLine}</Text>
       </View>
-      <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.inkMuted} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-        <Polyline points="9 18 15 12 9 6" />
-      </Svg>
+      <View style={styles.viewRow}>
+        <Text style={styles.viewText}>View</Text>
+        <ChevronRightIcon size={12} />
+      </View>
     </Pressable>
   );
 }
@@ -293,11 +305,17 @@ const useStyles = makeAccentStyles((b, th) => ({
   domainGroup: { gap: 8 },
   subBlock: { gap: 8, marginTop: 4 },
   subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3 },
-  domainGroupLabel: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginBottom: 2 },
-  showMoreText: { fontSize: 13, color: b.fillAlt, paddingVertical: 4 },
-  volCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  volCardText: { gap: 3 },
-  volCardDomain: { fontSize: th.fs(13), fontWeight: '600' },
+  domainGroupLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
+  showMore: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
+  showMoreText: { fontSize: th.fs(15), fontWeight: '700', color: b.text },
+  periodGroup: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
+  periodDivider: { height: 1, backgroundColor: th.colors.line, marginHorizontal: 16 },
+  volRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16 },
+  volRowPressed: { backgroundColor: th.colors.raised },
+  volRowTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
+  viewRow: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 0 },
+  viewText: { fontSize: 13, color: th.colors.inkMuted },
+  volCardText: { flex: 1, minWidth: 0, gap: 3 },
   volCardSummary: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   diffCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   diffCardContent: { flex: 1 },

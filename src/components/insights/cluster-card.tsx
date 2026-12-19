@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
+import { ChevronRightIcon } from '@/components/shared/chevrons';
 import Svg, { Polygon } from 'react-native-svg';
 
 import { dateToString, formatShortDate, parseDateString } from '@/lib/date-utils';
@@ -9,7 +10,7 @@ import { FACTOR_LABELS, describeDeviationFromUsual, factorLabel } from '@/lib/pa
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import { INNER_RADIUS } from '@/theme/theme';
 
 // Ported from the web app's components/ClusterCard.tsx. Mechanic swap: the
@@ -26,7 +27,7 @@ export interface DayScores {
   scores: Partial<Record<DomainType | 'sleep', number>>;
 }
 
-function clusterDescription(cluster: DetectedCluster): string {
+export function clusterDescription(cluster: DetectedCluster): string {
   if (cluster.cluster_type === 'baseline_shift') {
     const dir = cluster.direction === 'elevated' ? 'higher' : 'lower';
     const shift = cluster.severity_score;
@@ -109,11 +110,14 @@ interface Props {
   /** Under a heading that already names the domain: a single-domain card
    *  leads with its dates instead of repeating the name. */
   underDomainHeading?: boolean;
+  /** A row inside a domain's group card, not a card of its own: dates lead,
+   *  then the figure, and tapping it opens the pattern. */
+  asRow?: boolean;
 }
 
 export function ClusterCard({
   cluster, days, baselines, contextTags, checkIns = [], expanded, onToggle, onViewTimeline, onToggleFlag,
-  timezone, timeFormat, underDomainHeading = false,
+  timezone, timeFormat, underDomainHeading = false, asRow = false,
 }: Props) {
   const th = useTheme();
   const styles = useStyles();
@@ -121,8 +125,8 @@ export function ClusterCard({
   const fmt = formatShortDate;
 
   const dateRange = cluster.ongoing
-    ? `${fmt(cluster.start_date)} → ongoing`
-    : cluster.end_date ? `${fmt(cluster.start_date)} - ${fmt(cluster.end_date)}` : fmt(cluster.start_date);
+    ? `${fmt(cluster.start_date)} to now`
+    : cluster.end_date && cluster.end_date !== cluster.start_date ? `${fmt(cluster.start_date)} to ${fmt(cluster.end_date)}` : fmt(cluster.start_date);
 
   const duration = clusterDurationLabel(cluster);
   const clusterDays = getClusterDayScores(days, cluster);
@@ -134,6 +138,32 @@ export function ClusterCard({
   let description = clusterDescription(cluster);
   if (cluster.cluster_type === 'sustained_deviation' && primaryStats) {
     description = describeDeviationFromUsual(primaryStats.average, primaryBaseline, cluster.direction);
+  }
+
+  if (asRow) {
+    const multi = (cluster.domains_involved ?? []).length > 1;
+    return (
+      <Pressable
+        onPress={onViewTimeline}
+        accessibilityRole="button"
+        accessibilityHint="Opens this pattern"
+        style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+        <View style={styles.rowText}>
+          <View style={styles.headerLeft}>
+            <Text style={styles.headingDates}>{dateRange}</Text>
+            {cluster.flagged_for_report && <FlagIcon color={accent.fillAlt} filled />}
+          </View>
+          <Text style={styles.rowFigure}>
+            {multi ? <Text style={NAME_IN_SENTENCE}>{domainHeadingLabel(cluster.domains_involved ?? [], FACTOR_LABELS)}. </Text> : null}
+            {duration === 'ongoing' ? 'Ongoing' : duration}. {description}
+          </Text>
+        </View>
+        <View style={styles.viewPatternRow}>
+          <Text style={styles.viewPatternText}>View pattern</Text>
+          <ChevronRightIcon size={12} />
+        </View>
+      </Pressable>
+    );
   }
 
   const intradayCheckIns = (cluster.cluster_type === 'intraday_volatility' && primaryDomain)
@@ -190,7 +220,7 @@ export function ClusterCard({
       <Text style={styles.summary}>
         {underDomainHeading && (cluster.domains_involved ?? []).length <= 1
           ? <><Text style={styles.summaryMuted}>{duration}.</Text> {description}</>
-          : <>{dateRange} <Text style={styles.summaryMuted}>({duration})</Text> - {description}</>}
+          : <>{dateRange} <Text style={styles.summaryMuted}>({duration})</Text>. {description}</>}
       </Text>
 
       {cluster.ongoing && (
@@ -336,6 +366,10 @@ export function ClusterCard({
 
 const useStyles = makeAccentStyles((b, th) => ({
   card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16 },
+  rowPressed: { backgroundColor: th.colors.raised },
+  rowText: { flex: 1, minWidth: 0, gap: 3 },
+  rowFigure: { fontSize: th.fs(13), lineHeight: th.fs(19), color: th.colors.inkMuted },
   headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 6 },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   heading: { fontSize: th.fs(13), fontWeight: '600' },

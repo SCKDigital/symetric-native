@@ -27,7 +27,7 @@ The in-between states are where an app shows whether it respects her. Each one a
 ## Errors
 
 - Three parts: what happened, that her answers are safe, one way forward. “That didn't save. Your answers are still here. Try again.”
-- `raised` fill, `ink` text, `role="alert"`. No red (the brand has none), no warning icon, no error code without a sentence, no “Oops”.
+- `raised` fill, error text in `danger`, `role="alert"`. Said calmly and never her fault: the colour marks it as an error, the words do the rest. No warning icon, no error code without a sentence, no “Oops”.
 - Never clear a field after an error. Never blame: not “invalid”, not “you entered”.
 - If the same thing fails twice, offer a way to tell us, with the detail already filled in.
 

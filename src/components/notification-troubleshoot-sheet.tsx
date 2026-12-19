@@ -22,12 +22,12 @@ const HELP_URL = 'https://symetric.app/notifications';
 const STEPS: Record<'ios' | 'android', { title: string; body: string }[]> = {
   ios: [
     { title: 'Notifications are allowed', body: 'Settings › Symetric › Notifications. Allow Notifications should be on, with Banners or Lock Screen ticked.' },
-    { title: 'A Focus isn’t hiding them', body: 'Do Not Disturb, Sleep and Work Focus all silence apps that aren’t on their allowed list. Add Symetric, or check with Focus off.' },
-    { title: 'They aren’t held for a summary', body: 'Settings › Notifications › Scheduled Summary. If Symetric is in it, reminders wait for the summary instead of arriving on time.' },
+    { title: 'A Focus isn’t hiding them', body: 'Do Not Disturb, Sleep and Work Focus all silence apps that aren’t on their allowed list. Add symetric, or check with Focus off.' },
+    { title: 'They aren’t held for a summary', body: 'Settings › Notifications › Scheduled Summary. If symetric is in it, reminders wait for the summary instead of arriving on time.' },
   ],
   android: [
-    { title: 'Notifications are allowed', body: 'Open phone settings below, then Notifications. They should be on for Symetric, including the reminders category.' },
-    { title: 'Battery saving isn’t stopping Symetric', body: 'Battery › Unrestricted (or “Don’t optimise”). Samsung, Xiaomi, OnePlus and Oppo phones put apps to sleep, which is the usual reason reminders work for a day and then stop.' },
+    { title: 'Notifications are allowed', body: 'Open phone settings below, then Notifications. They should be on for symetric, including the reminders category.' },
+    { title: 'Battery saving isn’t stopping symetric', body: 'Battery › Unrestricted (or “Don’t optimise”). Samsung, Xiaomi, OnePlus and Oppo phones put apps to sleep, which is the usual reason reminders work for a day and then stop.' },
     { title: 'Do Not Disturb isn’t on', body: 'Swipe down from the top of the screen and check Do Not Disturb, or a bedtime or focus mode, is off.' },
   ],
 };

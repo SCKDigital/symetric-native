@@ -174,7 +174,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   optionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
   optionHint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 3 },
 
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 12 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 12 },
 
   turnOff: { paddingVertical: 16, alignItems: 'center', marginTop: 8 },
   turnOffText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },

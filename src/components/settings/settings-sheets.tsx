@@ -238,7 +238,7 @@ export function BaselineModal({ domainLabel, onSubmit, onClose }: {
 
 const useStyles = makeAccentStyles((b, th) => ({
   pressed: { opacity: 0.7 },
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   hint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginBottom: 12 },
 
   timeRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },

@@ -10,6 +10,7 @@ import { buildPage1Pages } from '@/lib/report/page1-html';
 import { buildPage2Pages, SPARKLINE_EXPLAINER_HTML } from '@/lib/report/page2-html';
 import { layOutSparklines } from '@/lib/report/page2-findings-html';
 import { buildSleepPages } from '@/lib/report/page-sleep-html';
+import { decidePageInclusion } from '@/lib/report/page-inclusion';
 import { buildBodyOverviewPages } from '@/lib/report/page-body-overview-html';
 import { buildContextConnectionsPages } from '@/lib/report/page-context-connections-html';
 import { buildDataQualityHtml, buildMethodologyHtml } from '@/lib/report/page-data-quality-html';
@@ -113,9 +114,24 @@ dates.forEach((d, i) => {
 
 const domainConnections = MIND.slice(0, 3).map((a, i) => ({ domainA: a, domainB: MIND[i + 1], direction: 'positive' as const, n: 60 }));
 
+const sleepQuality = chartDomain('sleep', 3);
+const sleepHoursPoints = dates.map((date, i) => ({ date, hours: i % 6 === 0 ? null : 6 + (i % 5) }));
+
+// The same page decisions the app makes (src/lib/report/page-inclusion.ts).
+// Everything is on and saturated here, so every page goes in.
+const inclusion = decidePageInclusion({
+  dates, mindChartDomains: mindDomains, bodyChartDomains: bodyDomains,
+  bodyMeasuresWithReadings: BODY.length, bodyEvents: 24,
+  sleepRatedDays: sleepQuality.points.filter(p => p.value != null).length,
+  sleepTimedNights: sleepHoursPoints.filter(p => p.hours != null).length,
+  includeBody: true, includeBodyDetail: true,
+  cycleTrackingOn: true, includeCycle: true,
+  cycleDayOnes: (chartMarkers as { markerType: string }[]).filter(m => m.markerType === 'cycle_phase').length,
+});
+
 const mindSparklines = layOutSparklines({
   chartDomains: mindDomains, baselineMap, trends: mindTrends,
-  chartHasEnoughData: true, chartMarkers, dates,
+  chartHasEnoughData: inclusion.mindChartsHaveEnoughData, chartMarkers, dates,
   trailingHtml: SPARKLINE_EXPLAINER_HTML,
 });
 
@@ -127,7 +143,7 @@ const characterRows = dates.slice(0, 70).map((entry_date, i) => ({
 
 const bodySparklines = layOutSparklines({
   chartDomains: bodyDomains, baselineMap, trends: bodyTrends,
-  chartHasEnoughData: true, chartMarkers, dates,
+  chartHasEnoughData: inclusion.bodyChartsHaveEnoughData, chartMarkers, dates,
   lineColor: '#8a5a20', isLowerBetterFn: () => true,
   trailingHtml: SPARKLINE_EXPLAINER_HTML,
 });
@@ -184,10 +200,10 @@ const pages = [
     interventionImpacts, rareEvents, patternEvolution, sparklinesInline: mindSparklines.inline,
   } as never).map(bodyHtml => ({ sectionTitle: 'Mind Overview', bodyHtml })),
   ...mindSparklines.pages.map(bodyHtml => ({ sectionTitle: 'Mind Charts', bodyHtml })),
-  ...buildSleepPages({
-      qualityDomain: chartDomain('sleep', 3), dates, baselineMap, currentRollingMedians: medians, trends: mindTrends,
+  ...(!inclusion.sleep ? [] : buildSleepPages({
+      qualityDomain: sleepQuality, dates, baselineMap, currentRollingMedians: medians, trends: mindTrends,
       chartMarkers,
-      hoursPoints: dates.map((date, i) => ({ date, hours: i % 6 === 0 ? null : 6 + (i % 5) })),
+      hoursPoints: sleepHoursPoints,
       medianHours: 8,
       persistedConnections: [...MIND, ...BODY].map((domain, i) => ({
         id: `s${i}`, user_id: 'u', domain, affected_by_sleep: true,
@@ -206,10 +222,10 @@ const pages = [
         predictor: 'sleep', outcome: 'pain_mechanical', lagDays: 1, correlation: -0.6,
         instanceRate: 0.82, instanceCount: 41, totalPairs: 50,
       }],
-    } as never).map(bodyHtml => ({ sectionTitle: 'Sleep', bodyHtml })),
-  ...buildBodyOverviewPages(bodyOverviewInput).map(bodyHtml => ({ sectionTitle: 'Body Overview', bodyHtml })),
-  ...bodySparklines.pages.map(bodyHtml => ({ sectionTitle: 'Body Charts', bodyHtml })),
-  ...buildCharacterPages(buildCharacterEntries(characterRows)).map(bodyHtml => ({ sectionTitle: 'Symptom Character', bodyHtml })),
+    } as never)).map(bodyHtml => ({ sectionTitle: 'Sleep', bodyHtml })),
+  ...(inclusion.body ? buildBodyOverviewPages(bodyOverviewInput) : []).map(bodyHtml => ({ sectionTitle: 'Body Overview', bodyHtml })),
+  ...(inclusion.body ? bodySparklines.pages : []).map(bodyHtml => ({ sectionTitle: 'Body Charts', bodyHtml })),
+  ...(inclusion.symptomCharacter ? buildCharacterPages(buildCharacterEntries(characterRows)) : []).map(bodyHtml => ({ sectionTitle: 'Symptom Character', bodyHtml })),
   ...buildContextConnectionsPages({
       headline: buildPageHeadline(fixtureFindings, 'timing'),
       grouping, dayOfWeekPatterns: [], circadianPatterns: [], domainConnections,
@@ -227,6 +243,7 @@ const pages = [
         { start: dates[40], nextDayOne: dates[70], lengthDays: 30, usable: true },
         { start: dates[70], nextDayOne: dates[89], lengthDays: 52, usable: false },
       ],
+      cycleNoDayOne: inclusion.cycleNoDayOne ? { dateFrom, dateTo } : null,
       checkedNotFound: buildCheckedNotFoundSection(
         computeCheckedNotFound(dates, dailyMeans, MIND, new Set(['anxiety|concentration'])),
       ),
@@ -247,6 +264,7 @@ const pages = [
         },
         standout: { block: 'morning', missed: 95, missRate: 95 / 130 },
       },
+      notRecorded: inclusion.notRecorded,
     } as never),
   },
   { sectionTitle: 'Methodology', bodyHtml: buildMethodologyHtml(dateFrom, dateTo) },
@@ -254,8 +272,8 @@ const pages = [
   // numbered on after the comprehensive ones here; in the app it is its own PDF.
   ...buildBasicReportPages({
     page1: page1Input, dates, chartMarkers, interventionImpacts, sleepMedianHours: 7.5,
-    mind: { chartDomains: mindDomains, chartHasEnoughData: true, flaggedClusters: clusters, rareEvents },
-    body: { ...(bodyOverviewInput as object), chartDomains: bodyDomains, chartHasEnoughData: true, lineColor: '#523216' },
+    mind: { chartDomains: mindDomains, chartHasEnoughData: inclusion.mindChartsHaveEnoughData, flaggedClusters: clusters, rareEvents },
+    body: inclusion.body ? { ...(bodyOverviewInput as object), chartDomains: bodyDomains, chartHasEnoughData: inclusion.bodyChartsHaveEnoughData, lineColor: '#523216' } : null,
   } as never).map(p => ({ ...p, sectionTitle: `Basic: ${p.sectionTitle}` })),
 ];
 

@@ -383,5 +383,5 @@ const useStyles = makeAccentStyles((b, th) => ({
 
   fieldLabel: { fontSize: 15, fontWeight: '600', color: th.colors.ink, marginTop: 4 },
   note: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
-  noteError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
+  noteError: { color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
 }));

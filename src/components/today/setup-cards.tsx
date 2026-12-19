@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, Text, View } from 'react-native';
 
 import CheckInPreferencesStep from '@/components/onboarding/check-in-preferences-step';
@@ -62,6 +62,10 @@ interface Props {
   hasCheckedIn: boolean;
   /** Opens the check-in sheet for the first check-in. */
   onCheckInNow: () => void;
+  /** Whether the step on show holds Today's one primary action. */
+  primary?: boolean;
+  /** Tells Today whether there is a step on show that could hold it. */
+  onWantsPrimary?: (wants: boolean) => void;
 }
 
 type Step = 'domains' | 'times' | 'first' | 'notifications' | 'body' | 'cycle' | 'bodyOffer' | 'cycleOffer';
@@ -74,7 +78,9 @@ const OPT_OUT_COPY: Record<OptOut, { title: string; field: 'body_tracking_enable
 };
 
 /** One step: what it is, one sentence, one action, and up to two text ways out. */
-function SetupCard({ title, body, action, onPress, busy, links }: {
+function SetupCard({ title, body, action, onPress, busy, links, primary = false }: {
+  /** Whether this card holds Today's one primary action (Today decides). */
+  primary?: boolean;
   title: string;
   body: string;
   action: string;
@@ -88,7 +94,7 @@ function SetupCard({ title, body, action, onPress, busy, links }: {
       <Text style={styles.cardTitle} accessibilityRole="header">{title}</Text>
       <Text style={styles.cardBody}>{body}</Text>
       <View style={styles.cardActions}>
-        <PrimaryButton label={action} onPress={onPress} saving={busy} savingLabel="Working" />
+        <PrimaryButton label={action} onPress={onPress} saving={busy} savingLabel="Working" secondary={!primary} />
         {links?.map(link => (
           <Pressable key={link.label} onPress={link.onPress} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
             <Text style={styles.linkText}>{link.label}</Text>
@@ -99,7 +105,7 @@ function SetupCard({ title, body, action, onPress, busy, links }: {
   );
 }
 
-export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNow }: Props) {
+export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNow, primary = false, onWantsPrimary }: Props) {
   const styles = useStyles();
   const { user, profile, refreshProfile } = useAuth();
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -259,6 +265,11 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
   const showTest = testingNotifications;
   const showing = showTest || current !== null;
+  const wantsPrimary = !showTest && current !== null;
+  useEffect(() => {
+    onWantsPrimary?.(wantsPrimary);
+  }, [onWantsPrimary, wantsPrimary]);
+  useEffect(() => () => onWantsPrimary?.(false), [onWantsPrimary]);
 
   return (
     <View style={showing ? styles.stack : undefined}>
@@ -271,6 +282,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
         <>
           {current === 'domains' && (
             <SetupCard
+              primary={primary}
               title="What do you want to track?"
               body="Pick 2 to 8. Your check-ins only ever ask about these."
               action="Choose what to track"
@@ -280,6 +292,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'times' && (
             <SetupCard
+              primary={primary}
               title="When should check-ins happen?"
               body="Your waking hours, and how many check-ins a day. All changeable later."
               action="Set my hours"
@@ -289,6 +302,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'first' && (
             <SetupCard
+              primary={primary}
               title="Your first check-in"
               body="Takes about 30 seconds. You don’t have to wait for a scheduled one."
               action="Check in now"
@@ -298,6 +312,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'notifications' && (
             <SetupCard
+              primary={primary}
               title="Turn on reminders?"
               body="Check-ins come at different times in your hours, so a reminder is how you know one is ready. Reminders only ever say “Check-in ready.”"
               action="Turn on"
@@ -309,6 +324,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'body' && (
             <SetupCard
+              primary={primary}
               title="Set up body tracking"
               body="Choose which physical symptoms to track, and when to be asked."
               action="Set up body tracking"
@@ -318,6 +334,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'cycle' && (
             <SetupCard
+              primary={primary}
               title="Know when your last period started?"
               body="Recording it means day counts work straight away, instead of waiting for your next one."
               action="Add the date"
@@ -327,6 +344,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'bodyOffer' && (
             <SetupCard
+              primary={primary}
               title="Track body symptoms too?"
               body="Fatigue, pain, dizziness and more, asked once each evening. Body check-ins can be left out of a report."
               action="Set up body tracking"
@@ -340,6 +358,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
 
           {current === 'cycleOffer' && (
             <SetupCard
+              primary={primary}
               title="Have a cycle you want on your record?"
               body="You add the first day of each period, once a month. History and your report then show the day count."
               action="Add my last Day 1"

@@ -393,7 +393,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     padding: 14, fontSize: 14, color: th.colors.ink, minHeight: 80, marginTop: 12,
     textAlignVertical: 'top',
   },
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 10 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 10 },
   cooldownNotice: { fontSize: 13, color: th.colors.inkMuted, marginTop: 16, lineHeight: 19 },
   submitWrap: { marginTop: 4 },
   cancelBtn: { minHeight: 44, justifyContent: 'center' },

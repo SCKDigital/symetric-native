@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
@@ -22,9 +22,11 @@ interface ChoiceChipProps {
   role?: 'checkbox' | 'radio';
   accessibilityLabel?: string;
   disabled?: boolean;
+  /** Layout only (width, flex), never colour or radius. */
+  style?: StyleProp<ViewStyle>;
 }
 
-export function ChoiceChip({ label, selected, onPress, role = 'checkbox', accessibilityLabel, disabled }: ChoiceChipProps) {
+export function ChoiceChip({ label, selected, onPress, role = 'checkbox', accessibilityLabel, disabled, style }: ChoiceChipProps) {
   const styles = useStyles();
   return (
     <Pressable
@@ -32,7 +34,7 @@ export function ChoiceChip({ label, selected, onPress, role = 'checkbox', access
       accessibilityRole={role}
       accessibilityState={role === 'radio' ? { selected, disabled: !!disabled } : { checked: selected, disabled: !!disabled }}
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [styles.chip, selected && styles.chipOn, pressed && !selected && styles.pressed, disabled && styles.disabled]}>
+      style={({ pressed }) => [styles.chip, style, selected && styles.chipOn, pressed && !selected && styles.pressed, disabled && styles.disabled]}>
       <Text style={selected ? styles.textOn : styles.text}>{label}</Text>
     </Pressable>
   );

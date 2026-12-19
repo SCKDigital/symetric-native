@@ -37,10 +37,17 @@ Exits non-zero if any page overflows.
 
 `fixture-sparse.ts` is the other end: a first report after three days, a
 period with nothing scheduled, and ten days with body scores but no events and
-sleep timed but never rated. It is built and measured the same way, and also
+sleep timed but never rated, cycle tracking on with no Day 1, and a short
+report whose two measures both moved. It is built and measured the same way, and also
 scans the visible text for what an undesigned empty page prints instead of a
 sentence (NaN, undefined, "0 of 0", a lone dash), exiting non-zero if it finds
 any. Run it after changing any page's empty or low-data state.
+
+## Which pages go in
+
+Both fixtures decide which pages to build with `decidePageInclusion` in
+`src/lib/report/page-inclusion.ts`, the same function `generate-report.ts`
+calls. Change a page's inclusion rule there, not in a fixture.
 
 ## Embedded fonts
 

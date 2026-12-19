@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Pressable, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/contexts/auth-context';
 import { trackReportGenerated } from '@/lib/analytics';
@@ -7,6 +7,8 @@ import { localDayEndISO, localDayStartISO, parseDateString } from '@/lib/date-ut
 import { useIsOnline } from '@/lib/offline/connectivity';
 import { syncBeforeServerAction } from '@/lib/offline/outbox';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
+import PrimaryButton from '@/components/shared/primary-button';
+import { SheetButton, SheetShell } from '@/components/settings/settings-primitives';
 import ReportView from '@/components/report/report-view';
 import { usePrivacyNote } from '@/components/shared/privacy-note';
 import { generateReport, loadReportSummary, type GenerateReportInput } from '@/lib/report/generate-report';
@@ -14,13 +16,15 @@ import { adoptShareFile, clearShareFiles } from '@/lib/share-files';
 import { supabase } from '@/lib/supabase';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
+import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
 import { INNER_RADIUS } from '@/theme/theme';
 
+/** "21 Sept", with the year only when it isn't this year. */
 function fmtDate(d: string): string {
-  return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = parseDateString(d);
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 interface Props {
@@ -30,6 +34,8 @@ interface Props {
   toDate: string;
   /** The range as the patient picked it, for the top of the report. */
   rangeLabel?: string;
+  /** The date-range controls, shown in the Change sheet. */
+  rangeControl?: ReactNode;
 }
 
 // Chunk 1 of the PDF report port — see generate-report.ts's header comment
@@ -41,15 +47,15 @@ interface Props {
 // auto-download anchor click -> expo-print's printToFileAsync followed by
 // the native share sheet (expo-sharing), since there's no browser
 // downloads folder on native to drop a file into.
-export default function GenerateReportSection({ clusters, appointmentId, fromDate, toDate, rangeLabel }: Props) {
+export default function GenerateReportSection({ clusters, appointmentId, fromDate, toDate, rangeLabel, rangeControl }: Props) {
   const th = useTheme();
   const styles = useStyles();
-  const accent = useAccent();
   const { user, profile } = useAuth();
   const online = useIsOnline();
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState(false);
   const [viewing, setViewing] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [checkInCount, setCheckInCount] = useState<number | null>(null);
   const [reportName, setReportName] = useState(profile?.report_display_name ?? '');
@@ -160,90 +166,62 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
     }
   }
 
-  const flaggedCount = clusters.filter(c => c.flagged_for_report).length;
   // Nothing selected means nothing to report on.
   const disabled = !online || generating || (comprehensive && !includeMind && !includeBody && !includeCycle);
 
+  const days = Math.round((parseDateString(toDate).getTime() - parseDateString(fromDate).getTime()) / 86_400_000) + 1;
+  const optionsSummary = [
+    comprehensive ? 'Comprehensive report' : 'Basic report',
+    reportName.trim() ? `for ${reportName.trim()}` : null,
+  ].filter(Boolean).join(', ');
+
   return (
-    <View style={styles.card}>
-      <Text style={styles.sectionLabel}>Generate report</Text>
-      <Text style={styles.dateRange}>{fmtDate(fromDate)} - {fmtDate(toDate)}</Text>
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel} accessibilityRole="header">The report</Text>
 
-      <Text style={styles.fieldLabel}>What should the report call you?</Text>
-      <TextInput
-        value={reportName}
-        onChangeText={setReportName}
-        placeholder="Your first name"
-        placeholderTextColor={th.colors.inkMuted}
-        style={styles.nameInput}
-      />
-      <Text style={styles.fieldHint}>
-        First name or a nickname - whatever you&apos;d want a clinician to call you. Symetric doesn&apos;t need your full name.
-      </Text>
-
-      <View style={styles.includeList}>
-        <IncludeToggle
-          label="Basic report"
-          hint="A summary: your main patterns, mind and body, on up to 5 pages."
-          radio
-          checked={!comprehensive}
-          onToggle={() => setReportVariant('basic')}
-        />
-        <IncludeToggle
-          label="Comprehensive report"
-          hint="Every entry in full. Usually 15 to 20 pages."
-          radio
-          checked={comprehensive}
-          onToggle={() => setReportVariant('comprehensive')}
-        />
-        {comprehensive && (
-          <>
-            <IncludeToggle label="Include mind check-ins" nested checked={includeMind} onToggle={() => setIncludeMind(v => !v)} />
-            <IncludeToggle label="Include body check-ins" nested checked={includeBody} onToggle={() => setIncludeBody(v => !v)} />
-            {/* Only meaningful with body included, so only offered then. */}
-            {includeBody && (
-              <IncludeToggle
-                label="Include full detail"
-                hint="Adds every pain and breathing description, in your own terms. Can add several pages."
-                nested={2}
-                checked={includeBodyDetail}
-                onToggle={() => setIncludeBodyDetail(v => !v)}
-              />
-            )}
-            <IncludeToggle label="Include cycle dates" nested checked={includeCycle} onToggle={() => setIncludeCycle(v => !v)} />
-          </>
-        )}
+      {/* The range, and what kind of report, on one line: the controls are
+          in the Change sheet, so this section reads as one step. */}
+      <View style={styles.group}>
+        <View style={styles.rangeRow}>
+          <View style={styles.rangeText}>
+            <Text style={styles.rangeLine}>{fmtDate(fromDate)} to {fmtDate(toDate)}, {days} day{days === 1 ? '' : 's'}</Text>
+            <Text style={styles.rangeNote}>{optionsSummary}</Text>
+          </View>
+          <Pressable
+            onPress={() => setOptionsOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Change the dates, kind of report and name"
+            style={({ pressed }) => [styles.changeAction, pressed && styles.pressed]}>
+            <Text style={styles.textActionLabel}>Change</Text>
+          </Pressable>
+        </View>
       </View>
 
-      <Text style={styles.patternCount}>
-        {flaggedCount === 0 ? 'No patterns flagged. Flag one on Insights to add it to the report.' : `${flaggedCount} pattern${flaggedCount !== 1 ? 's' : ''} selected for this report`}
-      </Text>
-
       {checkInCount !== null && checkInCount === 0 && (
-        <Text style={styles.statusText}>No check-ins in this period. Select a longer range or log more check-ins first.</Text>
+        <Text style={styles.statusText}>No check-ins in this period. Choose a longer range, or check in a few more times first.</Text>
       )}
       {privacy.note}
       {error && <Text style={styles.errorText}>{error}</Text>}
-      {generated && <Text style={styles.successText}>✓ Report generated</Text>}
+      {generated && <Text style={styles.successText}>Report made.</Text>}
 
-      <Pressable onPress={handleGenerate} disabled={disabled} style={[styles.generateButton, disabled && styles.generateButtonDisabled]}>
-        {generating ? (
-          <View style={styles.generatingRow}>
-            <ActivityIndicator size="small" color={accent.text} />
-            <Text style={styles.generateButtonText}>Generating…</Text>
-          </View>
-        ) : (
-          <Text style={styles.generateButtonText}>{!online ? OFFLINE_TITLE : generated ? 'Generate PDF again' : 'Generate PDF'}</Text>
-        )}
-      </Pressable>
+      <View style={styles.primaryWrap}>
+        <PrimaryButton
+          large
+          label={!online ? OFFLINE_TITLE : generated ? 'Make the report again' : 'Make the report'}
+          onPress={handleGenerate}
+          disabled={disabled && !generating}
+          saving={generating}
+          savingLabel="Making the report"
+        />
+      </View>
 
       {/* The same report, to read on the phone before sharing it. */}
       <Pressable
         onPress={() => setViewing(true)}
         disabled={disabled}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.viewButton, disabled && styles.viewButtonDisabled, pressed && styles.viewButtonPressed]}>
-        <Text style={[styles.viewButtonText, disabled && styles.viewButtonTextDisabled]}>View on device</Text>
+        style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+        <Text style={[styles.textActionLabel, disabled && styles.textActionOff]}>View on phone</Text>
       </Pressable>
 
       <ReportView
@@ -255,6 +233,61 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
         canShare={!disabled || generating}
         shareError={error}
       />
+
+      {optionsOpen && (
+        <SheetShell title="Report options" onClose={() => setOptionsOpen(false)}>
+          {rangeControl}
+
+          <Text style={styles.fieldLabel}>What should the report call you?</Text>
+          <TextInput
+            value={reportName}
+            onChangeText={setReportName}
+            placeholder="Your first name"
+            placeholderTextColor={th.colors.inkMuted}
+            accessibilityLabel="Name on the report"
+            style={styles.nameInput}
+          />
+          <Text style={styles.fieldHint}>
+            First name or a nickname, whatever you&apos;d want a clinician to call you. symetric doesn&apos;t need your full name.
+          </Text>
+
+          <View style={styles.includeList}>
+            <IncludeToggle
+              label="Basic report"
+              hint="A summary: your main patterns, mind and body, on up to 5 pages."
+              radio
+              checked={!comprehensive}
+              onToggle={() => setReportVariant('basic')}
+            />
+            <IncludeToggle
+              label="Comprehensive report"
+              hint="Every entry in full. Usually 15 to 20 pages."
+              radio
+              checked={comprehensive}
+              onToggle={() => setReportVariant('comprehensive')}
+            />
+            {comprehensive && (
+              <>
+                <IncludeToggle label="Include mind check-ins" nested checked={includeMind} onToggle={() => setIncludeMind(v => !v)} />
+                <IncludeToggle label="Include body check-ins" nested checked={includeBody} onToggle={() => setIncludeBody(v => !v)} />
+                {/* Only meaningful with body included, so only offered then. */}
+                {includeBody && (
+                  <IncludeToggle
+                    label="Include full detail"
+                    hint="Adds every pain and breathing description, in your own terms. Can add several pages."
+                    nested={2}
+                    checked={includeBodyDetail}
+                    onToggle={() => setIncludeBodyDetail(v => !v)}
+                  />
+                )}
+                <IncludeToggle label="Include cycle dates" nested checked={includeCycle} onToggle={() => setIncludeCycle(v => !v)} />
+              </>
+            )}
+          </View>
+
+          <SheetButton label="Done" onPress={() => setOptionsOpen(false)} />
+        </SheetShell>
+      )}
     </View>
   );
 }
@@ -293,17 +326,27 @@ function IncludeToggle({ label, hint, nested, radio, checked, onToggle }: {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
-  dateRange: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
-  fieldLabel: { fontSize: 14, color: th.colors.ink, marginBottom: 8 },
+  section: { marginBottom: 24 },
+  sectionLabel: { fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight), fontWeight: '600', color: th.colors.ink, marginBottom: 10 },
+  group: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden', marginBottom: 12 },
+  rangeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingLeft: 16, paddingRight: 8 },
+  rangeText: { flex: 1, minWidth: 0, gap: 3 },
+  rangeLine: { fontSize: th.fs(TYPE.body.fontSize), lineHeight: th.fs(TYPE.body.lineHeight), fontWeight: '600', color: th.colors.ink },
+  rangeNote: { fontSize: th.fs(TYPE.caption.fontSize), lineHeight: th.fs(TYPE.caption.lineHeight), color: th.colors.inkMuted },
+  changeAction: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 8, borderRadius: RADIUS.field },
+  textAction: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: 12, borderRadius: RADIUS.field, marginTop: 4 },
+  textActionLabel: { fontSize: th.fs(TYPE.button.fontSize), lineHeight: th.fs(TYPE.button.lineHeight), fontWeight: '700', color: th.colors.link },
+  textActionOff: { color: th.colors.inkMuted },
+  pressed: { backgroundColor: th.colors.raised },
+  primaryWrap: { marginTop: 4 },
+  fieldLabel: { fontSize: th.fs(14), color: th.colors.ink, marginBottom: 8, marginTop: 8 },
   nameInput: {
     backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
-    paddingVertical: 12, paddingHorizontal: 14, fontSize: 15, color: th.colors.ink,
+    paddingVertical: 12, paddingHorizontal: 14, fontSize: th.fs(15), color: th.colors.ink,
   },
-  fieldHint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18, marginTop: 8, marginBottom: 16 },
-  includeList: { gap: 12, marginBottom: 16 },
-  includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fieldHint: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18), marginTop: 8, marginBottom: 16 },
+  includeList: { gap: 4, marginBottom: 16 },
+  includeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.target, paddingVertical: 6 },
   checkbox: {
     width: 22, height: 22, borderRadius: INNER_RADIUS.tile, borderWidth: 1, borderColor: th.colors.lineStrong,
     alignItems: 'center', justifyContent: 'center',
@@ -314,20 +357,9 @@ const useStyles = makeAccentStyles((b, th) => ({
   includeRowNested: { marginLeft: 34, alignItems: 'flex-start' },
   includeRowNested2: { marginLeft: 68 },
   includeText: { flex: 1, gap: 2 },
-  includeLabel: { fontSize: 15, color: th.colors.ink },
-  includeHint: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
-  patternCount: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 16 },
-  statusText: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12 },
-  errorText: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
-  successText: { fontSize: 13, color: b.text, marginBottom: 12 },
-  generateButton: { width: '100%', padding: 13, backgroundColor: b.fill, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', alignItems: 'center' },
-  generateButtonDisabled: { backgroundColor: th.colors.raised },
-  generateButtonText: { fontSize: 15, fontWeight: '600', color: b.onFill },
-  generatingRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  // The alternative to the primary, never a second primary: outlined.
-  viewButton: { width: '100%', marginTop: 10, minHeight: SIZE.control, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-  viewButtonDisabled: { borderColor: th.colors.line },
-  viewButtonPressed: { backgroundColor: th.colors.raised },
-  viewButtonText: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
-  viewButtonTextDisabled: { color: th.colors.inkMuted },
+  includeLabel: { fontSize: th.fs(15), color: th.colors.ink },
+  includeHint: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
+  statusText: { fontSize: th.fs(13), lineHeight: th.fs(19), color: th.colors.inkMuted, marginBottom: 12 },
+  errorText: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
+  successText: { fontSize: th.fs(13), lineHeight: th.fs(19), color: th.colors.inkMuted, marginBottom: 12 },
 }));

@@ -8,13 +8,14 @@ import { formatShortDate } from '@/lib/date-utils';
 import type { DayOfWeekPattern } from '@/lib/detection/day-of-week-patterns';
 import type { LagRelationship } from '@/lib/detection/lag-relationships';
 import type { RareEvent } from '@/lib/detection/rare-events';
+import { ChevronDownIcon } from '@/components/shared/chevrons';
 import FindingCard from '@/components/insights/finding-card';
 
 import { factorLabel, type PatternFinding } from '@/lib/pattern-findings';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS } from '@/theme/tokens.generated';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import { INNER_RADIUS } from '@/theme/theme';
 
 /**
@@ -268,14 +269,15 @@ function describeRareDayEntry(e: RareDayEntry): string {
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 
-function RareDayGroupCard({ group }: { group: RareDayGroup }) {
+/** One domain's rare days as a row in the Rare days group, with a disclosure. */
+function RareDayGroupRow({ group }: { group: RareDayGroup }) {
   const th = useTheme();
   const styles = useStyles();
   const [open, setOpen] = useState(false);
   const color = group.domain === CROSS_DOMAIN ? th.colors.inkMuted : th.dataColor(group.domain);
 
   return (
-    <View style={styles.smallCard}>
+    <View style={styles.rareRow}>
       <Pressable
         onPress={() => setOpen(o => !o)}
         accessibilityRole="button"
@@ -287,7 +289,9 @@ function RareDayGroupCard({ group }: { group: RareDayGroup }) {
             <Text key={e.key} style={styles.smallCardBody}>{describeRareDayEntry(e)}</Text>
           ))}
         </View>
-        <Text style={styles.collapsibleChevron}>{open ? '⌃' : '⌄'}</Text>
+        <View style={[styles.rareChevron, open && styles.chevronExpanded]}>
+          <ChevronDownIcon size={14} />
+        </View>
       </Pressable>
 
       {open && (
@@ -343,7 +347,14 @@ export function RareDayGroups({ events, volatilityClusters = [], daysOfData }: {
     <View style={styles.subBlock}>
       <Text style={styles.subLabel}>Rare days</Text>
       <Text style={styles.collapsibleIntro}>Days that looked statistically different from your typical pattern.</Text>
-      {groups.map(g => <RareDayGroupCard key={g.domain} group={g} />)}
+      <View style={styles.rareGroup}>
+        {groups.map((g, i) => (
+          <View key={g.domain}>
+            {i > 0 && <View style={styles.rareDivider} />}
+            <RareDayGroupRow group={g} />
+          </View>
+        ))}
+      </View>
       <Text style={styles.collapsibleFooter}>Based on {daysOfData} days of data.</Text>
     </View>
   );
@@ -440,7 +451,12 @@ const useStyles = makeThemeStyles(th => ({
   subBlock: { marginTop: 4 },
   subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3, marginBottom: 6 },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
-  rareGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  // Rare days: one group card, a row per domain, each with its own disclosure.
+  rareGroup: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden', marginBottom: 8 },
+  rareDivider: { height: 1, backgroundColor: th.colors.line, marginHorizontal: 16 },
+  rareRow: { paddingVertical: 12, paddingHorizontal: 16 },
+  rareChevron: { width: 24, minHeight: 24, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  rareGroupHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: SIZE.target },
   rareGroupHeading: { flex: 1 },
   rareGroupDetail: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 12 },
   rareEntryDetail: { gap: 6 },
@@ -450,7 +466,6 @@ const useStyles = makeThemeStyles(th => ({
   rareOccurrenceText: { flex: 1 },
   smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
   pressed: { opacity: 0.7 },
-  collapsibleChevron: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 16 },
   circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
   circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },

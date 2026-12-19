@@ -243,7 +243,7 @@ const useStyles = makeComfortStyles(makeStyles);
 function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: th.colors.ground },
-  saveError: { fontSize: t.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 19 },
+  saveError: { fontSize: t.fs(13), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 19 },
   content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 96 },
   header: { gap: 2, marginBottom: 12 },
   title: { fontSize: t.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },

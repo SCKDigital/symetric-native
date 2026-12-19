@@ -185,5 +185,5 @@ const useStyles = makeAccentStyles((b, th) => ({
     paddingVertical: 14, paddingHorizontal: 16, marginBottom: 16,
   },
   timeInputText: { fontSize: 20, fontWeight: '600', color: th.colors.ink },
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
 }));

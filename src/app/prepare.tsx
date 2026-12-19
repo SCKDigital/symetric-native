@@ -5,6 +5,7 @@ import { useFocusEffect } from 'expo-router';
 
 import AppointmentContext from '@/components/prepare/appointment-context';
 import DateRangeControl from '@/components/prepare/date-range-control';
+import FindingsSection from '@/components/prepare/findings-section';
 import GenerateReportSection from '@/components/prepare/generate-report-section';
 import PostAppointmentSection from '@/components/prepare/post-appointment-section';
 import PrepareInfoSheet from '@/components/prepare/prepare-info-sheet';
@@ -16,6 +17,7 @@ import { trackPrepareTabOpened } from '@/lib/analytics';
 import { fetchClustersForDateRangeOrThrow } from '@/lib/cluster-detection';
 import { readThrough } from '@/lib/offline/read-through';
 import { overlayClusters } from '@/lib/offline/overlays';
+import { submit } from '@/lib/offline/outbox';
 import { useIsOnline } from '@/lib/offline/connectivity';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 import { addDays, todayDateString } from '@/lib/date-utils';
@@ -25,12 +27,13 @@ import { fetchMarkers } from '@/lib/queries/markers';
 import type { Appointment, DetectedCluster } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
 import { makeAccentStyles } from '@/lib/accent-styles';
+import { SIZE } from '@/theme/tokens.generated';
 
 
-// The Prepare tab: appointment, date range, questions, report and
-// post-appointment notes. The web app's pattern review and notable-changes
-// sections are deliberately absent (9152075): the report decides what it
-// includes, and markers are edited from History.
+// The Prepare tab, read top to bottom as one path: the appointment (the
+// hero), what she wants to raise, findings to bring, then the report with its
+// one primary, and the post-appointment notes after the visit. Markers are
+// edited from History.
 export default function PrepareScreen() {
   const styles = useStyles();
   const { user } = useAuth();
@@ -119,6 +122,19 @@ export default function PrepareScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, pastRefresh]));
 
+  // The same flag as "Flag for report" on Insights, through the outbox so it
+  // works offline; the report sends the queue before it is built.
+  const toggleFlag = useCallback(async (cluster: DetectedCluster) => {
+    if (!user) return;
+    const flagged = !cluster.flagged_for_report;
+    setAllClusters(prev => prev.map(c => (c.id === cluster.id ? { ...c, flagged_for_report: flagged } : c)));
+    const result = await submit(user.id, 'cluster.flag', { id: cluster.id, flagged });
+    if (result.status === 'rejected') {
+      console.error('[PrepareScreen] toggleFlag:', result.error);
+      setAllClusters(prev => prev.map(c => (c.id === cluster.id ? { ...c, flagged_for_report: !flagged } : c)));
+    }
+  }, [user]);
+
   if (loading) return <ScreenSkeleton what="your appointment and questions" />;
 
   const rangeClusters = allClusters.filter(c => c.start_date <= range.end && (c.ongoing || !c.end_date || c.end_date >= range.start));
@@ -135,7 +151,7 @@ export default function PrepareScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.heading}>Prepare</Text>
-          <Pressable onPress={() => setShowInfo(true)} hitSlop={8}>
+          <Pressable onPress={() => setShowInfo(true)} accessibilityRole="button" accessibilityLabel="How Prepare works" style={styles.infoButton}>
             <Text style={styles.infoIcon}>ⓘ</Text>
           </Pressable>
         </View>
@@ -162,13 +178,20 @@ export default function PrepareScreen() {
 
         {appointment && (
           <>
-            {rangeReady && (
-              <DateRangeControl range={range} onChange={handleRangeChange} pastVisits={pastVisits} mostRecentMarker={mostRecentMarker} />
-            )}
-
             <QuestionsSection appointmentId={appointment.id} />
 
-            <GenerateReportSection clusters={rangeClusters} appointmentId={appointment.id} fromDate={range.start} toDate={range.end} rangeLabel={rangeLabel} />
+            <FindingsSection clusters={rangeClusters} onToggle={toggleFlag} />
+
+            {rangeReady && (
+              <GenerateReportSection
+                clusters={rangeClusters}
+                appointmentId={appointment.id}
+                fromDate={range.start}
+                toDate={range.end}
+                rangeLabel={rangeLabel}
+                rangeControl={<DateRangeControl bare range={range} onChange={handleRangeChange} pastVisits={pastVisits} mostRecentMarker={mostRecentMarker} />}
+              />
+            )}
 
             <PostAppointmentSection appointment={appointment} onComplete={loadAppointment} />
           </>
@@ -185,5 +208,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68 },
+  infoButton: { minWidth: SIZE.target, minHeight: SIZE.target, alignItems: 'center', justifyContent: 'center' },
   infoIcon: { fontSize: 18, color: th.colors.inkMuted },
 }));

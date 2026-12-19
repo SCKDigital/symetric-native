@@ -42,7 +42,7 @@ export default function AgeVerificationStep({ dateOfBirth, ageConfirmed, onUpdat
   return (
     <SetupScreen
       title="When were you born?"
-      lede="Symetric is for adults only."
+      lede="symetric is for adults only."
       footer={<PrimaryButton large label="Continue" onPress={onNext} disabled={!canProceed} />}>
       <Pressable
         onPress={() => setShowPicker(true)}
@@ -64,7 +64,7 @@ export default function AgeVerificationStep({ dateOfBirth, ageConfirmed, onUpdat
         />
       )}
 
-      {isUnder18 && <Note>Symetric is only for people aged 18 or over.</Note>}
+      {isUnder18 && <Note>symetric is only for people aged 18 or over.</Note>}
       {isTooOld && <Note>That date looks too far back. Check the year.</Note>}
 
       <ConsentRow checked={ageConfirmed} onToggle={() => onUpdate({ ageConfirmed: !ageConfirmed })}>

@@ -21,7 +21,7 @@ const STEPS = [
   {
     path: '/',
     title: 'Check in, in seconds',
-    body: 'A few times a day, Symetric asks how you’re doing. Try it: tap Log now and move a slider.',
+    body: 'A few times a day, symetric asks how you’re doing. Try it: tap Log now and move a slider.',
   },
   {
     path: '/history',
@@ -31,7 +31,7 @@ const STEPS = [
   {
     path: '/insights',
     title: 'Patterns you’d miss',
-    body: 'After a few weeks, Symetric spots what moves together, like how a bad night shows up the next day.',
+    body: 'After a few weeks, symetric spots what moves together, like how a bad night shows up the next day.',
   },
   {
     path: '/prepare',

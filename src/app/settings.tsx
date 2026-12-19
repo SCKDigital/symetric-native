@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useOutbox } from '@/lib/offline/outbox';
 import { useIsOnline } from '@/lib/offline/connectivity';
 import { readThrough } from '@/lib/offline/read-through';
+import { ChoiceChip } from '@/components/shared/choice-chip';
 import { guardOnline } from '@/components/shared/offline-gate';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 
@@ -86,9 +87,7 @@ function DomainPills({ activeDomains, onToggle }: { activeDomains: DomainType[];
       {ALL_DOMAINS.map(d => {
         const active = activeDomains.includes(d.type);
         return (
-          <Pressable key={d.type} onPress={() => onToggle(d.type)} style={[styles.pill, active && styles.pillActive]}>
-            <Text style={[styles.pillText, active && styles.pillTextActive]}>{d.label}</Text>
-          </Pressable>
+          <ChoiceChip key={d.type} label={d.label} selected={active} onPress={() => onToggle(d.type)} />
         );
       })}
     </View>
@@ -117,13 +116,7 @@ function MorningDomainPills({ activeDomains, morningDomains, onToggle }: {
         const active = morningDomains.includes(d);
         const disabled = !active && atLimit;
         return (
-          <Pressable
-            key={d}
-            onPress={() => onToggle(d)}
-            disabled={disabled}
-            style={[styles.pill, active && styles.pillActive, disabled && styles.pillDisabled]}>
-            <Text style={[styles.pillText, active && styles.pillTextActive]}>{BODY_DOMAINS[d].label}</Text>
-          </Pressable>
+          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} disabled={disabled} onPress={() => onToggle(d)} />
         );
       })}
     </View>
@@ -137,9 +130,7 @@ function BodyDomainPills({ activeDomains, onToggle }: { activeDomains: BodyDomai
       {CHECKIN_BODY_DOMAIN_ORDER.filter(d => !BODY_DOMAINS[d].required).map(d => {
         const active = activeDomains.includes(d);
         return (
-          <Pressable key={d} onPress={() => onToggle(d)} style={[styles.pill, active && styles.pillActive]}>
-            <Text style={[styles.pillText, active && styles.pillTextActive]}>{BODY_DOMAINS[d].label}</Text>
-          </Pressable>
+          <ChoiceChip key={d} label={BODY_DOMAINS[d].label} selected={active} onPress={() => onToggle(d)} />
         );
       })}
     </View>
@@ -611,7 +602,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<BellIcon />}
             label="Push notifications"
-            subtitle="How Symetric reaches you for check-ins"
+            subtitle="How symetric reaches you for check-ins"
             right={<Toggle value={pushEnabled} onValueChange={guardOnline(handleTogglePush, 'Changing push notifications')} disabled={pushBusy} />}
           />
           {pushError && (
@@ -670,7 +661,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<LockIcon />}
             label="App lock"
-            subtitle="Require a PIN to open Symetric"
+            subtitle="Require a PIN to open symetric"
             right={<Toggle value={appLockEnabled} onValueChange={() => setAppLockSheetMode(appLockEnabled ? 'disable' : 'enable')} />}
           />
           {appLockEnabled && (
@@ -916,13 +907,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 4 },
 
 
-  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 16, paddingBottom: 14 },
-  pill: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 14, borderRadius: RADIUS.chip, backgroundColor: th.colors.raised },
-  // A selected chip fills with brand and rounds further: shape carries state.
-  pillActive: { backgroundColor: th.colors.brand, borderRadius: RADIUS.chipOn },
-  pillDisabled: { opacity: 0.35 },
-  pillText: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.ink },
-  pillTextActive: { color: th.colors.onBrand },
+  // The shared ChoiceChip: 44px, chip/chipOn radii, brand fill when selected.
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SIZE.gap, paddingHorizontal: 16, paddingBottom: 14 },
 
   inlineWrap: { paddingHorizontal: 16, paddingBottom: 14 },
   openSettings: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginTop: 10 },

@@ -29,6 +29,7 @@ import { buildPage1Pages, METHODOLOGY_PAGE_TOKEN } from '@/lib/report/page1-html
 import { buildPage2Pages, SPARKLINE_EXPLAINER_HTML } from '@/lib/report/page2-html';
 import { computeDomainTrends } from '@/lib/report/period-trend';
 import { buildSleepPages } from '@/lib/report/page-sleep-html';
+import { decidePageInclusion } from '@/lib/report/page-inclusion';
 import { buildCharacterEntries, buildCharacterPages } from '@/lib/report/symptom-character';
 import { buildPeriodNotes, buildPeriodNotesSection } from '@/lib/report/period-notes';
 import { buildCheckedNotFoundSection, computeCheckedNotFound } from '@/lib/report/checked-not-found';
@@ -232,6 +233,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     questions,
     { data: bodyCheckInsRaw },
     { data: bodyEventsRaw },
+    { data: profileRow },
   ] = await Promise.all([
     supabase.from('check_ins').select('*').eq('user_id', userId).eq('status', 'completed')
       .gte('scheduled_at', localDayStartISO(dateFrom)).lte('scheduled_at', localDayEndISO(dateTo))
@@ -262,6 +264,9 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     includeBody
       ? supabase.from('body_events').select('*, body_event_sites(*)').eq('user_id', userId).gte('event_date', dateFrom).lte('event_date', dateTo)
       : Promise.resolve({ data: [] as Record<string, unknown>[] }),
+    // Whether cycle tracking is on, so a period with no Day 1 in it can say
+    // so instead of leaving the cycle section out without a word.
+    supabase.from('profiles').select('cycle_tracking_enabled').eq('id', userId).maybeSingle(),
   ]);
 
   // body_pain_sites has no date column of its own (only body_checkin_id) —
@@ -442,14 +447,35 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   const mindTrends = computeDomainTrends(dayScores, [...coords.trackedDomains, 'sleep']);
   const bodyTrends = computeDomainTrends(bodyDayScores, bodyTrackedDomains);
   const bodyChartDomains = buildBodyChartDomains(bodyDayScores as any, bodyTrackedDomains, coords.dates, bodyBaselineMap);
-  const bodyChartHasEnoughData = coords.dates.length >= 7 && bodyChartDomains.some(cd => cd.points.filter(p => p.value != null).length >= 7);
 
   const bodyEventOccurrences = buildBodyEventOccurrences(bodyEventsRaw as any ?? [], bodyCheckInsRaw ?? []);
   const bodySiteFrequency = computeBodySiteFrequency(bodyPainSites, bodyEventsRaw as any ?? []);
 
-  const hasBodyContent = bodySummary.domains.length > 0 || bodySummary.events.length > 0;
+  // Sleep quality as a chartable series, null when nothing was rated.
+  const sleepQualityPoints = coords.dates.map(date => ({ date, value: coords.dailyMeans[date]?.['sleep'] ?? null }));
+  // Cycle Day 1 markers drive the cycle comparison; includeCycle has already
+  // removed them from `markers` when the patient excluded cycle data.
+  const cycleDayOneDates = markers.filter(m => m.marker_type === 'cycle_phase').map(m => m.marker_date);
 
-  const characterPages = hasBodyContent && includeBodyDetail
+  // Which pages go in: one function, shared with the layout fixtures.
+  const inclusion = decidePageInclusion({
+    dates: coords.dates,
+    mindChartDomains: coords.chartDomains,
+    bodyChartDomains,
+    bodyMeasuresWithReadings: bodySummary.domains.length,
+    bodyEvents: bodySummary.events.length,
+    sleepRatedDays: sleepQualityPoints.filter(p => p.value != null).length,
+    sleepTimedNights: sleepHoursPoints.filter(p => p.hours != null).length,
+    includeBody,
+    includeBodyDetail,
+    cycleTrackingOn: (profileRow as { cycle_tracking_enabled?: boolean } | null)?.cycle_tracking_enabled === true,
+    includeCycle,
+    cycleDayOnes: cycleDayOneDates.length,
+  });
+  const hasBodyContent = inclusion.body;
+  const bodyChartHasEnoughData = inclusion.bodyChartsHaveEnoughData;
+
+  const characterPages = inclusion.symptomCharacter
     ? buildCharacterPages(buildCharacterEntries(bodyCheckInsRaw ?? []))
     : [];
 
@@ -460,7 +486,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     chartDomains: coords.chartDomains,
     baselineMap,
     trends: mindTrends,
-    chartHasEnoughData: coords.chartHasEnoughData,
+    chartHasEnoughData: inclusion.mindChartsHaveEnoughData,
     chartMarkers: coords.chartMarkers,
     dates: coords.dates,
     trailingHtml: SPARKLINE_EXPLAINER_HTML,
@@ -556,7 +582,6 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   // on different scales, and both were previously reduced to one number each
   // at the top of a page about something else. Quality has never been charted
   // at all — see page-sleep-html.ts.
-  const sleepQualityPoints = coords.dates.map(date => ({ date, value: coords.dailyMeans[date]?.['sleep'] ?? null }));
   const sleepQualityDomain: ChartDomain | null = sleepQualityPoints.some(p => p.value != null)
     ? {
       domain: 'sleep',
@@ -568,7 +593,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     }
     : null;
 
-  const sleepPages = buildSleepPages({
+  const sleepPages = !inclusion.sleep ? [] : buildSleepPages({
     qualityDomain: sleepQualityDomain,
     dates: coords.dates,
     baselineMap,
@@ -607,9 +632,6 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     bodyPatternEvolution,
   }) : [];
 
-  // Cycle day 1 markers drive this; includeCycle has already removed them
-  // from `markers` when the patient excluded cycle data from the report.
-  const cycleDayOneDates = markers.filter(m => m.marker_type === 'cycle_phase').map(m => m.marker_date);
   const mindDayScoresForCycle = dayScores.map(d => ({ date: d.date, scores: d.scores as Record<string, number | undefined> }));
   const bodyDayScoresForCycle = bodyDayScores.map(d => ({ date: d.date, scores: d.scores as Record<string, number | undefined> }));
   const cycleProximity = [
@@ -633,6 +655,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     cycleProximity,
     preDayOne,
     cycleIntervals,
+    cycleNoDayOne: inclusion.cycleNoDayOne ? { dateFrom, dateTo } : null,
     checkedNotFound,
     grouping: connectionGrouping,
     dayOfWeekPatterns,
@@ -649,10 +672,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
     totalScheduled,
     // Asked for, and nothing there: one line here instead of a page each.
     // buildSleepPages returns no page when neither series has anything.
-    notRecorded: [
-      ...(sleepPages.length === 0 ? ['sleep'] : []),
-      ...(includeBody && !hasBodyContent ? ['body check-ins'] : []),
-    ],
+    notRecorded: inclusion.notRecorded,
   });
 
   // The on-device view wants the numbers, not the pages. Everything it shows
@@ -684,7 +704,7 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
       chartMarkers: coords.chartMarkers,
       interventionImpacts,
       sleepMedianHours,
-      mind: { chartDomains: coords.chartDomains, chartHasEnoughData: coords.chartHasEnoughData, flaggedClusters, rareEvents },
+      mind: { chartDomains: coords.chartDomains, chartHasEnoughData: inclusion.mindChartsHaveEnoughData, flaggedClusters, rareEvents },
       body: hasBodyContent ? {
         dateFrom,
         eventProximity: detectEventProximity(

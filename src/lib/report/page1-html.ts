@@ -126,6 +126,9 @@ const SUMMARY_EXTRA_PT = 18;
 const TOP_FINDINGS = 3;
 /** How many measures the first page shows under "Biggest changes". */
 const BIGGEST_CHANGES = 6;
+/** Fewer measures than this with enough readings for a trend, mind and body
+ *  together, and the report counts as short. See buildDomainSummarySections. */
+const SHORT_REPORT_TRENDS = 4;
 
 export function patternCardHtml(f: UnifiedFinding, index?: number): string {
   return `
@@ -293,7 +296,15 @@ export function buildPage1Pages(data: Page1Data): string[] {
   // sheet with "Biggest changes" pushed overleaf. Measured on the sample
   // report and on the maximal fixture under all three fonts
   // (scripts/report-layout).
-  return flowPages([topSection, questionsSection, biggestSection, othersSection, ...buildDomainSummarySections(data)], lead, PAGE_BODY_BUDGET_PT + SUMMARY_EXTRA_PT);
+  const measuresWithTrend = [
+    ...data.trackedDomains.filter(d => d !== 'sleep' && data.trends.byDomain[d]),
+    ...data.bodyTrackedDomains.filter(d => data.bodyTrends.byDomain[d]),
+  ].length;
+  return flowPages(
+    [topSection, questionsSection, biggestSection, othersSection, ...buildDomainSummarySections(data, new Set(biggest.map(x => x.domain)), measuresWithTrend)],
+    lead,
+    PAGE_BODY_BUDGET_PT + SUMMARY_EXTRA_PT,
+  );
 }
 
 /**
@@ -301,7 +312,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
  * on the executive summary, flowing onto the next sheet if they need to; on a
  * page of their own they left most of a sheet blank.
  */
-function buildDomainSummarySections(data: Page1Data): FlowSection[] {
+function buildDomainSummarySections(data: Page1Data, inBiggest: Set<string>, measuresWithTrend: number): FlowSection[] {
   const {
     trackedDomains, baselineMap, trends,
     bodyTrackedDomains, bodyBaselineMap, bodyTrends,
@@ -309,14 +320,26 @@ function buildDomainSummarySections(data: Page1Data): FlowSection[] {
 
   const explainer = "Each line is the 1 to 10 scale. The open dot is the median of the period's first days and the solid dot the median of its last, the figures printed beside them. The grey band is this patient's own rolling baseline, never a population norm: a measure sitting in its band is typical for them, which is not the same as being unremarkable in absolute terms. The words say which way the score moved and whether that is better or worse for this measure.";
 
-  const sections: FlowSection[] = [
-    buildNumberLineSection('Every mind measure', trackedDomains, baselineMap, trends),
-  ];
+  // In a short report "Every mind measure" can be "Biggest changes" again,
+  // line for line: two or three measures with a trend, all of them moved, all
+  // of them already drawn above. Then it is left out. A normal report keeps
+  // it even when every measure moved, because there it is the complete list a
+  // clinician looks a measure up in, and a measure without enough readings
+  // still gets its sentence there.
+  const mindMeasures = trackedDomains.filter(d => d !== 'sleep');
+  const repeatsBiggest = measuresWithTrend < SHORT_REPORT_TRENDS
+    && mindMeasures.length > 0
+    && mindMeasures.every(d => inBiggest.has(d));
+
+  const sections: FlowSection[] = repeatsBiggest
+    ? []
+    : [buildNumberLineSection('Every mind measure', trackedDomains, baselineMap, trends)];
   if (bodyTrackedDomains.length > 0) {
     sections.push(buildNumberLineSection('Every body measure', bodyTrackedDomains, bodyBaselineMap, bodyTrends));
   }
-  // The key to the lines only when there are lines to read.
-  if (sections.every(s => s.rows.length === 0)) return sections;
+  // The key to the lines only when there are lines to read: here, or in
+  // "Biggest changes" when this list was left out as a repeat of it.
+  if (!repeatsBiggest && sections.every(s => s.rows.length === 0)) return sections;
   sections.push({
     rows: [{
       html: `<div class="explainer-box">

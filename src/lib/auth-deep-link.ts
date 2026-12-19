@@ -62,7 +62,7 @@ function describeLinkError(code: string, description: string): string {
 
 /** No connection when the link was opened: the link itself may still be fine. */
 const OFFLINE =
-  'Couldn’t reach Symetric to finish signing in. Check your connection, then tap the link in your email again.';
+  'Couldn’t reach symetric to finish signing in. Check your connection, then tap the link in your email again.';
 
 /** The exchange failed: the link reached an install that didn't ask for it. */
 const OTHER_INSTALL =

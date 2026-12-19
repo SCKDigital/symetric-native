@@ -46,10 +46,10 @@ export default function MindConsentStep({ mindNotHealthServiceAck, mindDataConse
       lede="Then you choose what to track."
       footer={<FooterRow label="Continue" onPress={finish} disabled={!canProceed} busy={saving} onBack={saving ? undefined : onBack} />}>
       <ConsentRow checked={mindNotHealthServiceAck} onToggle={() => onUpdate({ mindNotHealthServiceAck: !mindNotHealthServiceAck })}>
-        I understand Symetric is not a mental health service, health device or diagnostic tool.
+        I understand symetric is not a mental health service, health device or diagnostic tool.
       </ConsentRow>
       <ConsentRow checked={mindDataConsent} onToggle={() => onUpdate({ mindDataConsent: !mindDataConsent })}>
-        I consent to Symetric collecting and storing information on mental domains I select, e.g. mood and anxiety, and any additional data, e.g. added context or events, I provide for the purposes of record keeping and finding patterns.
+        I consent to symetric collecting and storing information on mental domains I select, e.g. mood and anxiety, and any additional data, e.g. added context or events, I provide for the purposes of record keeping and finding patterns.
       </ConsentRow>
 
       <Text style={styles.legal}>

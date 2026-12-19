@@ -224,7 +224,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   rowValue: { fontSize: 14, color: th.colors.inkMuted },
 
   inlineMessage: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginTop: 8 },
-  inlineMessageError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
+  inlineMessageError: { color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
 
   toast: {
     position: 'absolute', bottom: 100, alignSelf: 'center',

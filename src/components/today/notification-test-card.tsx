@@ -49,7 +49,7 @@ export default function NotificationTestCard({ onDone }: { onDone: () => void })
 
   if (phase === 'sent') {
     title = 'Did it arrive?';
-    body = 'A notification from Symetric should have just appeared.';
+    body = 'A notification from symetric should have just appeared.';
     primary = { label: 'Yes, it arrived', onPress: onDone };
     secondary = [{ label: 'No', onPress: () => setHelpOpen(true) }];
   } else if (failed) {
@@ -59,7 +59,7 @@ export default function NotificationTestCard({ onDone }: { onDone: () => void })
     secondary = [{ label: 'Help', onPress: () => setHelpOpen(true) }, { label: 'Skip', onPress: onDone }];
   } else {
     title = 'Check reminders reach you';
-    body = 'Send yourself a test notification. It should arrive within a few seconds, even with Symetric open.';
+    body = 'Send yourself a test notification. It should arrive within a few seconds, even with symetric open.';
     primary = { label: phase === 'sending' ? 'Sending…' : 'Send a test', onPress: send };
     secondary = [{ label: 'Skip', onPress: onDone }];
   }
@@ -99,7 +99,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   },
   cardTitle: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   cardBody: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
-  cardError: { color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
+  cardError: { color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden' },
   cardActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 4 },
   cardButton: { borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong },
   cardButtonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },

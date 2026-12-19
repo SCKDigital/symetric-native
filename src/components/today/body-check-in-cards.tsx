@@ -69,7 +69,13 @@ function TickIcon() {
   );
 }
 
-export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
+export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }: {
+  timeFormat: TimeFormat;
+  /** Whether this card holds Today's one primary action (Today decides). */
+  primary?: boolean;
+  /** Tells Today whether a body check-in is due now. */
+  onWantsPrimary?: (wants: boolean) => void;
+}) {
   const { active, reducesDemand } = useComfort();
   const styles = useStyles(active);
   const { user, profile } = useAuth();
@@ -113,6 +119,10 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshLoggedState();
   }, [refreshLoggedState]);
+
+  const due = enabled && !loggedToday && nowMinutes() >= parseTimeToMinutes(availableFrom);
+  useEffect(() => { onWantsPrimary?.(due); }, [onWantsPrimary, due]);
+  useEffect(() => () => onWantsPrimary?.(false), [onWantsPrimary]);
 
   /**
    * The one-tap, offered only inside an armed comfort window (reducesDemand),
@@ -175,8 +185,9 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
         </View>
         <Pressable
           onPress={() => setOpen(true)}
-          style={({ pressed }) => [styles.cta, loggedToday && styles.ctaSecondary, pressed && styles.pressed]}>
-          <Text style={[styles.ctaText, loggedToday && styles.ctaTextSecondary]}>
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.cta, (loggedToday || !primary) && styles.ctaSecondary, pressed && styles.pressed]}>
+          <Text style={[styles.ctaText, (loggedToday || !primary) && styles.ctaTextSecondary]}>
             {loggedToday ? 'Edit' : 'Log body check-in'}
           </Text>
         </Pressable>
@@ -196,7 +207,12 @@ export function BodyCheckInCard({ timeFormat }: { timeFormat: TimeFormat }) {
   );
 }
 
-export function MorningBodyCheckInCard() {
+export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
+  /** Whether this card holds Today's one primary action (Today decides). */
+  primary?: boolean;
+  /** Tells Today whether the morning check-in is on show. */
+  onWantsPrimary?: (wants: boolean) => void;
+} = {}) {
   const styles = useStyles(useComfort().active);
   const { user, profile } = useAuth();
   const [open, setOpen] = useState(false);
@@ -223,6 +239,10 @@ export function MorningBodyCheckInCard() {
     refreshLoggedState();
   }, [refreshLoggedState]);
 
+  const showing = enabled && nowMinutes() >= parseTimeToMinutes(morningTime) && !loggedToday && !dismissed;
+  useEffect(() => { onWantsPrimary?.(showing); }, [onWantsPrimary, showing]);
+  useEffect(() => () => onWantsPrimary?.(false), [onWantsPrimary]);
+
   // Unlike the evening card this disappears once answered or dismissed — it's
   // an optional prompt, not a standing entry point.
   if (!enabled || nowMinutes() < parseTimeToMinutes(morningTime) || loggedToday || dismissed) return null;
@@ -235,8 +255,8 @@ export function MorningBodyCheckInCard() {
           <Text style={styles.morningSub}>{morningNames}, before the day starts</Text>
         </View>
         <View style={styles.morningActions}>
-          <Pressable onPress={() => setOpen(true)} style={({ pressed }) => [styles.morningButton, pressed && styles.pressed]}>
-            <Text style={styles.morningButtonText}>Log</Text>
+          <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.morningButton, primary && styles.morningButtonPrimary, pressed && styles.pressed]}>
+            <Text style={[styles.morningButtonText, primary && styles.morningButtonTextPrimary]}>Log</Text>
           </Pressable>
           <Pressable onPress={() => setDismissed(true)} accessibilityRole="button" style={styles.morningDismissBtn}>
             <Text style={styles.morningDismiss}>Not today</Text>
@@ -283,11 +303,12 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   morningActions: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   morningButton: {
     paddingVertical: 9, paddingHorizontal: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center',
-    // Secondary: Today keeps one brand-filled action, and a card in the
-    // stream is never it.
+    // Secondary unless Today hands this card its one primary.
     backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong,
   },
+  morningButtonPrimary: { backgroundColor: b.fill, borderColor: b.fill },
   morningButtonText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
+  morningButtonTextPrimary: { color: b.onFill },
   morningDismissBtn: { minHeight: SIZE.target, justifyContent: 'center' },
   morningDismiss: { fontSize: t.fs(14), fontWeight: '600', color: b.text },
   });

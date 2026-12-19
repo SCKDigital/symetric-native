@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { CheckIcon } from '@/components/marker-icons';
+import { ChoiceChip } from '@/components/shared/choice-chip';
 import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { addDays, dateToString, parseDateString, todayDateString } from '@/lib/date-utils';
 import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { useAccent } from '@/contexts/accent-context';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
@@ -15,17 +14,6 @@ interface Props {
   appointment: Appointment | null;
   onSave: (date: string, focusAreas: string[], focusCategories: AppointmentFocusCategory[]) => Promise<void>;
   onClose: () => void;
-}
-
-function CategoryBubble({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const styles = useStyles();
-  const accent = useAccent();
-  return (
-    <Pressable onPress={onPress} style={[styles.bubble, active && styles.bubbleActive]}>
-      {active && <CheckIcon size={12} color={accent.text} />}
-      <Text style={[styles.bubbleText, active && styles.bubbleTextActive]}>{label}</Text>
-    </Pressable>
-  );
 }
 
 // Ported from the web app's AppointmentModal.tsx. Mechanic swaps: the date
@@ -106,8 +94,8 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
               <View style={styles.field}>
                 <Text style={styles.fieldLabel}>What&rsquo;s this appointment about?</Text>
                 <View style={styles.bubbleRow}>
-                  <CategoryBubble label="Mind" active={focusCategories.includes('mind')} onPress={() => toggleCategory('mind')} />
-                  <CategoryBubble label="Body" active={focusCategories.includes('body')} onPress={() => toggleCategory('body')} />
+                  <ChoiceChip label="Mind" selected={focusCategories.includes('mind')} onPress={() => toggleCategory('mind')} />
+                  <ChoiceChip label="Body" selected={focusCategories.includes('body')} onPress={() => toggleCategory('body')} />
                 </View>
               </View>
 
@@ -157,11 +145,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   dateInputText: { fontSize: 15, color: th.colors.ink },
   pickerWrap: { marginTop: 10 },
   bubbleRow: { flexDirection: 'row', gap: 8 },
-  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 16, borderRadius: RADIUS.chip, borderWidth: 1.5, borderColor: th.colors.lineStrong },
-  // Selected: brand fill, and rounder, so state never rests on colour alone.
-  bubbleActive: { borderColor: th.colors.brand, backgroundColor: th.colors.brand, borderRadius: RADIUS.chipOn },
-  bubbleText: { fontSize: 13, color: th.colors.inkMuted },
-  bubbleTextActive: { color: th.colors.onBrand, fontWeight: '600' },
   focusLabelRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 4 },
   optionalText: { fontSize: 13, fontWeight: '400', color: th.colors.inkMuted, textTransform: 'none' },
   hint: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 8 },

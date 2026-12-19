@@ -77,14 +77,14 @@ const ITEMS = [
     body: 'Add your next clinical appointment and optional focus areas. Prepare builds around that date.',
   },
   {
-    icon: <SparkleIcon />,
-    title: 'Review detected patterns',
-    body: 'Symetric shows you patterns from the past 90 days. Check off which ones you want to discuss. Add a note to give your clinician more context.',
+    icon: <QuestionIcon />,
+    title: 'Write down what you want to raise',
+    body: 'Add questions as you think of them. Tap one to make it a priority, move it up or down, or delete it.',
   },
   {
-    icon: <QuestionIcon />,
-    title: 'Build your question list',
-    body: 'Review the patterns Symetric found, then write your own questions from what stands out. Mark the most important ones as priority.',
+    icon: <SparkleIcon />,
+    title: 'Add findings to bring',
+    body: 'The strongest patterns in the report’s dates. Add the ones you want the report to point out.',
   },
   {
     icon: <ChangesIcon />,
@@ -93,7 +93,7 @@ const ITEMS = [
   },
   {
     icon: <DownloadIcon />,
-    title: 'Generate a PDF report',
+    title: 'Make the report',
     body: 'A PDF of your patterns and questions, to send ahead or bring on the day.',
   },
 ];
@@ -123,7 +123,7 @@ export default function PrepareInfoSheet({ isOpen, onClose }: Props) {
               ))}
             </View>
 
-            <Text style={styles.footer}>Your data stays on Symetric. The PDF report is generated and downloaded locally.</Text>
+            <Text style={styles.footer}>Your data stays on symetric. The PDF report is generated and downloaded locally.</Text>
           </ScrollView>
         </Pressable>
       </Pressable>

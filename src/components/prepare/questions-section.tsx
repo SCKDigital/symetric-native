@@ -1,30 +1,26 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import DraggableFlatList, { type RenderItemParams } from 'react-native-draggable-flatlist';
 
-import QuestionCard from '@/components/prepare/question-card';
+import QuestionEditSheet, { QuestionRow } from '@/components/prepare/question-card';
 import { useAuth } from '@/contexts/auth-context';
-import { createQuestion, fetchQuestionsForAppointment, reorderQuestions, updateQuestion } from '@/lib/api/questions';
+import { createQuestion, fetchQuestionsForAppointment, reorderQuestions } from '@/lib/api/questions';
 import { isOnline } from '@/lib/offline/connectivity';
 import { trackQuestionAdded, trackQuestionReordered } from '@/lib/analytics';
 import type { PrepareQuestion } from '@/lib/supabase';
-import { makeAccentStyles } from '@/lib/accent-styles';
+import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { RADIUS, SIZE } from '@/theme/tokens.generated';
-import { Notice } from '@/components/shared/states';
+import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
+import { Notice, SkeletonBar } from '@/components/shared/states';
 
 interface Props {
   appointmentId: string;
 }
 
-// Ported from the web app's QuestionsSection.tsx (+ SortableQuestionCard.tsx,
-// folded into this file's renderItem since DraggableFlatList already plays
-// SortableQuestionCard's wrapper role — no separate component needed).
-// Mechanic swap: @dnd-kit's DndContext/SortableContext -> two
-// react-native-draggable-flatlist lists (priority/other, matching the web
-// app's own two-group split), each scrollEnabled=false since they're
-// nested inside prepare.tsx's outer ScrollView. Requires
-// GestureHandlerRootView at the app root (added to _layout.tsx).
+// Prepare's "What you want to raise": the questions as rows in one group,
+// priority ones first. Tapping a row opens its edit sheet, which holds
+// priority, order, "covered" and delete, so nothing needs a drag or a
+// long-press (the brand book's "No gestures required"). Order is kept within
+// the two groups the database sorts by (is_priority, then sort_order).
 export default function QuestionsSection({ appointmentId }: Props) {
   const th = useTheme();
   const styles = useStyles();
@@ -34,7 +30,9 @@ export default function QuestionsSection({ appointmentId }: Props) {
   const [error, setError] = useState<{ lead: string; body: string; retry: boolean } | null>(null);
   const [addText, setAddText] = useState('');
   const [adding, setAdding] = useState(false);
+  const [addFailed, setAddFailed] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const loadQuestions = useCallback(async () => {
     setLoading(true);
@@ -60,147 +58,156 @@ export default function QuestionsSection({ appointmentId }: Props) {
   async function handleAdd() {
     if (!user || !addText.trim()) return;
     setAdding(true);
+    setAddFailed(false);
     try {
       const q = await createQuestion(user.id, appointmentId, addText.trim(), false, false);
       setQuestions(prev => [...prev, q]);
       setAddText('');
       setShowAdd(false);
       trackQuestionAdded('manual');
+    } catch {
+      setAddFailed(true);
     } finally {
       setAdding(false);
     }
   }
 
-  async function handleTogglePriority(question: PrepareQuestion) {
-    const updated = await updateQuestion(question, { is_priority: !question.is_priority });
-    setQuestions(prev => prev.map(q => (q.id === updated.id ? updated : q)));
-  }
+  // Priority ones first, each group in its saved order.
+  const ordered = useMemo(
+    () => [...questions.filter(q => q.is_priority), ...questions.filter(q => !q.is_priority)],
+    [questions],
+  );
 
   function handleChange(updated: PrepareQuestion) {
-    setQuestions(prev => prev.map(q => (q.id === updated.id ? updated : q)));
+    setQuestions(prev => {
+      const old = prev.find(q => q.id === updated.id);
+      // A question that changes group goes to the end of its new group.
+      if (old && old.is_priority !== updated.is_priority) return [...prev.filter(q => q.id !== updated.id), updated];
+      return prev.map(q => (q.id === updated.id ? updated : q));
+    });
   }
 
   function handleDelete(id: string) {
     setQuestions(prev => prev.filter(q => q.id !== id));
   }
 
-  async function handleDragEnd(reordered: PrepareQuestion[], isPriority: boolean) {
-    setQuestions(prev => {
-      const otherGroup = isPriority ? prev.filter(q => !q.is_priority) : prev.filter(q => q.is_priority);
-      return isPriority ? [...reordered, ...otherGroup] : [...otherGroup, ...reordered];
-    });
-    if (user) await reorderQuestions(user.id, reordered.map(q => q.id), isPriority);
+  async function handleMove(question: PrepareQuestion, direction: -1 | 1) {
+    const group = ordered.filter(q => q.is_priority === question.is_priority);
+    const i = group.findIndex(q => q.id === question.id);
+    const j = i + direction;
+    if (i < 0 || j < 0 || j >= group.length) return;
+    const next = [...group];
+    [next[i], next[j]] = [next[j], next[i]];
+    const other = ordered.filter(q => q.is_priority !== question.is_priority);
+    setQuestions(question.is_priority ? [...next, ...other] : [...other, ...next]);
+    if (user) await reorderQuestions(user.id, next.map(q => q.id), question.is_priority);
     trackQuestionReordered();
   }
 
-  const priority = useMemo(() => questions.filter(q => q.is_priority), [questions]);
-  const other = useMemo(() => questions.filter(q => !q.is_priority), [questions]);
-
-  const renderQuestion = ({ item, drag, isActive }: RenderItemParams<PrepareQuestion>) => (
-    <QuestionCard question={item} onChange={handleChange} onDelete={handleDelete} onTogglePriority={handleTogglePriority} drag={drag} isActive={isActive} />
-  );
+  const editing = editingId ? ordered.find(q => q.id === editingId) ?? null : null;
+  const editingGroup = editing ? ordered.filter(q => q.is_priority === editing.is_priority) : [];
+  const editingIndex = editing ? editingGroup.findIndex(q => q.id === editing.id) : -1;
 
   return (
-    <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text style={styles.sectionLabel}>Questions</Text>
-        <Text style={styles.countText}>{loading ? '…' : `${questions.length} question${questions.length === 1 ? '' : 's'}`}</Text>
-      </View>
+    <View style={styles.section}>
+      <Text style={styles.sectionLabel} accessibilityRole="header">What you want to raise</Text>
 
       {error && (
         <Notice kind="alert" lead={error.lead} body={error.body} actionLabel={error.retry ? 'Try again' : undefined} onAction={loadQuestions} />
       )}
 
-      {loading ? (
-        <View style={styles.skeleton}>
-          {[80, 60, 70].map((w, i) => (
-            <View key={i} style={[styles.skeletonLine, { width: `${w}%` }]} />
-          ))}
-        </View>
-      ) : (
-        <>
-          {questions.length === 0 && <Text style={styles.emptyText}>No questions yet. Add your own below.</Text>}
+      <View style={styles.group}>
+        {loading ? (
+          <View style={styles.skeleton} accessibilityLabel="Loading" accessibilityRole="progressbar">
+            <SkeletonBar width="80%" />
+            <SkeletonBar width="60%" />
+          </View>
+        ) : (
+          <>
+            {ordered.length === 0 && !error && (
+              <Text style={styles.emptyText}>Nothing yet. Write down anything you want to ask, so it isn’t lost on the day.</Text>
+            )}
+            {ordered.map((q, i) => (
+              <Fragment key={q.id}>
+                {i > 0 && <View style={styles.divider} />}
+                <QuestionRow question={q} onPress={() => setEditingId(q.id)} />
+              </Fragment>
+            ))}
+          </>
+        )}
 
-          {priority.length > 0 && (
-            <View>
-              <Text style={styles.groupLabelPriority}>Priority</Text>
-              <DraggableFlatList
-                data={priority}
-                keyExtractor={q => q.id}
-                renderItem={renderQuestion}
-                onDragEnd={({ data }) => handleDragEnd(data, true)}
-                scrollEnabled={false}
-                activationDistance={10}
-              />
-            </View>
-          )}
-
-          {other.length > 0 && (
-            <View>
-              {priority.length > 0 && <Text style={styles.groupLabel}>Other</Text>}
-              <DraggableFlatList
-                data={other}
-                keyExtractor={q => q.id}
-                renderItem={renderQuestion}
-                onDragEnd={({ data }) => handleDragEnd(data, false)}
-                scrollEnabled={false}
-                activationDistance={10}
-              />
-            </View>
-          )}
-        </>
-      )}
-
-      <View style={styles.addBlock}>
+        {ordered.length > 0 && <View style={styles.divider} />}
         {!showAdd ? (
-          <Pressable onPress={() => setShowAdd(true)} hitSlop={4}>
-            <Text style={styles.addText}>+ Add question</Text>
+          <Pressable onPress={() => setShowAdd(true)} accessibilityRole="button" style={({ pressed }) => [styles.addRow, pressed && styles.pressed]}>
+            <Text style={styles.addText}>Add a question</Text>
           </Pressable>
         ) : (
-          <View>
+          <View style={styles.addBlock}>
             <TextInput
               value={addText}
               onChangeText={setAddText}
-              placeholder="Type a question…"
+              placeholder="Type a question"
               placeholderTextColor={th.colors.inkMuted}
+              accessibilityLabel="New question"
               multiline
               numberOfLines={2}
               autoFocus
               style={styles.addInput}
             />
+            {addFailed && <Notice kind="alert" lead="That didn’t add." body="What you typed is still here. Try again." />}
             <View style={styles.addActions}>
-              <Pressable onPress={handleAdd} disabled={adding || !addText.trim()} style={[styles.addButton, (adding || !addText.trim()) && styles.addButtonDisabled]}>
+              <Pressable
+                onPress={handleAdd}
+                disabled={adding || !addText.trim()}
+                accessibilityRole="button"
+                style={[styles.addButton, (adding || !addText.trim()) && styles.addButtonDisabled]}>
                 <Text style={[styles.addButtonText, (adding || !addText.trim()) && styles.addButtonTextDisabled]}>{adding ? 'Adding…' : 'Add'}</Text>
               </Pressable>
-              <Pressable onPress={() => { setShowAdd(false); setAddText(''); }} hitSlop={4}>
+              <Pressable onPress={() => { setShowAdd(false); setAddText(''); setAddFailed(false); }} accessibilityRole="button" style={styles.cancelButton}>
                 <Text style={styles.cancelText}>Cancel</Text>
               </Pressable>
             </View>
           </View>
         )}
       </View>
+
+      {editing && (
+        <QuestionEditSheet
+          key={editing.id}
+          question={editing}
+          canMoveUp={editingIndex > 0}
+          canMoveDown={editingIndex >= 0 && editingIndex < editingGroup.length - 1}
+          onMove={dir => handleMove(editing, dir)}
+          onChange={handleChange}
+          onDelete={handleDelete}
+          onClose={() => setEditingId(null)}
+        />
+      )}
     </View>
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  sectionLabel: { fontSize: 16, fontWeight: '600', color: th.colors.ink },
-  countText: { fontSize: 13, color: th.colors.inkMuted },
-    skeleton: { paddingVertical: 8 },
-  skeletonLine: { height: 14, backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, marginBottom: 10, opacity: 0.6 },
-  emptyText: { fontSize: 14, fontWeight: '500', color: th.colors.inkMuted, paddingVertical: 12 },
-  groupLabelPriority: { fontSize: 13, fontWeight: '600', color: b.text, marginTop: 8 },
-  groupLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, marginTop: 12 },
-  addBlock: { marginTop: 12 },
-  addText: { fontSize: 13, fontWeight: '500', color: b.text },
-  addInput: { backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field, padding: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: 14, minHeight: 52, textAlignVertical: 'top' },
-  addActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  // Secondary: Generate PDF is Prepare's one primary.
-  addButton: { paddingVertical: 7, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
+const useStyles = makeThemeStyles(th => ({
+  section: { marginBottom: 24 },
+  sectionLabel: { fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight), fontWeight: '600', color: th.colors.ink, marginBottom: 10 },
+  group: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
+  divider: { height: 1, backgroundColor: th.colors.line, marginHorizontal: 16 },
+  skeleton: { padding: 16, gap: 10 },
+  emptyText: { fontSize: th.fs(TYPE.body.fontSize), lineHeight: th.fs(TYPE.body.lineHeight), color: th.colors.inkMuted, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4 },
+  pressed: { backgroundColor: th.colors.raised },
+  addRow: { minHeight: SIZE.target, justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16 },
+  addText: { fontSize: th.fs(TYPE.button.fontSize), lineHeight: th.fs(TYPE.button.lineHeight), fontWeight: '700', color: th.colors.link },
+  addBlock: { padding: 16 },
+  addInput: {
+    backgroundColor: th.colors.ground, borderWidth: 1, borderColor: th.colors.lineStrong, borderRadius: RADIUS.field,
+    paddingVertical: 10, paddingHorizontal: 12, color: th.colors.ink, fontSize: th.fs(15), minHeight: 52, textAlignVertical: 'top', marginBottom: 10,
+  },
+  addActions: { flexDirection: 'row', gap: SIZE.gap },
+  // Secondary: "Make the report" is Prepare's one primary.
+  addButton: { paddingHorizontal: 20, borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.target, justifyContent: 'center' },
   addButtonDisabled: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },
-  addButtonText: { fontSize: th.fs(14), fontWeight: '700', color: th.colors.ink },
+  addButtonText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.ink },
   addButtonTextDisabled: { color: th.colors.inkMuted },
-  cancelText: { fontSize: 13, color: th.colors.inkMuted, paddingVertical: 7, paddingHorizontal: 14 },
+  cancelButton: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 12 },
+  cancelText: { fontSize: th.fs(15), color: th.colors.inkMuted },
 }));

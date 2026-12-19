@@ -182,7 +182,7 @@ export async function subscribeToPushNotifications(userId: string): Promise<Push
       return {
         success: false,
         reason: 'blocked',
-        message: 'Notifications are blocked. Enable them for Symetric in your device Settings, then try again.',
+        message: 'Notifications are blocked. Enable them for symetric in your device Settings, then try again.',
       };
     }
 
@@ -193,7 +193,7 @@ export async function subscribeToPushNotifications(userId: string): Promise<Push
 
     if (!isPermissionGranted(final)) {
       await dropThisDevice(userId);
-      return { success: false, reason: 'denied', message: 'Symetric isn’t allowed to send notifications. Turn them on for Symetric in your phone’s settings.' };
+      return { success: false, reason: 'denied', message: 'symetric isn’t allowed to send notifications. Turn them on for symetric in your phone’s settings.' };
     }
 
     const projectId = getProjectId();

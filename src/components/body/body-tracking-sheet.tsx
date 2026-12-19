@@ -123,7 +123,7 @@ export default function BodyTrackingSheet({
             <View style={styles.blockHeadText}>
               <Text style={styles.blockTitle}>Morning check-in</Text>
               <Text style={styles.blockSub}>
-                Optional. A short check-in before the day starts, so Symetric can compare how you wake with how the day
+                Optional. A short check-in before the day starts, so symetric can compare how you wake with how the day
                 ends. Choose what it asks about on the Settings page.
               </Text>
             </View>

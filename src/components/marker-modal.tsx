@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { ChoiceChip } from '@/components/shared/choice-chip';
 import { ModalKeyboardView } from '@/components/shared/modal-keyboard-view';
 import { PlatformPicker } from '@/components/shared/platform-picker';
 import { dateToString, parseDateString } from '@/lib/date-utils';
@@ -187,8 +188,12 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                     .map(type => {
                       const selected = markerType === type;
                       return (
-                        <Pressable
+                        <ChoiceChip
                           key={type}
+                          role="radio"
+                          label={markerTypeLabels[type]}
+                          selected={selected}
+                          style={styles.pillHalf}
                           onPress={() => {
                             if (type !== markerType) {
                               selectAction(type, type === 'cycle_phase' ? 'day_one' : null);
@@ -196,9 +201,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                             setMarkerType(type);
                             setTypeError(null);
                           }}
-                          style={[styles.pill, styles.pillHalf, selected ? styles.pillOn : null]}>
-                          <Text style={[styles.pillText, selected && styles.pillTextOn]}>{markerTypeLabels[type]}</Text>
-                        </Pressable>
+                        />
                       );
                     })}
                 </View>
@@ -210,12 +213,13 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
               {markerType === 'cycle_phase' && (
                 <View style={styles.field}>
                   <Text style={styles.fieldLabel}>Which phase?</Text>
-                  <Pressable
-                    onPress={() => selectAction('cycle_phase', selectedAction === 'day_one' ? null : 'day_one')}
-                    style={[styles.pill, selectedAction === 'day_one' ? styles.pillOn : null]}>
-                    <View style={[styles.dot, { backgroundColor: selectedAction === 'day_one' ? th.colors.onBrand : th.colors.inkMuted }]} />
-                    <Text style={[styles.pillText, selectedAction === 'day_one' && styles.pillTextOn]}>Day 1</Text>
-                  </Pressable>
+                  <View style={styles.pillGrid}>
+                    <ChoiceChip
+                      label="Day 1"
+                      selected={selectedAction === 'day_one'}
+                      onPress={() => selectAction('cycle_phase', selectedAction === 'day_one' ? null : 'day_one')}
+                    />
+                  </View>
                 </View>
               )}
 
@@ -227,9 +231,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                     {THERAPY_ACTIONS.map(({ action, label: btnLabel }) => {
                       const active = selectedAction === action;
                       return (
-                        <Pressable key={action} onPress={() => selectAction('therapy', active ? null : action)} style={[styles.pill, styles.pillHalf, active ? styles.pillOn : null]}>
-                          <Text style={[styles.pillText, active && styles.pillTextOn]}>{btnLabel}</Text>
-                        </Pressable>
+                        <ChoiceChip key={action} role="radio" label={btnLabel} selected={active} style={styles.pillHalf} onPress={() => selectAction('therapy', active ? null : action)} />
                       );
                     })}
                   </View>
@@ -244,9 +246,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                     {MEDICATION_ACTIONS.map(({ action, label: btnLabel }) => {
                       const active = selectedAction === action;
                       return (
-                        <Pressable key={action} onPress={() => selectAction('medication', active ? null : action)} style={[styles.pill, styles.pillHalf, active ? styles.pillOn : null]}>
-                          <Text style={[styles.pillText, active && styles.pillTextOn]}>{btnLabel}</Text>
-                        </Pressable>
+                        <ChoiceChip key={action} role="radio" label={btnLabel} selected={active} style={styles.pillHalf} onPress={() => selectAction('medication', active ? null : action)} />
                       );
                     })}
                   </View>
@@ -349,10 +349,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   field: { marginBottom: 20 },
   fieldLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 8 },
   pillGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: { paddingVertical: 10, paddingHorizontal: 8, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 7 },
   pillHalf: { flexBasis: '48%', flexGrow: 1 },
-  pillText: { fontSize: 13, color: th.colors.inkMuted, textAlign: 'center' },
-  dot: { width: 9, height: 9, borderRadius: RADIUS.pill },
   hint: { fontSize: 13, color: th.colors.inkMuted, marginTop: 6 },
   errorText: { fontSize: 13, color: th.colors.danger, marginTop: 4 },
   quickDateRow: { flexDirection: 'row', gap: 6, marginBottom: 8 },
@@ -379,8 +376,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   confirmCard: { width: '100%', maxWidth: 400, backgroundColor: th.colors.surface, borderRadius: RADIUS.tile, padding: 24, borderWidth: 1, borderColor: th.colors.line },
   confirmTitle: { fontSize: 16, fontWeight: '600', color: th.colors.ink, marginBottom: 8 },
   confirmBody: { fontSize: 14, color: th.colors.inkMuted, marginBottom: 24, lineHeight: 21 },
-  pillOn: { borderColor: th.colors.brand, backgroundColor: th.colors.brand },
-  pillTextOn: { color: th.colors.onBrand, fontWeight: '600' },
   deleteButton: { padding: 14, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: th.colors.danger, alignItems: 'center', marginBottom: 8 },
   deleteButtonDisabled: { backgroundColor: th.colors.raised },
   deleteButtonText: { fontSize: 15, fontWeight: '600', color: th.colors.onDanger },

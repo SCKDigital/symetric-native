@@ -56,17 +56,17 @@ const SETTINGS = 'SETTINGS WORTH KNOWING';
 const COPY: Record<TipId, Copy> = {
   lock: {
     eyebrow: SETTINGS, title: 'Keep it to yourself',
-    body: `Add a ${PIN_LENGTH}-digit PIN and Symetric asks for it every time it opens. Worth it if your phone ever gets handed around.`,
+    body: `Add a ${PIN_LENGTH}-digit PIN and symetric asks for it every time it opens. Worth it if your phone ever gets handed around.`,
     action: 'Set a PIN',
   },
   comfort: {
-    eyebrow: SETTINGS, title: 'A calmer Symetric',
+    eyebrow: SETTINGS, title: 'A calmer symetric',
     body: 'One calm colour, larger check-in text and no countdowns. Try it and this screen changes right away. You can undo it.',
     action: 'Try it',
   },
   colour: {
     eyebrow: SETTINGS, title: 'Light or dark',
-    body: 'Symetric is dark unless you choose otherwise. Shoreline is a light look, for daylight or if dark text is easier for you to read. Tap one to see it.',
+    body: 'symetric is dark unless you choose otherwise. Shoreline is a light look, for daylight or if dark text is easier for you to read. Tap one to see it.',
     action: 'Keep',
   },
   events: {
@@ -85,13 +85,13 @@ const COPY: Record<TipId, Copy> = {
     action: 'Show me',
   },
   firstPattern: {
-    eyebrow: 'NEW IN INSIGHTS', title: 'Symetric noticed something',
+    eyebrow: 'NEW IN INSIGHTS', title: 'symetric noticed something',
     body: 'There’s enough in your check-ins to show a first pattern. Have a look when you have a minute.',
     action: 'Open Insights', secondary: 'Later',
   },
   baseline: {
     eyebrow: 'TWO WEEKS IN', title: 'Your baseline is ready',
-    body: 'You’ve checked in enough for Symetric to work out what a usual day looks like for you. Changes and patterns are now measured against it, and it keeps updating as you go.',
+    body: 'You’ve checked in enough for symetric to work out what a usual day looks like for you. Changes and patterns are now measured against it, and it keeps updating as you go.',
     action: 'Got it',
   },
   prepare: {
@@ -101,7 +101,7 @@ const COPY: Record<TipId, Copy> = {
   },
   morningBody: {
     eyebrow: 'BODY', title: 'Add a morning check-in?',
-    body: 'A couple of quick questions before the day starts. It’s how Symetric tells a morning pattern from an evening one.',
+    body: 'A couple of quick questions before the day starts. It’s how symetric tells a morning pattern from an evening one.',
     action: 'Set it up', tone: 'body',
   },
 };
@@ -218,7 +218,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   eyebrow: { fontSize: 11, fontWeight: '600', letterSpacing: 0.9, color: th.colors.inkMuted },
   title: { fontSize: 15, fontWeight: '600', color: th.colors.ink },
   body: { fontSize: 13.5, color: th.colors.inkMuted, lineHeight: 20 },
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', lineHeight: 19 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', lineHeight: 19 },
   swatches: { flexDirection: 'row', gap: 8, marginTop: 2 },
   swatch: {
     flex: 1, alignItems: 'center', gap: 6, paddingTop: 10, paddingBottom: 8,

@@ -113,8 +113,10 @@ export function LateCheckInCard({ onStart, onLogAsUsual }: {
 
 /** A check-in the user snoozed rather than dismissed — same visual weight as
  *  the hero cards, because it's still actionable and still time-limited. */
-export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeFormat = '12hr' }: {
+export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeFormat = '12hr', primary = false }: {
   checkIn: CheckIn; nowMs: number; isLate: boolean; onResume: () => void; timeFormat?: TimeFormat;
+  /** Whether this card holds Today's one primary action (Today decides). */
+  primary?: boolean;
 }) {
   const { active } = useComfort();
   const styles = useStyles(active);
@@ -127,8 +129,8 @@ export function PendingCheckInCard({ checkIn, nowMs, isLate, onResume, timeForma
           {active || isLate ? 'Still available to complete' : closesLabel(checkIn, nowMs, timeFormat)}
         </Text>
       </View>
-      <Pressable onPress={onResume} style={({ pressed }) => [styles.resume, pressed && styles.pressed]}>
-        <Text style={styles.resumeText}>Resume</Text>
+      <Pressable onPress={onResume} accessibilityRole="button" style={({ pressed }) => [styles.resume, primary && styles.resumePrimary, pressed && styles.pressed]}>
+        <Text style={[styles.resumeText, primary && styles.resumeTextPrimary]}>Resume</Text>
       </Pressable>
     </View>
   );
@@ -163,9 +165,11 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     pendingText: { flex: 1 },
     pendingTitle: { fontSize: t.fs(17), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
     pendingMeta: { fontSize: t.fs(13), color: th.colors.inkMuted, marginTop: 2 },
-    // Secondary: a snoozed check-in sits in Today's stream, where the one
-    // brand-filled action belongs to whatever is due now.
+    // Secondary unless Today hands this card its one primary (a snoozed
+    // check-in is the first thing due, so it usually is).
     resume: { paddingVertical: 12, paddingHorizontal: 20, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, flexShrink: 0 },
+    resumePrimary: { backgroundColor: t.accent, borderColor: t.accent },
     resumeText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
+    resumeTextPrimary: { color: t.accentOn },
   });
 }

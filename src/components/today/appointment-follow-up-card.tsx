@@ -153,7 +153,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     padding: 12, paddingHorizontal: 14, color: th.colors.ink, fontSize: 14, lineHeight: 21,
     minHeight: 88, textAlignVertical: 'top', marginBottom: 12,
   },
-  error: { fontSize: 13, color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 10 },
+  error: { fontSize: 13, color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 10 },
   actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   saveButton: { paddingVertical: 10, paddingHorizontal: 16, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: th.colors.lineStrong, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center' },
   saveButtonDisabled: { backgroundColor: th.colors.raised, borderColor: th.colors.raised },

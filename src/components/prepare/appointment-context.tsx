@@ -9,7 +9,7 @@ import type { Appointment, AppointmentFocusCategory } from '@/lib/supabase';
 
 import AppointmentModal from './appointment-modal';
 import { makeAccentStyles } from '@/lib/accent-styles';
-import { RADIUS, TYPE } from '@/theme/tokens.generated';
+import { SIZE, TYPE } from '@/theme/tokens.generated';
 import PrimaryButton from '@/components/shared/primary-button';
 import { EmptyState, Notice } from '@/components/shared/states';
 
@@ -94,38 +94,34 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
 
   return (
     <>
-      <View style={styles.card}>
-        <Text style={styles.sectionLabel}>Appointment</Text>
-        {/* How far off it is leads, as the one figure on the card; the
-            full date sits under it. A past date is just a fact, never red. */}
+      {/* The screen's hero: how far off the appointment is, in `stat`, with
+          the full date under it. A past date is just a fact, never red. */}
+      <View style={styles.hero}>
         <View style={styles.row}>
           <View style={styles.rowMain}>
             <Text style={styles.daysLabel}>{daysLabel}</Text>
             <Text style={styles.date}>{isPast ? 'Was ' : ''}{fmtDate(appointment.appointment_date)}</Text>
           </View>
-          <Pressable onPress={() => setShowModal(true)} hitSlop={8}>
+          <Pressable onPress={() => setShowModal(true)} accessibilityRole="button" accessibilityLabel="Edit appointment" style={styles.editAction}>
             <Text style={styles.editText}>Edit</Text>
           </Pressable>
         </View>
 
         {appointment.focus_areas && appointment.focus_areas.length > 0 && (
-          <View style={styles.focusBlock}>
-            <Text style={styles.focusLabel}>Focus areas</Text>
-            <Text style={styles.focusText}>{appointment.focus_areas.join(', ')}</Text>
-          </View>
+          <Text style={styles.focusText}>About {appointment.focus_areas.join(', ')}</Text>
         )}
 
         {!showDeleteConfirm ? (
-          <Pressable onPress={() => setShowDeleteConfirm(true)} style={styles.removeButton}>
+          <Pressable onPress={() => setShowDeleteConfirm(true)} accessibilityRole="button" style={styles.removeButton}>
             <Text style={styles.removeText}>Remove appointment</Text>
           </Pressable>
         ) : (
           <View style={styles.confirmRow}>
             <Text style={styles.confirmText}>Remove this appointment?</Text>
-            <Pressable onPress={handleDelete} disabled={deleting} hitSlop={8}>
+            <Pressable onPress={handleDelete} disabled={deleting} accessibilityRole="button" style={styles.removeButton}>
               <Text style={styles.confirmYes}>{deleting ? 'Removing…' : 'Yes, remove'}</Text>
             </Pressable>
-            <Pressable onPress={() => setShowDeleteConfirm(false)} hitSlop={8}>
+            <Pressable onPress={() => setShowDeleteConfirm(false)} accessibilityRole="button" style={styles.removeButton}>
               <Text style={styles.confirmCancel}>Cancel</Text>
             </Pressable>
           </View>
@@ -141,22 +137,20 @@ export default function AppointmentContext({ appointment, onAppointmentChange }:
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  card: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 20, marginBottom: 16 },
+  hero: { marginBottom: 24 },
   emptyWrap: { gap: 12, marginBottom: 24 },
-  sectionLabel: { fontSize: th.fs(TYPE.section.fontSize), lineHeight: th.fs(TYPE.section.lineHeight), fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
-  rowMain: { flex: 1, gap: 6 },
-  // The `stat` style: one key figure per card.
+  rowMain: { flex: 1, gap: 4 },
+  // The `stat` style: the screen's one key figure.
   daysLabel: { fontSize: th.fs(TYPE.stat.fontSize), lineHeight: th.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', letterSpacing: TYPE.stat.letterSpacing, color: th.colors.ink },
   date: { fontSize: th.fs(TYPE.body.fontSize), lineHeight: th.fs(TYPE.body.lineHeight), color: th.colors.inkMuted },
-  editText: { color: b.text, fontSize: 13, fontWeight: '500' },
-  focusBlock: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: th.colors.line },
-  focusLabel: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, fontWeight: '600' },
-  focusText: { fontSize: 13, color: th.colors.inkMuted },
-  removeButton: { marginTop: 14 },
-  removeText: { color: th.colors.inkMuted, fontSize: 13 },
-  confirmRow: { marginTop: 12, flexDirection: 'row', gap: 12, alignItems: 'center' },
-  confirmText: { fontSize: 13, color: th.colors.inkMuted },
-  confirmYes: { fontSize: 13, fontWeight: '600', color: th.colors.danger },
-  confirmCancel: { fontSize: 13, color: th.colors.inkMuted },
+  editAction: { minHeight: SIZE.target, justifyContent: 'center', paddingHorizontal: 4 },
+  editText: { color: b.text, fontSize: th.fs(TYPE.button.fontSize), fontWeight: '700' },
+  focusText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 8 },
+  removeButton: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
+  removeText: { color: th.colors.inkMuted, fontSize: th.fs(14) },
+  confirmRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' },
+  confirmText: { fontSize: th.fs(14), color: th.colors.inkMuted },
+  confirmYes: { fontSize: th.fs(14), fontWeight: '600', color: th.colors.danger },
+  confirmCancel: { fontSize: th.fs(14), color: th.colors.inkMuted },
 }));

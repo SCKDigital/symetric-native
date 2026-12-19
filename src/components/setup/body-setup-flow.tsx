@@ -162,7 +162,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
         </View>
         {turningOn && (
           <Note>
-            Finishing this turns body tracking on. You consent to Symetric collecting and storing information on the physical domains you select, and any additional data you provide, for the purposes of record keeping and finding patterns.
+            Finishing this turns body tracking on. You consent to symetric collecting and storing information on the physical domains you select, and any additional data you provide, for the purposes of record keeping and finding patterns.
           </Note>
         )}
       </SetupScreen>
@@ -207,7 +207,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
         <View style={styles.blockHead}>
           <View style={styles.blockHeadText}>
             <Text style={styles.blockTitle}>Morning check-in too</Text>
-            <Text style={styles.blockSub}>Optional. Lets Symetric compare how you wake with how the day ends.</Text>
+            <Text style={styles.blockSub}>Optional. Lets symetric compare how you wake with how the day ends.</Text>
           </View>
           <Toggle value={morningOn} onValueChange={setMorningOn} />
         </View>

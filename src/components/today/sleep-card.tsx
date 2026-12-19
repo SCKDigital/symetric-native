@@ -29,6 +29,10 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   onLogged?: () => void;
+  /** Whether this card holds Today's one primary action (Today decides). */
+  primary?: boolean;
+  /** Tells Today whether last night's sleep is still to log. */
+  onWantsPrimary?: (wants: boolean) => void;
 }
 
 /** The fields a night has before the server has given it an id. Nothing reads
@@ -37,7 +41,7 @@ function pendingRow(userId: string, logDate: string) {
   return { id: 'pending', user_id: userId, log_date: logDate };
 }
 
-export default function SleepCard({ onLogged }: Props) {
+export default function SleepCard({ onLogged, primary = false, onWantsPrimary }: Props) {
   const th = useTheme();
   const styles = useStyles(useComfort().active);
 
@@ -79,6 +83,10 @@ export default function SleepCard({ onLogged }: Props) {
         setSleepLog(row);
       });
   }, [user]);
+
+  const due = sleepLog !== undefined && !(sleepLog !== null && (sleepLog.skipped || sleepLog.score != null));
+  useEffect(() => { onWantsPrimary?.(due); }, [onWantsPrimary, due]);
+  useEffect(() => () => onWantsPrimary?.(false), [onWantsPrimary]);
 
   if (sleepLog === undefined) return null;
 
@@ -231,12 +239,12 @@ export default function SleepCard({ onLogged }: Props) {
   }
 
   return (
-    <Pressable onPress={() => setExpanded(true)} style={({ pressed }) => [styles.ctaCard, pressed && styles.pressed]}>
+    <Pressable onPress={() => setExpanded(true)} accessibilityRole="button" style={({ pressed }) => [styles.ctaCard, primary && styles.ctaCardPrimary, pressed && styles.pressed]}>
       <View>
-        <Text style={styles.ctaLabel}>{copy.card.sectionLabel.toUpperCase()}</Text>
-        <Text style={styles.ctaText}>{copy.card.cta}</Text>
+        <Text style={[styles.ctaLabel, primary && styles.ctaOnBrand]}>{copy.card.sectionLabel.toUpperCase()}</Text>
+        <Text style={[styles.ctaText, primary && styles.ctaOnBrand]}>{copy.card.cta}</Text>
       </View>
-      <ChevronRightIcon size={16} color={accent.text} />
+      <ChevronRightIcon size={16} color={primary ? th.colors.onBrand : accent.text} />
     </Pressable>
   );
 }
@@ -298,5 +306,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   },
   ctaLabel: { fontSize: t.fs(11), color: b.fillAlt, letterSpacing: 0.9, fontWeight: '700', marginBottom: 3 },
   ctaText: { fontSize: t.fs(15), color: th.colors.ink, fontWeight: '500' },
+  // Today's one primary, when Today hands it to sleep.
+  ctaCardPrimary: { backgroundColor: th.colors.brand, borderColor: th.colors.brand },
+  ctaOnBrand: { color: th.colors.onBrand },
   });
 }

@@ -27,7 +27,7 @@ export const SUPPORT_LINES: SupportLine[] = [
 ];
 
 /** Said the same way everywhere it appears. */
-export const NOT_A_CRISIS_SERVICE = 'Symetric keeps a record. It isn’t a crisis service, and nobody is watching your entries.';
+export const NOT_A_CRISIS_SERVICE = 'symetric keeps a record. It isn’t a crisis service, and nobody is watching your entries.';
 
 /** The numbers above are Australian. */
 export const OUTSIDE_AUSTRALIA = 'These are Australian services. Anywhere else, call your local emergency number.';

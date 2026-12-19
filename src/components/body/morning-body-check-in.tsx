@@ -274,7 +274,7 @@ const useStyles = makeThemeStyles(th => ({
   closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
   subtitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 24 },
   ratings: { gap: 32, marginBottom: 28 },
-  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
+  errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginTop: 12, textAlign: 'center' },
   foot: { marginTop: 20 },
   pressed: { opacity: 0.6 },

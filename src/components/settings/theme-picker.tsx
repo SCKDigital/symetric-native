@@ -118,5 +118,5 @@ const useStyles = makeThemeStyles(th => ({
   name: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '500' },
   nameOn: { color: th.colors.ink, fontWeight: '700' },
   note: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 10, lineHeight: th.fs(19) },
-  error: { fontSize: th.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 8 },
+  error: { fontSize: th.fs(13), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginTop: 8 },
 }));

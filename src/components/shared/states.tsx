@@ -8,7 +8,7 @@ import { EASE_OUT, RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
 // The design system's EmptyState component: the empty, loading, offline and
 // error patterns, with the rules in docs/design-system/guides/05-states.md.
 // Each answers what's happening, why, and what she can do now. Never her
-// fault, never red, never an error code on its own.
+// fault, never an error code on its own. Errors are said in `danger`, calmly.
 
 /**
  * Nothing to show yet. A title in the display face, one or two sentences on
@@ -38,8 +38,8 @@ export function EmptyState({ title, body, actionLabel, onAction }: {
 /**
  * A calm inline message: `raised` fill, `ink` text, a bold lead and the rest
  * in plain weight. `alert` for something that didn't work (say what happened,
- * that her answers are safe, and one way forward); `status` for anything else,
- * offline included.
+ * that her answers are safe, and one way forward), with the lead in `danger`;
+ * `status` for anything else, offline included, all in `ink`.
  */
 export function Notice({ lead, body, kind = 'status', actionLabel, onAction }: {
   lead: string;
@@ -52,7 +52,7 @@ export function Notice({ lead, body, kind = 'status', actionLabel, onAction }: {
   return (
     <View style={styles.notice} accessibilityRole={kind === 'alert' ? 'alert' : 'text'} accessibilityLiveRegion="polite">
       <Text style={styles.noticeText}>
-        <Text style={styles.noticeLead}>{lead}</Text>
+        <Text style={[styles.noticeLead, kind === 'alert' && styles.noticeLeadAlert]}>{lead}</Text>
         {body ? ` ${body}` : ''}
       </Text>
       {actionLabel && onAction ? (
@@ -133,6 +133,9 @@ const useStyles = makeThemeStyles(th => ({
   notice: { backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 16 },
   noticeText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.ink },
   noticeLead: { fontWeight: '700' },
+  // An error is said in `danger`, calmly: the lead names what happened; the
+  // rest (her answers are safe, the way forward) stays in `ink`.
+  noticeLeadAlert: { color: th.colors.danger },
   noticeAction: { alignSelf: 'flex-start', minHeight: SIZE.target, justifyContent: 'center', marginBottom: -8 },
 
   bar: { borderRadius: RADIUS.pill, backgroundColor: th.colors.raised },

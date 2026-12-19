@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -42,6 +42,15 @@ import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
 import type { Theme } from '@/theme/theme';
 import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
+
+/**
+ * Who gets Today's one brand-filled action, in order. A snoozed check-in that
+ * is still open comes before all of these (and a due or late one takes the
+ * whole screen). Each card says whether it has something due; Today picks the
+ * first that does and every other card shows its action as secondary.
+ */
+const PRIMARY_ORDER = ['body', 'morningBody', 'sleep', 'setup'] as const;
+type PrimaryKey = typeof PRIMARY_ORDER[number];
 
 function formatDate(): string {
   return new Date().toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' }).toUpperCase();
@@ -94,6 +103,14 @@ function TodayHome() {
   // card has to move on its own, and reading the clock mid-render is impure.
   // Thirty seconds is enough for a minute-resolution countdown.
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [wantsPrimary, setWantsPrimary] = useState<Partial<Record<PrimaryKey, boolean>>>({});
+  // One stable callback per card, so a card's effect runs only when its own
+  // answer changes.
+  const wantPrimary = useMemo(() => {
+    const make = (key: PrimaryKey) => (on: boolean) =>
+      setWantsPrimary(prev => (!!prev[key] === on ? prev : { ...prev, [key]: on }));
+    return { body: make('body'), morningBody: make('morningBody'), sleep: make('sleep'), setup: make('setup') };
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 30_000);
@@ -186,6 +203,9 @@ function TodayHome() {
   const activeIsSnoozed = snoozeActive && activeCheckIn?.id === snoozedId;
   const rescuableIsSnoozed = snoozeActive && rescuableCheckIn?.id === snoozedId;
   const snoozedCheckIn = activeIsSnoozed ? activeCheckIn : rescuableIsSnoozed ? rescuableCheckIn : null;
+  const primaryOwner: PrimaryKey | 'checkIn' | null = snoozedCheckIn
+    ? 'checkIn'
+    : PRIMARY_ORDER.find(key => wantsPrimary[key]) ?? null;
 
   // The form itself only opens once the user chooses to start it.
   if (startedCheckIn) {
@@ -354,6 +374,8 @@ function TodayHome() {
           onChanged={() => { setupCards.refresh(); refresh(); }}
           hasCheckedIn={hasEverCompletedCheckIn}
           onCheckInNow={() => setOpenBonus(true)}
+          primary={primaryOwner === 'setup'}
+          onWantsPrimary={wantPrimary.setup}
         />
 
         {/* One tip per app open, from the day after sign-up, once setup is
@@ -372,6 +394,7 @@ function TodayHome() {
             nowMs={nowMs}
             timeFormat={timeFormat}
             isLate={rescuableIsSnoozed}
+            primary={primaryOwner === 'checkIn'}
             onResume={() => { setSnoozedId(null); setSnoozedUntil(null); setStartedCheckIn(snoozedCheckIn); }}
           />
         )}
@@ -388,7 +411,7 @@ function TodayHome() {
         {/* Sleep isn't a scheduled check-in, so it doesn't go through the
             check-in completion path — but it feeds sleep-connection and lag
             detection just the same. */}
-        <SleepCard onLogged={refresh} />
+        <SleepCard onLogged={refresh} primary={primaryOwner === 'sleep'} onWantsPrimary={wantPrimary.sleep} />
 
         {checkInsUnavailable && (
           <OfflineUnavailable detail="Today’s check-ins haven’t loaded on this phone yet. They will once you’re back online. Sleep, body and bonus check-ins still work and sync later." />
@@ -485,8 +508,8 @@ function TodayHome() {
         {/* Body logging, in the web app's own order: the optional morning
             prompt, then the evening card. Both were only reachable from
             Settings here until the Settings rebuild moved them out. */}
-        <MorningBodyCheckInCard />
-        <BodyCheckInCard timeFormat={timeFormat} />
+        <MorningBodyCheckInCard primary={primaryOwner === 'morningBody'} onWantsPrimary={wantPrimary.morningBody} />
+        <BodyCheckInCard timeFormat={timeFormat} primary={primaryOwner === 'body'} onWantsPrimary={wantPrimary.body} />
 
         {/* Stepping away is allowed, and is always in the same place. */}
         <TakeABreakLink onChanged={refresh} />
@@ -561,7 +584,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     justifyContent: 'center', paddingHorizontal: 14, alignItems: 'center', marginBottom: 20,
   },
   addEventText: { fontSize: t.fs(15), fontWeight: '700', color: th.colors.ink },
-  error: { fontSize: t.fs(13), color: th.colors.ink, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
+  error: { fontSize: t.fs(13), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
 
   statusBlock: { paddingTop: 12, marginBottom: 24 },
   nextLabel: { fontSize: t.fs(TYPE.label.fontSize), lineHeight: t.fs(TYPE.label.lineHeight), fontWeight: '600', color: th.colors.inkMuted, letterSpacing: TYPE.label.letterSpacing, marginBottom: 8 },
