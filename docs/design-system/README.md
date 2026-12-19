@@ -2,6 +2,32 @@ symetric is a quiet symptom tracker: twenty-second check-ins a few times a day, 
 
 The look is **Ribbons**: bold, warm and expressive, one question at a time, with the person's own data drawn as woven ribbons. It runs in three themes: **Tidepool** (default, deep teal water with pale lemon), **Comfort mode** (the same, through a warm mineral filter) and **Shoreline** (light: pale paper with Tidepool's teal as the ink).
 
+## Purpose, vision and mission
+
+**Purpose: Your experience is evidence.** The reason the brand exists. It doesn't change, and it is never finished.
+
+**Vision:** Waiting for a diagnosis stops meaning waiting to be believed. Someone says something is wrong, and the response is “show me”.
+
+**Mission:** Help people still waiting for answers turn what they live through, in mind and body, into a record they can trust and show.
+
+**In three words: believing, whole, credible.**
+
+- **Believing.** What someone reports is taken as real. Nothing asks for a reason, a diagnosis or a justification before an entry counts.
+- **Whole.** Mind and body sit in one record, for people who don't fit one label.
+- **Credible.** The record holds up when someone else reads it, because it describes and never overclaims.
+
+Two more are conditions for being used and trusted at all. They hold on every screen and in every line of copy:
+
+- **Undemanding.** A short check-in, one setup step at a time, and no penalty for a missed day.
+- **Upfront.** The price, what happens to the data and what is sample data are said before anyone has to ask.
+
+How to use them:
+
+- **“Evidence” means evidence of what someone lived, never proof of a diagnosis.** The purpose line doesn't loosen “Never a verdict” below.
+- **The first reader of the record is the person who made it.** A clinician, or anyone else, comes second and only by that person's choice.
+- **Written around waiting for answers, not age.** Don't say “young people”.
+- **Believing and credible pull against each other on purpose.** Take the person's side without telling them what they want to hear.
+
 ## The one rule
 
 **Brand colour and data colour are separate systems, and neither borrows from the other.** A colour on a chart is a claim about which measurement you're looking at.

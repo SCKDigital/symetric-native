@@ -242,6 +242,52 @@ the guides:
 
 ---
 
+## Purpose, vision and mission
+
+Chosen 19 December 2026. The wording is in the design system's README.
+
+- **Purpose:** Your experience is evidence.
+- **Vision:** Waiting for a diagnosis stops meaning waiting to be believed.
+  Someone says something is wrong, and the response is "show me".
+- **Mission:** Help people still waiting for answers turn what they live
+  through, in mind and body, into a record they can trust and show.
+- **Three words:** believing, whole, credible. Undemanding and upfront are kept
+  as conditions, not as descriptions of the brand.
+
+What the research changed: the first draft put the fight in the appointment.
+The surveys and the Sydney interviews put most of it earlier. People doubt
+themselves, fear "crying wolf", hold things back from doctors, give up on
+booking, and ask AI or social media first. So the first reader of the record is
+the person, and the clinician comes second.
+
+Turned down:
+
+- **An appointment-first vision** ("no one walks into an appointment with only
+  their memory of the last three days"). It was a negative, it described the
+  product, and it missed everything before the appointment.
+- **A mission that listed features** (twenty seconds, a report, ownership). A
+  mission says what the work is, not what the app contains.
+- **"So that what you know about your own body counts."** It left out mind,
+  never said who it counts to, assumed a confidence the person doesn't have,
+  and was half a sentence.
+- **"Young people" and "You're too young for that".** Aisha is 29 and would not
+  call herself young. What defines her is waiting for answers. The finding was
+  about being discounted, not about age.
+- **"To help you trust what you notice, and be believed when you say it."** It
+  was the closest runner-up. "Be believed" is an outcome the app cannot promise.
+- **The words calm and empowering.** Calm is what every wellness app says.
+  Empowering claims an outcome.
+- **Honest, forgiving and yours as brand words.** Honest split into credible
+  (to a reader) and upfront (to the person). Forgiving became undemanding,
+  which also covers asking little in the first place. Ownership is proof of
+  upfront, not a trait of its own.
+
+Limits of the research: no forecast for 2027 was found. The Zocdoc and Aflac
+figures are commercial US surveys. The Sydney study is 33 interviews, but it is
+Australian and in the right age range.
+
+---
+
 ## Numbers that are judgement, not research
 
 Nobody should treat these as evidence-based. Tune them when real use says so.
@@ -344,3 +390,14 @@ Google's research is Google's own account. The peer-reviewed ones are marked.
 **Testing**
 - [JMIR 2026: lived experience in co-development](https://www.jmir.org/2026/1/e91371/PDF)
 - [Mental Health Commission of Canada: app standards](https://mentalhealthcommission.ca/emh-content/usability-and-accessibility-standards/)
+
+**Purpose, vision and mission**
+- [Collins and Porras: vision framework](https://www.jimcollins.com/pdf/Vision_Framework.pdf)
+- [University of Sydney 2026: age bias and chronic illness diagnosis](https://www.sydney.edu.au/news-opinion/news/2026/08/24/how_age-bias_against-youngdelayschronic-illness-diagnosis-.html)
+- [Harper, Journal of Applied Youth Studies 2026: the paper behind it](https://link.springer.com/article/10.1007/s43151-026-00216-2) (peer-reviewed)
+- [Zocdoc survey, December 2026: Gen Z and appointments](https://kesq.com/stacker-medical-care/2026/12/02/why-gen-z-is-giving-up-on-doctors-appointments-before-they-even-begin/)
+- [Aflac survey, August 2026: AI before doctors](https://www.nasdaq.com/press-release/76-gen-z-and-63-millennials-turn-ai-first-line-primary-healthcare-2026-08-04)
+- [YouGov: what Gen Z wants from brands](https://yougov.com/en-us/articles/53409-gen-z-wants-from-brands-values-ethics-authenticity)
+- [Ogilvy: Gen Z Pulse](https://www.ogilvy.com/rv/ideas/gen-z-pulse-designed-contradiction)
+- [JMIR 2020: clinicians on patient-generated data](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7442947/) (peer-reviewed)
+- [JMIR 2018: patients on their own tracking data](https://pmc.ncbi.nlm.nih.gov/articles/PMC6231865) (peer-reviewed)

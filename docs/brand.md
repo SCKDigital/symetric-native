@@ -35,6 +35,7 @@ same hex, in 71 places.
 
 | What | Where |
 |---|---|
+| Purpose, vision, mission and the three brand words | [`design-system/README.md`](design-system/README.md), first section. The record of what was turned down is in [`brand-decisions.md`](brand-decisions.md). |
 | The look, voice, colour, type, shape, logo, accessibility | [`design-system/README.md`](design-system/README.md) |
 | Every token, all three themes | [`design-system/tokens.json`](design-system/tokens.json) |
 | Behaviour rules (support, reminders, findings, privacy, states, first run, testing) | [`design-system/guides/`](design-system/guides/) |
