@@ -198,7 +198,7 @@ export default function MindAreaDetail({
         </View>
       ) : (
         <CollapsibleRow label="What’s changed" defaultOpen meta={`${changedCount}`}>
-          <Text style={styles.intro}>Deviations from your personal baseline that lasted several days or kept recurring.</Text>
+          <Text style={styles.intro}>Stretches of several days when you were higher or lower than typical, or that kept coming back.</Text>
           <View style={styles.list}>
             {/* Grouped, not flattened. domainGroups was already built here and
                 then immediately flatMapped back apart, so its only effect was

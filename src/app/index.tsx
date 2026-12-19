@@ -217,6 +217,7 @@ function TodayHome() {
         completedCount={completedCount}
         totalCount={totalCount}
         timeFormat={timeFormat}
+        onClose={() => setStartedCheckIn(null)}
         onComplete={() => {
           setStartedCheckIn(null);
           // Detection re-runs once the answer reaches the server — see
@@ -572,8 +573,8 @@ const useStyles = makeComfortStyles(makeStyles);
 function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: th.colors.ground },
-  page: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 60 },
-  staticPage: { flex: 1, paddingHorizontal: 24, paddingTop: 20 },
+  page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60 },
+  staticPage: { flex: 1, paddingHorizontal: 20, paddingTop: 20 },
   heroWrap: { flex: 1, paddingTop: 24 },
   pressed: { opacity: 0.7 },
   date: { fontSize: t.fs(12), color: th.colors.inkMuted, letterSpacing: 0.5 },

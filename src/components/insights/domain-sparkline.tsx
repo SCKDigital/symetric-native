@@ -122,14 +122,14 @@ export function InlineDomainChart({ points, baseline, color, yMin = 1, yMax = 10
  * have to defend as clinical.
  */
 export function trendLabel(values: number[], baseline: number): string {
-  if (values.length < 3) return 'stable';
+  if (values.length < 3) return 'typical for you';
   const threshold = 1.5;
   const above = values.filter(v => v > baseline + threshold).length;
   const below = values.filter(v => v < baseline - threshold).length;
-  if (above > 0 && below > 0) return 'mixed';
-  if (above > 0) return 'elevated';
-  if (below > 0) return 'below';
-  return 'stable';
+  if (above > 0 && below > 0) return 'up and down';
+  if (above > 0) return 'higher than typical';
+  if (below > 0) return 'lower than typical';
+  return 'typical for you';
 }
 
 /**
@@ -166,13 +166,12 @@ export function DomainSparklineRow({
         accessibilityRole="button"
         accessibilityState={{ expanded: isExpanded }}
         style={styles.compactRowHeader}>
-        <View style={styles.compactRowLabelWrap}><DomainLabel color={color} style={styles.compactRowLabel}>{label}</DomainLabel></View>
+        <View style={styles.compactRowLabelWrap}><DomainLabel color={color} style={styles.compactRowLabel}>{label}</DomainLabel><Text style={styles.compactRowTrend}>{trendLabel(values, baseline)}</Text></View>
         <View style={styles.compactRowBar}>
           <View style={[styles.compactRowFill, { width: `${fillPct}%`, backgroundColor: color }]} />
           <View style={[styles.compactRowBaselineTick, { left: `${baselinePct}%` }]} />
         </View>
         <View style={styles.compactRowRight}>
-          <Text style={styles.compactRowTrend}>{trendLabel(values, baseline)}</Text>
           <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.lineStrong} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={isExpanded ? styles.chevronExpanded : undefined}>
             <Polyline points="6 9 12 15 18 9" />
           </Svg>
@@ -196,10 +195,10 @@ const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
-  compactRowLabelWrap: { minWidth: 116 },
+  compactRowLabelWrap: { width: 140, gap: 2 },
   compactRowLabel: { fontSize: th.fs(13), fontWeight: '600' },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
-  compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3, opacity: 0.7 },
+  compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
   compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   compactRowTrend: { fontSize: 13, color: th.colors.inkMuted },

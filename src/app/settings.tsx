@@ -901,8 +901,8 @@ export default function SettingsScreen() {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  root: { flex: 1, backgroundColor: th.colors.surface },
-  page: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 60 },
+  root: { flex: 1, backgroundColor: th.colors.ground },
+  page: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 60 },
   pressed: { opacity: 0.7 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68, marginBottom: 4 },
 

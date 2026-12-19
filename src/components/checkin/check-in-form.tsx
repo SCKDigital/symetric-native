@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { FooterRow } from '@/components/setup/setup-kit';
+import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
 import Svg, { Path } from 'react-native-svg';
 
 import DomainSlider from '@/components/checkin/domain-slider';
@@ -42,6 +45,8 @@ interface CheckInFormProps {
   quickCheckInMode?: boolean;
   /** The user's clock preference, for the scheduled time under the title. */
   timeFormat?: TimeFormat;
+  /** Leave without saving: the Close at the top. */
+  onClose?: () => void;
 }
 
 /** "Wednesday 2 December, 9:10 am": which check-in this is, in plain words. */
@@ -67,6 +72,7 @@ export default function CheckInForm({
   onCompleted,
   quickCheckInMode = false,
   timeFormat = '12hr',
+  onClose,
 }: CheckInFormProps) {
   const th = useTheme();
   const { user } = useAuth();
@@ -167,6 +173,14 @@ export default function CheckInForm({
   // already given, which is what one screen of sliders shows best.
   if (checkInStyle === 'numbers' && !initialValues) {
     return (
+      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <View style={styles.top}>
+        {onClose && (
+          <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={styles.close}>
+            <Text style={styles.closeText}>Close</Text>
+          </Pressable>
+        )}
+      </View>
       <NumbersCheckIn
         title={title}
         meta={meta}
@@ -179,11 +193,20 @@ export default function CheckInForm({
         saveLabel={submitButtonText ?? 'Save'}
         onSave={handleSave}
       />
+      </SafeAreaView>
     );
   }
 
   return (
     // 'padding' on Android too — see auth-screen.tsx.
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <View style={styles.top}>
+      {onClose && (
+        <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={8} style={styles.close}>
+          <Text style={styles.closeText}>Close</Text>
+        </Pressable>
+      )}
+    </View>
     <KeyboardAvoidingView style={styles.root} behavior="padding">
       {/* A plain page: title, one row per domain split by hairlines, a note,
           one action. It used to be a navy card (a surface used nowhere else)
@@ -229,12 +252,15 @@ export default function CheckInForm({
 
         {saveError && <Text style={styles.saveError}>{saveError}</Text>}
 
-        <PrimaryButton large label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} saving={saving} />
         <View style={styles.foot}>
           <SupportNowLink />
         </View>
       </ScrollView>
+      <View style={styles.footer}>
+        <FooterRow label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} busy={saving} />
+      </View>
     </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
@@ -244,7 +270,11 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   return StyleSheet.create({
   root: { flex: 1, backgroundColor: th.colors.ground },
   saveError: { fontSize: t.fs(13), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12, lineHeight: 19 },
-  content: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 96 },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  top: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', paddingHorizontal: 20, paddingTop: 4, minHeight: 44 },
+  close: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
+  closeText: { fontSize: t.fs(15), fontWeight: '600', color: th.colors.link },
+  footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 + TAB_BAR_HEIGHT, backgroundColor: th.colors.ground },
   header: { gap: 2, marginBottom: 12 },
   title: { fontSize: t.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   meta: { fontSize: t.fs(13), color: th.colors.inkMuted },

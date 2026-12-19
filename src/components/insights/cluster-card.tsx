@@ -31,7 +31,7 @@ export function clusterDescription(cluster: DetectedCluster): string {
   if (cluster.cluster_type === 'baseline_shift') {
     const dir = cluster.direction === 'elevated' ? 'higher' : 'lower';
     const shift = cluster.severity_score;
-    return shift != null ? `Your usual level shifted ${dir} by ${shift.toFixed(1)} points` : `Your usual level shifted ${dir}`;
+    return shift != null ? `What is typical for you shifted ${dir} by ${shift.toFixed(1)} points` : `What is typical for you shifted ${dir}`;
   }
   if (cluster.cluster_type === 'intraday_volatility') {
     const swing = cluster.volatility_score;
@@ -43,10 +43,10 @@ export function clusterDescription(cluster: DetectedCluster): string {
   const domains = cluster.domains_involved ?? [];
   const dir = cluster.direction;
   const dirWord = dir === 'elevated' ? 'higher' : 'lower';
-  if (domains.length === 0) return `Several domains ${dirWord} than usual`;
+  if (domains.length === 0) return `Several domains ${dirWord} than typical`;
   if (domains.length === 1) return `Consistently ${dirWord} than your baseline`;
-  if (domains.length <= 3) return `Both ${dirWord} than usual`;
-  return `${dirWord.charAt(0).toUpperCase() + dirWord.slice(1)} than usual`;
+  if (domains.length <= 3) return `Both ${dirWord} than typical`;
+  return `${dirWord.charAt(0).toUpperCase() + dirWord.slice(1)} than typical`;
 }
 
 function clusterDurationLabel(cluster: DetectedCluster): string {

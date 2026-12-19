@@ -125,13 +125,13 @@ export function clusterFindings(clusters: DetectedCluster[], todayStr = today())
 
       let sentence: string;
       if (c.high_despite_poor_sleep) {
-        sentence = `${label} stayed elevated even when sleep was poor, for ${days} day${days !== 1 ? 's' : ''}.`;
+        sentence = `${label} stayed higher than typical even after poor nights, for ${days} day${days !== 1 ? 's' : ''}.`;
         highlights.push({ text: 'sleep', factor: 'sleep' });
       } else if (c.cluster_type === 'rapid_cycling') {
-        sentence = `${label} alternated between elevated and low over ${days} days${c.ongoing ? ', and is still going' : ''}.`;
+        sentence = `${label} alternated between higher and lower than typical over ${days} days${c.ongoing ? ', and is still going' : ''}.`;
       } else {
         const qualifier = c.direction === 'elevated' ? 'higher' : 'lower';
-        sentence = `${label} has been consistently ${qualifier} than usual for ${days} day${days !== 1 ? 's' : ''}${c.ongoing ? ' and counting' : ''}.`;
+        sentence = `${label} has been consistently ${qualifier} than typical for ${days} day${days !== 1 ? 's' : ''}${c.ongoing ? ' and counting' : ''}.`;
       }
 
       const checkIns = c.data_points_used;
@@ -245,9 +245,9 @@ export function patternEvolutionFindings(evos: PatternEvolution[]): PatternFindi
 
 const RARE_EVENT_SENTENCES: Record<RareEvent['event_type'], (n: number) => string> = {
   consecutive_poor_sleep: n => `Sleep dropped to its lowest level for three or more nights in a row, ${n === 1 ? 'once' : `${n} times`}.`,
-  all_elevated: n => `Every tracked domain was elevated at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
+  all_elevated: n => `Every tracked domain was higher than typical at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
   all_suppressed: n => `Every tracked domain was low at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
-  extreme_spike: n => `One domain moved far from its usual baseline, ${n === 1 ? 'once' : `${n} times`}.`,
+  extreme_spike: n => `One domain moved far from what is typical for you, ${n === 1 ? 'once' : `${n} times`}.`,
   multi_crash: n => `Several domains dropped sharply within two days, ${n === 1 ? 'once' : `${n} times`}.`,
 };
 
@@ -299,10 +299,10 @@ export function describeDeviationFromUsual(
   const dev = avg - baseline;
   const agrees = !direction || (direction === 'elevated') === (dev > 0);
   if (agrees && Math.abs(dev) >= 1) {
-    return `Averaged ${Math.abs(dev).toFixed(1)} pts ${dev > 0 ? 'above' : 'below'} your usual`;
+    return `Averaged ${Math.abs(dev).toFixed(1)} points ${dev > 0 ? 'above' : 'below'} typical`;
   }
-  if (!direction) return `Averaged ${avg.toFixed(1)}, close to your usual`;
-  return `Averaged ${avg.toFixed(1)}, ${direction === 'elevated' ? 'above' : 'below'} your usual at the time`;
+  if (!direction) return `Averaged ${avg.toFixed(1)}, close to typical`;
+  return `Averaged ${avg.toFixed(1)}, ${direction === 'elevated' ? 'above' : 'below'} what was typical at the time`;
 }
 
 // ── Medication/therapy: intervention impact (Insights-only) ──────────────────
@@ -504,8 +504,8 @@ export function bodyTimeOfDayFindings(patterns: BodyTimeOfDayPattern[]): Pattern
   return patterns.map(p => {
     const label = factorLabel(p.domain);
     const verb = p.direction === 'worse_in_evening'
-      ? 'tends to be worse in the evening than first thing'
-      : 'tends to be worse first thing than by evening';
+      ? 'tends to be higher in the evening than first thing'
+      : 'tends to be higher first thing than by evening';
     return {
       id: `tod-${p.domain}`,
       patternSource: null,
@@ -536,7 +536,7 @@ export function bodyEventFrequencyFindings(patterns: BodyEventFrequencyPattern[]
       grade: p.dataQuality,
       onsetDate: today(),
       effectSize: p.recentCount,
-      sentence: `${label} happened ${p.recentCount} times in the last two weeks, more than your usual rate.`,
+      sentence: `${label} happened ${p.recentCount} times in the last two weeks, more often than is typical for you.`,
       sentenceHighlights: [],
       evidenceLine: `${p.recentCount} in the last ${p.recentWindowDays} days, about ${p.historicalRatePerWeek.toFixed(1)} a week before that`,
     };

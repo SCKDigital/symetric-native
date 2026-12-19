@@ -246,7 +246,7 @@ export default function NumbersCheckIn({
 
 const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
-  content: { paddingHorizontal: SPACE[3], paddingTop: 28, paddingBottom: 48 },
+  content: { paddingHorizontal: SPACE[3], paddingTop: 8, paddingBottom: 48 },
   header: { gap: 2, marginBottom: 16, paddingHorizontal: SPACE[2] },
   title: { fontSize: th.fs(26), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.2 },
   meta: { fontSize: th.fs(13), color: th.colors.inkMuted },
