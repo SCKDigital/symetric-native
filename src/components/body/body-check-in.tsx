@@ -47,6 +47,10 @@ interface Props {
 
 type DomainValues = Partial<Record<BodyDomainType, number>>;
 
+/** The symptoms the body map belongs to: either kind of pain, and joints
+ *  that feel unstable. */
+const MAP_DOMAINS: BodyDomainType[] = ['pain_mechanical', 'pain_widespread', 'joint_instability'];
+
 /** The symptoms each event goes with. The events card opens on the ones that
  *  fit what this person tracks, so someone tracking only gut is not asked
  *  about joints; the rest are one tap away under "Show more". Exhaustion is
@@ -145,12 +149,18 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     }
   }, [selectedDate, today]);
 
+  // The body map is open whenever one of its symptoms is asked and:
+  // - has an answer above 0, or
+  // - has no answer yet and would start above 1: her typical value, or 5
+  //   before she has one. Someone whose pain usually sits at 6 sees the map
+  //   straight away, instead of only after moving the rating.
+  const mapOpen = MAP_DOMAINS.some(d => activeDomains.includes(d)
+    && (values[d] != null ? values[d]! > 0 : (domainBaselines[d] ?? 5) > 1));
+  const showBodyMap = mapOpen;
+
   useEffect(() => {
-    if ((values.pain_mechanical ?? 0) > 0 || (values.joint_instability ?? 0) > 0) {
-      trackBodyMapOpened();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [(values.pain_mechanical ?? 0) > 0 || (values.joint_instability ?? 0) > 0]);
+    if (mapOpen) trackBodyMapOpened();
+  }, [mapOpen]);
 
   // An untouched slider records this domain's baseline rather than a flat 5,
   // so "typical for me" is what gets stored on a day nothing was changed. Same
@@ -316,7 +326,6 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     setReloadKey(k => k + 1);
   };
 
-  const showBodyMap = (values.pain_mechanical ?? 0) > 0 || (values.joint_instability ?? 0) > 0;
   const painCharacterAnchor = activeDomains.includes('pain_widespread')
     ? 'pain_widespread'
     : activeDomains.includes('pain_mechanical')
@@ -497,7 +506,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   );
   // Numbers asks where on a card of its own, straight after the last of the
   // two questions that share the map, while the pain is still in mind.
-  const whereAfter = [...activeDomains].reverse().find(d => d === 'pain_mechanical' || d === 'joint_instability');
+  const whereAfter = [...activeDomains].reverse().find(d => MAP_DOMAINS.includes(d));
   const placesLine = painSites.length > 0
     ? `${painSites.length} ${painSites.length === 1 ? 'place' : 'places'} marked${painDiffuse ? ', and all over' : ''}`
     : painDiffuse ? 'Marked as all over' : 'No places marked';
@@ -663,7 +672,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
               renderExtra={(key, value) => characterTagsFor(key as BodyDomainType, { ...values, [key]: value })}
               followUp={whereAfter ? {
                 afterKey: whereAfter,
-                when: a => (a.pain_mechanical ?? 0) > 0 || (a.joint_instability ?? 0) > 0,
+                when: a => MAP_DOMAINS.some(d => (a[d] ?? 0) > 0),
                 label: 'Where it hurt or felt unstable',
                 title: 'Where was it?',
                 content: bodyMapControls,
