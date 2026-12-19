@@ -66,15 +66,6 @@ export function computeDomainTrends(days: DayScores[], domains: string[]): Domai
   return { windowDays, byDomain };
 }
 
-/** Raw direction of the score: ↑ means the number went up, whatever that
- *  means for this domain. periodTrendText says whether that is better or worse. */
-export function periodTrendArrow(trend: PeriodTrend | undefined): string {
-  if (!trend) return '–';
-  const diff = trend.recent - trend.earlier;
-  if (Math.abs(diff) < FLAT_BELOW) return '→';
-  return diff > 0 ? '↑' : '↓';
-}
-
 /** True when the score moved enough to count as a change: not steady, and
  *  with enough readings to compare. */
 export function periodTrendMoved(trend: PeriodTrend | undefined): boolean {

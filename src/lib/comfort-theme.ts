@@ -41,10 +41,3 @@ export interface ComfortTokens {
    *  so line boxes stay on predictable positions. */
   fs: (size: number) => number;
 }
-
-/** Chosen to be legible-but-not-disruptive: enough to matter, small enough that
- *  the check-in flow's existing boxes hold it without reflowing to nonsense.
- *  The OS setting (Linking.openSettings) is still the answer for a real
- *  low-vision need, and it already works — nothing in this app sets
- *  allowFontScaling={false}. */
-export const COMFORT_SCALE = 1.15;

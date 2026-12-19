@@ -180,10 +180,6 @@ export const ACCENTS: Record<AccentName, AccentTokens> = {
   },
 };
 
-/** Stable order for the picker, and for anything that builds one style sheet
- *  per accent. Slate first because it is the default. */
-export const ACCENT_NAMES = ['slate', 'porcelain', 'teal', 'plum'] as const;
-
 /**
  * What the app is if nobody has chosen.
  *
@@ -192,26 +188,3 @@ export const ACCENT_NAMES = ['slate', 'porcelain', 'teal', 'plum'] as const;
  * the icon, splash and store listing as they are.
  */
 export const DEFAULT_ACCENT: AccentName = 'slate';
-
-/** Short labels for the Settings picker. */
-export const ACCENT_LABELS: Record<AccentName, string> = {
-  slate: 'Slate',
-  porcelain: 'Porcelain',
-  teal: 'Teal',
-  plum: 'Plum',
-};
-
-/** One line each, describing the colour rather than selling it. */
-export const ACCENT_DESCRIPTIONS: Record<AccentName, string> = {
-  slate: 'Cool dark grey. The quietest of the four.',
-  porcelain: 'Warm off-white. Bright buttons, no colour.',
-  teal: 'The original. Matches the colour the PDF report uses for improvement.',
-  plum: 'Deep purple. The most colour of the four.',
-};
-
-/** Narrows anything read back from the database. An unknown value — an older
- *  app meeting a newer column, or a hand-edited row — falls back rather than
- *  rendering undefined tokens. */
-export function toAccentName(value: unknown): AccentName {
-  return typeof value === 'string' && value in ACCENTS ? (value as AccentName) : DEFAULT_ACCENT;
-}

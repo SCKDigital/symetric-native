@@ -14,16 +14,6 @@ import { CONTENT_WIDTH, theme } from '@/lib/report/theme';
 // CONTENT_WIDTH is declared in — 0.75pt/px is the conversion both ways (see
 // page2-findings-html's own comment on this, where it first mattered).
 export const SPARKLINE_WIDTH = Math.round(CONTENT_WIDTH / 0.75);
-// Half-width variant for the Sleep page's side-by-side quality/duration
-// charts. (Chart pages are one column, full width, since November 2026.) Matches .two-col's actual 12pt gap
-// and CONTENT_WIDTH exactly, so a chart fills its chart-col instead of
-// stopping partway across it — this used to be derived from a leftover
-// portrait-era SPARKLINE_WIDTH (592px, sized for a 504pt-wide page) with a
-// gap constant that didn't match the CSS either, so the chart-col it was
-// meant to fill was wider on both fronts, leaving the right side of every
-// chart's column blank.
-export const CHART_COL_GAP_PT = 12;
-export const SPARKLINE_WIDTH_HALF = Math.round(((CONTENT_WIDTH - CHART_COL_GAP_PT) / 2) / 0.75);
 export const SPARKLINE_HEIGHT = 90;
 const PAD_L = 4;
 const PAD_R = 4;

@@ -86,7 +86,3 @@ export async function reorderQuestions(userId: string, questionIds: string[], is
 export async function deleteQuestion(question: PrepareQuestion): Promise<void> {
   await send(question.user_id, 'question.delete', { id: question.id });
 }
-
-export async function markQuestionAddressed(question: PrepareQuestion, isAddressed: boolean): Promise<PrepareQuestion> {
-  return updateQuestion(question, { is_addressed: isAddressed });
-}

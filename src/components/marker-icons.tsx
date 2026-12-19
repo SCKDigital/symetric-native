@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme/theme-context';
 
 interface IconProps {
@@ -61,16 +61,6 @@ export function NoteIcon({ size = 14, color: colorProp }: IconProps) {
       <Path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
       <Path d="M14 3v5h5" />
       <Path d="M9 13h6M9 17h4" />
-    </Svg>
-  );
-}
-
-export function CheckIcon({ size = 14, color: colorProp }: IconProps) {
-  const th = useTheme();
-  const color = colorProp ?? th.colors.inkMuted;
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
-      <Polyline points="20 6 9 17 4 12" />
     </Svg>
   );
 }
