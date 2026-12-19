@@ -97,7 +97,7 @@ async function main() {
     seed('prepare_pattern_reviews', [{
       user_id: USER_ID, appointment_id: APPOINTMENT_ID, pattern_id: flare.id,
       pattern_source: 'cluster', should_discuss: true, was_discussed: false,
-      user_note: "Started the week the ADHD assessment letter came, couldn't focus at all and the stomach thing came back.",
+      user_note: "Started the week the ADHD assessment letter came, couldn't focus at all and the aching all over came back.",
     }]);
   }
 

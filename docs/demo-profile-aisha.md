@@ -1,5 +1,7 @@
 # Demo profile: Aisha — spec for a sample report
 
+> **Changed 2026-12-19:** Aisha no longer tracks `gut`. The word read badly on the homepage, so the measure was taken out of the sample (the app still offers it). Her mind-and-body correlation is now `anxiety` with `pain_widespread`, built the same way the gut one was (`scripts/sample-report/aisha-data.ts`). Where this document says gut, read widespread pain. The sample's notes and Prepare question say "pain flare" and "aching all over".
+
 **Purpose**: A synthetic 90-day dataset designed to make a demo PDF report (`generateReport.ts`) show something real — at least one finding on every page — without inventing anything the detection code in `docs/methodology.md` wouldn't actually produce. Not yet built; this is the data spec to seed, by hand or by script.
 
 **Design rule**: the profile has to embody Symetric's own pitch, not undercut it. That means picking a *curated* set of domains, not all of them — a demo that tracks all 8 mind domains "to show everything off" would quietly prove Bearable's point instead of Symetric's.

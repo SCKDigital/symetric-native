@@ -36,7 +36,10 @@ const LOW_WEEK = [56, 57, 58, 59, 60, 61, 62]; // a week she mostly couldn't log
 const MISSED_DAYS = new Set([6, 7, 15, 19, 26, 30, 48, 54, 56, 62, 68, 75, 76, 83]);
 
 const MIND = ['mood', 'energy', 'anxiety', 'concentration', 'sensory_sensitivity'] as const;
-const BODY = ['fatigue', 'pain_mechanical', 'pain_widespread', 'joint_instability', 'breathlessness', 'orthostatic', 'gut', 'brain_fog', 'exhaustion'] as const;
+const BODY = ['fatigue', 'pain_mechanical', 'pain_widespread', 'joint_instability', 'breathlessness', 'orthostatic', 'brain_fog', 'exhaustion'] as const;
+// She doesn't track gut (taken out of the sample on 2026-12-19). Its place in
+// the draw order is kept, so every other body value is what it was before.
+const BODY_DRAWS = ['fatigue', 'pain_mechanical', 'pain_widespread', 'joint_instability', 'breathlessness', 'orthostatic', 'gut', 'brain_fog', 'exhaustion'] as const;
 const MORNING = ['fatigue', 'pain_mechanical', 'orthostatic'] as const;
 
 // Deterministic, so the sample report is the same every time it's built.
@@ -101,8 +104,8 @@ export function buildAishaRows() {
   const lastNight = (i: number) => sleepScore[i] ?? 3.5;
 
   // ── Mind: three check-ins a day inside 08:00-21:00 ─────────────────────
-  // Day-to-day swing in anxiety, shared with gut below: the two move
-  // together on ordinary days too, not only during the flare.
+  // Day-to-day swing in anxiety, shared with widespread pain below: the two
+  // move together on ordinary days too, not only during the flare.
   const anxietyDay = Array.from({ length: N_DAYS }, () => noise(1.0));
   const anxietyLevel = (i: number) =>
     5.8 - ramp(i, MED_DAY, 8) * 2.2 + flareLevel(i) * 3.8 + anxietyDay[i];
@@ -227,11 +230,10 @@ export function buildAishaRows() {
     const evening: Record<string, number> = {
       fatigue: 4.3 + sleepDebt * 0.9 + flare * 1.2 + nearCycle * 1.3,
       pain_mechanical: 4.9 - therapy * 1.7 + (i === 8 || i === 66 ? 2.5 : 0),
-      pain_widespread: 3.4 + nearCycle * 1.5,
+      pain_widespread: 3.4 + nearCycle * 1.5 + (anxDay - 5.0) * 0.8,
       joint_instability: 5.3 - therapy * 2.1 + (i === 8 || i === 66 ? 2 : 0),
       breathlessness: 2.1 + (i === PRESYNCOPE_DAY ? 2 : 0),
       orthostatic: 3.6 + (i === PRESYNCOPE_DAY ? 3 : 0),
-      gut: 3.2 + (anxDay - 5.0) * 0.8,
       brain_fog: 4.0 + flare * 1.8 + sleepDebt * 0.6,
       exhaustion: 5.0 + flare * 1.4 + sleepDebt * 0.4,
     };
@@ -241,7 +243,10 @@ export function buildAishaRows() {
       logged_at: at(i, 20, 30).toISOString(), created_at: at(i, 20, 30).toISOString(),
       note: BODY_NOTES[i] ?? null,
     };
-    for (const d of BODY) row[d] = clamp(Math.round(evening[d] + noise(1.1)), 0, 10);
+    for (const d of BODY_DRAWS) {
+      const v = clamp(Math.round((evening[d] ?? 0) + noise(1.1)), 0, 10);
+      if (d !== 'gut') row[d] = v;
+    }
 
     // Morning: worse on standing first thing, the pattern with no marker near it.
     if (rand() < 0.72) {
@@ -329,7 +334,7 @@ export function buildAishaRows() {
   };
   const questions = [
     { user_id: USER_ID, appointment_id: APPOINTMENT_ID, sort_order: 0, is_priority: true, is_addressed: false, is_auto_generated: false,
-      question_text: 'Could the anxiety and stomach flare in the weeks after the assessment letter be linked to it?' },
+      question_text: 'Could the anxiety and pain flare in the weeks after the assessment letter be linked to it?' },
     { user_id: USER_ID, appointment_id: APPOINTMENT_ID, sort_order: 1, is_priority: false, is_addressed: false, is_auto_generated: false,
       question_text: 'Is the morning dizziness worth raising before the cardiology referral comes through?' },
   ];
