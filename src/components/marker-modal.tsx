@@ -343,7 +343,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', alignItems: 'center', justifyContent: 'center', padding: 20 },
+  overlay: { flex: 1, backgroundColor: th.scrim, alignItems: 'center', justifyContent: 'center', padding: 20 },
   card: { width: '100%', maxWidth: 440, maxHeight: '90%', backgroundColor: th.colors.surface, borderRadius: RADIUS.tile, padding: 24, borderWidth: 1, borderColor: th.colors.line },
   title: { fontSize: 18, fontWeight: '700', color: th.colors.ink, letterSpacing: -0.3, marginBottom: 24 },
   field: { marginBottom: 20 },

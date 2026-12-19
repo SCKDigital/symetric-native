@@ -26,7 +26,7 @@ import { buildPastVisits, type PastVisit } from '@/lib/past-visits';
 import { fetchMarkers } from '@/lib/queries/markers';
 import type { Appointment, DetectedCluster } from '@/lib/supabase';
 import type { InterventionMarker } from '@/types/marker';
-import { makeAccentStyles } from '@/lib/accent-styles';
+import { makeThemeStyles } from '@/lib/accent-styles';
 import { SIZE } from '@/theme/tokens.generated';
 
 
@@ -151,8 +151,9 @@ export default function PrepareScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <Text style={styles.heading}>Prepare</Text>
-          <Pressable onPress={() => setShowInfo(true)} accessibilityRole="button" accessibilityLabel="How Prepare works" style={styles.infoButton}>
-            <Text style={styles.infoIcon}>ⓘ</Text>
+          {/* Words, not an icon (design system: icons only for Close and Back). */}
+          <Pressable onPress={() => setShowInfo(true)} accessibilityRole="button" accessibilityLabel="How Prepare works" style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
+            <Text style={styles.infoText}>How this works</Text>
           </Pressable>
         </View>
 
@@ -203,11 +204,14 @@ export default function PrepareScreen() {
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
+const useStyles = makeThemeStyles(th => ({
   root: { flex: 1, backgroundColor: th.colors.ground },
   content: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+  // Wraps at large text sizes, so the link drops under the title instead of
+  // squeezing it.
+  header: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, marginBottom: 20 },
   heading: { fontSize: th.fs(34), lineHeight: th.fs(36), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.68 },
-  infoButton: { minWidth: SIZE.target, minHeight: SIZE.target, alignItems: 'center', justifyContent: 'center' },
-  infoIcon: { fontSize: 18, color: th.colors.inkMuted },
+  infoButton: { minHeight: SIZE.target, justifyContent: 'center' },
+  infoText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  pressed: { opacity: 0.6 },
 }));

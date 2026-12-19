@@ -123,7 +123,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   sheet: { flex: 1, backgroundColor: th.colors.ground },
   // paddingTop comes from useModalTopPadding.
   content: { paddingHorizontal: 20, paddingBottom: 60, gap: 8 },
-  label: { fontSize: 11, color: b.text, fontWeight: '600', letterSpacing: 0.9 },
+  label: { fontSize: 11, color: th.colors.inkMuted, fontWeight: '600', letterSpacing: 0.9 },
   heading: { fontSize: 22, fontWeight: '600', color: th.colors.ink, marginBottom: 12 },
   notes: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field,

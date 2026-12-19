@@ -20,7 +20,7 @@ import { TAB_BAR_HEIGHT } from '@/components/tab-bar';
 const STEPS = [
   {
     path: '/',
-    title: 'Check in, in seconds',
+    title: 'Twenty seconds a check-in',
     body: 'A few times a day, symetric asks how you’re doing. Try it: tap Log now and move a slider.',
   },
   {
@@ -75,7 +75,7 @@ export function DemoTour() {
 
   if (!open) {
     return (
-      <Pressable onPress={() => setOpen(true)} style={styles.pill}>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Open the tour" style={styles.pill}>
         <Text style={styles.pillText}>Tour</Text>
       </Pressable>
     );
@@ -88,7 +88,7 @@ export function DemoTour() {
     <View ref={cardRef} style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.counter}>A quick look around</Text>
-        <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityLabel="Close the tour">
+        <Pressable onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Close the tour" style={styles.closeButton}>
           <Text style={styles.close}>✕</Text>
         </Pressable>
       </View>
@@ -122,10 +122,16 @@ const useStyles = makeThemeStyles(th => ({
     gap: 6,
   },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  counter: { fontSize: th.fs(13), color: th.colors.inkMuted },
-  close: { fontSize: th.fs(14), color: th.colors.inkMuted },
-  title: { fontSize: th.fs(17), fontWeight: '600', color: th.colors.ink },
-  body: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted },
+  counter: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  // A full 44px target, pulled into the header row by negative margins so the
+  // card's layout doesn't grow around it.
+  closeButton: {
+    minWidth: SIZE.target, minHeight: SIZE.target, marginVertical: -12, marginRight: -12,
+    alignItems: 'center', justifyContent: 'center',
+  },
+  close: { fontSize: th.fs(18), color: th.colors.ink },
+  title: { fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  body: { fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.inkMuted },
   button: {
     marginTop: 8, paddingVertical: 11, borderRadius: RADIUS.pill, minHeight: SIZE.control,
     justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: th.colors.lineStrong,
@@ -136,12 +142,14 @@ const useStyles = makeThemeStyles(th => ({
     position: 'absolute',
     right: 12,
     bottom: ABOVE_TAB_BAR,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    minHeight: SIZE.target,
+    justifyContent: 'center',
     borderRadius: RADIUS.pill,
     borderWidth: 1,
     borderColor: th.colors.line,
     backgroundColor: th.colors.surface,
   },
-  pillText: { fontSize: th.fs(13), fontWeight: '700', color: th.colors.link },
+  // A bordered pill is already plainly a control, so no Shoreline underline.
+  pillText: { fontSize: th.fs(15), fontWeight: '700', color: th.colors.link, textDecorationLine: 'none' },
 }));

@@ -1,146 +1,105 @@
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import Svg, { Circle, Line, Path, Rect } from 'react-native-svg';
-import { RADIUS } from '@/theme/tokens.generated';
-import { makeAccentStyles } from '@/lib/accent-styles';
-import { useAccent } from '@/contexts/accent-context';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-// The five item glyphs, traced from the web app's PrepareInfoSheet.tsx — same
-// path data, same 16-unit viewBox, same 1.6 stroke.
-function Frame({ children }: { children: React.ReactNode }) {
-  const accent = useAccent();
-  return (
-    <Svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke={accent.textFlat}
-      strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-      {children}
-    </Svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <Frame>
-      <Rect x={2} y={3} width={12} height={11} rx={1.5} />
-      <Line x1={2} y1={7} x2={14} y2={7} />
-      <Line x1={5} y1={1} x2={5} y2={4} />
-      <Line x1={11} y1={1} x2={11} y2={4} />
-      <Line x1={6} y1={10.5} x2={10} y2={10.5} />
-    </Frame>
-  );
-}
-
-function SparkleIcon() {
-  return (
-    <Frame>
-      <Path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.5 3.5l2 2M10.5 10.5l2 2M12.5 3.5l-2 2M5.5 10.5l-2 2" />
-    </Frame>
-  );
-}
-
-function QuestionIcon() {
-  return (
-    <Frame>
-      <Circle cx={8} cy={8} r={6.5} />
-      <Path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.3" />
-      <Line x1={8} y1={11} x2={8} y2={11} strokeWidth={2.2} />
-    </Frame>
-  );
-}
-
-function ChangesIcon() {
-  return (
-    <Frame>
-      <Circle cx={8} cy={8} r={6.5} />
-      <Circle cx={8} cy={8} r={2.25} />
-    </Frame>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <Frame>
-      <Path d="M8 2v8" />
-      <Path d="M4.5 6.5 8 10l3.5-3.5" />
-      <Path d="M2.5 12.5h11" />
-    </Frame>
-  );
-}
+import { makeThemeStyles } from '@/lib/accent-styles';
+import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 interface Props {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const ITEMS = [
+// Prepare read top to bottom, in the screen's own order and with its own
+// section names, so each step can be found where the sheet says it is. If a
+// section on Prepare is renamed, moved or removed, change it here too.
+const STEPS = [
   {
-    icon: <CalendarIcon />,
-    title: 'Set an appointment date',
-    body: 'Add your next clinical appointment and optional focus areas. Prepare builds around that date.',
+    title: 'Your appointment',
+    body: 'Add the date and what it’s about. Everything below builds towards it.',
   },
   {
-    icon: <QuestionIcon />,
-    title: 'Write down what you want to raise',
-    body: 'Add questions as you think of them. Tap one to make it a priority, move it up or down, or delete it.',
+    title: 'What you want to raise',
+    body: 'Write questions down as you think of them. Tap one to edit it, move it, mark it a priority or delete it.',
   },
   {
-    icon: <SparkleIcon />,
-    title: 'Add findings to bring',
-    body: 'The strongest patterns in the report’s dates. Add the ones you want the report to point out.',
+    title: 'Findings to bring',
+    body: 'The strongest patterns in the report’s range. Add the ones you want the report to point out.',
   },
   {
-    icon: <ChangesIcon />,
-    title: 'Record notable changes',
-    body: 'Log anything that changed, like a new medication, so your clinician knows what’s happened since your last visit.',
+    title: 'The report',
+    body: 'Change sets the dates, how much it includes and your name. Make the report gives you a PDF to send ahead or bring on the day.',
   },
   {
-    icon: <DownloadIcon />,
-    title: 'Make the report',
-    body: 'A PDF of your patterns and questions, to send ahead or bring on the day.',
+    title: 'After your appointment',
+    body: 'Add notes from the visit and mark it as done. Prepare is then clear for the next one.',
   },
 ];
 
-// Ported from the web app's PrepareInfoSheet.tsx, SVG stroke icons included.
-// The drag-to-dismiss gesture is dropped in favor of tap-outside-to-close,
-// matching MarkerModal's overlay pattern.
+// The website's sentence ("Where your entries go"), word for word, as the
+// Privacy guide asks. The PDF is built on the phone by expo-print and leaves
+// only through the share sheet. Change it here, on the website and in the
+// privacy policy together, or not at all.
+const REPORT_PRIVACY = 'The report is made on your phone, and you decide who gets it. symetric never sends it anywhere on its own.';
+
+// No drag handle: nothing here can be dragged. It closes with Close, a tap on
+// the dimmed screen above it, or the Android back button.
 export default function PrepareInfoSheet({ isOpen, onClose }: Props) {
   const styles = useStyles();
   return (
     <Modal visible={isOpen} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.overlay} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={e => e.stopPropagation()}>
-          <View style={styles.handle} />
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <Text style={styles.title}>How Prepare works</Text>
+      <View style={styles.root}>
+        <Pressable style={styles.backdrop} onPress={onClose} accessible={false} importantForAccessibility="no" />
+        <View style={styles.sheet} accessibilityViewIsModal>
+          <View style={styles.header}>
+            <Text style={styles.title} accessibilityRole="header">How Prepare works</Text>
+            <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+              <Text style={styles.closeText}>Close</Text>
+            </Pressable>
+          </View>
 
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
             <View style={styles.list}>
-              {ITEMS.map((item, i) => (
-                <View key={i} style={styles.item}>
-                  <View style={styles.icon}>{item.icon}</View>
-                  <View style={styles.itemText}>
-                    <Text style={styles.itemTitle}>{item.title}</Text>
-                    <Text style={styles.itemBody}>{item.body}</Text>
+              {STEPS.map((step, i) => (
+                <View key={step.title} style={styles.step} accessible accessibilityLabel={`Step ${i + 1}, ${step.title}. ${step.body}`}>
+                  <Text style={styles.number}>{i + 1}</Text>
+                  <View style={styles.stepText}>
+                    <Text style={styles.stepTitle}>{step.title}</Text>
+                    <Text style={styles.stepBody}>{step.body}</Text>
                   </View>
                 </View>
               ))}
             </View>
 
-            <Text style={styles.footer}>Your data stays on symetric. The PDF report is generated and downloaded locally.</Text>
+            <Text style={styles.footer}>{REPORT_PRIVACY}</Text>
           </ScrollView>
-        </Pressable>
-      </Pressable>
+        </View>
+      </View>
     </Modal>
   );
 }
 
-const useStyles = makeAccentStyles((b, th) => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 48, maxHeight: '80%' },
-  handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
-  title: { fontSize: 18, fontWeight: '600', color: th.colors.ink, marginBottom: 20 },
+const useStyles = makeThemeStyles(th => ({
+  root: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: th.scrim },
+  sheet: {
+    backgroundColor: th.colors.surface,
+    borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card,
+    paddingTop: 12, paddingHorizontal: 20, maxHeight: '85%',
+    boxShadow: th.isLight ? th.shadows.cardLift : undefined,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 8 },
+  title: { flex: 1, fontSize: th.fs(17), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  close: { minHeight: SIZE.target, minWidth: SIZE.target, justifyContent: 'center', alignItems: 'flex-end' },
+  closeText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
+  pressed: { opacity: 0.6 },
+  scroll: { paddingBottom: 48 },
   list: { gap: 20 },
-  item: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
-  icon: { flexShrink: 0, paddingTop: 1 },
-  itemText: { flex: 1 },
-  itemTitle: { fontSize: 14, fontWeight: '600', color: th.colors.ink, marginBottom: 4 },
-  itemBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20 },
-  footer: { fontSize: 13, color: th.colors.inkMuted, marginTop: 24, lineHeight: 18 },
+  step: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+  number: {
+    minWidth: th.fs(18), fontSize: th.fs(15), lineHeight: th.fs(22), fontWeight: '700',
+    color: th.colors.inkMuted, fontVariant: ['tabular-nums'],
+  },
+  stepText: { flex: 1, gap: 2 },
+  stepTitle: { fontSize: th.fs(15), lineHeight: th.fs(22), fontWeight: '600', color: th.colors.ink },
+  stepBody: { fontSize: th.fs(15), lineHeight: th.fs(22), color: th.colors.inkMuted },
+  footer: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted, marginTop: 24 },
 }));

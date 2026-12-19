@@ -31,6 +31,10 @@ export interface Theme {
   data: Record<DataKey, string>;
   /** CSS box-shadow strings. */
   shadows: (typeof SHADOWS)[ThemeName];
+  /** The dimmed layer behind a sheet or menu. The dark themes take a
+   *  near-black wash; Shoreline takes its own ink, lighter, so a light screen
+   *  is not plunged into black behind a pale sheet. */
+  scrim: string;
   /** Multiplies a font size: 1.15 in Comfort mode, 1 otherwise. */
   typeScale: number;
   /** `fs(15)` in place of a bare 15. Rounded to a half point so line boxes
@@ -47,15 +51,22 @@ const TIDEPOOL_DATA = PUBLISHED_DATA_COLORS.tidepool;
 const derive = (filter: (hex: string) => string): Record<DataKey, string> =>
   Object.fromEntries(Object.entries(TIDEPOOL_DATA).map(([key, hex]) => [key, filter(hex)])) as Record<DataKey, string>;
 
+function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
 function buildTheme(name: ThemeName, data: Record<DataKey, string>): Theme {
   const colors = COLORS[name];
   const typeScale = name === 'comfort' ? COMFORT_TYPE_SCALE : 1;
+  const isLight = name === 'shoreline';
   return {
     name,
-    isLight: name === 'shoreline',
+    isLight,
     colors,
     data,
     shadows: SHADOWS[name],
+    scrim: isLight ? withAlpha(colors.ink, 0.45) : 'rgba(10,12,18,0.85)',
     typeScale,
     fs: typeScale === 1 ? size => size : size => Math.round(size * typeScale * 2) / 2,
     dataColor: domain => {

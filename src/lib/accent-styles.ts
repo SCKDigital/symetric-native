@@ -81,6 +81,20 @@ function isCard(style: ViewStyle, theme: Theme): boolean {
     && style.boxShadow === undefined;
 }
 
+/**
+ * Whether a style is link text in a theme where links must be underlined.
+ *
+ * Shoreline's `link` is only ΔE 21.4 from its `ink`, so the design system
+ * says the underline carries it there: "Links are always underlined." Every
+ * text style in the `link` colour is a link or a text action (the colour is
+ * for nothing else), so they all take the underline here, by rule, the same
+ * way cards take Shoreline's lift. A style that sets its own
+ * textDecorationLine (a link inside a bordered pill, say) keeps it.
+ */
+function needsLinkUnderline(style: TextStyle, theme: Theme): boolean {
+  return theme.isLight && style.color === theme.colors.link && style.textDecorationLine === undefined;
+}
+
 function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
   const byTheme = {} as Record<ThemeName, T>;
   for (const name of THEME_NAMES) {
@@ -92,6 +106,7 @@ function perTheme<T extends Styles>(build: (theme: Theme) => T): () => T {
     for (const key of Object.keys(sheet)) {
       sheet[key] = withTypeface(sheet[key], theme.typeScale);
       if (cardShadow && isCard(sheet[key] as ViewStyle, theme)) sheet[key] = { ...sheet[key], boxShadow: cardShadow } as ViewStyle;
+      if (needsLinkUnderline(sheet[key] as TextStyle, theme)) sheet[key] = { ...sheet[key], textDecorationLine: 'underline' } as TextStyle;
     }
     byTheme[name] = StyleSheet.create(sheet as T);
   }

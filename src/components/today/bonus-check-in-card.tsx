@@ -371,7 +371,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   triggerDisabled: { opacity: 0.5 },
   triggerText: { fontSize: 14, color: th.colors.ink, flexShrink: 1 },
   triggerMeta: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
-  triggerSaved: { fontSize: 13, color: b.text, flexShrink: 0 },
+  triggerSaved: { fontSize: 13, color: th.colors.inkMuted, flexShrink: 0 },
   triggerPlus: { fontSize: 18, color: th.colors.inkMuted, lineHeight: 20 },
 
   editRow: {

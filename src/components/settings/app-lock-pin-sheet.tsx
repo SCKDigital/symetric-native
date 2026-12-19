@@ -95,7 +95,7 @@ export default function AppLockPinSheet({ mode, currentPinHash, currentPinSalt, 
 }
 
 const useStyles = makeThemeStyles(th => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.65)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: th.scrim, justifyContent: 'flex-end' },
   sheet: { width: '100%', backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, paddingTop: 12, paddingHorizontal: 24, paddingBottom: 40, alignItems: 'center' },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: th.colors.raised, marginBottom: 24 },
   title: { fontSize: 16, fontWeight: '600', color: th.colors.ink },

@@ -176,7 +176,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   listTime: { fontSize: 15, fontWeight: '500', color: th.colors.ink },
   listTimeDisabled: { color: th.colors.inkMuted },
   listRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  listStatus: { fontSize: 13, color: b.text },
+  listStatus: { fontSize: 13, color: th.colors.inkMuted },
 
   backRow: { paddingBottom: 14 },
   backText: { fontSize: 13, color: b.text },

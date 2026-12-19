@@ -61,7 +61,7 @@ const useStyles = makeAccentStyles((b, th) => ({
     marginBottom: 16,
   },
   pressed: { opacity: 0.7 },
-  days: { fontSize: 13, fontWeight: '600', color: b.text, marginBottom: 3 },
+  days: { fontSize: 13, fontWeight: '600', color: th.colors.ink, marginBottom: 3 },
   date: { fontSize: 14, color: th.colors.ink, marginBottom: 6 },
   link: { fontSize: 13, color: b.fillAlt },
 }));

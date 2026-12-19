@@ -1088,7 +1088,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   rangeSelect: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, paddingHorizontal: 14, borderRadius: RADIUS.tile, backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line },
   rangeSelectText: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
   rangeStats: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
-  rangeBackdrop: { flex: 1, backgroundColor: 'rgba(10,12,18,0.85)', justifyContent: 'center', paddingHorizontal: 40 },
+  rangeBackdrop: { flex: 1, backgroundColor: th.scrim, justifyContent: 'center', paddingHorizontal: 40 },
   rangeMenu: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
   rangeOption: { paddingVertical: 14, paddingHorizontal: 18 },
   rangeOptionText: { fontSize: 15, color: th.colors.inkMuted },

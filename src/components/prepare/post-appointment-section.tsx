@@ -148,7 +148,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   archiveLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, marginBottom: 8 },
   archiveLabelSpaced: { marginTop: 12 },
   archiveRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: th.colors.line },
-  archiveCheck: { color: b.text, fontSize: 13, fontWeight: '700', marginTop: 2 },
+  archiveCheck: { color: th.colors.inkMuted,fontSize: 13, fontWeight: '700', marginTop: 2 },
   archiveEmptyBox: { width: 12, height: 12, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: th.colors.lineStrong, marginTop: 3 },
   archiveTextDone: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
   archiveTextPending: { flex: 1, fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },

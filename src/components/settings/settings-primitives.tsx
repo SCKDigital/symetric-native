@@ -234,7 +234,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   toastText: { fontSize: 13, color: th.colors.ink },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
-  sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.65)' },
+  sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: th.scrim },
   sheet: {
     backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card,
     paddingTop: 12, paddingHorizontal: 24, paddingBottom: 48, maxHeight: '85%',

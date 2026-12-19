@@ -192,7 +192,8 @@ const useStyles = makeAccentStyles((b, th) => ({
   visitRowSelected: { backgroundColor: th.colors.raised },
   visitHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   visitDate: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
-  visitDateSelected: { color: b.text },
+  // Selected shows in weight, not in the link colour (which means "tap me").
+  visitDateSelected: { fontWeight: '700' },
   visitDescription: { fontSize: 13, color: th.colors.inkMuted, marginTop: 3 },
   notesHint: { marginLeft: 'auto', fontSize: 13, color: th.colors.inkMuted },
   visitNotes: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19, marginTop: 8 },

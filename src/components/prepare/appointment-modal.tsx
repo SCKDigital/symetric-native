@@ -133,7 +133,7 @@ export default function AppointmentModal({ appointment, onSave, onClose }: Props
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'flex-end' },
+  overlay: { flex: 1, backgroundColor: th.scrim, justifyContent: 'flex-end' },
   sheet: { backgroundColor: th.colors.surface, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, borderWidth: 1, borderColor: th.colors.line, borderBottomWidth: 0, padding: 24, paddingBottom: 40, maxHeight: '90%' },
   handle: { width: 32, height: 3, backgroundColor: th.colors.raised, borderRadius: 2, alignSelf: 'center', marginBottom: 20 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },

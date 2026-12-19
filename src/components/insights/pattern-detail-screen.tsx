@@ -378,7 +378,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   ongoingPill: { paddingVertical: 2, paddingHorizontal: 8, backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill },
   ongoingText: { fontSize: 13, color: th.colors.ink, fontWeight: '500' },
   notesBox: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.field, padding: 14, paddingHorizontal: 16, marginBottom: 20 },
-  notesLabel: { fontSize: 11, color: b.text, textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 6 },
+  notesLabel: { fontSize: 11, color: th.colors.inkMuted,textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '600', marginBottom: 6 },
   notesText: { fontSize: 14, color: th.colors.ink, lineHeight: 22 },
   contextRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 24 },
   contextTag: { backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.pill, paddingVertical: 4, paddingHorizontal: 10 },
