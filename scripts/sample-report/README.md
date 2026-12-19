@@ -113,7 +113,7 @@ unset NODE_OPTIONS
 committed `src/lib/demo/aisha-tables.json` was built. The tables it writes
 then match the committed ones apart from timestamps, so don't commit them:
 `git checkout -- src/lib/demo/aisha-tables.json`. Last done on 19 December
-2026 (marketing 77568c1), for the confidence words Clear, Likely, Early.
+2026 (marketing 246f7f4), for the no-dot wording and the five-page basic report.
 
 Re-anchor only on purpose. Then rerun the website scripts above, re-make the
 report images, commit `aisha-tables.json` with the PDFs, push `main` to
