@@ -108,8 +108,8 @@ export const BODY_DOMAINS: Record<BodyDomainType, BodyDomainConfig> = {
     key: 'orthostatic',
     label: 'Dizziness',
     hint: 'Lightheaded or greying out when you stand up, or your heart racing.',
-    lowAnchor: 'Fine',
-    highAnchor: 'Rough',
+    lowAnchor: 'None',
+    highAnchor: 'Severe',
   },
   gut: {
     key: 'gut',
@@ -129,7 +129,7 @@ export const BODY_DOMAINS: Record<BodyDomainType, BodyDomainConfig> = {
     key: 'exhaustion',
     label: 'End of day exhaustion',
     hint: 'Right now, this evening, at the end of it.',
-    lowAnchor: 'Fine',
+    lowAnchor: 'None',
     highAnchor: 'Wrung out',
     eveningOnly: true,
     required: true,
@@ -263,6 +263,18 @@ export const REACTION_CHARACTER_TAGS: string[] = [
   'racing heart',
   'itching',
   'swelling',
+];
+
+/** Events that can happen more than once in a day, so the check-in asks how
+ *  many times (body_events.times: 1 once, 2 twice, 3 three or more). The
+ *  others are a beginning (a crash, a bad headache) or are told apart by where
+ *  (an injury). */
+export const COUNTED_BODY_EVENTS: BodyEventType[] = ['subluxation', 'presyncope', 'reaction', 'palpitations'];
+
+export const BODY_EVENT_TIMES: { value: number; label: string }[] = [
+  { value: 1, label: 'Once' },
+  { value: 2, label: 'Twice' },
+  { value: 3, label: '3 or more' },
 ];
 
 export const BODY_EVENT_ORDER: BodyEventType[] = [

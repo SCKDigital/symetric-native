@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
@@ -12,11 +13,10 @@ import { type ComfortTokens } from '@/lib/comfort-theme';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import type { AccentTokens } from '@/constants/accents';
 import { makeComfortStyles } from '@/lib/accent-styles';
-import { BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER, DEFAULT_MORNING_DOMAINS } from '@/lib/body/constants';
+import { BODY_DOMAINS, CHECKIN_BODY_DOMAIN_ORDER, resolveMorningDomains } from '@/lib/body/constants';
 import { loadBodyBaselines } from '@/lib/body/load-body-baselines';
-import { rollingBodyBaseline } from '@/lib/detection/body-baseline';
 import { trackBodyCheckInCompleted } from '@/lib/analytics';
-import { todayDateString } from '@/lib/date-utils';
+import { addDays, todayDateString } from '@/lib/date-utils';
 import { readCache, writeCache } from '@/lib/offline/cache';
 import { pendingPayloads, submit } from '@/lib/offline/outbox';
 import type { Theme } from '@/theme/theme';
@@ -33,25 +33,28 @@ import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
 // body_available_from / body_morning_time clock, never on check_in_settings'
 // window — body tracking is deliberately independent of the mind scheduler.
 //
-// BodyCheckInCard also carries comfort mode's one-tap, which the mind cards
-// (check-in-cards.tsx) have always had and this one didn't. Comfort mode
-// already muted the push reminder to log a body check-in (send-notifications'
-// isComfortMuted) but did nothing to make actually logging one easier — which
-// is backwards for who it's for, since body domains (pain, breathlessness,
-// orthostatic, gut, exhaustion) are exactly what's hardest to rate in detail
-// during a bad hour. The evening form already rests every untouched slider at
-// its own rolling baseline (body-check-in.tsx), so submitting untouched
-// already means "typical for me" — this just adds a button that submits that
-// state directly, flagged low_demand, without opening the form.
+// BodyCheckInCard also carries the one-tap, "Typical, save": body domains
+// (pain, breathlessness, dizziness, gut, exhaustion) are exactly what is
+// hardest to rate in detail during a bad hour. It saves each symptom's own
+// rolling baseline, flagged low_demand, without opening the form, and is
+// offered only once every symptom asked has a baseline (seven logged days).
+// Until 2026-12-19 it was offered only inside an armed comfort window, and
+// before a baseline existed it saved the midpoint.
 //
-// Scoped to the evening card only. The morning form (morning-body-check-in.tsx)
-// doesn't rest its sliders at a baseline the same way — an untouched morning
-// domain saves as null, not a value — so a morning one-tap needs that
-// convention built first rather than reusing this one.
+// After midnight and until her day starts, the evening card offers the day
+// that has just ended ("Yesterday's is still open") instead of "Opens at
+// 5:00 pm".
+//
+// The one-tap is on the evening card only. The morning form now has its own
+// baselines too, so a morning one-tap could be built the same way.
 
 function parseTimeToMinutes(t: string): number {
   const [h, m] = t.split(':').map(Number);
   return h * 60 + (m || 0);
+}
+
+function minutesToTime(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 function nowMinutes(): number {
@@ -69,22 +72,45 @@ function TickIcon() {
   );
 }
 
-export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }: {
+/** When the day is taken to start if Today has no check-in hours to pass. */
+const DEFAULT_DAY_START = '04:00';
+
+export function BodyCheckInCard({ timeFormat, dayStartsAt, primary = false, onWantsPrimary }: {
   timeFormat: TimeFormat;
+  /** 'HH:MM', the start of her check-in hours. Until then, an evening that
+   *  ran past midnight can still log the day it belongs to. */
+  dayStartsAt?: string;
   /** Whether this card holds Today's one primary action (Today decides). */
   primary?: boolean;
   /** Tells Today whether a body check-in is due now. */
   onWantsPrimary?: (wants: boolean) => void;
 }) {
-  const { active, reducesDemand } = useComfort();
+  const { active } = useComfort();
   const styles = useStyles(active);
   const { user, profile } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggedToday, setLoggedToday] = useState(false);
+  // Unknown until checked, so the carry-over below never flashes up for a
+  // day that was logged.
+  const [loggedYesterday, setLoggedYesterday] = useState<boolean | null>(null);
+  // Whether every symptom asked has a baseline of its own (seven logged
+  // days). "Typical, save" is not offered before then: there is no typical
+  // to save (Reminders guide).
+  const [hasBaselines, setHasBaselines] = useState(false);
   const [loggingAsUsual, setLoggingAsUsual] = useState(false);
 
   const enabled = profile?.body_tracking_enabled ?? false;
   const availableFrom = profile?.body_available_from ?? '17:00';
+  // After midnight and before her day starts, the evening still belongs to
+  // yesterday. The card used to say "Opens at 5:00 pm" at 12:40 am, to
+  // someone still up and not yet logged.
+  const dayStart = dayStartsAt?.slice(0, 5) || DEFAULT_DAY_START;
+  const carryUntil = Math.min(parseTimeToMinutes(dayStart), parseTimeToMinutes(availableFrom));
+  const inCarryOver = nowMinutes() < carryUntil;
+  // Not on the day body tracking was turned on: there is no yesterday to log.
+  const consentDay = profile?.body_consent_recorded_at ? new Date(profile.body_consent_recorded_at) : null;
+  const startedToday = consentDay !== null && consentDay.toDateString() === new Date().toDateString();
+  const carryOver = enabled && inCarryOver && loggedYesterday === false && !startedToday;
 
   // profiles.body_domains_active's DB default/history can still carry the
   // legacy 'exertion' value — filtering through CHECKIN_BODY_DOMAIN_ORDER
@@ -93,6 +119,7 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
   const activeDomains: BodyDomainType[] = profile?.body_domains_active?.length
     ? CHECKIN_BODY_DOMAIN_ORDER.filter(d => profile.body_domains_active.includes(d) || BODY_DOMAINS[d].required)
     : CHECKIN_BODY_DOMAIN_ORDER;
+  const activeKey = activeDomains.join(',');
 
   const refreshLoggedState = useCallback(async () => {
     if (!user || !enabled) return;
@@ -111,7 +138,21 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
       writeCache(user.id, 'bodyLoggedDate', today);
     }
     setLoggedToday(logged);
-  }, [user, enabled]);
+
+    if (inCarryOver) {
+      const yesterday = addDays(today, -1);
+      const { data: before, error: beforeError } = await supabase
+        .from('body_checkins').select('id')
+        .eq('user_id', user.id).eq('entry_date', yesterday).maybeSingle();
+      const pendingBefore = [...pendingPayloads('body.save'), ...pendingPayloads('body.upsert')]
+        .some(p => p.entryDate === yesterday);
+      // Offline it stays unknown, and the carry-over is not offered.
+      setLoggedYesterday(beforeError && !pendingBefore ? null : !!before || pendingBefore);
+    }
+
+    const baselines = await loadBodyBaselines(user.id, today);
+    setHasBaselines(activeKey.split(',').every(d => baselines[d as BodyDomainType] != null));
+  }, [user, enabled, inCarryOver, activeKey]);
 
   useEffect(() => {
     // Async fetch-on-mount: refreshLoggedState only setStates after its await.
@@ -120,17 +161,16 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
     refreshLoggedState();
   }, [refreshLoggedState]);
 
-  const due = enabled && !loggedToday && nowMinutes() >= parseTimeToMinutes(availableFrom);
+  const due = (enabled && !loggedToday && nowMinutes() >= parseTimeToMinutes(availableFrom)) || carryOver;
   useEffect(() => { onWantsPrimary?.(due); }, [onWantsPrimary, due]);
   useEffect(() => () => onWantsPrimary?.(false), [onWantsPrimary]);
 
   /**
-   * The one-tap, offered only inside an armed comfort window (reducesDemand),
-   * same restriction as the mind cards. Computes exactly what an untouched
-   * form submission would have saved — each domain's own 90-day rolling
-   * baseline, same window and function body-check-in.tsx's own baseline
-   * effect uses — and inserts directly, flagged low_demand, skipping the
-   * form entirely.
+   * The one-tap, "Typical, save". Offered once every symptom asked has a
+   * baseline of its own, in or out of a comfort window: it exists for the
+   * days when opening the form is too much, and those are not only the days
+   * comfort mode was armed for. Saves each domain's own rolling baseline,
+   * flagged low_demand, without opening the form.
    */
   const logAsUsual = async () => {
     if (!user || loggingAsUsual) return;
@@ -143,7 +183,8 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
 
       const fields: Record<string, unknown> = { low_demand: true };
       for (const d of activeDomains) {
-        fields[d] = baselines[d] ?? Math.round(rollingBodyBaseline([]));
+        // No baseline, no value: never the midpoint dressed up as typical.
+        if (baselines[d] != null) fields[d] = baselines[d];
       }
 
       // insertOnly: like the plain insert it replaces, this never overwrites
@@ -161,6 +202,27 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
   };
 
   if (!enabled) return null;
+
+  if (carryOver) {
+    return (
+      <>
+        <View style={styles.card}>
+          <Text style={styles.eyebrow}>Body check-in</Text>
+          <View style={styles.statusBlock}>
+            <Text style={styles.status}>Yesterday’s is still open</Text>
+            <Text style={styles.statusNote}>Until {formatWindowTime(minutesToTime(carryUntil), timeFormat)}.</Text>
+          </View>
+          <Pressable
+            onPress={() => setOpen(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.cta, !primary && styles.ctaSecondary, pressed && styles.pressed]}>
+            <Text style={[styles.ctaText, !primary && styles.ctaTextSecondary]}>Log yesterday’s check-in</Text>
+          </Pressable>
+        </View>
+        <BodyCheckIn key="yesterday" visible={open} initialDate={addDays(todayDateString(), -1)} onClose={() => { setOpen(false); refreshLoggedState(); }} />
+      </>
+    );
+  }
 
   // Before the evening window opens, say so rather than rendering nothing.
   // An absent card is indistinguishable from a broken one, and "it opens at
@@ -191,21 +253,23 @@ export function BodyCheckInCard({ timeFormat, primary = false, onWantsPrimary }:
             {loggedToday ? 'Edit' : 'Log body check-in'}
           </Text>
         </Pressable>
-        {reducesDemand && !loggedToday ? (
+        {hasBaselines && !loggedToday ? (
           <Pressable
             onPress={logAsUsual}
             disabled={loggingAsUsual}
             accessibilityRole="button"
             style={({ pressed }) => [pressed && styles.pressed]}>
-            <Text style={styles.asUsual}>{loggingAsUsual ? 'Logging…' : 'Nothing unusual today'}</Text>
+            <Text style={styles.asUsual}>{loggingAsUsual ? 'Saving…' : 'Typical, save'}</Text>
           </Pressable>
         ) : null}
       </View>
 
-      <BodyCheckIn visible={open} onClose={() => { setOpen(false); refreshLoggedState(); }} />
+      <BodyCheckIn key="today" visible={open} onClose={() => { setOpen(false); refreshLoggedState(); }} />
     </>
   );
 }
+
+const morningDismissKey = (userId: string) => `symetric:morningBodyDismissed:${userId}`;
 
 export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
   /** Whether this card holds Today's one primary action (Today decides). */
@@ -221,7 +285,9 @@ export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
 
   const enabled = profile?.body_morning_enabled ?? false;
   const morningTime = profile?.body_morning_time ?? '08:00';
-  const morningDomains = profile?.body_morning_domains?.length ? profile.body_morning_domains : DEFAULT_MORNING_DOMAINS;
+  // What the form will actually ask (see resolveMorningDomains), so the card
+  // never names a symptom the form then leaves out.
+  const morningDomains = resolveMorningDomains(profile?.body_morning_domains, profile?.body_domains_active);
   // The form's own morning wording ("Fatigue on waking", not the evening
   // "Fatigue across the day"), read as one sentence: "Fatigue on waking, joint
   // & muscle pain and dizziness".
@@ -235,10 +301,18 @@ export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
 
   const refreshLoggedState = useCallback(async () => {
     if (!user || !enabled) return;
+    const today = todayDateString();
+    // morning_logged_at, not one symptom's column: she chooses which symptoms
+    // the morning asks, and the card stayed up for anyone who had not chosen
+    // fatigue. A morning entry still waiting to sync counts too.
     const { data } = await supabase
-      .from('body_checkins').select('morning_fatigue')
-      .eq('user_id', user.id).eq('entry_date', todayDateString()).maybeSingle();
-    setLoggedToday(data?.morning_fatigue != null);
+      .from('body_checkins').select('morning_logged_at')
+      .eq('user_id', user.id).eq('entry_date', today).maybeSingle();
+    const pending = pendingPayloads('body.upsert').some(p => p.entryDate === today && 'morning_logged_at' in p.fields);
+    setLoggedToday(data?.morning_logged_at != null || pending);
+    // "Not today" holds for the day, not just until the app is next opened.
+    const dismissedOn = await AsyncStorage.getItem(morningDismissKey(user.id)).catch(() => null);
+    setDismissed(dismissedOn === today);
   }, [user, enabled]);
 
   useEffect(() => {
@@ -267,7 +341,13 @@ export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
           <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.morningButton, primary && styles.morningButtonPrimary, pressed && styles.pressed]}>
             <Text style={[styles.morningButtonText, primary && styles.morningButtonTextPrimary]}>Log</Text>
           </Pressable>
-          <Pressable onPress={() => setDismissed(true)} accessibilityRole="button" style={styles.morningDismissBtn}>
+          <Pressable
+            onPress={() => {
+              setDismissed(true);
+              if (user) AsyncStorage.setItem(morningDismissKey(user.id), todayDateString()).catch(() => {});
+            }}
+            accessibilityRole="button"
+            style={styles.morningDismissBtn}>
             <Text style={styles.morningDismiss}>Not today</Text>
           </Pressable>
         </View>
@@ -290,6 +370,8 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
     paddingVertical: 24, paddingHorizontal: SPACE['4'], gap: 24,
   },
   eyebrow: { fontSize: t.fs(13), color: th.colors.inkMuted },
+  statusBlock: { gap: 4 },
+  statusNote: { fontSize: t.fs(13), lineHeight: t.fs(18), color: th.colors.inkMuted },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   status: { fontSize: t.fs(22), color: th.colors.ink, fontWeight: '600', letterSpacing: -0.4 },
   cta: { paddingVertical: 18, borderRadius: RADIUS.pill, minHeight: SIZE.control, justifyContent: 'center', backgroundColor: b.fill, alignItems: 'center' },

@@ -64,6 +64,8 @@ export interface CommandPayloads {
       newId: string;
       retro: boolean;
       character: string[] | null;
+      /** 1 once, 2 twice, 3 three or more. Absent in a command queued by an older build. */
+      times?: number;
       sites: { region: string; side: string | null }[];
     }[];
     /** Types the form loaded as ticked and the person unticked. Only these
@@ -194,12 +196,12 @@ export const HANDLERS: Handlers = {
     for (const ev of events) {
       let eventId = idByType.get(ev.type);
       if (eventId) {
-        must(await supabase.from('body_events').update({ character: ev.character }).eq('id', eventId));
+        must(await supabase.from('body_events').update({ character: ev.character, times: ev.times ?? 1 }).eq('id', eventId));
       } else {
         eventId = ev.newId;
         must(await supabase.from('body_events').insert({
           id: eventId, user_id: userId, event_date: entryDate, event_type: ev.type,
-          body_checkin_id: checkinId, entered_retroactively: ev.retro, character: ev.character,
+          body_checkin_id: checkinId, entered_retroactively: ev.retro, character: ev.character, times: ev.times ?? 1,
         }));
       }
       must(await supabase.from('body_event_sites').delete().eq('body_event_id', eventId));

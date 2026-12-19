@@ -209,7 +209,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
       setSaved(false);
       setSavedOffline(false);
       onClose();
-    }, queued ? 2500 : 1200);
+    }, queued ? 2500 : 1500);
   };
 
   if (!user) return null;
@@ -225,6 +225,21 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
   const subtitle = <Text style={styles.subtitle}>How you woke up, separate from your end of day check-in.</Text>;
   const saveLabel = saved ? 'Saved' : checkinId ? 'Save changes' : 'Save';
 
+  // Saved: "Logged" on its own screen for a second and a half, as the mind
+  // and evening check-ins show it.
+  if (saved) {
+    return (
+      <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        <View style={[styles.root, styles.logged]} accessibilityLiveRegion="polite">
+          <Text style={styles.loggedTitle}>Logged</Text>
+          <Text style={styles.loggedLine}>
+            {savedOffline ? 'Saved on this phone. It will sync when you’re back online.' : 'This morning’s body check-in is saved.'}
+          </Text>
+        </View>
+      </Modal>
+    );
+  }
+
   // Numbers: one question per card, the mind check-in's QuestionCards fed the
   // morning questions (see body-check-in.tsx). No note, events or day choice
   // here: the morning check-in is always today. Reopened on a saved morning,
@@ -239,6 +254,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
       high: MORNING_HIGH_ANCHORS[d] ?? BODY_DOMAINS[d].highAnchor,
       color: th.data.body,
       typical: baselines[d],
+      zero: true,
     }));
     const firstOpen = morningDomains.findIndex(d => values[d] == null);
     const contentStyle = { paddingTop, paddingBottom: 48 + bottomInset };
@@ -294,6 +310,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
                       onSlidingComplete={() => setScrollEnabled(true)}
                       key={d}
                       domain={`morning_${d}`}
+                      min={0}
                       label={MORNING_LABELS[d] ?? config.label}
                       hint={MORNING_HINTS[d] ?? config.hint}
                       lowLabel={config.lowAnchor}
@@ -343,5 +360,9 @@ const useStyles = makeThemeStyles(th => ({
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
   foot: { marginTop: 20 },
+  // "Logged", for a second and a half, as the mind check-in shows it.
+  logged: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  loggedTitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 6 },
+  loggedLine: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted, textAlign: 'center' },
   pressed: { opacity: 0.6 },
 }));

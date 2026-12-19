@@ -31,10 +31,19 @@ export function formatEventCharacterLabel(character: string[] | null | undefined
   return character?.length ? character.join(', ') : undefined;
 }
 
+/** "twice" or "3 or more times" for an event logged more than once in a
+ *  day; undefined for once, which is not worth saying. */
+export function formatEventTimes(times: number | null | undefined): string | undefined {
+  if (times === 2) return 'twice';
+  if (times != null && times >= 3) return '3 or more times';
+  return undefined;
+}
+
 /** "<event label>: <context>" — context is the site(s) for subluxation/injury
  *  or the descriptive character tags for reaction; bare label otherwise. */
 export function formatEventLabel(event: BodyEvent & { body_event_sites?: BodyEventSite[] }): string {
-  const label = BODY_EVENTS[event.event_type].label;
+  const times = formatEventTimes(event.times);
+  const label = times ? `${BODY_EVENTS[event.event_type].label}, ${times}` : BODY_EVENTS[event.event_type].label;
   const context = formatEventSiteLabel(event.event_type, event.body_event_sites ?? []) ?? formatEventCharacterLabel(event.character);
   return context ? `${label}: ${context}` : label;
 }

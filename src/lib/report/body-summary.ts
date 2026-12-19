@@ -1,4 +1,4 @@
-import { formatEventCharacterLabel, formatEventSiteLabel } from '@/lib/body/format-body-event';
+import { formatEventCharacterLabel, formatEventSiteLabel, formatEventTimes } from '@/lib/body/format-body-event';
 import { BODY_DOMAIN_ORDER, BODY_DOMAINS, BODY_EVENTS, MORNING_READABLE_DOMAIN_ORDER, BODY_MAP_REGIONS, EVENT_SITE_LISTS } from '@/lib/body/constants';
 import type { BodyEvent, BodyEventSite, BodyPainSite, BodySide } from '@/lib/supabase';
 import type { BodyDomainSummary, BodyEventSummary, BodyEventOccurrence, BodySiteFrequency } from '@/lib/report/types';
@@ -85,8 +85,12 @@ export function buildBodyEventOccurrences(
       // that prompt for one, character tags for the ones that prompt for those.
       // This was being dropped, so "reaction" surfaced with the day's note but
       // never with what the reaction actually was.
-      detail: formatEventSiteLabel(ev.event_type, (ev as { body_event_sites?: BodyEventSite[] }).body_event_sites ?? [])
-        ?? formatEventCharacterLabel(ev.character),
+      // "twice" or "3 or more times" leads, when it was more than once.
+      detail: [
+        formatEventTimes(ev.times),
+        formatEventSiteLabel(ev.event_type, (ev as { body_event_sites?: BodyEventSite[] }).body_event_sites ?? [])
+          ?? formatEventCharacterLabel(ev.character),
+      ].filter(Boolean).join(', ') || undefined,
       context: noteByDate.get(ev.event_date),
     }))
     .sort((a, b) => b.date.localeCompare(a.date));

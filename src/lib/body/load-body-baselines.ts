@@ -1,6 +1,6 @@
 import { CHECKIN_BODY_DOMAIN_ORDER } from '@/lib/body/constants';
 import { addDays, todayDateString } from '@/lib/date-utils';
-import { rollingBodyBaseline } from '@/lib/detection/body-baseline';
+import { MIN_HISTORY_FOR_ROLLING, rollingBodyBaseline } from '@/lib/detection/body-baseline';
 import { dailyBodyValue } from '@/lib/detection/body-daily-value';
 import { readCache, writeCache } from '@/lib/offline/cache';
 import { supabase, type BodyDomainType } from '@/lib/supabase';
@@ -13,6 +13,10 @@ export type BodyBaselines = Partial<Record<BodyDomainType, number>>;
  * Days before the one being logged only: including it would fold a value into
  * its own baseline. Rounded, because the slider steps in whole numbers and the
  * columns are smallint.
+ *
+ * A domain with fewer than seven logged days has no baseline yet and is left
+ * out, so nothing is marked "typical for you" before it is (first-run guide).
+ * Callers fall back to the midpoint for where an unanswered rating rests.
  *
  * Offline, the last set computed for today stands in. Without it every
  * untouched slider would save the flat midpoint, which is exactly the
@@ -32,7 +36,7 @@ export async function loadBodyBaselines(userId: string, beforeDate: string): Pro
   const baselines: BodyBaselines = {};
   for (const d of CHECKIN_BODY_DOMAIN_ORDER) {
     const history = rows.map(r => dailyBodyValue(r, d)).filter((v): v is number => v !== null);
-    baselines[d] = Math.round(rollingBodyBaseline(history));
+    if (history.length >= MIN_HISTORY_FOR_ROLLING) baselines[d] = Math.round(rollingBodyBaseline(history));
   }
   if (beforeDate === todayDateString()) writeCache(userId, 'bodyBaselines', baselines);
   return baselines;
@@ -58,7 +62,7 @@ export async function loadMorningBodyBaselines(userId: string, beforeDate: strin
   const baselines: BodyBaselines = {};
   for (const d of domains) {
     const history = rows.map(r => r[`morning_${d}`]).filter((v): v is number => typeof v === 'number');
-    baselines[d] = Math.round(rollingBodyBaseline(history));
+    if (history.length >= MIN_HISTORY_FOR_ROLLING) baselines[d] = Math.round(rollingBodyBaseline(history));
   }
   writeCache(userId, 'bodyMorningBaselines', baselines);
   return baselines;

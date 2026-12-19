@@ -380,6 +380,8 @@ export interface BodyEvent {
   entered_retroactively: boolean;
   /** Descriptive tags, e.g. what a reaction felt like — only meaningful for event types with characterPrompt. */
   character?: string[] | null;
+  /** How many times that day: 1 once, 2 twice, 3 three or more. Absent on rows read before the column existed. */
+  times?: number | null;
   created_at: string;
 }
 

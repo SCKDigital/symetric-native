@@ -24,6 +24,8 @@ export interface BodyCheckInDraft {
   tickedEvents: BodyEventType[];
   eventSites: Partial<Record<BodyEventType, { region: string; side: string | null }[]>>;
   eventCharacter: Partial<Record<BodyEventType, string[]>>;
+  /** Absent in a draft written before the count existed. */
+  eventTimes?: Partial<Record<BodyEventType, number>>;
 }
 
 const key = (userId: string, date: string) => `symetric:bodyCheckInDraft:${userId}:${date}`;

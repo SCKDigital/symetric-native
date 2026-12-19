@@ -529,7 +529,7 @@ function TodayHome() {
             prompt, then the evening card. Both were only reachable from
             Settings here until the Settings rebuild moved them out. */}
         <MorningBodyCheckInCard primary={primaryOwner === 'morningBody'} onWantsPrimary={wantPrimary.morningBody} />
-        <BodyCheckInCard timeFormat={timeFormat} primary={primaryOwner === 'body'} onWantsPrimary={wantPrimary.body} />
+        <BodyCheckInCard timeFormat={timeFormat} dayStartsAt={checkInSettings?.window_start} primary={primaryOwner === 'body'} onWantsPrimary={wantPrimary.body} />
 
         {/* Stepping away is allowed, and is always in the same place. */}
         <TakeABreakLink onChanged={refresh} />

@@ -292,7 +292,9 @@ async function sendBodyReminders(
   }
 
   const title = 'Symetric';
-  const body = "Log today's body check-in.";
+  // Anyone can read a lock screen: never a domain, a symptom or "body"
+  // (design system, Reminders guide).
+  const body = 'Check-in ready.';
   const payload = JSON.stringify({ title, body });
   let sent = 0;
   const staleEndpoints: string[] = [];
@@ -493,7 +495,7 @@ async function sendMorningBodyReminders(
   }
 
   const title = 'Symetric';
-  const body = "Log this morning's body check-in.";
+  const body = 'Check-in ready.';
   const payload = JSON.stringify({ title, body });
   let sent = 0;
   const staleEndpoints: string[] = [];

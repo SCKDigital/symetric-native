@@ -114,6 +114,7 @@ export function overlayBody(
           body_checkin_id: row.id, entered_retroactively: pe.retro, created_at: new Date().toISOString(),
         }),
         character: pe.character,
+        times: pe.times ?? 1,
         body_event_sites: pe.sites.map((s, i) => ({ id: `${id}-site-${i}`, body_event_id: id, user_id: userId, ...s }) as BodyEventSite),
       } as EventWithSites;
     });

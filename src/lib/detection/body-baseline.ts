@@ -10,7 +10,8 @@
 
 import { median } from '@/lib/baseline-stats';
 
-const MIN_HISTORY_FOR_ROLLING = 7;
+/** Logged days needed before a body domain has a baseline of its own. */
+export const MIN_HISTORY_FOR_ROLLING = 7;
 const ROLLING_WINDOW = 14;
 const FALLBACK_BASELINE = 5;
 

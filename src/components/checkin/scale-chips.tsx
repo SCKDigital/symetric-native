@@ -21,15 +21,33 @@ interface ScaleChipsProps {
   high?: string;
   /** Read out with each chip: "Anxiety, 4 of 10". */
   label: string;
+  /** Adds a 0 above the ten, for a scale where nothing at all is an answer
+   *  (body symptoms: no pain is not "1"). It carries the low anchor's word,
+   *  so the row under the chips then names only the high end. */
+  zero?: boolean;
 }
 
 const ROWS = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]];
 
-export default function ScaleChips({ value, onChange, typical, low, high, label }: ScaleChipsProps) {
+export default function ScaleChips({ value, onChange, typical, low, high, label, zero = false }: ScaleChipsProps) {
   const styles = useStyles();
+  const zeroWord = low ? `0, ${low.toLowerCase()}` : '0';
   return (
     <View>
       <View style={styles.rows}>
+        {zero && (
+          <View style={styles.cell}>
+            <Pressable
+              onPress={() => onChange(0)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: value === 0 }}
+              accessibilityLabel={`${label}, ${zeroWord}${typical === 0 ? ', typical for you' : ''}`}
+              style={({ pressed }) => [styles.chip, value === 0 && styles.chipOn, pressed && value !== 0 && styles.chipPressed]}>
+              <Text style={value === 0 ? styles.figureOn : styles.figure} maxFontSizeMultiplier={1.4}>{zeroWord}</Text>
+            </Pressable>
+            <View style={[styles.typicalDot, typical !== 0 && styles.typicalDotHidden]} />
+          </View>
+        )}
         {ROWS.map(row => (
           <View key={row[0]} style={styles.row}>
             {row.map(n => {
@@ -52,9 +70,9 @@ export default function ScaleChips({ value, onChange, typical, low, high, label 
           </View>
         ))}
       </View>
-      {(low || high) && (
+      {((low && !zero) || high) && (
         <View style={styles.anchors}>
-          <Text style={styles.anchor}>{low ?? ''}</Text>
+          <Text style={styles.anchor}>{zero ? '' : low ?? ''}</Text>
           <Text style={[styles.anchor, styles.anchorHigh]}>{high ?? ''}</Text>
         </View>
       )}

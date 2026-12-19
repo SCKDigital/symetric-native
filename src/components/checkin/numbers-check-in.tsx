@@ -31,8 +31,9 @@ import { SupportNowLink } from '@/components/shared/support-now';
  * it), the optional note, and Save. The slider check-in has a note field, and
  * a check-in that could not take a note would be a lesser one; a last step is
  * also where the low-energy route lands, so stopping early and finishing
- * normally end on the same screen. The body check-in puts its events, body
- * map and day choice on that step too (`summaryExtra`).
+ * normally end on the same screen. The body check-in puts its events
+ * and day choice on that step too (`summaryExtra`); where it hurt is a card
+ * of its own after the pain questions (`followUp`).
  *
  * ── Skipping ───────────────────────────────────────────────────────────────
  *
@@ -64,6 +65,8 @@ export interface CardQuestion {
   note?: string;
   /** Always asked: stopping early still comes here before "Ready to save". */
   required?: boolean;
+  /** The scale runs 0 to 10, not 1 to 10 (body symptoms). */
+  zero?: boolean;
 }
 
 interface QuestionCardsProps {
@@ -82,8 +85,20 @@ interface QuestionCardsProps {
   groupLabel?: string;
   /** Extra controls on a question's card, given the number showing on it. */
   renderExtra?: (key: string, value: number) => ReactNode;
-  /** On "Ready to save", between the answers and the note. */
-  summaryExtra?: ReactNode;
+  /** One extra card that is not a rating, shown straight after `afterKey` is
+   *  answered or skipped, when `when` says so. Body uses it for "Where was
+   *  it?", asked while the pain is still in mind rather than at the end. */
+  followUp?: {
+    afterKey: string;
+    when: (answers: Partial<Record<string, number>>) => boolean;
+    /** The small label above the title. */
+    label: string;
+    title: string;
+    content: ReactNode;
+  };
+  /** On "Ready to save", between the answers and the note. As a function it
+   *  is handed a way back to the follow-up card. */
+  summaryExtra?: ReactNode | ((api: { openFollowUp: () => void }) => ReactNode);
   /** Omit onNotesChange for a check-in that takes no note. */
   notes?: string;
   onNotesChange?: (notes: string) => void;
@@ -108,7 +123,7 @@ interface QuestionCardsProps {
 }
 
 export function QuestionCards({
-  header, aboveFirstCard, questions, answers, onAnswer, initialStep = 0, groupLabel, renderExtra, summaryExtra,
+  header, aboveFirstCard, questions, answers, onAnswer, initialStep = 0, groupLabel, renderExtra, followUp, summaryExtra,
   notes = '', onNotesChange, notesMax = 200, notesPlaceholder = 'Note (optional)', status, canSave: canSaveProp, cannotSaveHint,
   saving, saveError, saveLabel, onSave, contentStyle, avoidKeyboard = true,
 }: QuestionCardsProps) {
@@ -123,12 +138,22 @@ export function QuestionCards({
   // Once the last step has been seen, changing one answer returns to it
   // rather than walking the remaining questions again.
   const [reviewed, setReviewed] = useState(initialStep >= questions.length);
+  // On the follow-up card that belongs to the current step's question.
+  const [onFollowUp, setOnFollowUp] = useState(false);
   const goTo = (next: number) => {
     setDraft(null);
+    setOnFollowUp(false);
     setStep(next);
     if (next >= questions.length) setReviewed(true);
   };
   const onward = (from: number) => goTo(reviewed ? questions.length : from + 1);
+  const openFollowUp = () => {
+    const at = followUp ? questions.findIndex(cq => cq.key === followUp.afterKey) : -1;
+    if (at < 0) return;
+    setDraft(null);
+    setStep(at);
+    setOnFollowUp(true);
+  };
 
   const answered = questions.filter(q => answers[q.key] != null);
   const canSave = canSaveProp ?? answered.length > 0;
@@ -165,7 +190,7 @@ export function QuestionCards({
             <Text style={styles.caption}>{canSave ? 'No questions answered. What you add below is still saved.' : 'Nothing answered yet. Answer at least one question to save.'}</Text>
           )}
 
-          {summaryExtra}
+          {typeof summaryExtra === 'function' ? summaryExtra({ openFollowUp }) : summaryExtra}
 
           {onNotesChange && (
             <View style={styles.notesBox}>
@@ -220,14 +245,55 @@ export function QuestionCards({
   const value = draft ?? answers[q.key] ?? typical ?? 5;
   const counter = `(${step + 1} of ${questions.length})`;
 
+  // After this question: its follow-up card if it has one and it applies,
+  // otherwise the next question. `after` is the answers as they now stand,
+  // since the caller's own copy has not caught up yet.
+  const leave = (after: Partial<Record<string, number>>) => {
+    if (followUp && q.key === followUp.afterKey && followUp.when(after)) {
+      setDraft(null);
+      setOnFollowUp(true);
+    } else {
+      onward(step);
+    }
+  };
   const next = () => {
     onAnswer(q.key, value);
-    onward(step);
+    leave({ ...answers, [q.key]: value });
   };
   const skip = () => {
     onAnswer(q.key, null);
-    onward(step);
+    const { [q.key]: _skipped, ...rest } = answers;
+    leave(rest);
   };
+
+  if (onFollowUp && followUp) {
+    return (
+      <View style={styles.root}>
+        <ScrollView contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled" {...scrollKeyboardProps}>
+          {header}
+          <View style={styles.card}>
+            <View style={styles.labelRow}>
+              <View style={[styles.dot, { backgroundColor: q.color }]} />
+              <Text style={styles.qlabel}>{followUp.label}</Text>
+            </View>
+            <Text style={styles.question} accessibilityRole="header">{followUp.title}</Text>
+            {followUp.content}
+            {/* Next with nothing chosen is the way to skip it. */}
+            <PrimaryButton large label="Next" onPress={() => onward(step)} />
+            <View style={styles.exits}>
+              <Pressable onPress={() => setOnFollowUp(false)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressedFaint]}>
+                <Text style={styles.textActionLabel}>Back</Text>
+              </Pressable>
+              <View />
+            </View>
+          </View>
+          <View style={styles.foot}>
+            <SupportNowLink />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root}>
@@ -256,6 +322,7 @@ export function QuestionCards({
             low={q.low}
             high={q.high}
             label={q.label}
+            zero={q.zero}
           />
 
           <Text style={styles.caption}>

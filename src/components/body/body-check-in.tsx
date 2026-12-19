@@ -14,7 +14,7 @@ import {
 } from '@/lib/analytics';
 import {
   BODY_DOMAINS, BODY_EARLY_LOG_HOUR, BODY_EARLY_LOG_SENSITIVE_DOMAINS, BODY_EVENT_ORDER, BODY_EVENTS,
-  BREATHLESSNESS_CHARACTER_TAGS, CHECKIN_BODY_DOMAIN_ORDER, PAIN_CHARACTER_TAGS, REACTION_CHARACTER_TAGS,
+  BODY_EVENT_TIMES, BREATHLESSNESS_CHARACTER_TAGS, COUNTED_BODY_EVENTS, CHECKIN_BODY_DOMAIN_ORDER, PAIN_CHARACTER_TAGS, REACTION_CHARACTER_TAGS,
 } from '@/lib/body/constants';
 import * as Crypto from 'expo-crypto';
 import { loadBodyBaselines } from '@/lib/body/load-body-baselines';
@@ -46,6 +46,20 @@ interface Props {
 }
 
 type DomainValues = Partial<Record<BodyDomainType, number>>;
+
+/** The symptoms each event goes with. The events card opens on the ones that
+ *  fit what this person tracks, so someone tracking only gut is not asked
+ *  about joints; the rest are one tap away under "Show more". Exhaustion is
+ *  always asked, so "A crash began" is always shown. */
+const EVENT_DOMAINS: Record<BodyEventType, BodyDomainType[]> = {
+  subluxation: ['joint_instability', 'pain_mechanical'],
+  presyncope: ['orthostatic'],
+  migraine_onset: ['pain_widespread', 'brain_fog'],
+  crash_onset: ['fatigue', 'exhaustion'],
+  reaction: ['gut', 'breathlessness'],
+  injury: ['pain_mechanical', 'joint_instability'],
+  palpitations: ['orthostatic', 'breathlessness'],
+};
 
 /** checkinId when the day's only entry is one still waiting to sync: there is
  *  an entry (so a save is an edit) but no server id for it yet. */
@@ -91,10 +105,16 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   const [existingEventIds, setExistingEventIds] = useState<Partial<Record<BodyEventType, string>>>({});
   const [eventSites, setEventSites] = useState<Partial<Record<BodyEventType, EventSite[]>>>({});
   const [eventCharacter, setEventCharacter] = useState<Partial<Record<BodyEventType, string[]>>>({});
+  // How many times, for the events that can repeat in a day. Absent means once.
+  const [eventTimes, setEventTimes] = useState<Partial<Record<BodyEventType, number>>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
+  const [showAllEvents, setShowAllEvents] = useState(false);
+  // The day's saved entry could not be read (offline, usually), so the form
+  // is empty without knowing whether the day has one.
+  const [loadFailed, setLoadFailed] = useState(false);
   const checkInStyle = useCheckInStyle();
   // A half-done entry is kept on the phone (lib/body/check-in-draft.ts).
   // `dirtyRef` is set by the person's own changes, so that opening the form
@@ -155,7 +175,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     setLoading(true);
 
     (async () => {
-      const { data: checkin } = await supabase
+      const { data: checkin, error: loadError } = await supabase
         .from('body_checkins').select('*').eq('user_id', user.id).eq('entry_date', selectedDate).maybeSingle();
 
       if (cancelled) return;
@@ -197,6 +217,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       const nextIds: Partial<Record<BodyEventType, string>> = {};
       const nextSites: Partial<Record<BodyEventType, EventSite[]>> = {};
       const nextCharacter: Partial<Record<BodyEventType, string[]>> = {};
+      const nextTimes: Partial<Record<BodyEventType, number>> = {};
       for (const ev of events ?? []) {
         const type = ev.event_type as BodyEventType;
         nextTicked.add(type);
@@ -205,6 +226,8 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         if (sitesForEvent?.length) nextSites[type] = sitesForEvent.map(s => ({ region: s.region, side: s.side }));
         const characterForEvent = (ev as unknown as { character: string[] | null }).character;
         if (characterForEvent?.length) nextCharacter[type] = characterForEvent;
+        const timesForEvent = (ev as unknown as { times?: number | null }).times;
+        if (timesForEvent != null && timesForEvent > 1) nextTimes[type] = timesForEvent;
       }
 
       // An entry for this day still waiting in the outbox is newer than
@@ -230,7 +253,9 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         nextTicked.clear();
         for (const k of Object.keys(nextSites) as BodyEventType[]) delete nextSites[k];
         for (const k of Object.keys(nextCharacter) as BodyEventType[]) delete nextCharacter[k];
+        for (const k of Object.keys(nextTimes) as BodyEventType[]) delete nextTimes[k];
         for (const ev of pending.events) {
+          if (ev.times != null && ev.times > 1) nextTimes[ev.type] = ev.times;
           nextTicked.add(ev.type);
           nextIds[ev.type] ??= ev.newId;
           if (ev.sites.length) nextSites[ev.type] = ev.sites.map(s => ({ region: s.region, side: s.side as BodySide | null }));
@@ -256,14 +281,18 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         for (const type of draft.tickedEvents) nextTicked.add(type);
         for (const k of Object.keys(nextSites) as BodyEventType[]) delete nextSites[k];
         for (const k of Object.keys(nextCharacter) as BodyEventType[]) delete nextCharacter[k];
+        for (const k of Object.keys(nextTimes) as BodyEventType[]) delete nextTimes[k];
+        Object.assign(nextTimes, draft.eventTimes ?? {});
         for (const [type, sites] of Object.entries(draft.eventSites)) nextSites[type as BodyEventType] = sites as EventSite[];
         for (const [type, tags] of Object.entries(draft.eventCharacter)) nextCharacter[type as BodyEventType] = tags;
       }
 
+      setLoadFailed(!!loadError && !pending && !draft);
       setTickedEvents(nextTicked);
       setExistingEventIds(nextIds);
       setEventSites(nextSites);
       setEventCharacter(nextCharacter);
+      setEventTimes(nextTimes);
       setLoading(false);
     })();
 
@@ -276,9 +305,9 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
     if (!user || !visible || loading || !dirtyRef.current) return;
     writeBodyDraft(user.id, selectedDate, {
       values, painDiffuse, painSites, painCharacter, breathlessnessCharacter, note,
-      tickedEvents: [...tickedEvents], eventSites, eventCharacter,
+      tickedEvents: [...tickedEvents], eventSites, eventCharacter, eventTimes,
     });
-  }, [user, visible, loading, selectedDate, values, painDiffuse, painSites, painCharacter, breathlessnessCharacter, note, tickedEvents, eventSites, eventCharacter]);
+  }, [user, visible, loading, selectedDate, values, painDiffuse, painSites, painCharacter, breathlessnessCharacter, note, tickedEvents, eventSites, eventCharacter, eventTimes]);
 
   const startOver = () => {
     if (!user) return;
@@ -303,6 +332,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         next.delete(type);
         setEventSites(s => ({ ...s, [type]: [] }));
         setEventCharacter(c => ({ ...c, [type]: [] }));
+        setEventTimes(({ [type]: _dropped, ...rest }) => rest);
       } else {
         next.add(type);
       }
@@ -372,6 +402,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         newId: Crypto.randomUUID(),
         retro,
         character: eventCharacter[type]?.length ? eventCharacter[type]! : null,
+        times: COUNTED_BODY_EVENTS.includes(type) ? eventTimes[type] ?? 1 : 1,
         sites: (eventSites[type] ?? []).map(s => ({ region: s.region, side: s.side })),
       })),
       removedEventTypes: BODY_EVENT_ORDER.filter(type => type in existingEventIds && !tickedEvents.has(type)),
@@ -401,7 +432,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       setSaved(false);
       setSavedOffline(false);
       onClose();
-    }, queued ? 2500 : 1200);
+    }, queued ? 2500 : 1500);
   };
 
   if (!user) return null;
@@ -443,9 +474,8 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       </Pressable>
     </View>
   );
-  const bodyMapSection = (
+  const bodyMapControls = (
     <>
-      <Text style={styles.cardTitle}>Where does it hurt or feel unstable?</Text>
       <BodyMap sites={painSites} onChange={sites => { markDirty(); setPainSites(sites); }} />
       <Pressable
         onPress={() => { markDirty(); setPainDiffuse(prev => !prev); }}
@@ -459,11 +489,31 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       </Pressable>
     </>
   );
+  const bodyMapSection = (
+    <>
+      <Text style={styles.cardTitle}>Where does it hurt or feel unstable?</Text>
+      {bodyMapControls}
+    </>
+  );
+  // Numbers asks where on a card of its own, straight after the last of the
+  // two questions that share the map, while the pain is still in mind.
+  const whereAfter = [...activeDomains].reverse().find(d => d === 'pain_mechanical' || d === 'joint_instability');
+  const placesLine = painSites.length > 0
+    ? `${painSites.length} ${painSites.length === 1 ? 'place' : 'places'} marked${painDiffuse ? ', and all over' : ''}`
+    : painDiffuse ? 'Marked as all over' : 'No places marked';
+  const loadNotice = loadFailed && (
+    <View style={styles.draftNote} accessibilityRole="alert">
+      <Text style={styles.draftNoteText}>This day couldn’t be loaded, so it opens empty. If you’ve already logged it, wait until you’re back online to change it.</Text>
+    </View>
+  );
+  const relevantEvents = BODY_EVENT_ORDER.filter(type => tickedEvents.has(type) || EVENT_DOMAINS[type].some(d => activeDomains.includes(d)));
+  const hiddenEvents = BODY_EVENT_ORDER.length - relevantEvents.length;
+  const shownEvents = showAllEvents ? BODY_EVENT_ORDER : relevantEvents;
   const eventsSection = (
     <>
       <Text style={styles.cardTitle}>Anything happen {selectedDate === today ? 'today' : 'that day'}?</Text>
       <View>
-        {BODY_EVENT_ORDER.map(type => {
+        {shownEvents.map(type => {
           const config = BODY_EVENTS[type];
           const ticked = tickedEvents.has(type);
           return (
@@ -482,6 +532,24 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                   {config.hint && <Text style={styles.checkHint}>{config.hint}</Text>}
                 </View>
               </Pressable>
+              {ticked && COUNTED_BODY_EVENTS.includes(type) && (
+                <View style={styles.timesBlock}>
+                  <Text style={styles.timesLabel}>How many times?</Text>
+                  <View style={styles.timesRow} accessibilityRole="radiogroup">
+                    {BODY_EVENT_TIMES.map(({ value, label }) => (
+                      <ChoiceChip
+                        key={value}
+                        role="radio"
+                        label={label}
+                        accessibilityLabel={`${config.label}: ${label.toLowerCase()}`}
+                        selected={(eventTimes[type] ?? 1) === value}
+                        onPress={() => { markDirty(); setEventTimes(prev => ({ ...prev, [type]: value })); }}
+                        style={styles.timesChip}
+                      />
+                    ))}
+                  </View>
+                </View>
+              )}
               {ticked && config.sitePrompt && (
                 <EventSitePicker eventType={type} sites={eventSites[type] ?? []} onChange={sites => { markDirty(); setEventSites(prev => ({ ...prev, [type]: sites })); }} />
               )}
@@ -491,6 +559,11 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
             </View>
           );
         })}
+        {hiddenEvents > 0 && !showAllEvents && (
+          <Pressable onPress={() => setShowAllEvents(true)} accessibilityRole="button" style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+            <Text style={styles.textActionLabel}>Show {hiddenEvents} more</Text>
+          </Pressable>
+        )}
       </View>
     </>
   );
@@ -511,14 +584,32 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   };
   const saveLabel = saved ? 'Saved' : checkinId ? 'Save changes' : 'Save';
 
+  // Saved: "Logged" on its own screen for a second and a half, as the mind
+  // check-in shows it, and read out by a screen reader. No Support now link
+  // here (decided 2026-12-19: it is gone before it could be pressed).
+  if (saved) {
+    const whose = selectedDate === today ? 'Today’s' : selectedDate === addDays(today, -1) ? 'Yesterday’s' : 'That day’s';
+    return (
+      <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+        <View style={[styles.root, styles.logged]} accessibilityLiveRegion="polite">
+          <Text style={styles.loggedTitle}>Logged</Text>
+          <Text style={styles.loggedLine}>
+            {savedOffline ? 'Saved on this phone. It will sync when you’re back online.' : `${whose} body check-in is saved.`}
+          </Text>
+        </View>
+      </Modal>
+    );
+  }
+
   // ── Numbers: one question per card ──────────────────────────────────────
   //
   // The mind check-in's QuestionCards, fed the body questions: the label is
   // the card's heading and the hint is the question, all in the one body
   // colour. Exhaustion is required and last in CHECKIN_BODY_DOMAIN_ORDER, so
   // it is always the final card. The day choice stays at the top of every
-  // card (changing it loads that day, as on the sliders screen), and the
-  // body map, events and note are on "Ready to save", before Save.
+  // card (changing it loads that day, as on the sliders screen). Where it
+  // hurt is a card of its own, after the last pain or instability question
+  // scored above 0; events and the note are on "Ready to save".
   //
   // Each answered card goes into `values`, so the draft keeps it. Reopened on
   // a draft or a saved entry, the cards start at the first question with no
@@ -529,6 +620,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
         {titleRow}
         {dateChoice}
         {!loading && draftNotice}
+        {!loading && loadNotice}
       </View>
     );
     const questions: CardQuestion[] = activeDomains.map(d => ({
@@ -540,6 +632,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
       high: BODY_DOMAINS[d].highAnchor,
       color: th.data.body,
       typical: domainBaselines[d],
+      zero: true,
       note: earlyLogNote(d),
     }));
     const firstOpen = activeDomains.findIndex(d => values[d] == null);
@@ -568,9 +661,23 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
               groupLabel="Body"
               canSave={Object.keys(values).length > 0 || tickedEvents.size > 0 || painSites.length > 0 || note.trim().length > 0}
               renderExtra={(key, value) => characterTagsFor(key as BodyDomainType, { ...values, [key]: value })}
-              summaryExtra={(
+              followUp={whereAfter ? {
+                afterKey: whereAfter,
+                when: a => (a.pain_mechanical ?? 0) > 0 || (a.joint_instability ?? 0) > 0,
+                label: 'Where it hurt or felt unstable',
+                title: 'Where was it?',
+                content: bodyMapControls,
+              } : undefined}
+              summaryExtra={({ openFollowUp }) => (
                 <>
-                  {showBodyMap && <View style={styles.summarySection}>{bodyMapSection}</View>}
+                  {showBodyMap && (
+                    <View style={[styles.summarySection, styles.placesRow]}>
+                      <Text style={styles.placesText}>{placesLine}</Text>
+                      <Pressable onPress={openFollowUp} accessibilityRole="button" accessibilityLabel={`${placesLine}. ${painSites.length > 0 || painDiffuse ? 'Change' : 'Add'}`} style={({ pressed }) => [styles.textAction, pressed && styles.pressed]}>
+                        <Text style={styles.textActionLabel}>{painSites.length > 0 || painDiffuse ? 'Change' : 'Add'}</Text>
+                      </Pressable>
+                    </View>
+                  )}
                   <View style={styles.summarySection}>{eventsSection}</View>
                 </>
               )}
@@ -607,6 +714,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
           {!loading && (
             <>
               {draftNotice}
+              {loadNotice}
 
               <View style={styles.ratings}>
                 {activeDomains.map(d => {
@@ -619,6 +727,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                         onSlidingStart={() => setScrollEnabled(false)}
                         onSlidingComplete={() => setScrollEnabled(true)}
                         domain={d}
+                        min={0}
                         label={config.label}
                         hint={config.hint}
                         lowLabel={config.lowAnchor}
@@ -721,5 +830,18 @@ const useStyles = makeThemeStyles(th => ({
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
   foot: { marginTop: 20 },
+  // "2 places marked" and Change, on Ready to save.
+  placesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  placesText: { flex: 1, fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.ink },
+  // Under a ticked event that can repeat in a day. It opens on Once, so
+  // ticking the event is still a single tap.
+  timesBlock: { marginTop: 4, marginBottom: 8, padding: 14, borderRadius: RADIUS.field, borderWidth: 1, borderColor: th.colors.line, gap: 10 },
+  timesLabel: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  timesRow: { flexDirection: 'row', gap: SIZE.gap },
+  timesChip: { flex: 1 },
+  // "Logged", for a second and a half, as the mind check-in shows it.
+  logged: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
+  loggedTitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 6 },
+  loggedLine: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted, textAlign: 'center' },
   pressed: { opacity: 0.6 },
 }));

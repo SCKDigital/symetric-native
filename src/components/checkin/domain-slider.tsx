@@ -29,6 +29,9 @@ interface DomainSliderProps {
   note?: string;
   /** False before the user has interacted — shows the value as an unset resting position. */
   touched?: boolean;
+  /** The low end of the scale. 1 for mind; body symptoms pass 0, where
+   *  nothing at all is an answer. */
+  min?: number;
   /** Fired on touch down/up over the track, NOT on slide start. Parents that
    *  put sliders inside a ScrollView use these to lock scrolling for the
    *  duration. It has to be touch-based: onSlidingStart only fires once the
@@ -59,13 +62,15 @@ export default function DomainSlider({
   highLabel,
   note,
   touched = true,
+  min = 1,
   onSlidingStart,
   onSlidingComplete,
 }: DomainSliderProps) {
   const { active } = useComfort();
   const styles = useStyles(active);
   const accent = useAccent();
-  const fillPercent = ((value - 1) / 9) * 100;
+  const span = 10 - min;
+  const fillPercent = ((value - min) / span) * 100;
 
   const builtIn = SLIDER_LABELS[domain as DomainType];
   const low = lowLabel !== undefined ? lowLabel : builtIn?.low;
@@ -98,18 +103,18 @@ export default function DomainSlider({
         </View>
 
         {baseline !== undefined && (
-          <View style={[styles.baselineTick, { left: `${((baseline - 1) / 9) * 100}%` }]} pointerEvents="none" />
+          <View style={[styles.baselineTick, { left: `${((baseline - min) / span) * 100}%` }]} pointerEvents="none" />
         )}
 
         <Slider
           style={styles.slider}
-          minimumValue={1}
+          minimumValue={min}
           maximumValue={10}
           step={1}
           value={value}
           onValueChange={onChange}
           accessibilityLabel={label}
-          accessibilityValue={{ min: 1, max: 10, now: value }}
+          accessibilityValue={{ min, max: 10, now: value }}
           tapToSeek
           minimumTrackTintColor="transparent"
           maximumTrackTintColor="transparent"
