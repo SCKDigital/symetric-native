@@ -2,7 +2,9 @@
 
 **The migrations are not the source of truth for cron. This file is.**
 
-Production runs four `pg_cron` jobs. One is described by a migration that carries
+Production runs three `pg_cron` jobs that do the app's work (a fourth,
+`recalculate-rolling-baselines`, was removed 2026-12-21, see below) plus two
+housekeeping jobs added the same day. One is described by a migration that carries
 an unsubstituted placeholder, one has its migration commented out entirely, and
 two appear nowhere in this repo at all. Anyone reading `supabase/migrations/`
 will conclude that scheduling is broken when it isn't — that exact mistake was
@@ -12,14 +14,15 @@ Everything below was read from production on 2026-09-15.
 
 ---
 
-## The four jobs
+## The jobs
 
 | jobid | name | schedule | calls | what it does |
 |---|---|---|---|---|
 | 12 | `schedule-daily-checkins` | `0 * * * *` | `schedule-daily-checkins` | Generates each user's check-ins for their local day. Idempotent; skips users already scheduled. |
 | 1 | `send-checkin-notifications` | `*/5 * * * *` | `send-push` | One push per check-in that came due in the last five minutes. |
 | 13 | `send-push-notifications` | `*/2 * * * *` | `send-notifications` | Notification fan-out. Returns `{"sent":0}` when there is nothing queued. |
-| 2 | `recalculate-rolling-baselines` | `0 3 * * 1` | — | Plain SQL. Sets `baselines.baseline_score` from a rolling median. No HTTP call. |
+| 15 | `purge-cron-history` | `30 16 * * *` | — | Plain SQL. Deletes `cron.job_run_details` rows older than 7 days. 03:30 Melbourne (cron.timezone is GMT). |
+| 16 | `vacuum-pg-net-responses` | `45 * * * *` | — | `VACUUM net._http_response`. Autovacuum had stopped visiting this table. |
 
 **The two notification jobs are named the opposite way round from the function
 they call.** `send-checkin-notifications` calls `send-push`; `send-push-notifications`
@@ -77,7 +80,7 @@ ORDER BY jobid;
 ```
 
 Every HTTP job must show the **same** `token_fingerprint`. A job that differs is
-401ing silently. `recalculate-rolling-baselines` shows null — it makes no request.
+401ing silently. Jobs 15 and 16 show null — they make no request.
 
 ### Is anything actually succeeding?
 
@@ -101,6 +104,57 @@ A `succeeded` row whose `return_message` is `0 rows` is normal for
 so it posts nothing when nothing is due.
 
 ---
+
+## Housekeeping: why jobs 15 and 16 exist
+
+Read from production on 2026-12-21. Every evening from about 13 Dec 2026, from
+late afternoon until 22:00 Melbourne time, around 80% of cron runs failed with
+`job startup timeout`, so evening reminders and check-in pushes never went out, and
+the app was slow enough to look offline.
+
+The cause was `net._http_response`, pg_net's table of HTTP replies (unlogged,
+rows deleted after `pg_net.ttl`, 6 hours). Autovacuum had visited it once, on
+2026-08-05, and it had grown to 113 MB of heap for about 190 live rows. pg_net
+deletes expired rows every few seconds, and against that bloat the delete averaged
+2.1 s (worst 995 s): 98% of all database time in `extensions.pg_stat_statements`.
+`cron.job_run_details` had also reached 244 MB (288k rows since March), with no
+purge.
+
+Fixed the same day: `VACUUM FULL` on both tables (113 MB to 256 kB, 244 MB to
+3.7 MB), history older than 7 days deleted, and jobs 15 and 16 added so neither
+grows again. VACUUM can't run inside a transaction, which is why it is its own job
+rather than part of the purge.
+
+Also that day, jobs 1, 12 and 13 had `timeout_milliseconds := 30000` added to
+their `net.http_post` call (edited in place with `cron.alter_job` and `replace()`
+so the secret never left the database). The 5 s default was cutting off a few
+function calls a day, recorded as timeouts with no reply.
+
+To check it is holding:
+
+```sql
+SELECT pg_size_pretty(pg_total_relation_size('net._http_response')),
+       pg_size_pretty(pg_total_relation_size('cron.job_run_details'));
+SELECT to_char(start_time AT TIME ZONE 'Australia/Melbourne', 'MM-DD HH24') h,
+       count(*) FILTER (WHERE status = 'failed') failed, count(*)
+FROM cron.job_run_details WHERE start_time > now() - interval '2 days'
+GROUP BY 1 HAVING count(*) FILTER (WHERE status = 'failed') > 0 ORDER BY 1;
+```
+
+## Removed: job 2, recalculate-rolling-baselines
+
+Unscheduled 2026-12-21. Its SQL took one median per domain across **every**
+user's completed check-ins (no grouping by `user_id`) and wrote that single value
+into every row of `baselines` for the domain, current or not. Its last successful
+run, 2026-06-22, set 123 rows across 6 people to the same values. Every run after
+that failed with a NOT NULL violation (a domain nobody had logged in 30 days gives a
+NULL median), which was the only thing stopping it.
+
+The 41 rows from that run that were still `is_current` were set to
+`is_current = false` the same day. Per-person baselines are recalculated by the
+app (`src/lib/baseline/rolling-baseline-recalc.ts`, weekly, from the pattern
+detection scheduler); nothing on the server needs to do it. Do not bring the job
+back without grouping by user.
 
 ## Why the migrations look broken
 
