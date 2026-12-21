@@ -7,6 +7,7 @@ import BackRow from '@/components/insights/back-row';
 import { ChevronRightIcon } from '@/components/shared/chevrons';
 import { ClusterCard } from '@/components/insights/cluster-card';
 import { DomainSparklineRow } from '@/components/insights/domain-sparkline';
+import { PeriodStrip, type StripRange } from '@/components/insights/finding-visuals';
 import WhatGoesWithWhatSection from '@/components/insights/correlation-section';
 import {
   CollapsibleRow, countRareDayGroups, RareDayGroups,
@@ -180,6 +181,15 @@ export default function MindAreaDetail({
         (b.cluster?.start_date ?? '').localeCompare(a.cluster?.start_date ?? '')),
     }))
     .sort((a, b) => b.maxSeverity - a.maxSeverity);
+  // Every strip shares the window's x-axis, so a stretch in one domain lines
+  // up with the same dates in the next.
+  const sortedDays = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  const windowFrom = sortedDays[0]?.date;
+  const windowTo = sortedDays[sortedDays.length - 1]?.date;
+  const rangesFor = (entries: DomainGroup['entries']): StripRange[] => entries.map(entry =>
+    entry.cluster
+      ? { start: entry.cluster.start_date, end: entry.cluster.ongoing || !entry.cluster.end_date ? (windowTo ?? entry.cluster.start_date) : entry.cluster.end_date }
+      : { start: entry.vg!.startDate, end: entry.vg!.endDate });
   const visibleGroups = showAllGroups ? domainGroups : domainGroups.slice(0, 3);
   const hiddenCount = domainGroups.length - 3;
   const totalPatternCount = nonVolatility.length + volatilityGroups.length;
@@ -214,6 +224,20 @@ export default function MindAreaDetail({
                 </DomainLabel>
                 {/* One group card per domain, a row per period. */}
                 <View style={styles.periodGroup}>
+                  {windowFrom && windowTo && (
+                    <View style={styles.periodStrip}>
+                      <PeriodStrip
+                        points={sortedDays
+                          .filter(d => d.scores[g.domain as DomainType] !== undefined)
+                          .map(d => ({ date: d.date, value: d.scores[g.domain as DomainType]! }))}
+                        ranges={rangesFor(g.entries)}
+                        from={windowFrom}
+                        to={windowTo}
+                        typical={baselines[g.domain as DomainType]}
+                        color={th.dataColor(g.domain)}
+                      />
+                    </View>
+                  )}
                   {g.entries.map((entry, i) => (
                     <View key={entry.cluster?.id ?? `vol-${i}`}>
                       {i > 0 && <View style={styles.periodDivider} />}
@@ -296,66 +320,67 @@ function VolatilityGroupRow({ vg, summaryLine, onView }: { vg: VolatilityGroup; 
 
 const useStyles = makeAccentStyles((b, th) => ({
   root: { padding: 20, gap: 28 },
-  intro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 12, lineHeight: 18 },
+  intro: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 12, lineHeight: th.fs(18) },
   list: { gap: 10 },
-  emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
+  emptyText: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20) },
   // `section` role: sentence case. Uppercase is the `label` role, kept for
   // chart captions only.
   sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
   domainGroup: { gap: 8 },
   subBlock: { gap: 8, marginTop: 4 },
-  subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3 },
+  subLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
   domainGroupLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
   showMore: { minHeight: SIZE.target, justifyContent: 'center', alignSelf: 'flex-start' },
   showMoreText: { fontSize: th.fs(15), fontWeight: '700', color: b.text },
   periodGroup: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden' },
+  periodStrip: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: th.colors.line },
   periodDivider: { height: 1, backgroundColor: th.colors.line, marginHorizontal: 16 },
   volRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: SIZE.target, paddingVertical: 12, paddingHorizontal: 16 },
   volRowPressed: { backgroundColor: th.colors.raised },
   volRowTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
   volCardText: { flex: 1, minWidth: 0, gap: 3 },
-  volCardSummary: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
+  volCardSummary: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
   diffCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12 },
   diffCardContent: { flex: 1 },
   diffCardTagRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 8 },
   diffCardDot: { width: 7, height: 7, borderRadius: 3.5 },
   diffCardTag: { flex: 1, fontSize: th.fs(13), fontWeight: '600', color: th.colors.inkMuted },
-  diffCardTitle: { fontSize: 15, color: th.colors.ink, fontWeight: '600', marginBottom: 6, lineHeight: 20 },
-  diffCardDate: { fontSize: 13, color: th.colors.inkMuted },
+  diffCardTitle: { fontSize: th.fs(15), color: th.colors.ink, fontWeight: '600', marginBottom: 6, lineHeight: th.fs(20) },
+  diffCardDate: { fontSize: th.fs(13), color: th.colors.inkMuted },
   smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
-  smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  smallCardMuted: { fontSize: 13, color: th.colors.inkMuted },
+  smallCardSentence: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19) },
+  smallCardBody: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19), marginBottom: 5 },
+  smallCardMuted: { fontSize: th.fs(13), color: th.colors.inkMuted },
   bold: { fontWeight: '700' },
   rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  rareCardConsequence: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 18 },
-  rareCardDates: { fontSize: 13, color: th.colors.inkMuted },
+  rareCardNote: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19), marginBottom: 5 },
+  rareCardConsequence: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 6, lineHeight: th.fs(18) },
+  rareCardDates: { fontSize: th.fs(13), color: th.colors.inkMuted },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 0 },
   collapsibleLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', flex: 1 },
-  collapsibleMeta: { fontSize: 13, color: th.colors.inkMuted },
+  collapsibleMeta: { fontSize: th.fs(13), color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
-  collapsibleIntro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
-  collapsibleFooter: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
+  collapsibleIntro: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 4, lineHeight: th.fs(18) },
+  collapsibleFooter: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 4, lineHeight: th.fs(18) },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
-  circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
-  circadianRange: { fontSize: 13, color: th.colors.inkMuted },
+  circadianDomain: { fontSize: th.fs(14), fontWeight: '500', color: th.colors.ink },
+  circadianRange: { fontSize: th.fs(13), color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
   circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 10, paddingBottom: 8 },
-  circadianBlockName: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4 },
-  circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
-  circadianBlockCount: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },
-  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 13, color: th.colors.inkMuted },
+  circadianBlockName: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 4 },
+  circadianBlockValue: { fontSize: th.fs(22), fontWeight: '600', color: th.colors.ink, lineHeight: th.fs(24) },
+  circadianBlockCount: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 4 },
+  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: th.fs(13), color: th.colors.inkMuted },
   compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
   compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
-  compactRowLabel: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, minWidth: 100 },
+  compactRowLabel: { fontSize: th.fs(11), fontWeight: '700', textTransform: 'uppercase', letterSpacing: 1, minWidth: 100 },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
   compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3, opacity: 0.7 },
   compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  compactRowTrend: { fontSize: 13, color: th.colors.inkMuted },
+  compactRowTrend: { fontSize: th.fs(13), color: th.colors.inkMuted },
   compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: th.colors.line },
-  compactRowNoData: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
+  compactRowNoData: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 10, lineHeight: th.fs(18) },
 }));

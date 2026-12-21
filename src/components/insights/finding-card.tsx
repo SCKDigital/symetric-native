@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
@@ -29,22 +30,31 @@ interface Props {
   lead?: boolean;
   /** The measurement's data colour, shown as a dot. Defaults to body. */
   accent?: string;
+  /** A sentence to show in place of finding.sentence, for the sections whose
+   *  own wording says more (which way a lag runs, which day stands out). */
+  children?: ReactNode;
+  /** Stands in for the whole sentence row, when the finding is better shown
+   *  than said (a lag relationship as two steps). Must label itself. */
+  body?: ReactNode;
+  /** A small picture of the finding, between the sentence and the evidence. */
+  visual?: ReactNode;
 }
 
 const DOTS: Record<Grade, number> = { solid: 3, partial: 2, limited: 1 };
 
-export default function FindingCard({ finding, lead = false, accent: accentProp }: Props) {
+export default function FindingCard({ finding, lead = false, accent: accentProp, children, body, visual }: Props) {
   const th = useTheme();
   const accent = accentProp ?? th.data.body;
   const styles = useStyles();
   return (
     <View style={[styles.card, lead && styles.cardLead]}>
-      <View style={styles.sentenceRow}>
+      {body ?? <View style={styles.sentenceRow}>
         <View style={[styles.dot, lead && styles.dotLead, { backgroundColor: accent }]} />
         <Text style={[styles.sentence, lead && styles.sentenceLead]}>
-          <HighlightedSentence sentence={finding.sentence} highlights={finding.sentenceHighlights} />
+          {children ?? <HighlightedSentence sentence={finding.sentence} highlights={finding.sentenceHighlights} />}
         </Text>
-      </View>
+      </View>}
+      {visual}
       <Text style={styles.evidence}>{finding.evidenceLine}</Text>
       <ConfidenceMark grade={finding.grade} />
     </View>

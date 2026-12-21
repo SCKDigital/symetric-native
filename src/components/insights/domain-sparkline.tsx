@@ -4,6 +4,7 @@ import { PixelRatio, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Text as SvgText } from 'react-native-svg';
 
 import { makeThemeStyles } from '@/lib/accent-styles';
+import Sparkline from '@/components/history/sparkline';
 import { useTheme } from '@/theme/theme-context';
 import { sansFor } from '@/theme/fonts';
 import { RADIUS } from '@/theme/tokens.generated';
@@ -154,9 +155,6 @@ export function DomainSparklineRow({
 }) {
   const th = useTheme();
   const styles = useStyles();
-  const avg = values.length > 0 ? values.reduce((s, v) => s + v, 0) / values.length : baseline;
-  const fillPct = Math.min(100, Math.max(0, (avg / 10) * 100));
-  const baselinePct = Math.min(100, Math.max(0, (baseline / 10) * 100));
   const points: SparkPoint[] = values.map((y, x) => ({ x, y }));
 
   return (
@@ -167,10 +165,11 @@ export function DomainSparklineRow({
         accessibilityState={{ expanded: isExpanded }}
         style={styles.compactRowHeader}>
         <View style={styles.compactRowLabelWrap}><DomainLabel color={color} style={styles.compactRowLabel}>{label}</DomainLabel><Text style={styles.compactRowTrend}>{trendLabel(values, baseline)}</Text></View>
-        <View style={styles.compactRowBar}>
-          <View style={[styles.compactRowFill, { width: `${fillPct}%`, backgroundColor: color }]} />
-          <View style={[styles.compactRowBaselineTick, { left: `${baselinePct}%` }]} />
-        </View>
+{values.length >= 2 && (
+          <View accessible={false} importantForAccessibility="no-hide-descendants">
+            <Sparkline values={values} color={color} typical={baseline} min={scaleMin} width={132} height={36} />
+          </View>
+        )}
         <View style={styles.compactRowRight}>
           <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke={th.colors.lineStrong} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" style={isExpanded ? styles.chevronExpanded : undefined}>
             <Polyline points="6 9 12 15 18 9" />
@@ -194,17 +193,17 @@ export function DomainSparklineRow({
 const useStyles = makeThemeStyles(th => ({
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   compactRow: { borderRadius: RADIUS.tile, borderWidth: 1, borderColor: th.colors.line, backgroundColor: th.colors.surface, overflow: 'hidden', marginBottom: 8 },
-  compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, paddingHorizontal: 16 },
+  compactRowHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, paddingHorizontal: 16 },
   // One width for every row so the bars line up, grown with the type in
   // Comfort mode; flexShrink so a narrow phone squeezes the column (its text
   // wraps) instead of pushing the bar and chevron off the card.
-  compactRowLabelWrap: { width: th.fs(140), flexShrink: 1, gap: 2 },
-  compactRowLabel: { fontSize: th.fs(13), fontWeight: '600' },
+  compactRowLabelWrap: { flex: 1, minWidth: 0, gap: 2 },
+  compactRowLabel: { fontSize: th.fs(15), fontWeight: '600' },
   compactRowBar: { flex: 1, height: 6, backgroundColor: th.colors.raised, borderRadius: 3, position: 'relative' },
   compactRowFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
   compactRowBaselineTick: { position: 'absolute', top: -3, bottom: -3, width: 2, backgroundColor: th.colors.lineStrong, borderRadius: 1 },
   compactRowRight: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   compactRowTrend: { fontSize: th.fs(13), color: th.colors.inkMuted },
   compactRowExpanded: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, borderTopWidth: 1, borderTopColor: th.colors.line },
-  compactRowNoData: { fontSize: 13, color: th.colors.inkMuted, marginTop: 10, lineHeight: 18 },
+  compactRowNoData: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 10, lineHeight: th.fs(18) },
 }));

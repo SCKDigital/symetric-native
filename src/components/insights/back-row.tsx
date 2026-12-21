@@ -32,5 +32,5 @@ export default function BackRow({ label, onBack }: Props) {
 const useStyles = makeThemeStyles(th => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   button: { padding: 4 },
-  label: { fontSize: 20, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.4 },
+  label: { fontSize: th.fs(30), lineHeight: th.fs(34), fontWeight: '800', color: th.colors.ink, letterSpacing: -0.6 },
 }));

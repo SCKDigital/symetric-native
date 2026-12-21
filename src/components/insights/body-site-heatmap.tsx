@@ -141,19 +141,19 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
 }
 
 const useStyles = makeThemeStyles(th => ({
-  empty: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
+  empty: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20) },
   tabGroup: { flexDirection: 'row', gap: 4, alignSelf: 'flex-start', backgroundColor: th.colors.raised, borderRadius: RADIUS.pill, padding: 4, marginBottom: 8 },
   aspectTab: { paddingVertical: 5, paddingHorizontal: 12, borderRadius: RADIUS.pill },
   aspectTabActive: { backgroundColor: th.colors.raised },
-  aspectTabText: { fontSize: 13, color: th.colors.inkMuted },
+  aspectTabText: { fontSize: th.fs(13), color: th.colors.inkMuted },
   aspectTabTextActive: { color: th.colors.ink },
   svg: { alignSelf: 'center', maxWidth: 260 },
   sideLabelRow: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 260, alignSelf: 'center', width: '100%', marginTop: 6, paddingHorizontal: 4 },
-  sideLabelText: { fontSize: 11, color: th.colors.inkMuted, letterSpacing: 0.6 },
+  sideLabelText: { fontSize: th.fs(11), color: th.colors.inkMuted, letterSpacing: 0.6 },
   legend: { marginTop: 14, gap: 7 },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   legendSwatch: { width: 10, height: 10, borderRadius: RADIUS.pill },
-  legendLabel: { fontSize: 13, color: th.colors.ink, flex: 1 },
-  legendCount: { fontSize: 13, color: th.colors.inkMuted },
-  unplaced: { marginTop: 10, fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  legendLabel: { fontSize: th.fs(13), color: th.colors.ink, flex: 1 },
+  legendCount: { fontSize: th.fs(13), color: th.colors.inkMuted },
+  unplaced: { marginTop: 10, fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
 }));

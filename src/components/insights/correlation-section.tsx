@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 
+import { ConfidenceMark } from '@/components/insights/finding-card';
 import { CollapsibleRow } from '@/components/insights/pattern-sections';
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
 import {
@@ -14,7 +15,7 @@ import { makeAccentStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
 
-// "What goes with what" — the same-day correlations, stated as blocks rather
+// "What moves together" — the same-day correlations, stated as blocks rather
 // than as one card per edge.
 //
 // See correlation-groups.ts for why. The short version: five correlated
@@ -47,9 +48,8 @@ function GroupCard({ group }: { group: CorrelationGroup }) {
         {group.members.map(m => <DomainChip key={m} factor={m} />)}
       </View>
       <Text style={styles.sub}>{groupClaimLine(group)}</Text>
-      <Text style={styles.evidence}>
-        {groupEvidenceLine(group)} ({CONFIDENCE_COPY[group.grade].short})
-      </Text>
+      <Text style={styles.evidence}>{groupEvidenceLine(group)}</Text>
+      <ConfidenceMark grade={group.grade} />
 
       <Pressable
         onPress={() => setOpen(o => !o)}
@@ -104,9 +104,8 @@ function PairCard({ pair }: { pair: CorrelationPair }) {
       <Text style={styles.pairSentence}>
         <HighlightedSentence sentence={pairSentence(pair)} highlights={highlights} />
       </Text>
-      <Text style={styles.evidence}>
-        {pair.sampleSize} days compared ({CONFIDENCE_COPY[pair.grade].short})
-      </Text>
+      <Text style={styles.evidence}>{pair.sampleSize} days compared</Text>
+      <ConfidenceMark grade={pair.grade} />
     </View>
   );
 }
@@ -125,7 +124,7 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
   ].filter(Boolean).join(', ');
 
   return (
-    <CollapsibleRow label="What goes with what" meta={meta} defaultOpen={defaultOpen}>
+    <CollapsibleRow label="What moves together" meta={meta} defaultOpen={defaultOpen}>
       <Text style={styles.intro}>Things that rise and fall on the same days. Moving together is not the same as one causing the other.</Text>
       {groups.map(g => <GroupCard key={g.id} group={g} />)}
       {pairs.map(p => <PairCard key={`${p.a}-${p.b}`} pair={p} />)}
@@ -134,32 +133,32 @@ export default function WhatGoesWithWhatSection({ rows, defaultOpen = false }: {
 }
 
 const useStyles = makeAccentStyles((b, th) => ({
-  intro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
+  intro: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 4, lineHeight: th.fs(18) },
   card: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
      borderRadius: RADIUS.tile,
     padding: 16, paddingHorizontal: 18, gap: 8, marginBottom: 8,
   },
-  heading: { fontSize: 15.5, fontWeight: '600', color: th.colors.ink, letterSpacing: -0.2, lineHeight: 21 },
+  heading: { fontSize: th.fs(17), fontWeight: '600', color: th.colors.ink, lineHeight: th.fs(22) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     borderRadius: RADIUS.pill, borderWidth: 1, borderColor: th.colors.line,
     paddingHorizontal: 10, paddingVertical: 3,
   },
-  chipText: { fontSize: 13, lineHeight: 16 },
-  sub: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  evidence: { fontSize: 13, color: th.colors.inkMuted },
+  chipText: { fontSize: th.fs(13), lineHeight: th.fs(16) },
+  sub: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
+  evidence: { fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
   toggle: { paddingTop: 2 },
-  toggleText: { fontSize: 13, color: b.text },
+  toggleText: { fontSize: th.fs(15), fontWeight: '600', color: b.text },
   pressed: { opacity: 0.7 },
   detail: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, gap: 8 },
   detailRow: { gap: 2 },
-  detailText: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
-  detailMeta: { fontSize: 13, color: th.colors.inkMuted },
+  detailText: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19) },
+  detailMeta: { fontSize: th.fs(13), color: th.colors.inkMuted },
   pairCard: {
     backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line,
      borderRadius: RADIUS.tile,
     padding: 14, paddingHorizontal: 16, gap: 6, marginBottom: 8,
   },
-  pairSentence: { fontSize: 14, color: th.colors.ink, lineHeight: 21 },
+  pairSentence: { fontSize: th.fs(15), color: th.colors.ink, lineHeight: th.fs(22) },
 }));

@@ -77,9 +77,9 @@ const useStyles = makeThemeStyles(th => ({
   statLabel: { fontSize: th.fs(13), color: th.colors.inkMuted, fontWeight: '600', marginBottom: 6 },
   // The `stat` style: these two figures are what the screen is about.
   statValue: { fontSize: th.fs(TYPE.stat.fontSize), lineHeight: th.fs(TYPE.stat.lineHeight + 4), fontWeight: '800', letterSpacing: TYPE.stat.letterSpacing, color: th.colors.ink, marginBottom: 4, fontVariant: ['tabular-nums'] },
-  statMeta: { fontSize: 13, color: th.colors.inkMuted },
+  statMeta: { fontSize: th.fs(13), color: th.colors.inkMuted },
   section: { gap: 0 },
   sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 12 },
-  emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
+  emptyText: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20) },
   list: { gap: 10 },
 }));

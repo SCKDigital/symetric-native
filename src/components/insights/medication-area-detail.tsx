@@ -108,7 +108,7 @@ export default function MedicationAreaDetail({ onBack, impacts, awaitingMarkers:
 
 const useStyles = makeAccentStyles((b, th) => ({
   content: { padding: 20, gap: 24 },
-  emptyText: { fontSize: 14, color: th.colors.inkMuted, lineHeight: 20 },
+  emptyText: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20) },
   list: { gap: 10 },
   impactCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16 },
   impactHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 6 },
@@ -123,6 +123,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   section: { gap: 0 },
   sectionLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', marginBottom: 10 },
   tooEarlyList: { gap: 6 },
-  tooEarlyText: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 19 },
-  disclaimer: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 18 },
+  tooEarlyText: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(19) },
+  disclaimer: { fontSize: th.fs(13), color: th.colors.inkMuted, lineHeight: th.fs(18) },
 }));

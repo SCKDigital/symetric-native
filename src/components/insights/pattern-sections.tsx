@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { DomainLabel, NAME_IN_SENTENCE } from '@/components/shared/domain-label';
+import { DomainLabel } from '@/components/shared/domain-label';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 
@@ -10,8 +10,9 @@ import type { LagRelationship } from '@/lib/detection/lag-relationships';
 import type { RareEvent } from '@/lib/detection/rare-events';
 import { ChevronDownIcon } from '@/components/shared/chevrons';
 import FindingCard from '@/components/insights/finding-card';
+import { BeforeAfterFlow, CompareBars } from '@/components/insights/finding-visuals';
 
-import { factorLabel, type PatternFinding } from '@/lib/pattern-findings';
+import { dayOfWeekFindings, factorLabel, lagRelationshipFindings, type PatternFinding } from '@/lib/pattern-findings';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
@@ -38,7 +39,7 @@ import { INNER_RADIUS } from '@/theme/theme';
  * detector that produced it:
  *
  *   What's changed          clusters, evolution, event frequency, rare days
- *   What goes with what     same-day correlations (correlation-section.tsx)
+ *   What moves together     same-day correlations (correlation-section.tsx)
  *   What comes before what  lag relationships, body-event impact
  *   When it happens         day-of-week, circadian, morning-vs-evening
  *
@@ -82,44 +83,63 @@ export function CollapsibleRow({ label, meta, defaultOpen = false, children }: {
 }
 
 function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
-  const styles = useStyles();
-  const lagStr = rel.lagDays === 1 ? 'the next day' : 'two days later';
-  const instanceNote = `detected in ${rel.instanceCount} of ${rel.totalPairs} instances`;
-  const predDisplay = rel.predictor === 'sleep' ? 'sleep quality' : factorLabel(rel.predictor);
+  const th = useTheme();
+  const gap = rel.lagDays === 1 ? 'the next day' : 'two days later';
+  const predDisplay = rel.predictor === 'sleep' ? 'Sleep quality' : factorLabel(rel.predictor);
   const outDisplay = factorLabel(rel.outcome);
 
-  let sentence: React.ReactNode;
-  if (rel.predictor === 'sleep') {
-    sentence = rel.direction === 'positive'
-      ? <>Higher sleep scores tend to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>
-      : <>Lower <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> tends to be followed by higher <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> {lagStr}</>;
-  } else if (rel.direction === 'positive') {
-    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>higher than typical</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>higher</Text> {lagStr}</>;
-  } else {
-    sentence = <>When <Text style={NAME_IN_SENTENCE}>{predDisplay}</Text> is <Text style={styles.bold}>higher than typical</Text>, <Text style={NAME_IN_SENTENCE}>{outDisplay}</Text> tends to be <Text style={styles.bold}>lower</Text> {lagStr}</>;
-  }
+  // Sleep is rated the other way up from a symptom, so its two cases are
+  // worded from the sleep side: a better night, or a worse one.
+  const firstState = rel.predictor !== 'sleep' ? 'higher than typical'
+    : rel.direction === 'positive' ? 'better than typical' : 'worse than typical';
+  const thenState = rel.predictor === 'sleep' || rel.direction === 'positive' ? 'tends to be higher' : 'tends to be lower';
 
   return (
-    <View style={styles.smallCard}>
-      <Text style={styles.smallCardSentence}>{sentence} <Text style={styles.smallCardMuted}>({instanceNote})</Text></Text>
-    </View>
+    <FindingCard
+      finding={lagRelationshipFindings([rel])[0]}
+      body={
+        <BeforeAfterFlow
+          first={{ name: predDisplay, state: firstState, color: th.dataColor(rel.predictor) }}
+          gap={gap}
+          then={{ name: outDisplay, state: thenState, color: th.dataColor(rel.outcome) }}
+          label={`When ${predDisplay} is ${firstState}, ${outDisplay} ${thenState} ${gap}.`}
+        />
+      }
+    />
   );
 }
 
 function DayOfWeekPatternCard({ pat }: { pat: DayOfWeekPattern }) {
-  const styles = useStyles();
+  const th = useTheme();
   const domLabel = factorLabel(pat.domain);
-  const diffStr = pat.difference.toFixed(1);
   const hl = pat.direction === 'elevated' ? 'higher' : 'lower';
-  const primaryText = pat.type === 'weekday_weekend'
-    ? `${domLabel} is ${diffStr} points ${hl} on ${pat.direction === 'elevated' ? 'weekends' : 'weekdays'} than ${pat.direction === 'elevated' ? 'weekdays' : 'weekends'}`
-    : `${domLabel} is ${diffStr} points ${hl} on ${pat.dayName}s than your weekly average`;
+  const weekend = pat.type === 'weekday_weekend';
+  // The bars carry the two averages, so the sentence only has to say which
+  // way and when.
+  const primaryText = weekend
+    ? `${domLabel} is ${hl} on ${pat.direction === 'elevated' ? 'weekends' : 'weekdays'}`
+    : `${domLabel} is ${hl} on ${pat.dayName}s`;
+
+  const weekendRow = { label: 'Weekends', value: pat.weekendAvg ?? 0 };
+  const weekdayRow = { label: 'Weekdays', value: pat.weekdayAvg ?? 0 };
+  const standout = weekend
+    ? (pat.direction === 'elevated' ? weekendRow : weekdayRow)
+    : { label: `${pat.dayName}s`, value: pat.standoutAvg ?? 0 };
+  const comparison = weekend
+    ? (pat.direction === 'elevated' ? weekdayRow : weekendRow)
+    : { label: 'Other days', value: pat.comparisonAvg ?? 0 };
+  const hasAverages = weekend
+    ? pat.weekendAvg != null && pat.weekdayAvg != null
+    : pat.standoutAvg != null && pat.comparisonAvg != null;
 
   return (
-    <View style={styles.smallCard}>
-      <Text style={styles.smallCardBody}>{primaryText}</Text>
-      <Text style={styles.smallCardMuted}>observed in {pat.consistentWeeks} of {pat.weekCount} weeks</Text>
-    </View>
+    <FindingCard
+      finding={dayOfWeekFindings([pat])[0]}
+      lead
+      accent={th.dataColor(pat.domain)}
+      visual={hasAverages ? <CompareBars standout={standout} comparison={comparison} color={th.dataColor(pat.domain)} /> : undefined}>
+      {primaryText}
+    </FindingCard>
   );
 }
 
@@ -164,7 +184,7 @@ function formatRange(cluster: DetectedCluster): string {
   const start = formatShortDate(cluster.start_date);
   if (!cluster.end_date) return `${start}, ongoing`;
   if (cluster.end_date === cluster.start_date) return start;
-  return `${start} – ${formatShortDate(cluster.end_date)}`;
+  return `${start} to ${formatShortDate(cluster.end_date)}`;
 }
 
 /** Inclusive day span of a cluster; an ongoing one counts as its start day. */
@@ -371,7 +391,7 @@ export function WhatComesBeforeWhatSection({ relationships, impactFindings = [] 
   return (
     <CollapsibleRow
       label="What comes before what"
-      meta={`${total} relationship${total !== 1 ? 's' : ''}`}>
+      meta={`${total} pattern${total !== 1 ? 's' : ''}`}>
       {[...relationships].sort((a, b) => b.instanceCount - a.instanceCount).map(rel => (
         <LagRelationshipCard key={`${rel.predictor}-${rel.outcome}-${rel.lagDays}`} rel={rel} />
       ))}
@@ -396,8 +416,8 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
     <CollapsibleRow
       label="When it happens"
       meta={[
-        dayOfWeek.length > 0 && `${dayOfWeek.length} day-of-week`,
-        timeOfDayCount > 0 && `${timeOfDayCount} time-of-day`,
+        dayOfWeek.length > 0 && `${dayOfWeek.length} by day of week`,
+        timeOfDayCount > 0 && `${timeOfDayCount} by time of day`,
       ].filter(Boolean).join(', ')}>
       {dayOfWeek.map((pat, i) => <DayOfWeekPatternCard key={`${pat.domain}-${pat.type}-${i}`} pat={pat} />)}
       {timeOfDayFindings.map(f => <FindingCard key={f.id} finding={f} />)}
@@ -431,25 +451,25 @@ export function WhenItHappensSection({ circadian, dayOfWeek, timeOfDayFindings =
 
 const useStyles = makeThemeStyles(th => ({
   smallCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  smallCardSentence: { fontSize: 13, color: th.colors.ink, lineHeight: 19 },
-  smallCardBody: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  smallCardMuted: { fontSize: 13, color: th.colors.inkMuted },
+  smallCardSentence: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19) },
+  smallCardBody: { fontSize: th.fs(14), color: th.colors.inkMuted, lineHeight: th.fs(20), marginBottom: 3 },
+  smallCardMuted: { fontSize: th.fs(13), color: th.colors.inkMuted },
   smallCardSubtext: { marginTop: 4, color: th.colors.inkMuted },
   bold: { fontWeight: '700' },
   rareCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 14, paddingHorizontal: 16, marginBottom: 8 },
-  rareCardNote: { fontSize: 13, color: th.colors.ink, lineHeight: 19, marginBottom: 5 },
-  rareCardConsequence: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 6, lineHeight: 18 },
-  rareCardDates: { fontSize: 13, color: th.colors.inkMuted },
+  rareCardNote: { fontSize: th.fs(13), color: th.colors.ink, lineHeight: th.fs(19), marginBottom: 5 },
+  rareCardConsequence: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 6, lineHeight: th.fs(18) },
+  rareCardDates: { fontSize: th.fs(13), color: th.colors.inkMuted },
   collapsibleHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: SIZE.target },
   collapsibleLabel: { fontSize: th.fs(17), lineHeight: th.fs(22), color: th.colors.ink, fontWeight: '600', flex: 1 },
-  collapsibleMeta: { fontSize: 13, color: th.colors.inkMuted },
+  collapsibleMeta: { fontSize: th.fs(13), color: th.colors.inkMuted },
   collapsibleBody: { gap: 8, marginTop: 16 },
-  collapsibleIntro: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4, lineHeight: 18 },
-  collapsibleFooter: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4, lineHeight: 18 },
+  collapsibleIntro: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 4, lineHeight: th.fs(18) },
+  collapsibleFooter: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 4, lineHeight: th.fs(18) },
   // No gap: the rare-day cards carry their own marginBottom, and stacking the
   // two puts a 16pt trench between every group.
   subBlock: { marginTop: 4 },
-  subLabel: { fontSize: 13, fontWeight: '600', color: th.colors.inkMuted, letterSpacing: 0.3, marginBottom: 6 },
+  subLabel: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 6 },
   chevronExpanded: { transform: [{ rotate: '180deg' }] },
   // Rare days: one group card, a row per domain, each with its own disclosure.
   rareGroup: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, overflow: 'hidden', marginBottom: 8 },
@@ -464,16 +484,16 @@ const useStyles = makeThemeStyles(th => ({
   rareOccurrence: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   rareOccurrenceDot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
   rareOccurrenceText: { flex: 1 },
-  smallCardTitle: { fontSize: 14, fontWeight: '500', color: th.colors.ink, marginBottom: 2 },
+  smallCardTitle: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink, marginBottom: 3 },
   pressed: { opacity: 0.7 },
   circadianCard: { backgroundColor: th.colors.surface, borderWidth: 1, borderColor: th.colors.line, borderRadius: RADIUS.tile, padding: 16, paddingHorizontal: 20, marginBottom: 8 },
   circadianHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 },
-  circadianDomain: { fontSize: 14, fontWeight: '500', color: th.colors.ink },
-  circadianRange: { fontSize: 13, color: th.colors.inkMuted },
+  circadianDomain: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.ink },
+  circadianRange: { fontSize: th.fs(13), color: th.colors.inkMuted },
   circadianGrid: { flexDirection: 'row', gap: 8 },
   circadianBlock: { flex: 1, backgroundColor: th.colors.raised, borderRadius: INNER_RADIUS.tile, padding: 10, paddingBottom: 8 },
-  circadianBlockName: { fontSize: 13, color: th.colors.inkMuted, marginBottom: 4 },
-  circadianBlockValue: { fontSize: 22, fontWeight: '600', color: th.colors.ink, lineHeight: 24 },
-  circadianBlockCount: { fontSize: 13, color: th.colors.inkMuted, marginTop: 4 },
-  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: 13, color: th.colors.inkMuted },
+  circadianBlockName: { fontSize: th.fs(13), color: th.colors.inkMuted, marginBottom: 4 },
+  circadianBlockValue: { fontSize: th.fs(22), fontWeight: '600', color: th.colors.ink, lineHeight: th.fs(24) },
+  circadianBlockCount: { fontSize: th.fs(13), color: th.colors.inkMuted, marginTop: 4 },
+  circadianFooter: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: th.colors.line, fontSize: th.fs(13), color: th.colors.inkMuted },
 }));
