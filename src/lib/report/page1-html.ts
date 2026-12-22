@@ -318,7 +318,7 @@ function buildDomainSummarySections(data: Page1Data, inBiggest: Set<string>, mea
     bodyTrackedDomains, bodyBaselineMap, bodyTrends,
   } = data;
 
-  const explainer = "Each line is the 1 to 10 scale. The open dot is the median of the period's first days and the solid dot the median of its last, the figures printed beside them. The grey band is this patient's own rolling baseline, never a population norm: a measure sitting in its band is typical for them, which is not the same as being unremarkable in absolute terms. The words say which way the score moved and whether that is better or worse for this measure.";
+  const explainer = "Each line is the 0 to 10 scale. The open dot is the median of the period's first days and the solid dot the median of its last, the figures printed beside them. The grey band is this patient's own rolling baseline, never a population norm: a measure sitting in its band is typical for them, which is not the same as being unremarkable in absolute terms. The words say which way the score moved and whether that is better or worse for this measure.";
 
   // In a short report "Every mind measure" can be "Biggest changes" again,
   // line for line: two or three measures with a trend, all of them moved, all

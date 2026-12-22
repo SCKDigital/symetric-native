@@ -42,7 +42,7 @@ export function renderSparklineSvg(cd: ChartDomain, dates: string[], color: stri
   const rawMax = Math.max(...nonNull);
   const rng = rawMax - rawMin || 1;
   const pad = rng * 0.2;
-  const yMin = Math.max(1, rawMin - pad);
+  const yMin = Math.max(0, rawMin - pad);
   const yMax = Math.min(10, rawMax + pad);
 
   function xOf(i: number): number {

@@ -29,8 +29,7 @@ interface DomainSliderProps {
   note?: string;
   /** False before the user has interacted — shows the value as an unset resting position. */
   touched?: boolean;
-  /** The low end of the scale. 1 for mind; body symptoms pass 0, where
-   *  nothing at all is an answer. */
+  /** The low end of the scale: 0 for mind and body alike. */
   min?: number;
   /** Fired on touch down/up over the track, NOT on slide start. Parents that
    *  put sliders inside a ScrollView use these to lock scrolling for the
@@ -62,7 +61,7 @@ export default function DomainSlider({
   highLabel,
   note,
   touched = true,
-  min = 1,
+  min = 0,
   onSlidingStart,
   onSlidingComplete,
 }: DomainSliderProps) {

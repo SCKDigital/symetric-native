@@ -287,6 +287,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
     high: SLIDER_LABELS[d]?.high,
     color: th.dataColor(d),
     typical: first ? undefined : baselines?.[d],
+    zero: true,
   }));
 
   return (

@@ -1,4 +1,4 @@
-// Number lines: each measure on its own 1–10 scale, with the person's usual
+// Number lines: each measure on its own 0–10 scale, with the person's usual
 // range as a band, an open dot for the start of the period and a solid dot
 // for the end.
 //
@@ -34,7 +34,7 @@ const PX_TO_PT = 0.75;
 export const NUMBER_LINE_ROW_PT = ROW_H * PX_TO_PT;
 export const NUMBER_LINE_AXIS_PT = AXIS_H * PX_TO_PT;
 
-const SCALE_MIN = 1;
+const SCALE_MIN = 0;
 const SCALE_MAX = 10;
 const pos = (v: number) => X0 + ((Math.min(SCALE_MAX, Math.max(SCALE_MIN, v)) - SCALE_MIN) / (SCALE_MAX - SCALE_MIN)) * (X1 - X0);
 

@@ -29,9 +29,9 @@ export function NumberLine({ measure }: { measure: ReportMeasure }) {
   const color = th.dataColor(measure.domain);
   const H = 28, cy = H / 2, inset = 8;
   const pos = (v: number) => inset + ((Math.min(scale[1], Math.max(scale[0], v)) - scale[0]) / (scale[1] - scale[0])) * Math.max(1, width - inset * 2);
-  // Half a point either side on a 1 to 10 scale, and the same share of a
+  // Half a point either side on a 0 to 10 scale, and the same share of a
   // shorter one.
-  const half = (0.5 * (scale[1] - scale[0])) / 9;
+  const half = (0.5 * (scale[1] - scale[0])) / 10;
   const words = measure.direction.replace(/^[↑↓→] /, '');
 
   const a = trend ? pos(trend.earlier) : 0;

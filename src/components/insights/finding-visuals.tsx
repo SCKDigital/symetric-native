@@ -26,7 +26,7 @@ export interface StripRange { start: string; end: string; }
  * behind it. The rows underneath say when and by how much; this shows where
  * those stretches sit in the period and how they compare with the rest of it.
  */
-export function PeriodStrip({ points, ranges, from, to, typical, color, yMin = 1 }: {
+export function PeriodStrip({ points, ranges, from, to, typical, color, yMin = 0 }: {
   /** Chronological, oldest first. Days with no reading are simply absent. */
   points: StripPoint[];
   ranges: StripRange[];

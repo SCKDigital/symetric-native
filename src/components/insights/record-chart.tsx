@@ -15,7 +15,7 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
  * The record, as one chart that changes with the range (the design system's
  * Charts section, and its Sparklines, RibbonLanes and Ribbons components).
  *
- * - 14 days and under: Sparklines. One line per measurement on a fixed 1 to 10
+ * - 14 days and under: Sparklines. One line per measurement on a fixed 0 to 10
  *   scale, because short ranges are where exact values matter.
  * - 30 days and over: RibbonLanes. One ribbon per measurement, thicker when
  *   higher, because long ranges are about shape. A Separate / Together switch
@@ -231,7 +231,7 @@ export default function RecordChart({ checkIns, domains, baselines, fromDate, to
         {tracked.map((_, di) => {
           const y0 = di * RH + 6;
           const h = RH - 12;
-          const Y = (v: number) => y0 + h * (1 - (v - 1) / 9);
+          const Y = (v: number) => y0 + h * (1 - v / 10);
           const t = typical[di];
           let last = -1;
           for (let i = n - 1; i >= 0; i--) if (days[i].values?.[di] != null) { last = i; break; }

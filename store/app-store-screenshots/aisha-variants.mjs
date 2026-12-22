@@ -241,14 +241,14 @@ ${body}
       const v = value(d);
       return v === null
         ? `<span style="width: ${cell}px; height: ${cell}px; box-sizing: border-box; border-radius: 12px; border: 3px dashed #2f3646;"></span>`
-        : `<span style="width: ${cell}px; height: ${cell}px; border-radius: 12px; background: ${c}; opacity: ${(0.16 + 0.84 * (v - 1) / 9).toFixed(2)};"></span>`;
+        : `<span style="width: ${cell}px; height: ${cell}px; border-radius: 12px; background: ${c}; opacity: ${(0.16 + 0.84 * v / 10).toFixed(2)};"></span>`;
     };
     return `<div style="display: grid; grid-template-rows: repeat(7, ${cell}px); grid-auto-flow: column; grid-auto-columns: ${cell}px; gap: ${g}px; justify-content: center;">${slots.map(cellHtml).join('')}</div>`;
   };
 
   // A line chart. series: [{ vals, c }]: a dot per day with a check-in, the
   // line joining them straight across any day without one.
-  const lines = ({ series, n, w = 970, h = 600, min = 1, max = 10 }) => {
+  const lines = ({ series, n, w = 970, h = 600, min = 0, max = 10 }) => {
     const px = (i) => 14 + (i * (w - 28)) / (n - 1), py = (v) => h - 14 - ((v - min) / (max - min)) * (h - 28);
     const one = ({ vals, c }) => {
       const pts = []; vals.forEach((v, i) => { if (v !== null) pts.push([px(i).toFixed(1), py(v).toFixed(1)]); });
@@ -268,7 +268,7 @@ ${body}
   // drawn at poster scale: a dot in the domain colour, the value large, a flat
   // fill, readable anchors.
   const bigSlider = ({ label, value, c, low, high }) => {
-    const frac = (value - 1) / 9;
+    const frac = value / 10;
     return `<div>
         <div style="display: flex; align-items: center; gap: 26px; margin-bottom: 14px;"><span style="width: 22px; height: 22px; border-radius: 11px; background: ${c}; flex-shrink: 0;"></span><span style="flex: 1; font-size: 42px; font-weight: 500; color: ${TEXT};">${label}</span><span style="font-size: 58px; color: ${TEXT}; font-weight: 600; ${NUMS}">${value}</span></div>
         <div style="position: relative; height: 92px;">
@@ -520,7 +520,7 @@ ${body}
     footer: foot('Mind, body, or both.', 'Only what matters to you.') });
 
   const dumbbells = (() => {
-    const list = days.slice(-30), w = 970, h = 900, x = (i) => 20 + (i * (w - 40)) / 29, y = (v) => h - 20 - ((v - 1) / 9) * (h - 40);
+    const list = days.slice(-30), w = 970, h = 900, x = (i) => 20 + (i * (w - 40)) / 29, y = (v) => h - 20 - (v / 10) * (h - 40);
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Dizziness each morning and evening" style="display: block; margin-top: 40px; border-bottom: 2px solid ${RULE};">${[2, 4, 6, 8].map((v) => `<line x1="0" x2="${w}" y1="${y(v)}" y2="${y(v)}" stroke="#171b24" stroke-width="2"></line><text x="0" y="${y(v) - 10}" font-size="22" fill="#4a5568" font-family="Inter, sans-serif">${v}</text>`).join('')}
       ${list.map((d, i) => { if (!d.b || !num(d.b.orthostatic)) return ''; const e = d.b.orthostatic, m = d.b.morning_orthostatic;
         return (num(m) ? `<line x1="${x(i)}" x2="${x(i)}" y1="${y(m)}" y2="${y(e)}" stroke="${C.body}" stroke-width="5" opacity="0.5"></line><circle cx="${x(i)}" cy="${y(m)}" r="12" fill="${C.body}"></circle>` : '') + `<circle cx="${x(i)}" cy="${y(e)}" r="10" fill="${GROUND}" stroke="${C.body}" stroke-width="4"></circle>`; }).join('')}</svg>

@@ -183,13 +183,13 @@ const drag = async (from, to, ms) => {
   await real(160); // at rest before lifting, so a scroll doesn't coast
   await touch('touchEnd', to.x, to.y);
 };
-/** Drags a slider's thumb to `value` (1 to 10). */
+/** Drags a slider's thumb to `value` (0 to 10). */
 const slide = async (label, value, ms = 700) => {
   const s = await slider(label);
   if (!s) throw new Error(`no slider labelled ${label}`);
   // The thumb's centre travels the track less one thumb width.
   const THUMB = 20;
-  const at = (v) => s.left + THUMB / 2 + ((v - 1) / 9) * (s.width - THUMB);
+  const at = (v) => s.left + THUMB / 2 + (v / 10) * (s.width - THUMB);
   await drag({ x: at(s.value), y: s.y }, { x: at(value), y: s.y }, ms);
   const after = await slider(label);
   if (after.value !== value) throw new Error(`${label}: wanted ${value}, the slider reads ${after.value}`);

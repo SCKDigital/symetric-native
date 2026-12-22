@@ -1,6 +1,6 @@
 # ScaleChips
 
-The 1–10 answer to a check-in question, as ten tappable chips in two rows of five.
+The 0–10 answer to a check-in question: ten tappable chips in two rows of five, with a 0 chip above them that carries the low anchor's word. Mind and body use the same scale.
 
 - Unselected: `raised` fill, `ink` number in the `chip` style, `radius-chip` corners, `size-control` (48px) tall with a `size-gap` (8px) between chips, big enough for a shaky or tired hand.
 - Selected: `brand` fill, `on-brand` number, and the corners round to `radius-chip-on`. Selection changes shape as well as colour, so it never relies on colour alone. Expose it with `aria-pressed`.

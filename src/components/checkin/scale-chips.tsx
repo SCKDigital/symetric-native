@@ -4,7 +4,9 @@ import { makeThemeStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE, TYPE } from '@/theme/tokens.generated';
 
 /**
- * The 1–10 answer to a check-in question: ten chips in two rows of five.
+ * The answer to a check-in question: ten chips in two rows of five, and a 0
+ * above them. Mind and body are both rated 0 to 10 (since 2026-12-23; mind
+ * was 1 to 10 before, so older entries never hold a 0).
  *
  * The design system's ScaleChips. The selected chip changes shape as well as
  * colour, so the state never rests on colour alone. The person's typical
@@ -21,9 +23,9 @@ interface ScaleChipsProps {
   high?: string;
   /** Read out with each chip: "Anxiety, 4 of 10". */
   label: string;
-  /** Adds a 0 above the ten, for a scale where nothing at all is an answer
-   *  (body symptoms: no pain is not "1"). It carries the low anchor's word,
-   *  so the row under the chips then names only the high end. */
+  /** Adds a 0 above the ten, where nothing at all is an answer (no pain is
+   *  not "1"). Every check-in passes it now. It carries the low anchor's
+   *  word, so the row under the chips then names only the high end. */
   zero?: boolean;
 }
 

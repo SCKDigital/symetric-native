@@ -18,6 +18,7 @@ import { OnBreakCard, TakeABreakLink } from '@/components/today/break-card';
 import ReturnCard from '@/components/today/return-card';
 import SetupCards from '@/components/today/setup-cards';
 import TipCard from '@/components/today/tip-card';
+import StopTrackingPrompt from '@/components/today/stop-tracking-prompt';
 import { RescheduleListSheet, RescheduleTimePickerSheet } from '@/components/today/reschedule-sheets';
 import SleepCard from '@/components/today/sleep-card';
 import { useAuth } from '@/contexts/auth-context';
@@ -426,6 +427,13 @@ function TodayHome() {
           hidden={!!snoozedCheckIn}
           onAddEvent={() => { setMarkerError(null); setShowMarkerModal(true); }}
           onCheckInNow={() => setOpenBonus(true)}
+        />
+
+        {/* A measure that has been 0 at every check-in for 14 days: offer to
+            stop asking. Never over a snoozed check-in, or in comfort mode. */}
+        <StopTrackingPrompt
+          hidden={!!snoozedCheckIn || comfort.active}
+          onStopped={() => { setupCards.refresh(); refresh(); }}
         />
 
         {snoozedCheckIn && (

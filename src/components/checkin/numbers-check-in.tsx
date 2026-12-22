@@ -15,7 +15,7 @@ import { SupportNowLink } from '@/components/shared/support-now';
  * The "Numbers" check-in: one question per card.
  *
  * The design system's QuestionCard. Each card is the domain, the question,
- * the 1–10 chips opening on the person's own typical value, Next, and a way
+ * the 0–10 chips opening on the person's own typical value, Next, and a way
  * out. A typical moment is one tap on Next per question.
  *
  * QuestionCards below is the card flow itself and knows nothing about mind
@@ -65,7 +65,7 @@ export interface CardQuestion {
   note?: string;
   /** Always asked: stopping early still comes here before "Ready to save". */
   required?: boolean;
-  /** The scale runs 0 to 10, not 1 to 10 (body symptoms). */
+  /** The scale runs 0 to 10. Mind and body both pass it. */
   zero?: boolean;
 }
 
@@ -418,6 +418,7 @@ export default function NumbersCheckIn({
     high: SLIDER_LABELS[domain]?.high,
     color: th.dataColor(domain),
     typical: baselines[domain],
+    zero: true,
   }));
 
   const onAnswer = (key: string, value: number | null) => {

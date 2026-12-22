@@ -62,7 +62,7 @@ function measure(group: MeasureGroup, cd: ChartDomain, baseline: number | undefi
     trend,
     direction: periodTrendText(cd.domain, trend),
     values: cd.points.map(p => p.value),
-    scale: group === 'sleep' ? [1, 5] : [1, 10],
+    scale: group === 'sleep' ? [1, 5] : [0, 10],
   };
 }
 
@@ -104,10 +104,10 @@ export function buildReportSummary(parts: {
 }
 
 /** How far a measure moved between the start and end of the period, on a
- *  common 1 to 10 footing so sleep's 1 to 5 scale ranks fairly. */
+ *  common 0 to 10 footing so sleep's 1 to 5 scale ranks fairly. */
 export function measureChange(m: ReportMeasure): number {
   if (!m.trend) return 0;
-  return (Math.abs(m.trend.recent - m.trend.earlier) * 9) / (m.scale[1] - m.scale[0]);
+  return (Math.abs(m.trend.recent - m.trend.earlier) * 10) / (m.scale[1] - m.scale[0]);
 }
 
 /** The measures that moved, largest first. A steady one is not a change. */

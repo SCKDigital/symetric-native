@@ -40,7 +40,7 @@ Nearly everything downstream — sustained patterns, volatility, cycling — sta
 
 1. Take that day's average score for a domain (mean of however many check-ins landed that day).
 2. Compare it to a **short-term baseline**: the median of the last 14 days of that domain's own history if there's enough recent history, otherwise falling back to the longer-run baseline from §2 (or a hardcoded default of 5, or 3 for sleep, if neither exists yet).
-3. If `|today's value − baseline| ≥ 2` (on the app's 1–10 scale), that day is flagged **elevated** or **depressed** for that domain.
+3. If `|today's value − baseline| ≥ 2` (on the app's 0–10 scale), that day is flagged **elevated** or **depressed** for that domain.
 
 Everything in §4 is different ways of asking "what shape do these flagged days make?"
 

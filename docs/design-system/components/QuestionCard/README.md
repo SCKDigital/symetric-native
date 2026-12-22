@@ -1,6 +1,6 @@
 # QuestionCard
 
-One check-in question per card: the domain, the question, the 1–10 scale, Next, and a way out. This is the “Numbers” check-in; the other option, chosen in Settings › Check-ins, is every domain on one screen as sliders. Both save the same values.
+One check-in question per card: the domain, the question, the 0–10 scale, Next, and a way out. This is the “Numbers” check-in; the other option, chosen in Settings › Check-ins, is every domain on one screen as sliders. Both save the same values.
 
 Anatomy, top to bottom:
 1. **Label**: a `sy-dot` in the domain's data colour (the one place a data colour appears in the check-in, because it names the measurement), then the domain and position in `ink-muted`: “Anxiety · 3 of 5”.

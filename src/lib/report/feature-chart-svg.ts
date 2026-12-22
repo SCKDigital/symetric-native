@@ -79,7 +79,7 @@ export function renderFeatureChartSvg(params: {
   const padT = 10 + labelRows * LABEL_ROW;
   const ph = H - padT - PAD_B;
 
-  const lo = Math.max(1, Math.floor(Math.min(...values, cd.baseline) - 0.5));
+  const lo = Math.max(0, Math.floor(Math.min(...values, cd.baseline) - 0.5));
   const hi = Math.min(10, Math.ceil(Math.max(...values, cd.baseline) + 0.5));
   const y = (v: number) => padT + ph - ((Math.max(lo, Math.min(hi, v)) - lo) / Math.max(1, hi - lo)) * ph;
 

@@ -186,7 +186,7 @@ The mark is the **Ribbon S**: an S cut from five flat ribbons, with small gaps b
 
 One chart, which changes with the range.
 
-- **14 days and under: Sparklines.** One line per measurement on a fixed 1–10 scale, with a dashed line for typical and the latest value at the end. Short ranges are where exact values matter.
+- **14 days and under: Sparklines.** One line per measurement on a fixed 0–10 scale, with a dashed line for typical and the latest value at the end. Short ranges are where exact values matter.
 - **30 days and over: RibbonLanes.** One ribbon per measurement, thicker when higher, with a dashed outline for typical. Long ranges are about shape.
 - **Separate / Together** on the long-range chart only. Separate (lanes) is the default; Together is the stacked Ribbons picture, with no numbers. Tapping a band there picks that measurement out in the lanes.
 - **Missed days look the same everywhere:** the line or ribbon breaks, and a `raised` column runs through every row. Nothing is ever bridged or filled in.

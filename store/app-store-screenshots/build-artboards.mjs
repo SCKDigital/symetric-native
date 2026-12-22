@@ -174,9 +174,9 @@ const todayHeader = (id, comfortOn) => logoHeader(id, `<div style="display: flex
 // UISlider thumb tinted with the accent; it travels inside the track's ends,
 // while the fill is a percentage of the full width -- both as the app draws them.
 function slider(o) {
-  const frac = (o.value - 1) / 9;
+  const frac = o.value / 10;
   const base = o.baseline == null ? '' :
-    `<div style="position: absolute; top: 50%; left: ${((o.baseline - 1) / 9) * 100}%; width: 2px; height: 14px; margin-top: -7px; margin-left: -1px; background: #556072; border-radius: 1px;"></div>`;
+    `<div style="position: absolute; top: 50%; left: ${(o.baseline / 10) * 100}%; width: 2px; height: 14px; margin-top: -7px; margin-left: -1px; background: #556072; border-radius: 1px;"></div>`;
   return `<div>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
                   <span style="width: 9px; height: 9px; border-radius: 50%; background: ${o.color}; flex-shrink: 0;"></span>

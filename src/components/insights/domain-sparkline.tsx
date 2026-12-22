@@ -44,7 +44,7 @@ export const MIN_POINTS_FOR_CHART = 5;
 // tick labels rendered at ~8.4pt on a small phone, ~8.9pt on a large one, and
 // could never exceed the authored 9 no matter what. Label size was effectively
 // a function of device width.
-export function InlineDomainChart({ points, baseline, color, yMin = 1, yMax = 10 }: {
+export function InlineDomainChart({ points, baseline, color, yMin = 0, yMax = 10 }: {
   points: SparkPoint[];
   baseline: number;
   color: string;
@@ -141,7 +141,7 @@ export function trendLabel(values: number[], baseline: number): string {
  * note or a character tag, which are the only thing a line cannot show.
  */
 export function DomainSparklineRow({
-  label, color, values, baseline, scaleMin = 1, isExpanded, onToggle, children,
+  label, color, values, baseline, scaleMin = 0, isExpanded, onToggle, children,
 }: {
   label: string;
   color: string;
