@@ -312,7 +312,7 @@ export function buildAishaRows() {
   // ── Account and setup ──────────────────────────────────────────────────
   const profile = {
     id: USER_ID, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    display_name: 'Aisha', report_display_name: 'Aisha',
+    display_name: 'Sample', report_display_name: 'Sample',
     body_tracking_enabled: true, body_domains_active: [...BODY],
     body_morning_enabled: true, body_morning_domains: [...MORNING],
     cycle_tracking_enabled: true, accent: 'slate',
