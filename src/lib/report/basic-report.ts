@@ -6,7 +6,7 @@ import type { RareEvent } from '@/lib/detection/rare-events';
 import { flowPages, PAGE_BODY_BUDGET_PT, textHeightPt, type FlowRow, type FlowSection } from '@/lib/report/flow-pages';
 import { buildBodyOverviewSections, type BodyOverviewData } from '@/lib/report/page-body-overview-html';
 import { BODY_MAP_HEIGHT_PT, buildBodyMapHtml } from '@/lib/report/body-map-svg';
-import { combineTimeOfDay, coverageHtml, findingRowHtml, patternCardHtml, SUMMARY_EXTRA_PT, type Page1Data } from '@/lib/report/page1-html';
+import { foldMinorTimeOfDay, coverageHtml, findingRowHtml, patternCardHtml, SUMMARY_EXTRA_PT, type Page1Data } from '@/lib/report/page1-html';
 import {
   buildDomainSparklineSectionHtml, buildEpisodeTimelineSection, buildRareEventsSection,
   MARKER_ROW_PT, markerKeyHeightPt, markerRowCount,
@@ -99,9 +99,7 @@ function chartPage(params: {
 // ── Findings ─────────────────────────────────────────────────────────────────
 
 function findingsSection(title: string, findings: UnifiedFinding[], minRows: number, emptyText: string): FitSection {
-  const isMinorTimeOfDay = (f: UnifiedFinding) => f.kind === 'Time-of-day pattern' && f.tier !== 'high';
-  const minor = findings.filter(isMinorTimeOfDay);
-  const list = minor.length > 1 ? [...findings.filter(f => !isMinorTimeOfDay(f)), combineTimeOfDay(minor)] : findings;
+  const list = foldMinorTimeOfDay(findings);
   return {
     title,
     rows: list.map(f => ({

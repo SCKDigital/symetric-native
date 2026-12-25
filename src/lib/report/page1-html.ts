@@ -151,13 +151,32 @@ export function combineTimeOfDay(findings: UnifiedFinding[]): UnifiedFinding {
   return {
     ...best,
     id: 'time-of-day-combined',
-    headline: `Time-of-day differences in ${findings.length} domains`,
+    headline: `Time-of-day differences in ${findings.length} other domains`,
     statLine: findings.map(f => `${f.headline.replace(' varies by time of day', '')}: ${f.statLine}`).join('; '),
     domains: findings.flatMap(f => f.domains),
   };
 }
 
 const TIER_RANK: Record<UnifiedFinding['tier'], number> = { high: 0, moderate: 1, early: 2 };
+
+/** Below-firm time-of-day differences, mind and body. There can be one per
+ *  domain, mostly fractions of a point, and a line each made them the longest
+ *  run on the page, so the small ones share a line.
+ *
+ *  The strongest keeps its own line, in its own words, where it already sits.
+ *  What changes within a day is the thing several check-ins a day can show and
+ *  one a day cannot, and folding every one of them into "Time-of-day
+ *  differences in 3 domains" hid the clearest. Mind time-of-day findings never
+ *  reach the firm tier, so before this they were always folded. */
+export function foldMinorTimeOfDay(findings: UnifiedFinding[]): UnifiedFinding[] {
+  const isMinor = (f: UnifiedFinding) => f.kind === 'Time-of-day pattern' && f.tier !== 'high';
+  const minor = findings.filter(isMinor);
+  if (minor.length < 3) return findings; // one or two read fine as they are
+  const strongest = minor.reduce((a, b) =>
+    (TIER_RANK[b.tier] < TIER_RANK[a.tier] || (TIER_RANK[b.tier] === TIER_RANK[a.tier] && b.sortKey > a.sortKey) ? b : a));
+  const rest = minor.filter(f => f !== strongest);
+  return [...findings.filter(f => !isMinor(f) || f === strongest), combineTimeOfDay(rest)];
+}
 
 /** One line per finding, for the ones past the top three. */
 export function findingRowHtml(f: UnifiedFinding): string {
@@ -193,14 +212,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
   const rest = allFindings.slice(TOP_FINDINGS);
   const kept = rest.filter(f => f.tier === 'high' || !f.shownElsewhere);
   const deferredCount = rest.length - kept.length;
-  // Below-firm time-of-day differences, mind and body, share one line: there
-  // can be one per domain, mostly fractions of a point, and a line each made
-  // them the longest run on the page.
-  const isMinorTimeOfDay = (f: UnifiedFinding) => f.kind === 'Time-of-day pattern' && f.tier !== 'high';
-  const minorTimeOfDay = kept.filter(isMinorTimeOfDay);
-  const otherFindings = minorTimeOfDay.length > 1
-    ? [...kept.filter(f => !isMinorTimeOfDay(f)), combineTimeOfDay(minorTimeOfDay)]
-    : kept;
+  const otherFindings = foldMinorTimeOfDay(kept);
 
   const lead = {
     html: `
