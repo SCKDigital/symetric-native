@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>symetric store listing mock-ups</title>
+<style>
+  :root {
+    --ground:#071518; --surface:#0D2125; --raised:#142C31; --line:#1F3B41; --line-strong:#557A80;
+    --ink:#E7F2EF; --muted:#9FB9B6; --brand:#F4EDB8; --on-brand:#071518; --data:#6FB7B0; --data2:#8FA3A1;
+    --page:#f3f4f2; --card:#ffffff; --text:#17201f; --soft:#5d6866; --rule:#e2e5e2; --blue:#1668e3; --green:#0b7a53;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header.top { max-width:1240px; margin:0 auto; padding:32px 24px 8px; }
+  header.top h1 { font-size:24px; margin:0 0 6px; }
+  header.top p { margin:0; color:var(--soft); max-width:70ch; }
+  main { max-width:1240px; margin:0 auto; padding:16px 24px 64px; display:grid; gap:40px; }
+  section > h2 { font-size:17px; margin:0 0 4px; }
+  section > p.note { margin:0 0 14px; color:var(--soft); max-width:75ch; }
+  .row { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+  .device { width:390px; max-width:100%; background:var(--card); border:1px solid var(--rule); border-radius:28px; padding:18px 16px 22px; box-shadow:0 8px 28px rgba(20,40,38,.08); }
+  .device .label { font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--soft); margin:0 0 12px; }
+  .searchbar { background:#eceeed; border-radius:10px; padding:8px 12px; color:var(--soft); font-size:14px; margin-bottom:16px; }
+  .head { display:flex; gap:12px; align-items:center; }
+  .icon { width:62px; height:62px; border-radius:14px; background:var(--ground) center/cover no-repeat; flex:none; }
+  .icon.big { width:96px; height:96px; border-radius:22px; }
+  .head .t { flex:1; min-width:0; }
+  .name { font-weight:650; font-size:16px; line-height:1.2; }
+  .sub { color:var(--soft); font-size:13.5px; margin-top:2px; }
+  .meta { color:var(--soft); font-size:12px; margin-top:4px; }
+  .buy { flex:none; border:0; border-radius:999px; padding:6px 16px; font-weight:700; font-size:14px; }
+  .buy.a { background:#eef0ef; color:var(--blue); }
+  .buy.g { background:var(--green); color:#fff; border-radius:8px; padding:9px 0; width:100%; margin:14px 0 4px; font-size:15px; }
+  .shots { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .scroller { display:flex; gap:10px; overflow-x:auto; padding:2px 0 10px; margin-top:14px; scroll-snap-type:x mandatory; }
+  .scroller .shot { flex:0 0 150px; scroll-snap-align:start; }
+  .shot { background:var(--ground); color:var(--ink); border-radius:12px; aspect-ratio:9/19.5; padding:10px 8px 0; display:flex; flex-direction:column; overflow:hidden; }
+  .shot h3 { font-size:10.5px; line-height:1.18; margin:0 0 3px; font-weight:700; text-wrap:balance; }
+  .shot p { font-size:7.6px; line-height:1.25; margin:0 0 7px; color:var(--muted); }
+  .phone { flex:1; background:var(--surface); border:1.5px solid var(--line-strong); border-bottom:0; border-radius:12px 12px 0 0; margin:0 5px; padding:9px 7px; position:relative; display:flex; flex-direction:column; gap:5px; }
+  .phone .tag { position:absolute; top:5px; right:6px; font-size:5.6px; color:var(--muted); border:1px solid var(--line-strong); border-radius:99px; padding:1px 4px; }
+  .phone .k { font-size:6.4px; color:var(--muted); margin-top:5px; }
+  .phone .h { font-size:8px; font-weight:650; line-height:1.2; }
+  .phone .s { font-size:6.4px; color:var(--muted); line-height:1.3; }
+  .card { background:var(--raised); border-radius:7px; padding:6px; display:flex; flex-direction:column; gap:4px; }
+  .bars { display:flex; align-items:flex-end; gap:2px; height:26px; }
+  .bars i { flex:1; background:var(--data); border-radius:1.5px; opacity:.9; }
+  .bars i.b { background:var(--data2); }
+  .chips { display:grid; grid-template-columns:repeat(6,1fr); gap:2px; }
+  .chips b { font-size:6px; font-weight:600; text-align:center; padding:3px 0; border-radius:4px; background:var(--raised); border:1px solid var(--line-strong); }
+  .chips b.on { background:var(--brand); color:var(--on-brand); border-color:var(--brand); }
+  .btn { background:var(--brand); color:var(--on-brand); font-size:6.6px; font-weight:700; text-align:center; border-radius:99px; padding:4px; margin-top:auto; margin-bottom:8px; }
+  .paper { background:#fbfaf6; color:#1c2524; border-radius:4px; padding:6px; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .phone .paper { margin-top:9px; } .big-shots .phone .paper { margin-top:14px; }
+  .paper .h { font-size:7px; } .paper .s { color:#5d6866; font-size:5.8px; }
+  .paper hr { border:0; border-top:1px solid #d9d9d2; margin:1px 0; width:100%; }
+  .li { display:flex; justify-content:space-between; gap:4px; font-size:6.4px; padding:3px 0; border-bottom:1px solid var(--line); }
+  .li span:last-child { color:var(--muted); }
+  .pill { align-self:flex-start; font-size:5.8px; border:1px solid var(--line-strong); border-radius:99px; padding:1px 5px; }
+  .promo { margin:14px 0 0; font-size:14px; }
+  .desc { margin:12px 0 0; font-size:14px; white-space:pre-line; color:var(--text); }
+  .desc.clip { display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+  .more { background:none; border:0; color:var(--blue); font:inherit; font-weight:600; padding:6px 0 0; cursor:pointer; }
+  .facts { display:flex; gap:0; margin:14px 0 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); }
+  .facts div { flex:1; text-align:center; padding:8px 4px; font-size:11px; color:var(--soft); border-right:1px solid var(--rule); }
+  .facts div:last-child { border-right:0; }
+  .facts b { display:block; font-size:14px; color:var(--text); }
+  .about { margin:16px 0 4px; font-weight:650; font-size:16px; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tags span { border:1px solid var(--rule); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--soft); }
+  .rivals { display:grid; gap:10px; margin-top:14px; border-top:1px solid var(--rule); padding-top:12px; }
+  .rival { display:flex; gap:10px; align-items:center; opacity:.75; }
+  .rival .ic { width:40px; height:40px; border-radius:10px; background:#cfd6d3; flex:none; }
+  .rival .name { font-size:14px; } .rival .sub { font-size:12.5px; }
+  .rival .buy { font-size:12.5px; padding:4px 12px; }
+  table { border-collapse:collapse; width:100%; max-width:760px; background:var(--card); border:1px solid var(--rule); border-radius:12px; overflow:hidden; font-size:14px; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { color:var(--soft); font-weight:600; font-size:12.5px; }
+  td.n { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--soft); }
+  .big-shots { display:flex; gap:14px; overflow-x:auto; padding-bottom:12px; }
+  .big-shots .shot { flex:0 0 232px; border-radius:18px; padding:16px 12px 0; }
+  .big-shots .shot h3 { font-size:16px; } .big-shots .shot p { font-size:11.5px; margin-bottom:11px; }
+  .big-shots .phone { border-radius:18px 18px 0 0; padding:14px 11px; gap:8px; margin:0 8px; }
+  .big-shots .phone .tag { font-size:8.5px; top:8px; right:9px; padding:1px 6px; }
+  .big-shots .phone .k { font-size:9.5px; margin-top:8px; } .big-shots .phone .h { font-size:12.5px; } .big-shots .phone .s { font-size:9.8px; }
+  .big-shots .card { padding:9px; border-radius:10px; gap:6px; } .big-shots .bars { height:42px; gap:3px; }
+  .big-shots .chips b { font-size:9px; padding:5px 0; border-radius:6px; } .big-shots .btn { font-size:10px; padding:6px; margin-bottom:12px; }
+  .big-shots .paper { padding:9px; gap:5px; } .big-shots .paper .h { font-size:10.5px; } .big-shots .paper .s { font-size:8.8px; }
+  .big-shots .li { font-size:9.8px; padding:5px 0; } .big-shots .pill { font-size:8.8px; padding:1px 7px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>symetric store listing mock-ups</h1>
+  <p>How the new listing copy would sit in an app store, in search results and on the app's page. These are stand-in layouts, not the real stores, and the phone screens inside each screenshot are simplified drawings in place of real app screens on the sample data.</p>
+</header>
+<main>
+
+<section>
+  <h2>In search results</h2>
+  <p class="note">What someone sees before they tap anything: icon, name, second line, price button and the first three screenshots. Two real competitors' names are shown below it for comparison, greyed.</p>
+  <div class="row">
+    <div class="device">
+      <p class="label">App Store style, search for “symptom tracker”</p>
+      <div class="searchbar">symptom tracker</div>
+      <div class="head">
+        <div class="icon"></div>
+        <div class="t"><div class="name" data-f="name"></div><div class="sub" data-f="subtitle"></div><div class="meta">New, no ratings yet</div></div>
+        <button class="buy a">$9.99</button>
+      </div>
+      <div class="shots" data-shots="3"></div>
+      <div class="rivals">
+        <div class="rival"><div class="ic"></div><div class="t" style="flex:1"><div class="name">Bearable: Cycle &amp; Mood Tracker</div><div class="sub">Stress, Pain &amp; Symptom Diary</div></div><button class="buy a">Get</button></div>
+        <div class="rival"><div class="ic"></div><div class="t" style="flex:1"><div class="name">Human Health: Chronic Illness</div><div class="sub">Track Symptoms &amp; Medication</div></div><button class="buy a">Get</button></div>
+      </div>
+    </div>
+    <div class="device">
+      <p class="label">Google Play style, search for “symptom tracker”</p>
+      <div class="searchbar">symptom tracker</div>
+      <div class="head">
+        <div class="icon"></div>
+        <div class="t"><div class="name" data-f="name"></div><div class="sub">SCK Digital</div><div class="meta">Health &amp; Fitness, $9.99</div></div>
+      </div>
+      <div class="scroller" data-shots="8"></div>
+      <div class="sub" data-f="short" style="color:var(--text)"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>On the app's page</h2>
+  <p class="note">After the tap. The App Store shows the promotional text first, then the description cut to a few lines. Google Play shows the short description, then the full one behind “About this app”.</p>
+  <div class="row">
+    <div class="device">
+      <p class="label">App Store style, product page</p>
+      <div class="head">
+        <div class="icon big"></div>
+        <div class="t"><div class="name" style="font-size:19px" data-f="name"></div><div class="sub" data-f="subtitle"></div><button class="buy a" style="margin-top:10px;background:var(--blue);color:#fff">$9.99</button></div>
+      </div>
+      <div class="facts"><div><b>18+</b>Age</div><div><b>Medical</b>Category</div><div><b>SCK Digital</b>Developer</div></div>
+      <div class="scroller" data-shots="8"></div>
+      <p class="promo" data-f="promo"></p>
+      <p class="desc clip" data-f="descA" id="descA"></p>
+      <button class="more" data-more="descA">more</button>
+    </div>
+    <div class="device">
+      <p class="label">Google Play style, app page</p>
+      <div class="head">
+        <div class="icon big"></div>
+        <div class="t"><div class="name" style="font-size:19px" data-f="name"></div><div class="sub" style="color:var(--green)">SCK Digital</div></div>
+      </div>
+      <div class="facts"><div><b>New</b>No reviews yet</div><div><b>18+</b>Rated for</div><div><b>Paid</b>No ads, no in-app purchases</div></div>
+      <button class="buy g">$9.99</button>
+      <div class="scroller" data-shots="8"></div>
+      <div class="about">About this app</div>
+      <div data-f="short"></div>
+      <div class="tags"><span>Health &amp; Fitness</span></div>
+      <p class="desc clip" data-f="descG" id="descG"></p>
+      <button class="more" data-more="descG">more</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The eight screenshots</h2>
+  <p class="note">Larger, in order. The first three are the ones that appear in App Store search results.</p>
+  <div class="big-shots" data-shots="8"></div>
+</section>
+
+<section>
+  <h2>Field lengths</h2>
+  <table id="lengths"><thead><tr><th>Field</th><th>Text</th><th>Length</th></tr></thead><tbody></tbody></table>
+</section>
+
+</main>
+<script>
+const F = {
+  name: "Symetric: Mind & Body Tracker",
+  subtitle: "Mental health & symptom diary",
+  short: "Mind and body check-ins in 20 seconds, and a symptom report for your doctor",
+  promo: "Three short check-ins a day, and a report your GP can read in two minutes. Launch price AU$9.99 until 31 March 2027, then AU$19.99. Pay once, no subscription.",
+  keywords: "chronic,illness,pain,anxiety,journal,mood,doctor,report,pots,adhd,fatigue,energy,brain,fog,log,cfs",
+  descA: `Your appointment is ten minutes. The last three months don't fit in it.
+
+symetric keeps a record between visits: how your mind and body are going, a few times a day, about twenty seconds at a time. Then it turns that record into a report your doctor can read in two minutes.
+
+You don't need a diagnosis to start.
+
+THREE TIMES A DAY, NOT ONCE
+One check-in a day can't show that mornings are harder than evenings. symetric asks three times a day (or two, or four), inside hours you set, so your record shows what changes within a day.
+
+TWENTY SECONDS, ONE QUESTION AT A TIME
+You choose a short list, once: 2 to 8 mind measures, such as mood, anxiety, energy and concentration, and as many body symptoms as you need, or none. If you don't experience it, it's never asked.
+
+No streaks. A missed day stays blank, and nothing nags you to catch up. On a bad day, comfort mode lets you answer with one tap. Take a break whenever you need one.
+
+FINDINGS YOU CAN CHECK
+After about two weeks, symetric knows what's typical for you. The first patterns usually show up after about a month: what moves together, which time of day is hardest, what follows a poor night.
+
+Each finding shows how many days it rests on and how sure it is: Early, Likely or Clear. It's ordinary statistics, calculated on your phone, compared with you and not an average person. It says what it noticed, never why.
+
+A REPORT WRITTEN FOR YOUR DOCTOR
+Make a PDF on your phone, then print it or send it. Page 1 has the clearest findings and your own questions, for a short appointment. A longer version has everything. Mark medication changes and therapy sessions on the same timeline.
+
+WHAT SYMETRIC WON'T DO
+It doesn't diagnose, treat or give advice. It doesn't connect to a watch or to Apple Health: everything on your record is something you entered. It's a record to bring to an appointment, not a replacement for one. Check with your doctor before making any medical decision.
+
+YOUR RECORD STAYS YOURS
+- Kept in your own encrypted account in Sydney, under Australian law
+- No AI summaries, no AI chatbot, and no AI reading your record
+- Never sold, and no ads
+- Used for research only if you opt in
+- Export or delete everything, any time
+- Check-ins work offline
+
+PAY ONCE
+One purchase, with every feature included. No subscription, no in-app purchases, nothing locked. The 28-day guarantee is at symetric.app/guarantee.
+
+For adults 18 and over. Australia only for now. Built by one person in Melbourne.
+
+Try it first on sample data, with no sign-up: symetric.app/demo`,
+  descG: `symetric is a symptom tracker and mood tracker for people still waiting for answers. It keeps a record between appointments: how your mind and body are going, a few times a day, about twenty seconds at a time. Then it turns that record into a report your doctor can read in two minutes.
+
+You don't need a diagnosis to start.
+
+THREE TIMES A DAY, NOT ONCE
+One check-in a day can't show that mornings are harder than evenings. symetric asks three times a day (or two, or four), inside hours you set, so your symptom diary shows what changes within a day.
+
+TWENTY SECONDS, ONE QUESTION AT A TIME
+You choose a short list, once: 2 to 8 mind measures, such as mood, anxiety, energy, concentration and sensory overwhelm, and as many body symptoms as you need, such as pain, fatigue, dizziness and brain fog, or none. If you don't experience it, it's never asked.
+
+There are no streaks. A missed day stays blank, and nothing nags you to catch up. On a bad day, comfort mode lets you answer with one tap. Take a break whenever you need one.
+
+FINDINGS YOU CAN CHECK
+After about two weeks, symetric knows what's typical for you. The first patterns usually show up after about a month: what moves together, which time of day is hardest, what follows a poor night.
+
+Each finding shows how many days it rests on and how sure it is: Early, Likely or Clear. It's ordinary statistics, calculated on your phone, compared with you and not an average person. It says what it noticed, never why.
+
+A REPORT WRITTEN FOR YOUR DOCTOR
+Make a PDF on your phone, then print it or send it to your GP. Page 1 has the clearest findings and your own questions, for a short appointment. A longer version has everything. Mark medication changes and therapy sessions on the same timeline.
+
+WHO USES IT
+People living with chronic illness, anxiety, low mood, ADHD, POTS, hypermobility or ME/CFS, and people with no diagnosis yet. It works as a health diary for the mind, the body, or both on one record.
+
+WHAT SYMETRIC WON'T DO
+symetric is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a healthcare professional for medical advice, diagnosis, or treatment. It doesn't connect to a watch or to Health Connect: everything on your record is something you entered.
+
+YOUR RECORD STAYS YOURS
+- Kept in your own encrypted account in Sydney, under Australian law
+- No AI summaries, no AI chatbot, and no AI reading your record
+- Never sold, and no ads
+- Used for research only if you opt in
+- Export or delete everything, any time
+- Check-ins work offline
+
+PAY ONCE
+symetric is a one-off purchase with every feature included. There is no subscription, there are no in-app purchases, and nothing is locked. The 28-day guarantee is at symetric.app/guarantee.
+
+For adults 18 and over. Australia only for now. Built by one person in Melbourne.
+
+Try it first on sample data, with no sign-up: symetric.app/demo`,
+};
+
+const bars = (hs, alt) => `<div class="bars">${hs.map((h, i) => `<i class="${alt && i % 2 ? 'b' : ''}" style="height:${h}%"></i>`).join('')}</div>`;
+const SHOTS = [
+  { h: "Three check-ins a day show what one can't.", p: "Dizziness, higher first thing than by evening.",
+    s: `<div class="k">Time of day</div><div class="h">Dizziness is worse first thing.</div><div class="card">${bars([92,40,88,36,95,44,90,38,86,42,94,35], true)}<div class="s">Morning against evening, 21 of 22 days</div></div><span class="pill">Clear</span>` },
+  { h: "A page your GP can read in two minutes.", p: "Every finding shows its count.",
+    s: `<div class="paper"><div class="h">Page 1: the clearest findings</div><div class="s">1 Oct to 29 Dec, 82 of 90 days recorded</div><hr><div class="s"><b>Pain and anxiety move together.</b> Clear</div><div class="s"><b>Dizziness is worse first thing.</b> Clear</div><div class="s"><b>A poor night, a lower next day.</b> Likely</div><hr><div class="s">Things to discuss</div><div class="s">Correlation is not causation.</div></div>` },
+  { h: "Twenty seconds. One question at a time.", p: "Pay once. No subscription.",
+    s: `<div class="k">Question 2 of 5</div><div class="h">How's your energy right now?</div><div class="chips">${[0,1,2,3,4,5,6,7,8,9,10].map(n => `<b class="${n === 4 ? 'on' : ''}">${n}</b>`).join('')}</div><div class="s">Skip this one</div><div class="btn">Next</div>` },
+  { h: "Only what you experience.", p: "No diagnosis needed to start.",
+    s: `<div class="k">Your list</div><div class="li"><span>Mood</span><span>on</span></div><div class="li"><span>Anxiety</span><span>on</span></div><div class="li"><span>Energy</span><span>on</span></div><div class="li"><span>Dizziness</span><span>on</span></div><div class="li"><span>Widespread pain</span><span>on</span></div><div class="s">If you don't experience it, it's never asked.</div>` },
+  { h: "Early, Likely or Clear.", p: "How sure each finding is, in a word.",
+    s: `<div class="k">What moves with what</div><div class="h">Pain and anxiety move together.</div><div class="card">${bars([30,45,60,52,70,82,64,48,40,58,76,66])}<div class="s">From 61 days with both recorded</div></div><span class="pill">Likely</span>` },
+  { h: "Bad day? One tap still counts.", p: "No streaks. A missed day stays blank.",
+    s: `<div class="k">Comfort mode is on</div><div class="h">Nothing unusual today</div><div class="s">One tap, and that's the check-in.</div><div class="btn">Save</div>` },
+  { h: "No AI summaries. No AI chatbot. No AI reading your record.", p: "Calculated on your phone.",
+    s: `<div class="k">Your data</div><div class="li"><span>Patterns</span><span>on this phone</span></div><div class="li"><span>AI</span><span>none</span></div><div class="li"><span>Ads</span><span>none</span></div><div class="li"><span>Research</span><span>only if you opt in</span></div>` },
+  { h: "Export or delete everything, any time.", p: "Kept in Sydney, under Australian law.",
+    s: `<div class="k">Settings</div><div class="li"><span>Export your record</span><span>CSV, JSON</span></div><div class="li"><span>Delete a period</span><span></span></div><div class="li"><span>Delete your account</span><span></span></div>` },
+];
+const shot = (x) => `<div class="shot"><h3>${x.h}</h3><p>${x.p}</p><div class="phone"><span class="tag">Sample data</span>${x.s}</div></div>`;
+
+for (const el of document.querySelectorAll('[data-f]')) el.textContent = F[el.dataset.f];
+for (const el of document.querySelectorAll('[data-shots]')) el.innerHTML = SHOTS.slice(0, +el.dataset.shots).map(shot).join('');
+for (const b of document.querySelectorAll('[data-more]')) b.addEventListener('click', () => {
+  const d = document.getElementById(b.dataset.more); const open = d.classList.toggle('clip');
+  b.textContent = open ? 'more' : 'less';
+});
+for (const i of document.querySelectorAll('.device .icon, .device .icon.big')) i.style.backgroundImage = "url('../../assets/images/icon.png')";
+
+const rows = [
+  ['Name (both stores)', F.name, 30], ['App Store subtitle', F.subtitle, 30], ['App Store keywords (hidden)', F.keywords, 100],
+  ['App Store promotional text', F.promo, 170], ['App Store description', 'See the product page above', 4000, F.descA.length],
+  ['Play short description', F.short, 80], ['Play full description', 'See the app page above', 4000, F.descG.length],
+];
+document.querySelector('#lengths tbody').innerHTML = rows.map(([k, t, lim, n]) => `<tr><td>${k}</td><td>${t}</td><td class="n">${n ?? t.length} of ${lim.toLocaleString()}</td></tr>`).join('');
+</script>
+</body>
+</html>
