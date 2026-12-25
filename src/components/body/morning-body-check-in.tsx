@@ -16,7 +16,6 @@ import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { FooterRow } from '@/components/setup/setup-kit';
 import { QuestionCards, type CardQuestion } from '@/components/checkin/numbers-check-in';
-import { SupportNowLink } from '@/components/shared/support-now';
 import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
 import { useCheckInStyle } from '@/lib/check-in-style';
 import { SIZE, RADIUS } from '@/theme/tokens.generated';
@@ -335,10 +334,6 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
               </View>
 
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-              <View style={styles.foot}>
-                <SupportNowLink />
-              </View>
             </>
           )}
         </ScrollView>
@@ -370,7 +365,6 @@ const useStyles = makeThemeStyles(th => ({
   errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
-  foot: { marginTop: 20 },
   // "Logged", for a second and a half, as the mind check-in shows it.
   logged: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
   loggedTitle: { fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.inkMuted, marginBottom: 6 },

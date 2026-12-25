@@ -197,7 +197,7 @@ One chart, which changes with the range.
 
 How symetric acts around her matters as much as how it looks. Each line has a guide with the full rules.
 
-- **Help is always one tap away, and never triggered by a score.** “Support now” sits in Settings, at the foot of every check-in and on the “Logged” screen (Support now guide, SupportNow component).
+- **Help is always one tap away, and never triggered by a score.** “Support now” sits in Settings, at the foot of every mind check-in (not the body check-ins) and on the “Logged” screen (Support now guide, SupportNow component).
 - **One quiet reminder, never a follow-up.** The lock screen only ever says “Check-in ready.” (Reminders guide, Reminder component).
 - **A bad day has a one-tap route:** “Typical, save” from the notification or the home-screen widget.
 - **Stepping away is allowed.** “Take a break” pauses reminders; coming back is greeted, not audited (Break component).

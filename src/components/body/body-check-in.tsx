@@ -27,7 +27,6 @@ import { makeThemeStyles } from '@/lib/accent-styles';
 import { clearBodyDraft, readBodyDraft, writeBodyDraft } from '@/lib/body/check-in-draft';
 import { useCheckInStyle } from '@/lib/check-in-style';
 import { ChoiceChip } from '@/components/shared/choice-chip';
-import { SupportNowLink } from '@/components/shared/support-now';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
 import { FooterRow } from '@/components/setup/setup-kit';
@@ -619,8 +618,9 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
   const saveLabel = saved ? 'Saved' : checkinId ? 'Save changes' : 'Save';
 
   // Saved: "Logged" on its own screen for a second and a half, as the mind
-  // check-in shows it, and read out by a screen reader. No Support now link
-  // here (decided 2026-12-19: it is gone before it could be pressed).
+  // check-in shows it, and read out by a screen reader. The body
+  // check-ins carry no Support now link at all (removed 2026-12-26); it
+  // stays in Settings and at the foot of the mind check-ins.
   if (saved) {
     const whose = selectedDate === today ? 'Today’s' : selectedDate === addDays(today, -1) ? 'Yesterday’s' : 'That day’s';
     return (
@@ -800,10 +800,6 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
               )}
 
               {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-              <View style={styles.foot}>
-                <SupportNowLink />
-              </View>
             </>
           )}
         </ScrollView>
@@ -863,7 +859,6 @@ const useStyles = makeThemeStyles(th => ({
   errorText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.danger, backgroundColor: th.colors.raised, borderRadius: RADIUS.field, paddingVertical: 12, paddingHorizontal: 14, overflow: 'hidden', marginBottom: 12 },
   savedNote: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.inkMuted, marginBottom: 8, textAlign: 'center' },
   footer: { borderTopWidth: 1, borderTopColor: th.colors.line, paddingHorizontal: 20, paddingTop: 12, backgroundColor: th.colors.ground },
-  foot: { marginTop: 20 },
   // "2 places marked" and Change, on Ready to save.
   placesRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   placesText: { flex: 1, fontSize: th.fs(15), lineHeight: th.fs(21), color: th.colors.ink },
