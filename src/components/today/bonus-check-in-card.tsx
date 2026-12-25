@@ -266,7 +266,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
   const sheetTitle = first ? 'Your first check-in' : 'Bonus mind check-in';
   const privacyLine = first && (
     <Text style={[styles.privacy, checkInStyle === 'numbers' && styles.privacyAboveCard]}>
-      Stored in your own encrypted account. Patterns are worked out on this phone, and no AI reads your entries.
+      Stored in your own encrypted account. Patterns are calculated on this phone, and no AI reads your record.
     </Text>
   );
   // The cooldown used to be invisible until Done was pressed, which read as a

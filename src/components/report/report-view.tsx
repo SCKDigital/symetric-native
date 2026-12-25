@@ -258,7 +258,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare, shareErro
               })}
 
               <Text style={styles.foot}>
-                Self-reported, and worked out on this phone. Correlation is not causation.
+                Self-reported, and calculated on this phone. Correlation is not causation.
               </Text>
             </>
           )}
