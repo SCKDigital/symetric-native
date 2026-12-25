@@ -70,6 +70,11 @@ function FormLogoHeader() {
 // the email form, so everyone else keeps the magic-link flow.
 type Mode = 'landing' | 'email' | 'password' | 'sent';
 
+// The emailed code. The project sends 8 digits today (Auth > Email > OTP
+// length); 6 is Supabase's default, so a change there doesn't lock anyone out.
+const CODE_MIN = 6;
+const CODE_MAX = 8;
+
 /**
  * The server's error text is written for a log ("Email rate limit exceeded",
  * "Invalid login credentials"). She gets a sentence that says what happened
@@ -77,6 +82,9 @@ type Mode = 'landing' | 'email' | 'password' | 'sent';
  */
 function calmAuthError(err: unknown): string {
   const message = err instanceof Error ? err.message : '';
+  if (/token|otp/i.test(message)) {
+    return 'That code didn’t match, or it has expired. Check it against the newest email, or send yourself a new one.';
+  }
   if (/rate limit|too many|seconds/i.test(message)) {
     return 'A link was sent a moment ago. Give it a minute to arrive, then try again if it hasn’t.';
   }
@@ -98,7 +106,9 @@ export function AuthScreen() {
   const [error, setError] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { signInWithMagicLink, signInWithPassword } = useAuth();
+  const [code, setCode] = useState('');
+  const [sentAgain, setSentAgain] = useState(false);
+  const { signInWithMagicLink, signInWithEmailCode, signInWithPassword } = useAuth();
   const online = useIsOnline();
   // Why the last emailed link didn't sign them in, if one didn't. Shown on the
   // email form, which is where it leaves them: ready to send a new one.
@@ -117,12 +127,38 @@ export function AuthScreen() {
     }
     clearAuthLinkProblem();
     setError('');
+    setSentAgain(false);
     setLoading(true);
     try {
-      await signInWithMagicLink(email);
+      // A trailing space from autofill is the commonest way an address fails.
+      const address = email.trim();
+      setEmail(address);
+      await signInWithMagicLink(address);
+      // A new email replaces the one before, so an old code is no use now.
+      setCode('');
+      if (mode === 'sent') setSentAgain(true);
       setMode('sent');
     } catch (err: unknown) {
       console.error('[AuthScreen] sign-in failed:', err);
+      setError(calmAuthError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCodeSubmit = async () => {
+    if (!isOnline()) {
+      setError('Signing in needs a connection. Try again once you’re back online.');
+      return;
+    }
+    setError('');
+    setSentAgain(false);
+    setLoading(true);
+    try {
+      // On success the auth listener picks up the session and leaves this screen.
+      await signInWithEmailCode(email, code);
+    } catch (err: unknown) {
+      console.error('[AuthScreen] code sign-in failed:', err);
       setError(calmAuthError(err));
     } finally {
       setLoading(false);
@@ -321,16 +357,74 @@ export function AuthScreen() {
             ) : (
               <>
                 <Text style={styles.heading}>Check your email</Text>
-                <Text style={styles.sentBody}>We’ve sent you a link. It’ll work for 60 minutes.</Text>
-                <Text style={styles.sentSubBody}>Don’t see it? Check your junk or spam folder too.</Text>
+                {/* The address, so a typo is caught here and not after ten minutes of waiting. */}
+                <Text style={styles.sentBody}>
+                  We’ve sent an email to {email}. Tap the link in it on this phone, or type the code from it here. Both work
+                  for 60 minutes.
+                </Text>
+
+                <Text style={styles.label}>Code from the email</Text>
+                <TextInput
+                  value={code}
+                  onChangeText={t => setCode(t.replace(/\D/g, ''))}
+                  keyboardType="number-pad"
+                  autoComplete="one-time-code"
+                  textContentType="oneTimeCode"
+                  maxLength={CODE_MAX}
+                  placeholderTextColor={th.colors.inkMuted}
+                  style={[styles.input, styles.codeInput]}
+                  onSubmitEditing={handleCodeSubmit}
+                  returnKeyType="go"
+                />
+
+                {error ? (
+                  <View style={styles.errorBox}>
+                    <Text style={styles.errorText}>{error}</Text>
+                  </View>
+                ) : sentAgain ? (
+                  <View style={styles.errorBox}>
+                    <Text style={styles.errorText}>Sent again. Only the newest email works.</Text>
+                  </View>
+                ) : null}
+
+                <Pressable
+                  onPress={handleCodeSubmit}
+                  disabled={loading || code.length < CODE_MIN}
+                  style={({ pressed }) => [pressed && !loading && styles.pressed]}>
+                  {loading ? (
+                    <View style={[styles.submitButton, styles.submitButtonDisabled]}>
+                      <ActivityIndicator color={th.colors.inkMuted} />
+                    </View>
+                  ) : (
+                    <View
+                      style={[
+                        styles.submitButton,
+                        code.length < CODE_MIN ? styles.submitButtonDisabled : { backgroundColor: accent.fill },
+                      ]}>
+                      <Text style={[styles.submitButtonText, code.length < CODE_MIN && { color: th.colors.inkMuted }]}>
+                        Sign in
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+
+                <Text style={styles.sentSubBody}>
+                  Nothing after a minute? Check your junk or spam folder, and that the address above is right.
+                </Text>
+
+                <Pressable onPress={handleSubmit} disabled={loading} style={styles.backButton}>
+                  <Text style={styles.backButtonText}>Send it again</Text>
+                </Pressable>
 
                 <Pressable
                   onPress={() => {
                     setMode('email');
                     setError('');
+                    setCode('');
+                    setSentAgain(false);
                   }}
-                  style={styles.backButton}>
-                  <Text style={styles.backButtonText}>Back</Text>
+                  style={styles.passwordLink}>
+                  <Text style={styles.backButtonText}>Use a different email</Text>
                 </Pressable>
               </>
             )}
@@ -381,5 +475,6 @@ const useStyles = makeAccentStyles((b, th) => ({
   passwordLink: { alignItems: 'center', justifyContent: 'center', minHeight: SIZE.target, marginTop: 8 },
   passwordLinkText: { fontSize: th.fs(13), color: th.colors.inkMuted },
   sentBody: { fontSize: 15, color: th.colors.inkMuted, lineHeight: 22, marginBottom: 8 },
-  sentSubBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20 },
+  sentSubBody: { fontSize: 13, color: th.colors.inkMuted, lineHeight: 20, marginTop: 16 },
+  codeInput: { fontSize: 22, letterSpacing: 4, fontVariant: ['tabular-nums'] },
 }));

@@ -18,6 +18,7 @@ interface AuthContextType {
   profile: Profile | null | undefined;
   loading: boolean;
   signInWithMagicLink: (email: string) => Promise<void>;
+  signInWithEmailCode: (email: string, code: string) => Promise<void>;
   signInWithPassword: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -220,6 +221,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   };
 
+  // The same email carries a code as well as the link. The link only opens
+  // the app on the phone that asked for it, so someone reading their email on
+  // a laptop, or whose mail scanner used the link up before they tapped it,
+  // had no way in. The code is typed here, so it works from anywhere, and a
+  // successful check signs in directly (no PKCE exchange needed).
+  const signInWithEmailCode = async (email: string, code: string) => {
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
+    if (error) throw error;
+  };
+
   // For the App Store / Play review account only. Store reviewers can't open
   // a magic link sent to an inbox they don't have, so that one account is
   // given a password. Every real account is created by signInWithOtp and has
@@ -255,6 +266,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         profile,
         loading,
         signInWithMagicLink,
+        signInWithEmailCode,
         signInWithPassword,
         signOut,
         refreshProfile,
