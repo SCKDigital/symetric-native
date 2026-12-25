@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import AppLockPinSheet from '@/components/settings/app-lock-pin-sheet';
+import ResearchTip from '@/components/today/research-tip';
 import { useAppLockSettings } from '@/hooks/use-app-lock-settings';
 import type { Comfort } from '@/hooks/use-comfort';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
@@ -53,7 +54,7 @@ interface Copy {
 
 const SETTINGS = 'SETTINGS WORTH KNOWING';
 
-const COPY: Record<TipId, Copy> = {
+const COPY: Record<Exclude<TipId, 'research'>, Copy> = {
   lock: {
     eyebrow: SETTINGS, title: 'Keep it to yourself',
     body: `Add a ${PIN_LENGTH}-digit PIN and symetric asks for it every time it opens. Worth it if your phone ever gets handed around.`,
@@ -119,6 +120,8 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   const deck = useTipDeck(setup, hidden || (comfort.active && !previewingComfort));
   const tip = deck.tip;
   if (!tip) return null;
+  // Not a tip but a question, with two equal answers and its own card.
+  if (tip === 'research') return <ResearchTip onDone={deck.retire} />;
 
   const copy = COPY[tip];
 

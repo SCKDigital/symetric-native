@@ -4,6 +4,8 @@ import { useAuth } from '@/contexts/auth-context';
 import type { SetupCardState } from '@/hooks/use-setup-cards';
 import { DEFAULT_BASE_THEME, toBaseThemeName } from '@/theme/theme';
 import { IS_DEMO, supabase } from '@/lib/supabase';
+import { saveProfile } from '@/lib/offline/queued-writes';
+import { hasCheckedInOnDays, RESEARCH_CARD_AFTER_DAYS } from '@/lib/research-consent';
 import { useAppOpenId } from '@/lib/tips/app-open';
 import {
   defer, loadDeck, markShown, pickTip, retire, saveDeck, settleOpen,
@@ -66,6 +68,7 @@ export function useTipDeck(setup: SetupCardState, suppressed: boolean): TipDeck 
   // One tip per open: once one is answered, nothing replaces it until the next.
   const [answeredOpen, setAnsweredOpen] = useState<number | null>(null);
   const deckRef = useRef<DeckState | null>(null);
+  const researchStampedRef = useRef(false);
 
   const setupDone = !setup.loading && !setup.anyOutstanding;
   const pastDayOne = !!profile?.created_at && daysSince(profile.created_at) >= 1;
@@ -94,13 +97,18 @@ export function useTipDeck(setup: SetupCardState, suppressed: boolean): TipDeck 
     let cancelled = false;
     (async () => {
       const uid = user.id;
-      const [anyEvent, anyBonus, anyCluster, anyConnection, rollingBaseline, anyAppointment] = await Promise.all([
+      // The research card is asked once per account, not once per phone:
+      // research_asked_at is on the profile. Read as "!== null" so a profile
+      // from before the column existed (undefined) is never asked.
+      const researchOpen = profile.research_consent === false && profile.research_asked_at === null;
+      const [anyEvent, anyBonus, anyCluster, anyConnection, rollingBaseline, anyAppointment, enoughDays] = await Promise.all([
         exists(supabase.from('intervention_markers').select('id').eq('user_id', uid).neq('marker_type', 'cycle_phase').limit(1)),
         exists(supabase.from('check_ins').select('id').eq('user_id', uid).eq('status', 'completed').is('scheduled_date', null).limit(1)),
         exists(supabase.from('detected_clusters').select('id').eq('user_id', uid).limit(1)),
         exists(supabase.from('domain_connections').select('id').eq('user_id', uid).limit(1)),
         exists(supabase.from('baselines').select('id').eq('user_id', uid).eq('source', 'rolling_median').limit(1)),
         exists(supabase.from('appointments').select('id').eq('user_id', uid).limit(1)),
+        researchOpen ? hasCheckedInOnDays(uid, RESEARCH_CARD_AFTER_DAYS) : Promise.resolve(false),
       ]);
       if (cancelled) return;
 
@@ -122,6 +130,7 @@ export function useTipDeck(setup: SetupCardState, suppressed: boolean): TipDeck 
       if (profile.body_tracking_enabled && profile.body_setup_complete && !profile.body_morning_enabled) {
         set.add('morningBody');
       }
+      if (researchOpen && enoughDays === true) set.add('research');
       setEligible(set);
     })();
     return () => { cancelled = true; };
@@ -142,6 +151,13 @@ export function useTipDeck(setup: SetupCardState, suppressed: boolean): TipDeck 
     if (next !== deckRef.current) {
       deckRef.current = next;
       saveDeck(user.id, next);
+    }
+    // Once per account: the deck alone is per phone, and would ask again
+    // after a reinstall. Stamped when shown, not when answered, because the
+    // card is retired after this open whether or not anything is pressed.
+    if (tip === 'research' && !researchStampedRef.current) {
+      researchStampedRef.current = true;
+      saveProfile(user.id, { research_asked_at: new Date().toISOString() });
     }
   }, [tip, openId, user]);
 

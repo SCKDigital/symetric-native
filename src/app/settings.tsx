@@ -37,6 +37,8 @@ import {
 } from '@/lib/body/constants';
 import { ThemePicker } from '@/components/settings/theme-picker';
 import { useComfort } from '@/hooks/use-comfort';
+import { useResearchConsent } from '@/hooks/use-research-consent';
+import ResearchSheet from '@/components/shared/research-sheet';
 import { analyticsAvailable, isAnalyticsEnabled, setAnalyticsEnabled } from '@/lib/analytics';
 import { resolveActiveDomains } from '@/lib/domains';
 import { openAnalyticsPolicy, openPrivacyPolicy, openTermsOfUse } from '@/lib/legal-links';
@@ -47,7 +49,7 @@ import { saveCheckInSettings, saveProfile, setBaseline } from '@/lib/offline/que
 import { overlayCheckInSettings } from '@/lib/offline/overlays';
 import { defaultQuietHours, fitQuietHours } from '@/lib/quiet-hours';
 import { bodyTimingProblem } from '@/lib/body/timing';
-import { supabase } from '@/lib/supabase';
+import { IS_DEMO, supabase } from '@/lib/supabase';
 import { formatWindowTime, type TimeFormat } from '@/lib/time-format';
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { sendTestNotification } from '@/lib/test-notification';
@@ -78,7 +80,7 @@ import { SupportNowSheet } from '@/components/shared/support-now';
 // dead tap target.
 
 type SheetType = 'activeWindow' | 'frequency' | 'bodyTracking' | 'dnd' | 'timeFormat'
-  | 'export' | 'deleteRange' | 'deleteAll' | 'resetBaseline' | null;
+  | 'export' | 'deleteRange' | 'deleteAll' | 'resetBaseline' | 'research' | null;
 
 function DomainPills({ activeDomains, onToggle }: { activeDomains: DomainType[]; onToggle: (d: DomainType) => void }) {
   const styles = useStyles();
@@ -144,6 +146,7 @@ export default function SettingsScreen() {
   const [supportOpen, setSupportOpen] = useState(false);
   const styles = useStyles();
   const comfort = useComfort();
+  const research = useResearchConsent();
   const appLock = useAppLockSettings();
   const { user, profile, signOut, refreshProfile } = useAuth();
   const outbox = useOutbox();
@@ -730,6 +733,45 @@ export default function SettingsScreen() {
         {/* ── Your data ───────────────────────────────────────────────────── */}
         <SectionLabel>Your data</SectionLabel>
         <SectionCard>
+          {/* What never happens to the record, said where the record is managed.
+              Statements, not controls: no onPress. Same wording as the site's
+              Your data page and both store listings; change them together. */}
+          <SettingsRow
+            icon={<LockIcon />} label="No AI"
+            subtitle="No AI summaries, no AI chatbot, and no AI reading your record. Patterns are calculated on this phone."
+          />
+          <RowDivider />
+          <SettingsRow
+            icon={<EyeIcon />} label="Never sold, and no ads"
+            subtitle="Kept in your own encrypted account in Sydney."
+          />
+          <RowDivider />
+          {/* The research opt-in: here from the first day, and off. The only
+              other place it is asked is one card on Today after seven days of
+              check-ins. Rules and wording: lib/research-consent.ts. Hidden in
+              the website demo, where there is no account to answer for. */}
+          {!IS_DEMO && (
+            <>
+              <SettingsRow
+                icon={<ClipboardIcon />}
+                label="Include my record in research"
+                subtitle={research.on
+                  ? 'On. Nothing is shared yet, and you’ll be told about each study first. Your name, email address and date of birth are removed.'
+                  : 'Off. Nothing is shared. Your name, email address and date of birth would be removed first.'}
+                toggle={{ value: research.on, onValueChange: on => { research.set(on); } }}
+              />
+              {research.error && (
+                <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}><InlineMessage type="error">{research.error}</InlineMessage></View>
+              )}
+              <RowDivider />
+              <SettingsRow
+                icon={<DocumentIcon />} label="What would be shared"
+                subtitle="What’s included, what’s removed first, and what can’t be taken back"
+                right={<ChevronRight />} onPress={() => setSheet('research')}
+              />
+              <RowDivider />
+            </>
+          )}
           <SettingsRow
             icon={<DownloadIcon />} label="Export my data"
             subtitle="Your data as CSV or JSON, take it anytime"
@@ -865,8 +907,9 @@ export default function SettingsScreen() {
         <TimeFormatSheet current={timeFormat} onChange={handleSetTimeFormat} onClose={() => setSheet(null)} />
       )}
       {sheet === 'export' && <ExportSheet onClose={() => setSheet(null)} />}
+      {sheet === 'research' && <ResearchSheet onClose={() => setSheet(null)} />}
       {sheet === 'deleteRange' && user && (
-        <DeleteRangeSheet userId={user.id} onClose={() => setSheet(null)} onDeleted={() => setToastMessage('That period has been deleted.')} />
+        <DeleteRangeSheet userId={user.id} onClose={() => setSheet(null)} onDeleted={message => setToastMessage(message)} />
       )}
       {sheet === 'deleteAll' && <DeleteAllSheet onClose={() => setSheet(null)} />}
       {sheet === 'resetBaseline' && user && <ResetBaselineSheet userId={user.id} onClose={() => setSheet(null)} />}

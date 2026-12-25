@@ -284,6 +284,14 @@ export interface Profile {
   app_lock_enabled: boolean; // opt-in, off by default — requires PIN before showing the app
   app_lock_pin_hash?: string | null; // SHA-256(salt:pin) hex digest, verified client-side
   app_lock_pin_salt?: string | null;
+  /** Opt-in to research use with name, email and date of birth removed. Off
+   *  by default. Optional in the type because a profile cached before the
+   *  column existed has no value; treat missing as off. See lib/research-consent.ts. */
+  research_consent?: boolean;
+  research_consent_wording?: string | null;
+  research_consent_changed_at?: string | null; // server-stamped by trigger
+  /** When the one-time research card was shown on Today. Non-null: never again. */
+  research_asked_at?: string | null;
 }
 
 export interface Baseline {

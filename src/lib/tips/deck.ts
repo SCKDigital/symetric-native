@@ -18,6 +18,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  *   ignored once, in which case they wait their turn like the rest.
  * - A tip whose feature is already in use is skipped (eligibility is decided
  *   by use-tip-deck.ts, not here).
+ * - The research question (ONCE_TIPS) is the exception to "ignored twice":
+ *   it is shown for one open and retired whatever happens.
  *
  * Stored on the phone, per account. Losing it (a reinstall) means at worst
  * seeing a tip again; nothing about it needs to sync.
@@ -25,12 +27,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export type TipId =
   | 'lock' | 'comfort' | 'colour' | 'events' | 'checkInAnytime' | 'yourData'
-  | 'firstPattern' | 'baseline' | 'prepare' | 'morningBody';
+  | 'firstPattern' | 'baseline' | 'prepare' | 'morningBody' | 'research';
 
 /** The fixed order. */
 export const FIXED_TIPS: TipId[] = ['lock', 'comfort', 'colour', 'events', 'checkInAnytime', 'yourData'];
 /** Jump the queue when eligible. Among themselves, this order. */
-export const TRIGGERED_TIPS: TipId[] = ['firstPattern', 'baseline', 'prepare', 'morningBody'];
+export const TRIGGERED_TIPS: TipId[] = ['firstPattern', 'baseline', 'prepare', 'morningBody', 'research'];
+/**
+ * Shown for one open and never again, pressed or not. The research question
+ * is a request, not a tip: asking a second time because the first was ignored
+ * would be leaning on someone. The choice stays in Settings.
+ */
+export const ONCE_TIPS: TipId[] = ['research'];
 
 export interface DeckState {
   /** Every tip, front to back. Ignoring one moves it to the end. */
@@ -81,6 +89,7 @@ export function settleOpen(deck: DeckState, openId: number): DeckState {
   const shown = deck.shown;
   if (!shown || shown.openId === openId) return deck;
   if (deck.retired.includes(shown.tip)) return { ...deck, shown: null };
+  if (ONCE_TIPS.includes(shown.tip)) return { ...deck, retired: [...deck.retired, shown.tip], shown: null };
 
   const ignores = { ...deck.ignores, [shown.tip]: (deck.ignores[shown.tip] ?? 0) + 1 };
   if (ignores[shown.tip]! >= 2) {
