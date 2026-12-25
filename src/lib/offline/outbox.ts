@@ -292,6 +292,15 @@ export function subscribeOutbox(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
+/**
+ * For a change made straight on the server, not through the outbox (deleting
+ * a date range): tells the same listeners to read again, with no types. Open
+ * screens re-read and detection re-runs, as they do after a sync.
+ */
+export function notifyServerChanged(): void {
+  syncedListeners.forEach(l => l([]));
+}
+
 /** Called after a flush that sent at least one command, with their types. */
 export function onSynced(listener: (types: CommandType[]) => void): () => void {
   syncedListeners.add(listener);

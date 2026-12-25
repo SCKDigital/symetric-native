@@ -7,12 +7,13 @@ import { useAuth } from '@/contexts/auth-context';
 import { median, round2, stddevPop } from '@/lib/baseline-stats';
 import { buildCsvExport, buildJsonExport, type ExportFile } from '@/lib/data-export';
 import { usePrivacyNote } from '@/components/shared/privacy-note';
+import { markAccountDeleted } from '@/lib/account-deleted-notice';
 import { clearMyPeople } from '@/lib/my-people';
 import { dateToString } from '@/lib/date-utils';
 import { resolveActiveDomains } from '@/lib/domains';
 import { clearCache } from '@/lib/offline/cache';
 import { useIsOnline } from '@/lib/offline/connectivity';
-import { clearOutbox, syncBeforeServerAction } from '@/lib/offline/outbox';
+import { clearOutbox, notifyServerChanged, syncBeforeServerAction } from '@/lib/offline/outbox';
 import { clearShareFiles, writeShareFile } from '@/lib/share-files';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
 import { supabase } from '@/lib/supabase';
@@ -195,6 +196,9 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
       setError('That range wasn’t deleted. Nothing has been removed. Try again.');
       return;
     }
+    // History and Today are already open behind this sheet and only read on
+    // mount; without this they kept showing the days just deleted.
+    notifyServerChanged();
     onDeleted();
     onClose();
   };
@@ -260,6 +264,8 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
     // Nothing left on the server for queued entries to reach, and nothing on
     // this phone should outlive the account.
     await Promise.all([clearOutbox(user.id), clearCache(user.id), clearMyPeople(user.id)]);
+    // The welcome screen says so, once: see account-deleted-notice.ts.
+    markAccountDeleted();
     await signOut();
   };
 

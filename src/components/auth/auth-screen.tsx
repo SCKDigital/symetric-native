@@ -4,7 +4,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SampleRibbons } from '@/components/auth/sample-ribbons';
 import PrimaryButton from '@/components/shared/primary-button';
+import { Notice } from '@/components/shared/states';
 import { SymetricLogo } from '@/components/symetric-logo';
+import { clearAccountDeleted, wasAccountDeleted } from '@/lib/account-deleted-notice';
 import { openSampleReport } from '@/lib/legal-links';
 import { useAuth } from '@/contexts/auth-context';
 import { OFFLINE_TITLE } from '@/components/shared/offline-gate';
@@ -23,7 +25,7 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
  * over ribbons of the sample data (first-run guide). One button, one text
  * action, and nothing that has to finish animating before she can press it.
  */
-function LandingView({ onContinue }: { onContinue: () => void }) {
+function LandingView({ onContinue, accountDeleted }: { onContinue: () => void; accountDeleted: boolean }) {
   const styles = useStyles();
   return (
     <SafeAreaView style={styles.landingRoot} edges={['top', 'bottom']}>
@@ -32,6 +34,12 @@ function LandingView({ onContinue }: { onContinue: () => void }) {
           <SymetricLogo size={48} />
           <Text style={styles.formHeaderText}>symetric</Text>
         </View>
+        {/* Straight after a delete this is the only screen left to say it worked. */}
+        {accountDeleted && (
+          <View style={styles.deletedNotice}>
+            <Notice lead="Your account has been deleted." body="Everything you recorded is gone. Encrypted backups expire within 7 days." />
+          </View>
+        )}
         <Text style={styles.promise} accessibilityRole="header">
           Hand your clinician the last three months, not the last three days.
         </Text>
@@ -140,7 +148,15 @@ export function AuthScreen() {
   };
 
   if (mode === 'landing') {
-    return <LandingView onContinue={() => setMode('email')} />;
+    return (
+      <LandingView
+        accountDeleted={wasAccountDeleted()}
+        onContinue={() => {
+          clearAccountDeleted();
+          setMode('email');
+        }}
+      />
+    );
   }
 
   if (mode === 'password') {
@@ -326,6 +342,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   landingContent: { flexGrow: 1, paddingHorizontal: 20, paddingBottom: 24 },
   // The design system's hero, at its phone size: 30px with 0.96 leading.
   promise: { fontSize: th.fs(30), lineHeight: th.fs(30), fontWeight: '800', letterSpacing: -1.05, color: th.colors.ink, marginBottom: 32 },
+  deletedNotice: { marginBottom: 24 },
   landingFooter: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, gap: 4 },
   textAction: { minHeight: SIZE.target, justifyContent: 'center', alignItems: 'center' },
   textActionText: { fontSize: th.fs(15), fontWeight: '600', color: th.colors.link },
