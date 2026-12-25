@@ -25,6 +25,22 @@ function e(val: unknown): string {
   return `"${String(val).replace(/"/g, '""')}"`;
 }
 
+/**
+ * A stored instant as the phone's own date and time, "2026-09-27 08:54".
+ * The database keeps UTC, which put a morning check-in in Sydney on the day
+ * before; the JSON export already gave local time, so the two disagreed.
+ */
+function localDateTime(val: unknown): string {
+  if (!val) return '';
+  const d = new Date(String(val));
+  if (Number.isNaN(d.getTime())) return String(val);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** "2026-09-26T22:54:00.000Z", with or without the fraction or an offset. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/;
+
 function arrayToCSV(headers: string[], rows: string[][]): string {
   return [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
 }
@@ -39,14 +55,14 @@ function generateCheckInsCSV(checkIns: Row[]): string {
   ];
   const rows = checkIns.map(ci => [
     e(ci.scheduled_at ? dateToString(new Date(ci.scheduled_at as string)) : ''),
-    e(ci.scheduled_at ?? ''),
-    e(ci.completed_at ?? ''),
+    e(localDateTime(ci.scheduled_at)),
+    e(localDateTime(ci.completed_at)),
     e(ci.status ?? ''),
     // An expired check-in has no reported values; exporting whatever sits in
     // those columns would present never-answered questions as answers.
     ...ALL_DOMAIN_COLUMNS.map(d => e(ci.status === 'expired' ? '' : (ci[d] ?? ''))),
     e(ci.notes ?? ''),
-    e(ci.edited_at ?? ''),
+    e(localDateTime(ci.edited_at)),
     e(ci.edit_count ?? ''),
   ]);
   return arrayToCSV(headers, rows);
@@ -56,7 +72,7 @@ function generateSleepLogsCSV(sleepLogs: Row[]): string {
   const headers = ['log_date', 'sleep_score', 'hours_slept', 'skipped', 'edited_at', 'edit_count'];
   const rows = sleepLogs.map(sl => [
     e(sl.log_date ?? ''), e(sl.score ?? ''), e(sl.hours_slept ?? ''),
-    e(sl.skipped ? 'true' : 'false'), e(sl.edited_at ?? ''), e(sl.edit_count ?? ''),
+    e(sl.skipped ? 'true' : 'false'), e(localDateTime(sl.edited_at)), e(sl.edit_count ?? ''),
   ]);
   return arrayToCSV(headers, rows);
 }
@@ -107,6 +123,7 @@ function generateGenericCSV(rows: Row[]): string {
     const v = r[h];
     if (Array.isArray(v)) return e(v.join(', '));
     if (v !== null && typeof v === 'object') return e(JSON.stringify(v));
+    if (typeof v === 'string' && ISO_INSTANT.test(v)) return e(localDateTime(v));
     return e(v ?? '');
   })));
 }

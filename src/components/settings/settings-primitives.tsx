@@ -160,9 +160,9 @@ export function RowValue({ children, danger }: { children: React.ReactNode; dang
 export function Toast({ message, onDone }: { message: string; onDone: () => void }) {
   const styles = useStyles();
   useEffect(() => {
-    const t = setTimeout(onDone, 2500);
+    const t = setTimeout(onDone, Math.max(2500, message.length * 60));
     return () => clearTimeout(t);
-  }, [onDone]);
+  }, [onDone, message]);
   return (
     <View style={styles.toast} pointerEvents="none">
       <Text style={styles.toastText}>{message}</Text>
@@ -261,9 +261,10 @@ const useStyles = makeAccentStyles((b, th) => ({
   toast: {
     position: 'absolute', bottom: 100, alignSelf: 'center',
     backgroundColor: th.colors.raised, borderWidth: 1, borderColor: th.colors.lineStrong,
-    borderRadius: RADIUS.pill, paddingVertical: 10, paddingHorizontal: 16,
+    // The tile radius reads as a pill on one line and still holds two.
+    borderRadius: RADIUS.tile, paddingVertical: 10, paddingHorizontal: 16, marginHorizontal: 20,
   },
-  toastText: { fontSize: 13, color: th.colors.ink },
+  toastText: { fontSize: 13, lineHeight: 18, color: th.colors.ink, textAlign: 'center' },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
   sheetBackdrop: { ...StyleSheet.absoluteFill, backgroundColor: th.scrim },

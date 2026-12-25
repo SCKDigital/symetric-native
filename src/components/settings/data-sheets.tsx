@@ -155,8 +155,15 @@ function DateField({ label, value, onChange }: { label: string; value: Date | nu
   );
 }
 
+/** "7 check-ins, 3 body check-ins and 3 sleep logs", leaving out what there was none of. */
+function listRemoved(counts: [number, string, string][]): string {
+  const parts = counts.filter(([n]) => n > 0).map(([n, one, many]) => `${n} ${n === 1 ? one : many}`);
+  if (parts.length < 2) return parts[0] ?? '';
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
+}
+
 export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
-  userId: string; onClose: () => void; onDeleted: () => void;
+  userId: string; onClose: () => void; onDeleted: (message: string) => void;
 }) {
   const styles = useStyles();
   const online = useIsOnline();
@@ -182,13 +189,14 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
     const fromStr = fmtDate(from);
     const toStr = fmtDate(to);
     const results = await Promise.all([
+      // Each asks for the rows it removed, so the message can count them.
       supabase.from('check_ins').delete().eq('user_id', userId)
         .gte('scheduled_at', new Date(`${fromStr}T00:00:00`).toISOString())
-        .lte('scheduled_at', new Date(`${toStr}T23:59:59`).toISOString()),
-      supabase.from('sleep_logs').delete().eq('user_id', userId).gte('log_date', fromStr).lte('log_date', toStr),
+        .lte('scheduled_at', new Date(`${toStr}T23:59:59`).toISOString()).select('status'),
+      supabase.from('sleep_logs').delete().eq('user_id', userId).gte('log_date', fromStr).lte('log_date', toStr).select('id'),
       // Pain and event sites cascade from these.
-      supabase.from('body_checkins').delete().eq('user_id', userId).gte('entry_date', fromStr).lte('entry_date', toStr),
-      supabase.from('body_events').delete().eq('user_id', userId).gte('event_date', fromStr).lte('event_date', toStr),
+      supabase.from('body_checkins').delete().eq('user_id', userId).gte('entry_date', fromStr).lte('entry_date', toStr).select('id'),
+      supabase.from('body_events').delete().eq('user_id', userId).gte('event_date', fromStr).lte('event_date', toStr).select('id'),
     ]);
     setDeleting(false);
     if (results.some(r => r.error)) {
@@ -199,7 +207,17 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
     // History and Today are already open behind this sheet and only read on
     // mount; without this they kept showing the days just deleted.
     notifyServerChanged();
-    onDeleted();
+    const [checkIns, sleepLogs, bodyCheckIns, bodyEvents] = results.map(r => (r.data as { status?: string }[] | null) ?? []);
+    // Reminders that were never answered go too, but they aren't check-ins
+    // the person made, so they aren't counted.
+    const removed = listRemoved([
+      [checkIns.filter(c => c.status === 'completed').length, 'check-in', 'check-ins'],
+      [bodyCheckIns.length, 'body check-in', 'body check-ins'],
+      [bodyEvents.length, 'body event', 'body events'],
+      [sleepLogs.length, 'sleep log', 'sleep logs'],
+    ]);
+    const period = fromStr === toStr ? displayDate(from) : `${displayDate(from)} to ${displayDate(to)}`;
+    onDeleted(removed ? `Deleted from ${period}: ${removed}.` : `Nothing was recorded from ${period}, so nothing was removed.`);
     onClose();
   };
 

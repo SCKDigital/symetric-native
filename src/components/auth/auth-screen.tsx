@@ -248,8 +248,12 @@ export function AuthScreen() {
             {mode === 'email' ? (
               <>
                 <Text style={styles.heading}>Sign in or sign up</Text>
-                <Text style={styles.subheading}>
+                <Text style={[styles.subheading, styles.subheadingFirst]}>
                   Enter your email and we’ll send you a link to continue. No password needed.
+                </Text>
+                {/* Why an account at all, said before the email is asked for. */}
+                <Text style={styles.subheading}>
+                  Your record is kept in your own account in Sydney, so it’s still there if you change phones.
                 </Text>
 
                 <Text style={styles.label}>Email</Text>
@@ -355,6 +359,7 @@ const useStyles = makeAccentStyles((b, th) => ({
   formCenter: { flex: 1, justifyContent: 'center', paddingBottom: 48, gap: 4 },
   heading: { fontSize: th.fs(24), lineHeight: th.fs(28), fontWeight: '800', color: th.colors.ink, marginBottom: 6 },
   subheading: { fontSize: 14, color: th.colors.inkMuted, marginBottom: 24, lineHeight: 20 },
+  subheadingFirst: { marginBottom: 8 },
   label: { fontSize: 13, color: th.colors.inkMuted, fontWeight: '500', marginBottom: 8 },
   input: {
     padding: 14,
