@@ -13,6 +13,8 @@ import ReportView from '@/components/report/report-view';
 import { usePrivacyNote } from '@/components/shared/privacy-note';
 import { generateReport, loadReportSummary, type GenerateReportInput } from '@/lib/report/generate-report';
 import { adoptShareFile, clearShareFiles } from '@/lib/share-files';
+import { maybeAskForReview } from '@/lib/store-review';
+import { useComfort } from '@/hooks/use-comfort';
 import { supabase } from '@/lib/supabase';
 import type { DetectedCluster } from '@/lib/supabase';
 import { makeAccentStyles } from '@/lib/accent-styles';
@@ -52,6 +54,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
   const styles = useStyles();
   const { user, profile } = useAuth();
   const online = useIsOnline();
+  const comfort = useComfort();
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState(false);
   const [viewing, setViewing] = useState(false);
@@ -156,6 +159,9 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       }
       setGenerated(true);
       privacy.done();
+      // After the share sheet has closed: the report is made and sent, which
+      // is the app at its most useful. Not awaited, so it can't hold this up.
+      void maybeAskForReview('report', { quiet: comfort.active });
     } catch (e) {
       console.error('[GenerateReportSection]', e);
       // The detail goes to the log, not to her: a stack message on screen

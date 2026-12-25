@@ -14,6 +14,8 @@ import AppLogoHeader from '@/components/shared/app-logo-header';
 import OfflineSnapshotNote from '@/components/shared/offline-snapshot-note';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import { onDetectionAfterSync } from '@/hooks/use-outbox-runner';
+import { useComfort } from '@/hooks/use-comfort';
+import { notePatternsSeen } from '@/lib/store-review';
 import { ChevronDownIcon, ChevronRightIcon } from '@/components/shared/chevrons';
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
 import { useAuth } from '@/contexts/auth-context';
@@ -308,6 +310,8 @@ export default function InsightsScreen() {
   const styles = useStyles();
   const { user, profile } = useAuth();
   const [loading, setLoading] = useState(true);
+  const comfort = useComfort();
+  const reviewNoted = useRef(false);
   const hasLoadedOnce = useRef(false);
   // Range-independent query results, cached per user — see the note in load().
   const fetchCache = useRef<{ userId: string; data: InsightsFetchBundle } | null>(null);
@@ -790,6 +794,17 @@ export default function InsightsScreen() {
     setViewingCluster(prev => prev?.id === clusterId ? { ...prev, flagged_for_report: !prev.flagged_for_report } : prev);
   };
 
+  // The store's rating card, on the third time Insights has had something to
+  // show (store-review.ts). Once per time this screen is mounted, and never in
+  // comfort mode.
+  const hasFindings = clusters.length > 0 || circadianPatterns.length > 0 || dayOfWeekPatterns.length > 0
+    || lagRelationships.length > 0 || bodyTimeOfDayPatterns.length > 0;
+  useEffect(() => {
+    if (loading || !hasFindings || reviewNoted.current) return;
+    reviewNoted.current = true;
+    void notePatternsSeen({ quiet: comfort.active });
+  }, [loading, hasFindings, comfort.active]);
+
   if (loading) return <ScreenSkeleton what="your insights" />;
 
   if (offlineUnavailable) {
@@ -808,7 +823,7 @@ export default function InsightsScreen() {
               onAction={() => { fetchCache.current = null; load(); }}
             />
           ) : (
-            <OfflineUnavailable detail="Insights haven’t loaded on this phone yet. They’re worked out from your synced entries, so they’ll appear once you’re back online." />
+            <OfflineUnavailable detail="Insights haven’t loaded on this phone yet. They’re calculated from your synced entries, so they’ll appear once you’re back online." />
           )}
         </View>
       </SafeAreaView>
