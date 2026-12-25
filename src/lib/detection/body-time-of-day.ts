@@ -18,6 +18,9 @@ export interface BodyTimeOfDayPattern {
   dayCount: number;         // days with both a morning and evening reading
   consistentDays: number;   // of those, how many showed the same direction
   dataQuality: 'solid' | 'partial' | 'limited';
+  /** Every day the count rests on, oldest first, so a count can be opened up
+   *  and checked. `holds` is whether that day went the stated direction. */
+  days: { date: string; morning: number; evening: number; holds: boolean }[];
 }
 
 export interface MorningEveningPair {
@@ -61,7 +64,13 @@ export function detectBodyTimeOfDayPatterns(pairs: MorningEveningPair[]): BodyTi
     if (absDiff < MIN_DIFFERENCE) continue;
 
     const direction: 'worse_in_evening' | 'worse_in_morning' = meanDelta > 0 ? 'worse_in_evening' : 'worse_in_morning';
-    const consistentDays = deltas.filter(d => (direction === 'worse_in_evening' ? d > 0 : d < 0)).length;
+    const days = [...rows]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(r => ({
+        date: r.date, morning: r.morning, evening: r.evening,
+        holds: direction === 'worse_in_evening' ? r.evening > r.morning : r.evening < r.morning,
+      }));
+    const consistentDays = days.filter(d => d.holds).length;
 
     results.push({
       domain,
@@ -70,6 +79,7 @@ export function detectBodyTimeOfDayPatterns(pairs: MorningEveningPair[]): BodyTi
       dayCount: rows.length,
       consistentDays,
       dataQuality: quality(absDiff, rows.length),
+      days,
     });
   }
 

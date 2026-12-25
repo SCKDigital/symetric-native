@@ -107,7 +107,25 @@ export interface PatternFinding {
   sentence: string;
   sentenceHighlights: SentenceHighlight[];
   evidenceLine: string;
+  /** What the count in evidenceLine rests on, a row per day or week, so it can
+   *  be opened and checked on the card. Only the findings whose detector keeps
+   *  its rows have this; the others show the count alone. */
+  evidenceRows?: EvidenceRow[];
+  /** "days" or "weeks", for "Show the 22 days". */
+  evidenceUnit?: 'days' | 'weeks';
 }
+
+export interface EvidenceRow {
+  /** "3 Nov", or "Week of 3 Nov". */
+  when: string;
+  /** "Morning 7, evening 3". */
+  detail: string;
+  /** Whether this row went the way the finding says. Shown in words. */
+  holds: boolean;
+}
+
+const short = (d: string) => parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const score = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
 // ── Mind/body: sustained/cycling clusters ─────────────────────────────────────
 
@@ -171,6 +189,16 @@ export function dayOfWeekFindings(patterns: DayOfWeekPattern[]): PatternFinding[
       sentence: `${label} runs ${diff} points ${hl} on ${period}, holding true in ${pat.consistentWeeks} of ${pat.weekCount} weeks.`,
       sentenceHighlights: [{ text: label, factor: pat.domain }],
       evidenceLine: `Observed in ${pat.consistentWeeks} of ${pat.weekCount} weeks`,
+      evidenceUnit: 'weeks' as const,
+      evidenceRows: (pat.weeks ?? []).map(w => ({
+        when: `Week of ${short(w.date)}`,
+        detail: w.otherAvg == null
+          ? `${pat.type === 'weekday_weekend' ? 'Weekend' : pat.dayName} ${score(w.standoutAvg)}, nothing else recorded that week`
+          : pat.type === 'weekday_weekend'
+            ? `Weekend ${score(w.standoutAvg)}, weekdays ${score(w.otherAvg)}`
+            : `${pat.dayName} ${score(w.standoutAvg)}, other days ${score(w.otherAvg)}`,
+        holds: w.holds,
+      })),
     };
   });
 }
@@ -517,6 +545,12 @@ export function bodyTimeOfDayFindings(patterns: BodyTimeOfDayPattern[]): Pattern
       sentence: `Your ${label} ${verb}, holding true on ${p.consistentDays} of ${p.dayCount} days.`,
       sentenceHighlights: [{ text: label, factor: p.domain }],
       evidenceLine: `${p.consistentDays} of ${p.dayCount} days with both a morning and an evening reading`,
+      evidenceUnit: 'days' as const,
+      evidenceRows: (p.days ?? []).map(d => ({
+        when: short(d.date),
+        detail: `Morning ${score(d.morning)}, evening ${score(d.evening)}`,
+        holds: d.holds,
+      })),
     };
   });
 }

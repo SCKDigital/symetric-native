@@ -24,6 +24,18 @@ export interface DayOfWeekPattern {
   weekCount: number; // distinct weeks the standout day had data
   consistentWeeks: number; // of those weeks, how many showed the same direction
   dataQuality: 'solid' | 'partial' | 'limited';
+  /** Every week the count rests on, oldest first, so "5 of 6 weeks" can be
+   *  opened up and checked. `date` is the first standout day of that week.
+   *  `otherAvg` is null when nothing else was recorded that week, which is a
+   *  week that could not hold. */
+  weeks: DayOfWeekWeek[];
+}
+
+export interface DayOfWeekWeek {
+  date: string;
+  standoutAvg: number;
+  otherAvg: number | null;
+  holds: boolean;
 }
 
 interface DayScore {
@@ -58,17 +70,39 @@ function quality(diff: number, weeks: number): 'solid' | 'partial' | 'limited' {
   return 'limited';
 }
 
-function countConsistentWeeks(targetByWeek: Map<string, number[]>, otherByWeek: Map<string, number[]>, direction: 'elevated' | 'reduced'): number {
-  let consistent = 0;
+/** One row per week the standout day (or weekend) has data. A week holds when
+ *  its own average sits on the stated side of that week's other days. The
+ *  number that hold is the pattern's consistentWeeks, counted exactly as it
+ *  was before the rows were kept. */
+function weekRows(
+  targetByWeek: Map<string, number[]>, otherByWeek: Map<string, number[]>,
+  firstDateByWeek: Map<string, string>, direction: 'elevated' | 'reduced',
+): DayOfWeekWeek[] {
+  const rows: DayOfWeekWeek[] = [];
   for (const [wk, targetScores] of targetByWeek) {
     const otherScores = otherByWeek.get(wk);
-    if (!otherScores || otherScores.length === 0) continue;
     const tAvg = mean(targetScores);
+    const date = firstDateByWeek.get(wk) ?? '';
+    if (!otherScores || otherScores.length === 0) {
+      rows.push({ date, standoutAvg: tAvg, otherAvg: null, holds: false });
+      continue;
+    }
     const oAvg = mean(otherScores);
     const wkDir = tAvg > oAvg ? 'elevated' : 'reduced';
-    if (wkDir === direction) consistent++;
+    rows.push({ date, standoutAvg: tAvg, otherAvg: oAvg, holds: wkDir === direction });
   }
-  return consistent;
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The earliest date in each ISO week, from a list of dates. */
+function firstDates(dates: string[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const d of dates) {
+    const wk = isoWeekKey(d);
+    const cur = out.get(wk);
+    if (!cur || d < cur) out.set(wk, d);
+  }
+  return out;
 }
 
 export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: TrackedFactor[]): DayOfWeekPattern[] {
@@ -132,7 +166,8 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
               wdByWeek.get(wk)!.push(score);
             }
           }
-          const consistentWeeks = countConsistentWeeks(weByWeek, wdByWeek, dir);
+          const weekList = weekRows(weByWeek, wdByWeek, firstDates(weekendDates), dir);
+          const consistentWeeks = weekList.filter(w => w.holds).length;
 
           results.push({
             domain,
@@ -145,6 +180,7 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
             weekCount: weeks,
             consistentWeeks,
             dataQuality: quality(diff, weeks),
+            weeks: weekList,
           });
         }
       }
@@ -190,7 +226,8 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
           otherByWeek.get(wk)!.push(score);
         }
       }
-      const consistentWeeks = countConsistentWeeks(targetByWeek, otherByWeek, dir);
+      const weekList = weekRows(targetByWeek, otherByWeek, firstDates(target.dates), dir);
+      const consistentWeeks = weekList.filter(w => w.holds).length;
 
       results.push({
         domain,
@@ -205,6 +242,7 @@ export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: Tracked
         weekCount: weeks,
         consistentWeeks,
         dataQuality: quality(diff, weeks),
+        weeks: weekList,
       });
     }
   }

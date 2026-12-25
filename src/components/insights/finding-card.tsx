@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, Text, View } from 'react-native';
 
 import HighlightedSentence from '@/components/shared/highlighted-sentence';
 
-import { CONFIDENCE_COPY, type Grade, type PatternFinding } from '@/lib/pattern-findings';
+import { CONFIDENCE_COPY, type EvidenceRow, type Grade, type PatternFinding } from '@/lib/pattern-findings';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS } from '@/theme/tokens.generated';
@@ -57,6 +57,41 @@ export default function FindingCard({ finding, lead = false, accent: accentProp,
       {visual}
       <Text style={styles.evidence}>{finding.evidenceLine}</Text>
       <ConfidenceMark grade={finding.grade} />
+      {finding.evidenceRows && finding.evidenceRows.length > 0 && (
+        <EvidenceRows rows={finding.evidenceRows} unit={finding.evidenceUnit ?? 'days'} />
+      )}
+    </View>
+  );
+}
+
+// The count, opened up. "21 of 22 days" is a claim; this is the 22 days, each
+// with what was recorded and whether it went the way the finding says. Closed
+// until asked for, so a card stays one sentence and a count by default.
+//
+// A row that didn't hold says so in words. It is never dimmed or coloured: the
+// days that go against a finding are the ones worth being able to read.
+function EvidenceRows({ rows, unit }: { rows: EvidenceRow[]; unit: 'days' | 'weeks' }) {
+  const styles = useStyles();
+  const [open, setOpen] = useState(false);
+  return (
+    <View>
+      <Pressable
+        onPress={() => setOpen(o => !o)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        style={styles.rowsToggle}>
+        <Text style={styles.rowsToggleText}>{open ? `Hide the ${unit}` : `Show the ${rows.length} ${unit}`}</Text>
+      </Pressable>
+      {open && (
+        <View style={styles.rows}>
+          {rows.map((r, i) => (
+            <View key={i} style={styles.evidenceRow}>
+              <Text style={styles.rowWhen}>{r.when}</Text>
+              <Text style={styles.rowDetail}>{r.detail}{r.holds ? '' : ' (didn’t hold)'}</Text>
+            </View>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
@@ -98,4 +133,12 @@ const useStyles = makeThemeStyles(th => ({
   dots: { flexDirection: 'row', gap: 3 },
   confidenceDot: { width: 7, height: 7, borderRadius: 3.5, borderWidth: 1, borderColor: th.colors.inkMuted },
   confidenceDotOn: { backgroundColor: th.colors.inkMuted },
+  // 44 high so the words are a full touch target, pulled back up by the same
+  // amount it adds so the card doesn't grow a gap under the confidence mark.
+  rowsToggle: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', marginTop: -6, marginBottom: -10 },
+  rowsToggleText: { fontSize: th.fs(14), lineHeight: th.fs(20), color: th.colors.link, textDecorationLine: 'underline' },
+  rows: { marginTop: 12, gap: 6, borderTopWidth: 1, borderTopColor: th.colors.line, paddingTop: 10 },
+  evidenceRow: { flexDirection: 'row', gap: 10 },
+  rowWhen: { width: th.fs(104), fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.inkMuted },
+  rowDetail: { flex: 1, fontSize: th.fs(13), lineHeight: th.fs(18), color: th.colors.ink },
 }));
