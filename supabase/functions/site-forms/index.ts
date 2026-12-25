@@ -61,9 +61,14 @@ Deno.serve(async (req) => {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
     if (form === 'waitlist') {
+      // "Where did you hear about symetric?", optional and off on the site
+      // until waitlist.heard exists (migration 20261226000001) and the privacy
+      // policy says it's collected. Sent only when filled in, so this function
+      // is safe to deploy before the column is there.
+      const heard = (fields.heard ?? '').trim().slice(0, 120);
       const { error } = await supabase
         .from('waitlist')
-        .upsert({ email }, { onConflict: 'email', ignoreDuplicates: true });
+        .upsert(heard ? { email, heard } : { email }, { onConflict: 'email', ignoreDuplicates: true });
       if (error) throw error;
       return redirect(origin, thanks);
     }
