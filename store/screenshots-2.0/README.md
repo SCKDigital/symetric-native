@@ -30,11 +30,23 @@ needed; puppeteer comes from `scripts/data-film/node_modules` (set
    The canvas uses uploaded copies of the pictures (the BLOB ids at the top
    of `variations.cjs`), so a changed picture has to be uploaded again.
 
+## Store-sized PNGs
+
+6. `node export.cjs [dir]` writes the seven cards to `export/`: `google-play`
+   (9:16, 1809 x 3216, which is what Play Console's phone slot accepts),
+   `app-store-6.9` (1320 x 2868) and `app-store-6.3` (1206 x 2622). Pass a
+   folder of card files saved from the live canvas to pick up edits made there.
+7. `node formfactors.cjs [dir]` writes Play's other sections: `tablet-7`,
+   `tablet-10` (9:16), `foldable` (1:1, 4:3 and two 10:16), `desktop` (16:9,
+   for the Chromebook slot) and `feature-graphic` (1024 x 500). The app is
+   locked to portrait, so each device is drawn upright with a real capture
+   at that screen size (`sshots/large`, taken with `VIEW=... node cap.cjs`).
+
 `build-canvas.cjs` is the earlier eight-card set and the Play feature
 graphic, kept on the canvas for comparison.
 
 ## Not done yet
 
-- Final PNG export at 1206 x 2622.
 - The background ribbon band is still drawn from the Aisha sample.
-- The feature graphic has not been redone for this set.
+- The feature graphic still carries the first set's headline.
+- The tablet, foldable and desktop cards are not on the canvas, only in `export/`.

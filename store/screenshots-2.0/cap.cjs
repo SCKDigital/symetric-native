@@ -1,6 +1,7 @@
 // Drives the local web demo and saves phone screenshots at 3x (1170 x 2532).
 //   NODE_PATH=<native>/scripts/data-film/node_modules node cap.cjs <out-dir> <step>...
-// Steps: <text> tap | shot:<name> | list | wait:<ms> | scroll:<px> | goto:<path> | text (print visible text)
+// VIEW=800x1280x2 sets another screen size (width x height x pixel ratio); PORT picks the server.
+// Steps: <text> tap | seek:<text> (scroll to it) | shot:<name> | list | wait:<ms> | scroll:<px> | goto:<path> | text (print visible text)
 // Before every shot the demo-only "Tour" button and any tour card are removed.
 const puppeteer = require('puppeteer-core');
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
@@ -45,7 +46,8 @@ async function closeTour(page) {
   const [out, ...steps] = process.argv.slice(2);
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new' });
   const page = await browser.newPage();
-  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3 });
+  const [vw, vh, vs] = (process.env.VIEW || '390x844x3').split('x').map(Number);
+  await page.setViewport({ width: vw, height: vh, deviceScaleFactor: vs });
   await page.goto('http://localhost:' + (process.env.PORT || 8100) + '/', { waitUntil: 'networkidle0' });
   await sleep(2500);
   await closeTour(page);
@@ -68,6 +70,20 @@ async function closeTour(page) {
         const el = scrollers[scrollers.length - 1];
         if (el) el.scrollTop = px;
       }, Number(step.slice(7)));
+      await sleep(500);
+    } else if (step.startsWith('seek:')) {
+      // Scroll so the element whose text starts with this sits near the top.
+      const ok = await page.evaluate(t => {
+        const els = [...document.querySelectorAll('div, span, p, h1, h2, h3')].filter(e => (e.textContent || '').trim().startsWith(t));
+        const el = els[els.length - 1];
+        if (!el) return false;
+        el.scrollIntoView({ block: 'start' });
+        const scrollers = [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible');
+        const sc = scrollers[scrollers.length - 1];
+        if (sc) sc.scrollTop = Math.max(0, sc.scrollTop - 28);
+        return true;
+      }, step.slice(5));
+      if (!ok) console.log(step + ': NOT FOUND');
       await sleep(500);
     } else if (step === 'list') {
       await closeTour(page);
