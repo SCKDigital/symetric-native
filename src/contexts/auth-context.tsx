@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthChangeEvent, Session, User } from '@supabase/auth-js';
 
+import { clearAccountDeleted } from '@/lib/account-deleted-notice';
 import { identifyUser, resetUser } from '@/lib/analytics';
 import { buildEmailRedirectUrl } from '@/lib/auth-deep-link';
 import { readCache, writeCache } from '@/lib/offline/cache';
@@ -139,6 +140,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (session) console.warn('[auth] session could not be refreshed; continuing on the stored one until online');
         }
         const nextUserId = session?.user?.id ?? null;
+        // Signed in again (a link from an older email, say): the notice about
+        // a deleted account has had its moment and mustn't show at the next
+        // ordinary sign-out.
+        if (nextUserId) clearAccountDeleted();
         const identityChanged = nextUserId !== currentUserId;
         currentUserId = nextUserId;
 

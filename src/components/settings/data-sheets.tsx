@@ -117,7 +117,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
       </View>
       <Text style={styles.hint}>
         {fmt === 'CSV'
-          ? 'CSV files for check-ins, sleep logs, patterns and markers, plus body check-ins and events if you track them. They are shared one after another.'
+          ? 'CSV files for check-ins, sleep logs, patterns and events, plus body check-ins and body events if you track them. They are shared one after another.'
           : 'A single JSON file with everything you have recorded, including body tracking and appointments.'}
       </Text>
       {privacy.note}
@@ -201,7 +201,10 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
     setDeleting(false);
     if (results.some(r => r.error)) {
       console.error('[DeleteRangeSheet] delete failed:', results.map(r => r.error));
-      setError('That range wasn’t deleted. Nothing has been removed. Try again.');
+      // Four separate deletes: some may have gone through, so the screens
+      // behind re-read, and the message doesn't claim nothing was removed.
+      notifyServerChanged();
+      setError('That range wasn’t fully deleted. Try again to remove the rest.');
       return;
     }
     // History and Today are already open behind this sheet and only read on
@@ -293,7 +296,7 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
   return (
     <SheetShell
       title="Delete all data and account"
-      description="Everything you have recorded, mind, body, cycle, markers and appointments, is removed along with your account and sign-in. It happens straight away, then you are signed out, and encrypted backups holding it expire within 7 days. This is permanent and cannot be undone."
+      description="Everything you have recorded, mind, body, cycle, events and appointments, is removed along with your account and sign-in. It happens straight away, then you are signed out, and encrypted backups holding it expire within 7 days. This is permanent and cannot be undone."
       onClose={onClose}>
       <Text style={styles.fieldLabel}>Type DELETE to confirm</Text>
       <TextInput

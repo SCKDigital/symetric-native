@@ -80,9 +80,11 @@ const CODE_MAX = 8;
  * "Invalid login credentials"). She gets a sentence that says what happened
  * and what to do, without blame.
  */
-function calmAuthError(err: unknown): string {
+function calmAuthError(err: unknown, forCode = false): string {
   const message = err instanceof Error ? err.message : '';
-  if (/token|otp/i.test(message)) {
+  // Only where a code was typed: sending the email can fail with a message
+  // that mentions "otp" too, and nobody has entered a code at that point.
+  if (forCode && /token|otp/i.test(message)) {
     return 'That code didn’t match, or it has expired. Check it against the newest email, or send yourself a new one.';
   }
   if (/rate limit|too many|seconds/i.test(message)) {
@@ -147,6 +149,8 @@ export function AuthScreen() {
   };
 
   const handleCodeSubmit = async () => {
+    // The keyboard's go key comes here too, past the disabled button.
+    if (loading || code.length < CODE_MIN) return;
     if (!isOnline()) {
       setError('Signing in needs a connection. Try again once you’re back online.');
       return;
@@ -159,7 +163,7 @@ export function AuthScreen() {
       await signInWithEmailCode(email, code);
     } catch (err: unknown) {
       console.error('[AuthScreen] code sign-in failed:', err);
-      setError(calmAuthError(err));
+      setError(calmAuthError(err, true));
     } finally {
       setLoading(false);
     }

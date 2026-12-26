@@ -9,6 +9,7 @@ import {
   loadKept, pickStopCandidate, saveKept, STREAK_DAYS,
   type Reading, type StopCandidate,
 } from '@/lib/stop-tracking';
+import { MIN_DOMAINS } from '@/lib/settings-domains';
 import { IS_DEMO, supabase, type BodyDomainType, type DomainType } from '@/lib/supabase';
 import { useAppOpenId } from '@/lib/tips/app-open';
 
@@ -101,15 +102,29 @@ export function useStopTrackingPrompt(suppressed: boolean): StopTrackingPrompt {
 
   const stop = useCallback(async () => {
     if (!userId || !current) return false;
-    const { candidate: c, activeMind } = current;
-    const { error } = c.kind === 'mind'
-      ? await saveCheckInSettings(userId, {
-          active_domains: activeMind.filter(d => d !== c.domain),
+    const { candidate: c } = current;
+    let error: unknown = null;
+    if (c.kind === 'mind') {
+      // Read the list again: the one found when the app opened may be old by
+      // the time this is answered (a measure added or removed in Settings
+      // while the question was held back), and saving it would undo that.
+      const fresh = await supabase.from('check_in_settings').select('active_domains, quick_checkin_domains').eq('user_id', userId).maybeSingle();
+      if (fresh.error) return false;
+      const activeNow = resolveActiveDomains(fresh.data as never);
+      if (activeNow.includes(c.domain)) {
+        if (activeNow.length <= MIN_DOMAINS) return false;
+        ({ error } = await saveCheckInSettings(userId, {
+          active_domains: activeNow.filter(d => d !== c.domain),
           updated_at: new Date().toISOString(),
-        })
-      : await saveProfile(userId, {
-          body_domains_active: (profile?.body_domains_active ?? []).filter(d => d !== c.domain),
-        });
+        }));
+      }
+    } else {
+      // An empty list reads as "not set, ask about everything", so the
+      // measures every body check-in needs stay in it.
+      const remaining = (profile?.body_domains_active ?? []).filter(d => d !== c.domain);
+      const required = CHECKIN_BODY_DOMAIN_ORDER.filter(d => BODY_DOMAINS[d].required && !remaining.includes(d));
+      ({ error } = await saveProfile(userId, { body_domains_active: [...remaining, ...required] }));
+    }
     if (error) return false;
     if (c.kind === 'body') await refreshProfile();
     setAnsweredOpen(openId);
