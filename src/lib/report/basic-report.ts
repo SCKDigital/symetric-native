@@ -35,7 +35,7 @@ interface FitSection extends FlowSection {
 }
 
 function moreRow(n: number): FlowRow {
-  const text = `+${n} more in the comprehensive report`;
+  const text = `+${n} more in the full report`;
   return { html: `<p class="deferred-note">${esc(text)}</p>`, heightPt: textHeightPt(text) + 8 };
 }
 
@@ -44,7 +44,7 @@ function trimmed(s: FitSection, cut: number): FlowSection {
   const rows = s.rows.slice(0, s.rows.length - cut);
   if (rows.length > 0) return { ...s, rows, footer: moreRow(cut) };
   // Nothing of it left: one line in its place, no heading.
-  const text = `${s.title ?? 'More'}: ${cut} in the comprehensive report`;
+  const text = `${s.title ?? 'More'}: ${cut} in the full report`;
   return { rows: [], empty: { html: `<p class="deferred-note">${esc(text)}</p>`, heightPt: textHeightPt(text) + 8 } };
 }
 
@@ -132,7 +132,7 @@ function chartsOrNote(params: Parameters<typeof chartPage>[0], group: string): {
   return { page: chartPage(params) };
 }
 
-const METHOD_NOTE = "Each domain is compared with this patient's own rolling baseline, never a population norm. Clear, likely and early say how much data stands behind a pattern. The comprehensive report sets out every entry, the method and data quality in full.";
+const METHOD_NOTE = "Each domain is compared with this patient's own rolling baseline, never a population norm. Clear, likely and early say how much data stands behind a pattern. The full report sets out every entry, the method and data quality in full.";
 
 /** Most-logged sites beside the map, where its notes leave room. */
 const SITES_BESIDE_MAP = 6;
@@ -174,7 +174,7 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
     <p class="kicker">Symptom record, prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(page1.userName ?? 'Patient')}</span></div>
     <p class="subtitle">${esc(fmtFull(page1.dateFrom))} - ${esc(fmtFull(page1.dateTo))}</p>
-    <p class="report-period">${page1.rangeLabel ? `${esc(page1.rangeLabel)}. ` : ''}Basic report: a summary. Every entry is in the comprehensive report.</p>
+    <p class="report-period">${page1.rangeLabel ? `${esc(page1.rangeLabel)}. ` : ''}Summary report. Every entry is in the full report.</p>
     ${coverageHtml(page1.completedCheckIns, page1.totalScheduled, '')}
     <p class="deferred-note" style="margin-bottom:6pt;">${esc(METHOD_NOTE)}</p>`,
     // The coverage row is about 16pt taller than the line it replaced.

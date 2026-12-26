@@ -69,18 +69,18 @@ export function ActiveWindowSheet({ currentStart, currentEnd, timeFormat, onSave
       await onSave(start, end);
       onClose();
     } catch {
-      setSaveError('Your active window didn’t save. Your times are still here. Try again.');
+      setSaveError('Your waking hours didn’t save. Your times are still here. Try again.');
       setSaving(false);
     }
   };
 
   return (
-    <SheetShell title="Active window" description="The hours check-ins can be scheduled in." onClose={onClose}>
+    <SheetShell title="Waking hours" description="The hours check-ins can be scheduled in." onClose={onClose}>
       <View style={styles.timeRow}>
-        <TimeField label="Opens" value={start} timeFormat={timeFormat} onChange={setStart} />
-        <TimeField label="Closes" value={end} timeFormat={timeFormat} onChange={setEnd} />
+        <TimeField label="Up by" value={start} timeFormat={timeFormat} onChange={setStart} />
+        <TimeField label="Winding down" value={end} timeFormat={timeFormat} onChange={setEnd} />
       </View>
-      {!isValid && <Text style={styles.error}>Your window needs to be at least six hours long.</Text>}
+      {!isValid && <Text style={styles.error}>Your waking hours need to be at least 6 hours long.</Text>}
       {saveError && <Text style={styles.error}>{saveError}</Text>}
       <SheetButton label={saving ? 'Saving...' : 'Save'} onPress={handleSave} disabled={!isValid || saving} />
       <SheetCancel onPress={onClose} />
@@ -144,7 +144,7 @@ export function DndSheet({ dndStartTime, dndEndTime, window, timeFormat, onTimeC
   const problem = quietHoursProblem({ start, end }, window);
   return (
     <SheetShell
-      title="Do not disturb hours"
+      title="Quiet hours"
       description={`No notifications during these hours. They sit inside your waking hours (${formatWindowTime(window.start, timeFormat)} to ${formatWindowTime(window.end, timeFormat)}). Check-ins still appear when you open the app.`}
       onClose={onClose}>
       <View style={styles.timeRow}>

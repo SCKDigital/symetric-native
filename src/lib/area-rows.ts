@@ -70,13 +70,13 @@ export function buildAreaRows(input: BuildAreaRowsInput): AreaRow[] {
 function buildMindRow({ findings, trackedDomainCount }: MindInput): AreaRow {
   const count = countFindings(findings);
   if (count === 0) {
-    return { area: 'mind', label: 'Mind', subtitle: trackedDomainCount > 0 ? `${trackedDomainCount} domains steady` : 'No standout patterns yet', state: 'empty' };
+    return { area: 'mind', label: 'Mind', subtitle: trackedDomainCount > 0 ? `${trackedDomainCount} steady` : 'No standout patterns yet', state: 'empty' };
   }
   const steady = Math.max(0, trackedDomainCount - count);
   return {
     area: 'mind',
     label: 'Mind',
-    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''}, ${steady} domain${steady !== 1 ? 's' : ''} steady` : `${count} pattern${count !== 1 ? 's' : ''}`,
+    subtitle: steady > 0 ? `${count} pattern${count !== 1 ? 's' : ''}, ${steady} steady` : `${count} pattern${count !== 1 ? 's' : ''}`,
     state: 'active',
   };
 }

@@ -204,7 +204,7 @@ export default function MindAreaDetail({
       {changedCount === 0 ? (
         <View>
           <Text style={styles.sectionLabel}>What’s changed</Text>
-          <Text style={styles.emptyText}>No standout patterns in this window yet.</Text>
+          <Text style={styles.emptyText}>No standout patterns in this range yet.</Text>
         </View>
       ) : (
         <CollapsibleRow label="What’s changed" defaultOpen meta={`${changedCount}`}>

@@ -49,14 +49,14 @@ export async function describeTestFailure(error: unknown): Promise<string> {
   }
 
   if (code === 'no_subscription') {
-    return 'This device isn’t registered for notifications. Turn Push notifications off, then on again.';
+    return 'This phone isn’t registered for notifications. Turn Push notifications off, then on again.';
   }
   if (code === 'DeviceNotRegistered' || code === 'subscription_expired') {
-    return 'This device’s registration has expired. Turn Push notifications off, then on again.';
+    return 'This phone’s registration has expired. Turn Push notifications off, then on again.';
   }
   if (code === 'InvalidCredentials' || code === 'MismatchSenderId') {
     // Nothing the user can do — the app's own push credentials are wrong.
-    return `Notifications aren’t set up correctly for this build (${code}). This needs fixing in the app, not on your device.`;
+    return `Notifications aren’t set up correctly for this build (${code}). This needs fixing in the app, not on your phone.`;
   }
   if (code === 'MessageRateExceeded') {
     return 'Too many test notifications just now. Wait a minute and try again.';

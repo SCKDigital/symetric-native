@@ -314,7 +314,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
             <SetupCard
               primary={primary}
               title="Turn on reminders?"
-              body="Check-ins come at different times in your hours, so a reminder is how you know one is ready. Reminders only ever say “Check-in ready.”"
+              body="Check-ins come at different times in your waking hours, so a reminder is how you know one is ready. Reminders only ever say “Check-in ready.”"
               action="Turn on"
               busy={busy}
               onPress={() => handleNotifications(true)}

@@ -108,11 +108,11 @@ export function RescheduleTimePickerSheet({ checkIn, settings, allCheckIns, time
     const nowMinutes = nowH * 60 + nowM;
 
     if (nowMinutes >= winEndMinutes) {
-      setError("There's no time left in your active window today.");
+      setError("There's no time left in your waking hours today.");
       return;
     }
     if (pickedMinutes < winStartMinutes || pickedMinutes > winEndMinutes) {
-      setError(`That time is outside your active window (${formatWindowTime(settings.window_start, timeFormat)} - ${formatWindowTime(settings.window_end, timeFormat)}).`);
+      setError(`That time is outside your waking hours (${formatWindowTime(settings.window_start, timeFormat)} to ${formatWindowTime(settings.window_end, timeFormat)}).`);
       return;
     }
     if (pickedMinutes <= nowMinutes) {
@@ -138,7 +138,7 @@ export function RescheduleTimePickerSheet({ checkIn, settings, allCheckIns, time
   };
 
   return (
-    <SheetShell title="Reschedule mind check-in" description="Pick a new time within your active window." onClose={onClose}>
+    <SheetShell title="Reschedule mind check-in" description="Pick a new time within your waking hours." onClose={onClose}>
       <Pressable onPress={onBack} style={styles.backRow}>
         <Text style={styles.backText}>‹ All check-ins</Text>
       </Pressable>

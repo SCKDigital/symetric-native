@@ -255,9 +255,9 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
     }
 
     const kind =
-      e.event_type === 'all_elevated' ? 'every tracked domain higher than typical at once'
-      : e.event_type === 'all_suppressed' ? 'every tracked domain lower than typical at once'
-      : 'three or more domains dropping within 48 hours';
+      e.event_type === 'all_elevated' ? 'everything you track higher than typical at once'
+      : e.event_type === 'all_suppressed' ? 'everything you track lower than typical at once'
+      : 'three or more dropping within 48 hours';
     push(CROSS_DOMAIN, { key: `${e.event_type}:${i}`, kind, count: e.frequency, unit: 'days', occurrences });
   });
 
@@ -265,7 +265,7 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
   byDomain.forEach((entries, domain) => {
     groups.push({
       domain,
-      label: domain === CROSS_DOMAIN ? 'Across your domains' : factorLabel(domain),
+      label: domain === CROSS_DOMAIN ? 'Across everything you track' : factorLabel(domain),
       entries,
       total: entries.reduce((sum, e) => sum + e.count, 0),
     });

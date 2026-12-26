@@ -67,7 +67,7 @@ export default function BodySiteHeatmap({ sites }: { sites: BodySiteFrequency[] 
   const unplaced = sites.filter(s => !placed.has(`${s.region}|${s.side ?? ''}`));
 
   if (sites.length === 0) {
-    return <Text style={styles.empty}>No pain or event sites logged in this window.</Text>;
+    return <Text style={styles.empty}>No pain or event sites logged in this range.</Text>;
   }
 
   const marker = (region: string, side: BodySide | null, x: number, y: number) => {

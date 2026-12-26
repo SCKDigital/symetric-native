@@ -177,7 +177,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
 
   const days = Math.round((parseDateString(toDate).getTime() - parseDateString(fromDate).getTime()) / 86_400_000) + 1;
   const optionsSummary = [
-    comprehensive ? 'Comprehensive report' : 'Basic report',
+    comprehensive ? 'Full report' : 'Summary report',
     reportName.trim() ? `for ${reportName.trim()}` : null,
   ].filter(Boolean).join(', ');
 
@@ -204,7 +204,7 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       </View>
 
       {checkInCount !== null && checkInCount === 0 && (
-        <Text style={styles.statusText}>No check-ins in this period. Choose a longer range, or check in a few more times first.</Text>
+        <Text style={styles.statusText}>No check-ins in this range. Choose a longer one, or check in a few more times first.</Text>
       )}
       {privacy.note}
       {error && <Text style={styles.errorText}>{error}</Text>}
@@ -259,14 +259,14 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
 
           <View style={styles.includeList}>
             <IncludeToggle
-              label="Basic report"
-              hint="A summary: your main patterns, mind and body, on up to 5 pages."
+              label="Summary report"
+              hint="Your main patterns, mind and body, on up to 5 pages."
               radio
               checked={!comprehensive}
               onToggle={() => setReportVariant('basic')}
             />
             <IncludeToggle
-              label="Comprehensive report"
+              label="Full report"
               hint="Every entry in full. Usually 15 to 20 pages."
               radio
               checked={comprehensive}
@@ -279,8 +279,8 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
                 {/* Only meaningful with body included, so only offered then. */}
                 {includeBody && (
                   <IncludeToggle
-                    label="Include full detail"
-                    hint="Adds every pain and breathing description, in your own terms. Can add several pages."
+                    label="Include pain and breathing descriptions"
+                    hint="Every one, in your own terms. Can add several pages."
                     nested={2}
                     checked={includeBodyDetail}
                     onToggle={() => setIncludeBodyDetail(v => !v)}

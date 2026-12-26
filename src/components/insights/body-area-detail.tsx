@@ -186,11 +186,11 @@ export default function BodyAreaDetail({
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Symptom levels</Text>
         <Text style={styles.daysLoggedText}>
-          {daysLogged} day{daysLogged !== 1 ? 's' : ''} logged in this window. Tap a symptom for its readings
+          {daysLogged} day{daysLogged !== 1 ? 's' : ''} logged in this range. Tap a symptom for its readings
         </Text>
 
         {domains.length === 0 ? (
-          <Text style={styles.emptyText}>No body check-ins logged in this window yet.</Text>
+          <Text style={styles.emptyText}>No body check-ins logged in this range yet.</Text>
         ) : (
           <View style={styles.list}>
             {domains.flatMap(d => {

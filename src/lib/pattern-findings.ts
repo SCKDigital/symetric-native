@@ -273,10 +273,10 @@ export function patternEvolutionFindings(evos: PatternEvolution[]): PatternFindi
 
 const RARE_EVENT_SENTENCES: Record<RareEvent['event_type'], (n: number) => string> = {
   consecutive_poor_sleep: n => `Sleep dropped to its lowest level for three or more nights in a row, ${n === 1 ? 'once' : `${n} times`}.`,
-  all_elevated: n => `Every tracked domain was higher than typical at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
-  all_suppressed: n => `Every tracked domain was low at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
-  extreme_spike: n => `One domain moved far from what is typical for you, ${n === 1 ? 'once' : `${n} times`}.`,
-  multi_crash: n => `Several domains dropped sharply within two days, ${n === 1 ? 'once' : `${n} times`}.`,
+  all_elevated: n => `Every tracked measure was higher than typical at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
+  all_suppressed: n => `Every tracked measure was low at the same time, ${n === 1 ? 'once' : `${n} times`}.`,
+  extreme_spike: n => `One measure moved far from what is typical for you, ${n === 1 ? 'once' : `${n} times`}.`,
+  multi_crash: n => `Several measures dropped sharply within two days, ${n === 1 ? 'once' : `${n} times`}.`,
 };
 
 // Rare events don't carry their own area — mind-domain and body-domain rare

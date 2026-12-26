@@ -283,7 +283,7 @@ export default function PatternDetailScreen({
       <View style={[styles.sections, unavailable && { display: 'none' }]}>
         {primaryDomain && (
           <View>
-            <Text style={styles.sectionLabel}>Primary domain</Text>
+            <Text style={styles.sectionLabel}>Main measure</Text>
             <DomainStatCard domain={primaryDomain} baselines={baselines} avgInCluster={clusterAvg(primaryDomain)} />
           </View>
         )}
@@ -350,7 +350,7 @@ export default function PatternDetailScreen({
               return <MetaRow label="Compared with typical" value={describeDeviationFromUsual(avg, bl, direction)} />;
             })()}
             {coAffected.length > 0 && (
-              <MetaRow label="Domains also affected" value={coAffected.map(d => factorLabel(d.domain)).join(', ')} />
+              <MetaRow label="Also moved" value={coAffected.map(d => factorLabel(d.domain)).join(', ')} />
             )}
           </View>
         </View>

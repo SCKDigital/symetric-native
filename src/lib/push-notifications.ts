@@ -182,7 +182,7 @@ export async function subscribeToPushNotifications(userId: string): Promise<Push
       return {
         success: false,
         reason: 'blocked',
-        message: 'Notifications are blocked. Enable them for symetric in your device Settings, then try again.',
+        message: 'Notifications are blocked. Turn them on for symetric in your phone’s settings, then try again.',
       };
     }
 

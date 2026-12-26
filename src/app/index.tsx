@@ -462,7 +462,7 @@ function TodayHome() {
         <SleepCard onLogged={refresh} primary={primaryOwner === 'sleep'} onWantsPrimary={wantPrimary.sleep} />
 
         {checkInsUnavailable && (
-          <OfflineUnavailable detail="Today’s check-ins haven’t loaded on this phone yet. They will once you’re back online. Sleep, body and bonus check-ins still work and sync later." />
+          <OfflineUnavailable detail="Today’s check-ins haven’t loaded on this phone yet. They will once you’re back online. Sleep, body and extra check-ins still work and sync later." />
         )}
         <View style={[styles.statusBlock, (checkInsUnavailable || isOnBreak(profile)) && { display: 'none' }]}>
           {allDone ? (
@@ -500,7 +500,7 @@ function TodayHome() {
                   : !checkInSettings
                     ? 'Nothing is scheduled for today yet.'
                     : windowNotYetOpen
-                      ? `Your check-in window opens at ${formatWindowTime(checkInSettings.window_start, timeFormat)}.`
+                      ? `Check-ins start at ${formatWindowTime(checkInSettings.window_start, timeFormat)}.`
                       : "Today's check-ins haven't been set up yet."}
               </Text>
               {(schedulingError || (!windowNotYetOpen && checkInSettings)) && (
@@ -510,7 +510,7 @@ function TodayHome() {
               )}
             </>
           ) : (
-            <Text style={styles.statusBody}>Your mind check-in window has closed for today</Text>
+            <Text style={styles.statusBody}>Mind check-ins have finished for today</Text>
           )}
         </View>
 

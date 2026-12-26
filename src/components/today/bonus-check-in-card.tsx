@@ -24,7 +24,7 @@ import { RADIUS, SIZE } from '@/theme/tokens.generated';
 import PrimaryButton from '@/components/shared/primary-button';
 import { SupportNowLink } from '@/components/shared/support-now';
 
-// Port of the web app's QuickMoodCard.tsx — the "Log a bonus mind check-in"
+// Port of the web app's QuickMoodCard.tsx — the "Log an extra mind check-in"
 // row at the foot of Today, and the slider sheet behind it. Unlike a scheduled
 // check-in this INSERTS a new completed check_ins row rather than updating one,
 // which is why it can't just reuse CheckInForm (that updates an existing row).
@@ -64,7 +64,7 @@ interface Props {
   /** Only forwarded to the edit modal, which shows each domain's baseline. */
   baselines?: Record<DomainType, number>;
   onLogged?: () => void;
-  /** Whether to draw the "Log a bonus mind check-in" row. Off for the app
+  /** Whether to draw the "Log an extra mind check-in" row. Off for the app
    *  session in which someone makes their first check-in, where Today's
    *  "Check in now" card already does the same job. The sheet and the edit
    *  row still work, because "Check in now" opens this component's sheet. */
@@ -263,7 +263,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
   const bonusEditable = bonusCompletedAt !== null && isWithinEditWindow(bonusCompletedAt, nowMs);
 
   // Pieces both styles show.
-  const sheetTitle = first ? 'Your first check-in' : 'Bonus mind check-in';
+  const sheetTitle = first ? 'Your first check-in' : 'Extra mind check-in';
   const privacyLine = first && (
     <Text style={[styles.privacy, checkInStyle === 'numbers' && styles.privacyAboveCard]}>
       Stored in your own encrypted account. Patterns are calculated on this phone, and no AI reads your record.
@@ -274,7 +274,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
   // anything.
   const cooldownNotice = isOnCooldown && (
     <Text style={styles.cooldownNotice}>
-      You have logged a bonus check-in in the last hour. You can log another in {formatTimeRemaining(timeRemaining)}.
+      You have logged an extra check-in in the last hour. You can log another in {formatTimeRemaining(timeRemaining)}.
     </Text>
   );
   // The scheduled check-in's questions. The first check-in starts every card
@@ -302,7 +302,7 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
           }}
           accessibilityRole="button"
           style={({ pressed }) => [styles.trigger, isOnCooldown && styles.triggerDisabled, pressed && !isOnCooldown && styles.pressed]}>
-          <Text style={styles.triggerText}>Log a bonus mind check-in</Text>
+          <Text style={styles.triggerText}>Log an extra mind check-in</Text>
           {isOnCooldown ? (
             <Text style={styles.triggerMeta}>Available in {formatTimeRemaining(timeRemaining)}</Text>
           ) : saved ? (
@@ -317,9 +317,9 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
         <Pressable
           onPress={() => setEditing(true)}
           accessibilityRole="button"
-          accessibilityLabel={`Edit last bonus check-in, ${getMinutesRemaining(bonusCompletedAt, nowMs)} minutes remaining`}
+          accessibilityLabel={`Edit last extra check-in, ${getMinutesRemaining(bonusCompletedAt, nowMs)} minutes remaining`}
           style={({ pressed }) => [styles.editRow, pressed && styles.pressed]}>
-          <Text style={styles.editRowText}>Edit last bonus check-in</Text>
+          <Text style={styles.editRowText}>Edit last extra check-in</Text>
           <Text style={styles.editRowMeta}>{getMinutesRemaining(bonusCompletedAt, nowMs)} min remaining</Text>
         </Pressable>
       )}

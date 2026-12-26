@@ -486,7 +486,7 @@ export default function SettingsScreen() {
           <RowDivider />
           <SettingsRow
             icon={<ClockIcon />}
-            label="Active window"
+            label="Waking hours"
             subtitle={checkInSettings
               ? `${formatWindowTime(checkInSettings.window_start, timeFormat)} to ${formatWindowTime(checkInSettings.window_end, timeFormat)}`
               : undefined}
@@ -587,7 +587,7 @@ export default function SettingsScreen() {
         <SectionCard>
           <SettingsRow
             icon={<BellSlashIcon />}
-            label="Do not disturb"
+            label="Quiet hours"
             subtitle="Check-ins still appear when you open the app"
             toggle={{ value: dndEnabled, onValueChange: () => handleToggleDND(!dndEnabled) }}
           />
@@ -595,7 +595,7 @@ export default function SettingsScreen() {
             <>
               <RowDivider />
               <SettingsRow
-                icon={<ClockIcon />} label="Do not disturb hours"
+                icon={<ClockIcon />} label="Quiet between"
                 subtitle={`${formatWindowTime(dndStartTime, timeFormat)} to ${formatWindowTime(dndEndTime, timeFormat)}`}
                 right={<RowValue>Edit</RowValue>} onPress={() => setSheet('dnd')}
               />
@@ -633,7 +633,7 @@ export default function SettingsScreen() {
               <SettingsRow
                 icon={<PaperPlaneIcon />} iconColor="slate"
                 label="Send test notification"
-                subtitle={pushEnabled ? 'Check that delivery is working on this device' : 'Enable push notifications first'}
+                subtitle={pushEnabled ? 'Check that delivery is working on this phone' : 'Enable push notifications first'}
                 right={
                   <Pressable
                     onPress={guardOnline(handleSendTestNotification, 'Sending a test notification')}

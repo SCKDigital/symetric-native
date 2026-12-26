@@ -44,7 +44,7 @@ export function clusterDescription(cluster: DetectedCluster): string {
   const domains = cluster.domains_involved ?? [];
   const dir = cluster.direction;
   const dirWord = dir === 'elevated' ? 'higher' : 'lower';
-  if (domains.length === 0) return `Several domains ${dirWord} than typical`;
+  if (domains.length === 0) return `Several ${dirWord} than typical`;
   if (domains.length === 1) return `Consistently ${dirWord} than typical`;
   if (domains.length <= 3) return `Both ${dirWord} than typical`;
   return `${dirWord.charAt(0).toUpperCase() + dirWord.slice(1)} than typical`;

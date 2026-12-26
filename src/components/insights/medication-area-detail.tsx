@@ -101,7 +101,7 @@ export default function MedicationAreaDetail({ onBack, impacts, awaitingMarkers:
 
       <AllEventsList onChanged={onEventsChanged} cycleTrackingEnabled={cycleTrackingEnabled} />
 
-      <Text style={styles.disclaimer}>These are observations from your data, not clinical conclusions. Patterns in the period after a marker don’t imply causation.</Text>
+      <Text style={styles.disclaimer}>These are observations from your data, not clinical conclusions. Patterns in the period after an event don’t imply causation.</Text>
     </ScrollView>
   );
 }

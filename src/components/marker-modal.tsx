@@ -157,10 +157,10 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
       <Modal transparent animationType="fade" onRequestClose={onClose}>
         <Pressable style={styles.overlay} onPress={onClose}>
           <Pressable style={styles.confirmCard} onPress={e => e.stopPropagation()}>
-            <Text style={styles.confirmTitle}>Delete this marker?</Text>
+            <Text style={styles.confirmTitle}>Delete this event?</Text>
             <Text style={styles.confirmBody}>You can always add it back later.</Text>
             <Pressable onPress={handleDelete} disabled={deleting} style={[styles.deleteButton, deleting && styles.deleteButtonDisabled]}>
-              {deleting ? <ActivityIndicator color={th.colors.onDanger} /> : <Text style={styles.deleteButtonText}>Delete marker</Text>}
+              {deleting ? <ActivityIndicator color={th.colors.onDanger} /> : <Text style={styles.deleteButtonText}>Delete event</Text>}
             </Pressable>
             <Pressable onPress={() => setConfirmDelete(false)} style={styles.cancelTextButton}>
               <Text style={styles.cancelTextButtonText}>Cancel</Text>
@@ -177,7 +177,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
         <Pressable style={styles.overlay} onPress={onClose}>
           <Pressable style={styles.card} onPress={e => e.stopPropagation()}>
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-              <Text style={styles.title}>{isEditing ? 'Edit marker' : 'Add marker'}</Text>
+              <Text style={styles.title}>{isEditing ? 'Edit event' : 'Add an event'}</Text>
 
               {/* ── Type selector ─────────────────────────────────────────── */}
               <View style={styles.field}>
@@ -324,13 +324,13 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                   <Text style={styles.cancelButtonText}>Cancel</Text>
                 </Pressable>
                 <Pressable onPress={handleSave} disabled={saving || !canSave} style={[styles.saveButton, (saving || !canSave) && styles.saveButtonDisabled]}>
-                  {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>Save marker</Text>}
+                  {saving ? <ActivityIndicator color={th.colors.inkMuted} /> : <Text style={[styles.saveButtonText, !canSave && styles.saveButtonTextDisabled]}>Save event</Text>}
                 </Pressable>
               </View>
 
               {isEditing && onDelete && (
                 <Pressable onPress={() => setConfirmDelete(true)} style={styles.deleteTextButton}>
-                  <Text style={styles.deleteTextButtonText}>Delete marker</Text>
+                  <Text style={styles.deleteTextButtonText}>Delete event</Text>
                 </Pressable>
               )}
             </ScrollView>
