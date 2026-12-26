@@ -1,0 +1,12 @@
+demo-store/
+canvas/
+preview*.html
+var-*.png
+record/store-data.ts
+record/gen-store.ts
+record/*.cjs
+!record/make.cjs
+record/store-report.html
+report/*.cjs
+report/*.html
+report/*.pdf
