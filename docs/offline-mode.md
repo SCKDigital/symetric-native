@@ -10,11 +10,11 @@ connection comes back. Online, nothing looks different.
   all save at once.
 - **Every screen has something to show.** Today and History use the last full
   read with unsent entries laid over it. Insights shows the last results it
-  saved, with an "Offline · Showing insights from …" note, and re-reads once
+  saved, under an "Offline" note that says when they were saved, and re-reads once
   detection has run on the newly synced entries. Prepare shows the last
   appointments, clusters, markers and questions it read.
 - **A line under Today's header**, only when there's something to say:
-  "Offline · 2 entries will sync when you're back online", "Syncing", or
+  "Offline" over "2 entries will sync when you're back online", "Syncing", or
   "1 entry couldn't sync" with Retry and Discard.
 - **The check-in confirmation** adds "Saved on this phone. It will sync when
   you're back online." when the entry was queued.

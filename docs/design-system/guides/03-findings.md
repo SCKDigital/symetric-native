@@ -6,7 +6,7 @@ Insights and History are where wording or colour could most easily read as a dia
 
 - Every finding uses the FindingCard, in its fixed order: what moved, the evidence, a confidence word with a shape, the limit, one optional action.
 - **Describe, never explain.** Use: moved together, followed, was higher on, tended to. Never: causes, because of, triggers, leads to, “you should”, or any condition name.
-- **Every number has its count and window** beside it: “13 of 13 weeks · 90 days, 176 check-ins”. Numbers are computed, never typed.
+- **Every number has its count and window** beside it: “13 of 13 weeks, 90 days, 176 check-ins”. Numbers are computed, never typed.
 - **Confidence is three words:** Clear, Likely, Early, each with one to three filled dots. Never a colour, never a percentage.
 - **Every finding states its limit:** “This shows when it was higher, not why.” The report prints “Correlation is not causation” on every page.
 - **Order findings by how much data they rest on,** strongest first. No “top insight” badge, no congratulation.

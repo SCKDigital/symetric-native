@@ -1,59 +1,59 @@
-# Symetric — Internal Terms Glossary
+# Symetric glossary
 
-> Terms a reviewer unfamiliar with the domain might misread as bugs or dead code. Do not "fix" or remove these without understanding what they are.
+Terms a reader new to the code might take for bugs or dead code. Don't fix or
+remove any of these without knowing what it is.
 
----
+Rewritten 26 December 2026 for this app. Every file named below was checked
+to exist that day. The earlier version described the old web app.
 
 ## Database fields
 
-| Term | Where | What it is | What it's NOT |
+| Term | Where | What it is | What it is not |
 |---|---|---|---|
-| `sort_weight` | `detected_clusters` | Internal priority weight computed by `calculateSortWeight()` in `src/utils/priorityScoring.ts`. Controls display ordering. | Never shown to users. Not a severity label. |
-| `severity_score` | `detected_clusters` | Internal magnitude value used for sorting. For `baseline_shift` clusters, intentionally rendered as "shifted by X points" (observable shift magnitude). | For all other cluster types: internal only. |
-| `strength` | `domain_connections` | Pearson r-value (0–1). Stored for consistency checks. Never surfaced in UI. | Not a quality rating. |
-| `high_despite_poor_sleep` | `detected_clusters` | Boolean enrichment flag: `true` when energy is elevated despite poor sleep scores. Used as a priority-scoring bonus. | Never shown to users. |
-| `improved_with_sleep` | `detected_clusters` | Boolean: `true` when pattern improved after sleep scores improved. Internal enrichment. | Never shown to users. |
-| `is_current` | `baselines` | Flag marking the active baseline row per user. Multiple historical baseline rows exist per user; only `is_current = true` is used for detection. | Not a status field — it means "this is the one to use". |
-| `scheduled_date` | `check_ins` | The user's **local date** for a check-in (e.g. `2026-06-15`). Used for grouping, history, and gap detection. | Not a UTC date. Not interchangeable with `scheduled_at`. |
-| `scheduled_at` | `check_ins` | The UTC timestamp when the notification should fire. Used for push delivery. | Not safe for date-grouping — timezone-sensitive. |
-| `symptom_summary_enabled` | `profiles` | Feature flag for WP4 (symptom descriptors in PDF). Default `false`. Requires clinical sign-off before enabling. | Not a user preference — a safety gate. |
-| `moves_together` | `domain_connections` | Boolean: `true` = positive correlation, `false` = inverse. The only correlation direction the UI uses. | Not "they're causally linked". |
+| `sort_weight` | `detected_clusters` | The order findings are shown in, from `calculateSortWeight()` in `src/lib/priority-scoring.ts`. See `methodology.md` section 7. | Never shown. Not a severity label. |
+| `severity_score` | `detected_clusters` | A size value used for sorting. For `baseline_shift` it is the size of the shift in the person's own points, and is shown as that. | For every other type it stays internal. |
+| `strength` | `domain_connections` | Pearson r. Stored to check a connection holds from one window to the next. | Never shown. Not a quality rating. |
+| `moves_together` | `domain_connections` | `true` when two measures rise and fall together, `false` when one rises as the other falls. The only direction the screens use. | Not a claim that one causes the other. |
+| `high_despite_poor_sleep`, `improved_with_sleep` | `detected_clusters` | Flags set by detection and used in sorting. | Never shown as stored. |
+| `is_current` | `baselines` | Marks the one baseline row per person and measure that detection uses. Older rows are kept as history. | Not a status. Reading every row as current is a bug. |
+| `scheduled_date` | `check_ins` | The person's **local date** for a check-in. Use it for grouping, History and gaps. | Not a UTC date. |
+| `scheduled_at` | `check_ins` | The UTC time the reminder is due. Used for push. | Not safe for grouping by day. |
+| `marker_type = 'cycle_phase'` | `intervention_markers` | A cycle **Day 1** marker. Day 1 is the only cycle entry that exists. | Not a phase. No phases are stored or predicted. |
+| `symptom_summary_enabled`, `simplified_colors` | `profiles` | Columns left from the web app. They are in the type and the demo seed, and no screen reads them. | Not live settings. Leave the columns alone; dropping one needs a search of `supabase/functions` first. |
+| `comfort_mode` | `profiles` | Comfort mode: the Tidepool theme through a warm filter, larger type and a one-tap check-in (`src/hooks/use-comfort.ts`). | Not a separate theme the person builds. |
 
----
-
-## Cluster types (detected_clusters.cluster_type)
+## Kinds of finding (`detected_clusters.cluster_type`)
 
 | Value | Meaning |
 |---|---|
-| `sustained_deviation` | Domain has been consistently above or below baseline for several days |
-| `intraday_volatility` | Domain swings sharply within a single day |
-| `rapid_cycling` | Mood alternates direction repeatedly over several days |
-| `expiry_correlated` | Pattern correlated with check-in expiry/missed check-ins |
-| `baseline_shift` | The user's baseline itself has moved; a new normal is emerging |
+| `sustained_deviation` | A measure has sat above or below the person's usual for three or more days |
+| `intraday_volatility` | A measure swung four or more points within one day |
+| `rapid_cycling` | Mood changed direction three or more times in a week |
+| `baseline_shift` | The person's usual itself has moved |
+| `expiry_correlated` | In the type only. Nothing in this app writes it. |
 
----
-
-## Feature flags / WP labels
-
-| Label | What it is |
-|---|---|
-| WP1 | User-driven pairwise correlation explorer (`ExploreConnectionCard`, `ExploreConnectionSheet`, `computeConnection.ts`) |
-| WP2 | Pinned connections (`pinned_connections` table, `PinnedConnectionsSection.tsx`) — soft cap of 5 |
-| WP3 | `CausationNote.tsx` — mandatory muted note on all connection surfaces |
-| WP4 | Symptom descriptors in PDF report (`symptomDescriptors.ts`) — gated on `symptom_summary_enabled` |
-
----
+Other findings (time of day, day of week, sleep, connections, cycle Day 1,
+events) are computed by the files in `src/lib/detection/` and are not rows of
+this table. `methodology.md` has the threshold for each.
 
 ## Other terms
 
 | Term | Meaning |
 |---|---|
-| **Domain** | One of the 8 tracked mental health areas: mood, energy, anxiety, concentration, irritability, social_battery, sensory_sensitivity, motivation |
-| **Marker / Intervention marker** | An event annotation (medication started/stopped/changed, therapy session, life event, cycle phase) stored in `intervention_markers` |
-| **Baseline** | The rolling median of a user's scores for a given domain, used as the reference point for "higher/lower than usual" |
-| **Gap recovery** | `GapRecoverySheet.tsx` — lets users back-fill check-ins after a multi-day gap |
-| **Adaptive scheduling** | `src/lib/adaptiveScheduler.ts` — adjusts check-in timing based on completion patterns |
-| **DND window** | Do-Not-Disturb window; push notifications are suppressed during the user's configured hours |
-| **Simplified colours** | `profiles.simplified_colors = true` renders all domain bars as a single indigo colour instead of per-domain colours |
-| **Comfort mode** | `profiles.comfort_mode = true` — uses Lexend font and slightly adjusted UI for readability |
-| **Pinned connection** | A user-pinned domain pair (from WP2) that gets re-evaluated weekly via `patternDetectionScheduler` |
+| **Domain** | One thing a person tracks. Eight mind domains (`DOMAIN_ORDER` in `src/lib/domains.ts`) and the body domains. All are scored 0 to 10. |
+| **Social battery** | Scored as a battery: 10 is fully charged, so high is good. Entries from 31 March to 19 December 2026 were recorded the other way round and were turned over by `20261219000002_social_battery_flip.sql`; earlier ones were already this way and were left. |
+| **Marker** | An event on the record: a medication change, therapy, a life event or cycle Day 1 (`intervention_markers`, `src/components/marker-modal.tsx`). A label and a date. No dose fields, no reminders, no drug list. |
+| **Baseline** | The person's usual: the median of their own scores for a measure over the last 30 days. Never a population figure. |
+| **One-tap check-in** | A check-in saved in one tap at the person's typical values. It cannot carry a finding on its own (`methodology.md` section 5). |
+| **Bonus check-in** | An extra check-in the person starts themselves, outside the scheduled ones. |
+| **Take a break** | Check-ins paused from Settings. Nothing is lost and no reminders go out. |
+| **Quiet hours** | The `dnd_*` columns on `profiles`. No push goes out inside them. |
+| **Outbox** | Entries made offline, waiting to be sent (`src/lib/offline/`, `offline-mode.md`). |
+| **The sample** | Ninety days of made-up check-ins for a persona called Aisha (`demo-profile-aisha.md`). Public copy says "the sample", never her name. |
+
+## Gone, in case an old doc mentions them
+
+Pinned connections, the connection explorer, gap recovery, adaptive
+scheduling, the WP1 to WP4 labels, the luteal and phase detectors, the Cycle
+tab, and `src/content/copy.ts` (copy now lives beside the screen that shows
+it). All belonged to the web app in `archive/`.

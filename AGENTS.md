@@ -11,15 +11,24 @@ here on 2026-11-03 from the old web app's repo (now archived, never pushed):
   writing a migration here.**
 - edge functions — `supabase/functions/` (`send-notifications`, `send-push`,
   `schedule-daily-checkins`, `send-test-notification`, `record-consent`,
-  `delete-account`, `site-forms`). Committing doesn't ship them:
-  `supabase functions deploy <name>` does.
+  `delete-account`, `site-forms`, `instagram-publish`). Committing doesn't
+  ship them: `supabase functions deploy <name>` does.
 - the Supabase CLI is linked from this directory (`supabase/.temp`, gitignored)
-- detection methodology — `docs/methodology.md`, written against the old web
-  app's `src/lib/`, which this app's detectors were ported from
+- detection methodology — `docs/methodology.md`, with every threshold and the
+  file it lives in
 
-The four production pg_cron jobs are hand-managed and described by no
-migration. See `supabase/CRON.md`; never infer the schedule from the
-migration files.
+The production pg_cron jobs (three that call functions, two housekeeping) are
+hand-managed and described by no migration. See `supabase/CRON.md`; never
+infer the schedule from the migration files.
+
+# Where the docs are
+
+`docs/` holds what is true now: `brand.md` (points to `design-system/`),
+`brand-decisions.md`, `methodology.md`, `glossary.md`, `offline-mode.md`,
+`web-demo.md`, `demo-profile-aisha.md`, `marketing-visuals.md`,
+`instagram-scheduler.md`, and `open-decisions.md` (the one list of things not
+yet built or decided). `docs/history/` holds dated records of finished work
+on the old web app; nothing there describes this app.
 
 # Store listings are in `store/`
 

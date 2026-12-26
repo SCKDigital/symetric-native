@@ -1,8 +1,8 @@
 # The science and math behind Symetric
 
-**Status**: Technical reference, grounded directly in the current implementation (`src/lib/`). Every threshold below is quoted from source, not approximated — if the code changes, this doc goes stale and should be re-checked against it, not trusted on its own.
+**Status**: Technical reference, grounded directly in the current implementation (`src/lib/`). Every threshold below is quoted from source, not approximated — if the code changes, this doc goes stale and should be re-checked against it, not trusted on its own. It was first written against the old web app; on 26 December 2026 every file name was changed to this app's (`cluster-detection.ts`, not `clusterDetection.ts`) and checked to exist. The thresholds were last re-read against the code on 23 December 2026.
 
-**Audience**: This is written to be usable two ways — as internal/engineering documentation, and as the basis for the in-app "methodology" page already referenced in code comments (`src/lib/detection/computeConnection.ts`: *"Exported so the PDF methodology page can surface the actual values in use"*). Anything below that's fine for a user or clinician to read is written that way already; anything that isn't is marked.
+**Audience**: This is written to be usable two ways — as internal/engineering documentation, and as the basis for the report's "Data quality & methodology" page (`src/lib/report/page-data-quality-html.ts`). Anything below that's fine for a user or clinician to read is written that way already; anything that isn't is marked.
 
 **The one-sentence version**: Symetric doesn't run machine learning or population-level medical models. Everything it detects is a personal-baseline comparison, computed with textbook statistics, over data the user logged about themselves. Nothing here is inferred from other people's data, and nothing here diagnoses anything.
 
@@ -17,7 +17,7 @@
 
 The relevant research finding behind EMA as a methodology (Stone & Shiffman's foundational work, and the substantial literature since) is that **retrospective recall of symptoms is measurably unreliable** — people systematically misremember severity, frequency, and timing once they're outside the moment, more so the longer the gap and the more symptoms they're trying to hold in mind at once. This is precisely the failure mode Aisha hits at a doctor's appointment: reconstructing "how the last three months have gone" from memory, under time pressure, is a known-bad instrument.
 
-**How Symetric implements this, concretely**: check-ins are scheduled multiple times per day (`checkInsPerDay`, user-configurable) inside a user-chosen active window (`windowStart`–`windowEnd`, set during onboarding — see `src/components/onboarding/CheckInPreferencesStep.tsx`), each one prompted in the moment rather than filled in from memory at the end of the day. This is what makes the ~20-second design constraint scientifically load-bearing rather than just a UX nicety — EMA's validity depends on the burden per sample staying low enough that people actually respond in the moment instead of batch-filling several at once from memory (which would silently turn momentary data back into recalled data).
+**How Symetric implements this, concretely**: check-ins are scheduled multiple times per day (`checkInsPerDay`, user-configurable) inside a user-chosen active window (`windowStart`–`windowEnd`, set during onboarding — see `src/components/onboarding/check-in-preferences-step.tsx`), each one prompted in the moment rather than filled in from memory at the end of the day. This is what makes the ~20-second design constraint scientifically load-bearing rather than just a UX nicety — EMA's validity depends on the burden per sample staying low enough that people actually respond in the moment instead of batch-filling several at once from memory (which would silently turn momentary data back into recalled data).
 
 ---
 
@@ -25,7 +25,7 @@ The relevant research finding behind EMA as a methodology (Stone & Shiffman's fo
 
 Every deviation Symetric flags is relative to **that user's own history**, never a population norm, an age/sex-adjusted range, or anything looked up externally. There is no "normal" range in this system — only "normal for you, recently."
 
-**Computation** (`src/lib/baseline/rollingBaselineRecalc.ts`, `src/lib/baseline/stats.ts`):
+**Computation** (`src/lib/baseline/rolling-baseline-recalc.ts`, `src/lib/baseline-stats.ts`):
 - Baseline = **median** of a domain's scores over the trailing 30 days, requiring at least 14 distinct days and 14 non-null scores in that window.
 - Median, not mean, deliberately — a mean gets dragged by a single terrible flare day; a median mostly ignores it. For a chronic-illness population where "one very bad day" is a routine, expected event rather than a rare outlier, this matters.
 - `baseline_variability` (population standard deviation, σ) is computed alongside the median but is not currently surfaced anywhere in the product — it exists as a dispersion measure for future use, not a shown metric.
@@ -36,7 +36,7 @@ Every deviation Symetric flags is relative to **that user's own history**, never
 
 ## 3. The core primitive: flagging a deviated day
 
-Nearly everything downstream — sustained patterns, volatility, cycling — starts from the same per-day, per-domain check (`src/lib/clusterDetection.ts`):
+Nearly everything downstream — sustained patterns, volatility, cycling — starts from the same per-day, per-domain check (`src/lib/cluster-detection.ts`):
 
 1. Take that day's average score for a domain (mean of however many check-ins landed that day).
 2. Compare it to a **short-term baseline**: the median of the last 14 days of that domain's own history if there's enough recent history, otherwise falling back to the longer-run baseline from §2 (or a hardcoded default of 5, or 3 for sleep, if neither exists yet).
@@ -50,9 +50,9 @@ Everything in §4 is different ways of asking "what shape do these flagged days 
 
 | Pattern | What it requires | Where |
 |---|---|---|
-| **Sustained deviation** | ≥3 consecutive flagged days (same domain, same direction) | `clusterDetection.ts` |
-| **Intraday volatility** | Same-day swing ≥4 points across that day's check-ins (max − min) | `clusterShapeDetectors.ts` → `detectIntradayVolatility` |
-| **Rapid cycling** (mood only, currently) | ≥3 direction switches within a 7-day rolling window, each swing ≥2 points from baseline | `clusterShapeDetectors.ts` → `detectWeeklyOscillations` |
+| **Sustained deviation** | ≥3 consecutive flagged days (same domain, same direction) | `cluster-detection.ts` |
+| **Intraday volatility** | Same-day swing ≥4 points across that day's check-ins (max − min) | `cluster-shape-detectors.ts` → `detectIntradayVolatility` |
+| **Rapid cycling** (mood only, currently) | ≥3 direction switches within a 7-day rolling window, each swing ≥2 points from baseline | `cluster-shape-detectors.ts` → `detectWeeklyOscillations` |
 | **Circadian time-of-day pattern** | ≥30 check-ins for that domain, spanning ≥3 weeks and ≥10 distinct days. The detector stores every domain that clears that floor, with its highest-vs-lowest block range; Insights then shows only those whose range is ≥2.0 points (a display filter, not part of detection) | `circadian-detection.ts`; filter in `components/insights/pattern-sections.tsx` |
 
 A few notes worth being precise about:
@@ -66,12 +66,12 @@ A few notes worth being precise about:
 
 ## 5. Data quality gating — patterns can be rejected, not just detected
 
-Before any pattern is written to the database, it has to clear a coverage check. If it doesn't, **it is discarded entirely** — Symetric does not show a pattern it isn't confident enough actually happened. (`src/lib/detection/dataQualityChecks.ts`)
+Before any pattern is written to the database, it has to clear a coverage check. If it doesn't, **it is discarded entirely** — Symetric does not show a pattern it isn't confident enough actually happened. (`src/lib/detection/data-quality-checks.ts`)
 
 | Pattern | Rejected if | Quality tiers (once accepted) |
 |---|---|---|
-| Sustained deviation | Coverage <40% of expected check-ins, or <1.5 check-ins/day average (body: <1/day, since body is logged once a day and `body_checkins` holds one row per date) | Solid ≥75% coverage & ≥2/day (body: ≥1/day) · Partial ≥50% · Limited 40–49% |
-| Rapid cycling | Data on <5 of the 7 window days, or any gap >2 consecutive missing days | Solid ≥85% coverage · Partial otherwise. Written to the cluster row (mind and body) on insert and on update |
+| Sustained deviation | Coverage <40% of expected check-ins, or <1.5 check-ins/day average (body: <1/day, since body is logged once a day and `body_checkins` holds one row per date) | Solid ≥75% coverage & ≥2/day (body: ≥1/day); Partial ≥50%; Limited 40–49% |
+| Rapid cycling | Data on <5 of the 7 window days, or any gap >2 consecutive missing days | Solid ≥85% coverage; Partial otherwise. Written to the cluster row (mind and body) on insert and on update |
 | Circadian | <30 total check-ins, <10 distinct days, <3 weeks of span, or any populated time block with <5 points | Solid only (anything below the floor is rejected outright, not downgraded) |
 
 The resulting tier (`solid` / `partial` / `limited`) is **internal only** — never shown as a raw label or percentage — but it does two real things: it can suppress a pattern from ever surfacing, and it discounts a pattern's priority score (§7) if it's shown at all.
@@ -86,7 +86,7 @@ They count toward coverage, because they genuinely are data points. But a sustai
 
 ## 6. Correlation: Pearson's r, computed properly — with a real p-value
 
-This is the one place Symetric runs inferential statistics, not just descriptive comparisons. (`src/lib/detection/computeConnection.ts`, `src/lib/detection/domainConnections.ts`, `src/lib/detection/bodyMindConnections.ts`)
+This is the one place Symetric runs inferential statistics, not just descriptive comparisons. (`src/lib/detection/compute-connection.ts`, `src/lib/detection/domain-connections.ts`, `src/lib/detection/body-mind-connections.ts`)
 
 - **Pearson's r** is computed the standard way — covariance of the two series divided by the product of their standard deviations.
 - **A real p-value accompanies it.** The code implements the regularized incomplete beta function (via a Lentz continued-fraction expansion, plus a Lanczos approximation for the log-gamma function it depends on) to compute the two-tailed significance of r against Student's t-distribution with `n − 2` degrees of freedom. This is genuine hypothesis testing, not a home-grown heuristic — the same test a standard stats package would run for a Pearson correlation.
@@ -97,7 +97,7 @@ This is the one place Symetric runs inferential statistics, not just descriptive
 - **Where they show**: Insights shows every persisted pair except sleep ones (sleep has its own comparison, below). Mind×mind pairs appear under Mind; pairs involving a body domain appear under Body when body tracking is on, and cross-area pairs under Mind as well. The report and Today's first-pattern tip read the same rows.
 - **Consistency tracking**: a detected connection is flagged `consistent_pattern: true` if the same domain pair showed the same direction and a similar |r| (within 0.15) in the *previous* 30-day window too — a lightweight replication check across time, within one person's own data.
 
-**Sleep is handled differently, deliberately** (`sleepConnections.ts`): rather than correlating a continuous sleep score against a domain, it's a **mean-difference comparison** — average domain score on good-sleep days (felt-rested ≥4, or ≥21 sleep logs and ≥5 days in each group) vs. poor-sleep days (≤2), flagged as "affected by sleep" if the two group averages differ by ≥1.5 points. This is closer to a simple two-group comparison than a correlation, chosen because the question being asked ("does this get worse after bad sleep nights") is naturally binary, not "how linearly does this track with sleep quality."
+**Sleep is handled differently, deliberately** (`sleep-connections.ts`): rather than correlating a continuous sleep score against a domain, it's a **mean-difference comparison** — average domain score on good-sleep days (felt-rested ≥4, or ≥21 sleep logs and ≥5 days in each group) vs. poor-sleep days (≤2), flagged as "affected by sleep" if the two group averages differ by ≥1.5 points. This is closer to a simple two-group comparison than a correlation, chosen because the question being asked ("does this get worse after bad sleep nights") is naturally binary, not "how linearly does this track with sleep quality."
 
 **Hours slept is compared the same way, separately** (`sleep-hours-connections.ts`, native only, added 2026-11-13). The quality comparison above reads only the 1-5 rating; duration is its own question, because a long night can still be rated poorly. Each domain's mean on days after the person's *shortest third* of recorded nights is compared with its mean after their *longest third*. The cut-offs are the person's own 33rd and 67th percentile durations, rounded to the quarter hour, not a population figure like 7 hours: someone who needs ten hours would otherwise have every night counted as long. Needs ≥21 nights with a duration, ≥1 hour between the two cut-offs (otherwise the nights are all roughly the same length), ≥5 days in each group, and a gap of ≥1 point. The threshold is lower than quality's 1.5 because a third-vs-third split is a milder contrast than rated-4+ vs rated-2-. Not persisted: Insights runs it over the selected range (30 days and up) and the report over its own range, both on merged mind+body days. The cut-offs are printed with every result.
 
@@ -113,13 +113,13 @@ This is the one place Symetric runs inferential statistics, not just descriptive
 
 This is the piece that answers "importance of different domains in identifying clusters" most directly — and it's worth being exact about what this scoring *is* and *isn't*.
 
-**What it is**: a deterministic, fully inspectable weighted formula (`src/utils/priorityScoring.ts`) that decides **display order** in Insights — which detected pattern a user sees first. Multi-domain patterns are weighted up specifically:
+**What it is**: a deterministic, fully inspectable weighted formula (`src/lib/priority-scoring.ts`) that decides **display order** in Insights — which detected pattern a user sees first. Multi-domain patterns are weighted up specifically:
 
 | Factor | Weight effect |
 |---|---|
 | Pattern touches ≥3 domains | +1.5 |
 | Pattern touches 2 domains | +0.8 |
-| Sustained deviation, ≥21 days | +1.2 (≥14 days: +0.8 · ≥7 days: +0.4) |
+| Sustained deviation, ≥21 days | +1.2 (≥14 days: +0.8; ≥7 days: +0.4) |
 | Ongoing (not yet resolved) | +0.5 |
 | Intraday swing ≥7 points | +1.0 (≥5: +0.5) |
 | Rapid cycling | +1.3 |
@@ -150,19 +150,19 @@ Worth stating as plainly on a methodology page as anywhere else in the product:
 
 | Constant | Value | Source |
 |---|---|---|
-| Deviation flag threshold | ≥2 points from baseline | `clusterDetection.ts` |
-| Sustained deviation streak | ≥3 consecutive flagged days | `clusterDetection.ts` |
-| Intraday volatility swing | ≥4 points same-day | `clusterShapeDetectors.ts` |
-| Rapid cycling switches | ≥3 in a 7-day window | `clusterShapeDetectors.ts` |
+| Deviation flag threshold | ≥2 points from baseline | `cluster-detection.ts` |
+| Sustained deviation streak | ≥3 consecutive flagged days | `cluster-detection.ts` |
+| Intraday volatility swing | ≥4 points same-day | `cluster-shape-detectors.ts` |
+| Rapid cycling switches | ≥3 in a 7-day window | `cluster-shape-detectors.ts` |
 | Circadian range shown on Insights | ≥2.0 points, highest vs. lowest block (display filter only) | `components/insights/pattern-sections.tsx` |
-| Circadian minimum data | ≥30 check-ins, ≥10 days, ≥3 weeks span, ≥5 pts/populated block | `dataQualityChecks.ts` |
-| Rolling baseline window | 30 days, min. 14 days/scores | `rollingBaselineRecalc.ts` |
-| Correlation minimum overlap | 14 paired data points | `computeConnection.ts` |
-| Correlation reporting threshold | \|r\| ≥ 0.6 and p ≤ 0.05 | `computeConnection.ts` |
-| Correlation "clear" confidence | \|r\| ≥ 0.7 and p ≤ 0.01 | `computeConnection.ts` |
-| Correlation consistency tolerance | \|Δr\| ≤ 0.15 vs. prior window | `domainConnections.ts` |
-| Sleep-effect group minimums | ≥21 sleep logs; ≥5 days per group (≥2 for in-cluster check) | `sleepConnections.ts`, `clusterDetection.ts` |
-| Sleep-effect threshold | ≥1.5 point group difference | `sleepConnections.ts` |
+| Circadian minimum data | ≥30 check-ins, ≥10 days, ≥3 weeks span, ≥5 pts/populated block | `data-quality-checks.ts` |
+| Rolling baseline window | 30 days, min. 14 days/scores | `rolling-baseline-recalc.ts` |
+| Correlation minimum overlap | 14 paired data points | `compute-connection.ts` |
+| Correlation reporting threshold | \|r\| ≥ 0.6 and p ≤ 0.05 | `compute-connection.ts` |
+| Correlation "clear" confidence | \|r\| ≥ 0.7 and p ≤ 0.01 | `compute-connection.ts` |
+| Correlation consistency tolerance | \|Δr\| ≤ 0.15 vs. prior window | `domain-connections.ts` |
+| Sleep-effect group minimums | ≥21 sleep logs; ≥5 days per group (≥2 for in-cluster check) | `sleep-connections.ts`, `cluster-detection.ts` |
+| Sleep-effect threshold | ≥1.5 point group difference | `sleep-connections.ts` |
 | Hours-slept groups | shortest vs longest third of own nights; ≥21 nights, ≥1 h between cut-offs, ≥5 days per group | `sleep-hours-connections.ts` |
 | Hours-slept threshold | ≥1 point group difference | `sleep-hours-connections.ts` |
 | Cycle proximity | ±3 days of Day 1; ≥2 cycles, ≥6 near / ≥10 other days, ≥0.5 point difference | `cycle-proximity.ts` |
@@ -171,4 +171,4 @@ Worth stating as plainly on a methodology page as anywhere else in the product:
 | Minimum span, day-of-week | 28 days | `day-of-week-patterns.ts` |
 | Minimum span, rare days | 30 days | `rare-events.ts` |
 | Minimum span, pattern evolution | 60 days (two disjoint 30-day periods) | `pattern-evolution.ts` |
-| Rapid cycling coverage floor | ≥5/7 days with data, no gap >2 days | `dataQualityChecks.ts` |
+| Rapid cycling coverage floor | ≥5/7 days with data, no gap >2 days | `data-quality-checks.ts` |

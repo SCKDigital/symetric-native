@@ -1,12 +1,22 @@
 # Marketing visuals: where we got to, and how to pick it up
 
-Written 14 November 2026. This is the handover for the marketing-visual work
-done that day: what was decided, what was turned down, what exists, and the
-next steps. Read it before making any new marketing image or video.
+Written 14 November 2026, status brought up to date 26 December 2026. This
+is the record of the marketing-visual work: what was decided, what was turned
+down, what exists, and what is still open. Read it before making any new
+marketing image or video.
 
-**Status in one line:** the direction is *the data is the picture*. One film
-exists and was approved ("it's great"). Nothing here is committed yet, and
-nothing has been posted anywhere.
+**Status in one line:** the direction is *the data is the picture*. The film
+project is committed (`scripts/data-film/`, see its README for every film).
+Nothing has been posted to a social account.
+
+**The films predate the brand overhaul of 16 December 2026.** They take their
+colours from the old palette in `src/lib/domains.ts` and set headlines in DM
+Sans, with Inter for text (`scripts/data-film/src/kit.tsx`). The brand is now
+Ribbons: Tidepool colours, Figtree and Bricolage Grotesque
+(`docs/design-system/`). Before a film is posted, move it to the theme tokens
+and the brand typefaces, or decide on purpose that it stays as it is. Where
+this file says DM Sans or "the app's own colour file", that is what the films
+do today, not the brand rule.
 
 ---
 
@@ -30,7 +40,7 @@ someone hands a clinician, and the check-ins are how you get there.
 | Main marketing image | **Data drawn as colour**: a person's check-ins as stripes, ribbons, weekday bars. Vivid, but each colour still names a measurement, so the one rule in `docs/brand.md` holds. |
 | How it is made | **In code, from the app's own files.** Never drawn by hand in a design tool, so it cannot drift from the palette or invent shapes the data lacks. |
 | Secondary directions | **Paper and pen** (the report as a physical page, highlighter, handwritten questions) for the report-first story. **Clay / 3D data objects** for a launch campaign if there is budget. |
-| Brand guide | The 10-board mock-up was approved as a direction. It proposes DM Sans + Inter as the brand typefaces. |
+| Brand guide | The 10-board mock-up was approved as a direction in November. It was replaced in December by the design system (`docs/design-system/`), which is now the brand book. Its DM Sans + Inter proposal was not adopted. |
 
 ## What was turned down, and why
 
@@ -66,8 +76,8 @@ Do not re-propose these without a new reason.
     3 data you could hold.
 
 None of the canvas boards were rendered and checked; expect a few text wraps.
-Board 10 of the guide still says "hands, not faces" and needs rewriting to
-match the decision above.
+Both canvases are November work in the old look and are kept as a record;
+the brand book is the design system.
 
 ### The film project: `scripts/data-film/`
 
@@ -153,21 +163,23 @@ For other sizes, add another `<Composition>` with a different width and
 height (feed is 1080 × 1350, square 1080 × 1080) and make the layout
 constants depend on it.
 
-## Next steps, in rough order
+## Still open
 
-- [ ] User feedback on the film's feel: speed, stripe brightness (currently
-      fairly muted), whether the turn to Wednesdays lands.
-- [ ] A feed (1080 × 1350) and square cut of `NinetyDays`.
-- [ ] A second film: "three months as ribbons" with the week of 19 Sept where
-      four things moved at once.
-- [ ] Static exports of the stripes for the website hero and store promo art.
-- [ ] Rewrite brand-guide board 10 around data-as-picture.
-- [ ] Update `docs/brand.md`: it still says porcelain is the default accent,
-      but `accents.ts` made slate the default on 14 Nov 2026 (four accents).
-- [ ] Decide whether to adopt DM Sans + Inter formally as brand typefaces.
-- [ ] Commit `scripts/data-film/` and this file.
-- [ ] Later ideas: let users export their own data portrait; paper-and-pen
-      shoot; clay or Blender-rendered data objects.
+The live list is `docs/open-decisions.md`. From this work:
+
+- Move the films to the December brand (theme tokens, Figtree and Bricolage
+  Grotesque), or decide they stay as they are.
+- Feed (1080 × 1350) and square cuts of `NinetyDays`.
+- A second hand-built film: "three months as ribbons", with the week where
+  four things moved at once.
+- Later ideas, none started: letting people export their own data portrait; a
+  paper-and-pen shoot; clay or Blender-rendered data objects.
+
+Done or overtaken since November: the project and this file are committed;
+the website draws the sample's 90 days as ribbons from the same data
+(its `scripts/ninety-days.mjs`); the brand
+typeface question was settled by the overhaul; the mock-up's board 10 no
+longer needs rewriting, because the mock-up was replaced.
 
 ## Tools considered
 
@@ -215,7 +227,7 @@ Mostly agency commentary, not controlled studies. Treat as direction.
 
 ## Related
 
-- `docs/brand.md`: the brand rules (stale on the default accent, see above).
+- `docs/brand.md`: where the brand rules are, and the one rule about colour.
 - `docs/demo-profile-aisha.md`: what the sample dataset is designed to show.
 - `docs/web-demo.md`: the website demo runs on the same sample tables.
 - `store/app-store-screenshots/`: the true-screen store set.

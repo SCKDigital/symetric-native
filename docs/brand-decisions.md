@@ -310,12 +310,8 @@ disability.
 
 ## Still open
 
-- The design-system previews were never checked by eye when they were written.
-- The Support guide says what to show outside Australia only in outline.
-- Testing with real people has not been done. The guide needs outside advice on
-  payment, trauma-informed interviewing and ethics review.
-- The helpline numbers were verified on 16 December 2026 and need re-checking
-  every three months.
+Moved to [`open-decisions.md`](open-decisions.md) on 26 December 2026
+("Design system gaps" and "Recurring checks").
 
 ---
 

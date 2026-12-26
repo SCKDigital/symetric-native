@@ -1,6 +1,6 @@
 # Website demo
 
-Last updated 19 December 2026.
+Last updated 26 December 2026.
 
 An interactive copy of the app for the marketing site. It is this app,
 built for the web and running on Aisha's sample data held in memory. It
@@ -70,7 +70,7 @@ disagree, the code is right and this file is stale.
 `src/lib/supabase.ts` exports `IS_DEMO`. When it's set, `supabase` is the fake
 client instead of the real one. Because the value is fixed when the app is
 built, an App Store build can never end up in demo mode. Everything else
-demo-specific checks `IS_DEMO`:
+demo-specific checks `IS_DEMO`. The ones that change what a visitor sees:
 
 | Where | What it does in the demo |
 |---|---|
@@ -79,16 +79,25 @@ demo-specific checks `IS_DEMO`:
 | `src/components/app-tabs.tsx` | Hides Settings |
 | `src/app/insights.tsx` | Opens on 90 days, not 30 |
 | `src/lib/prepare-range.ts` | Prepare defaults to 90 days, not 30 |
+| `src/lib/check-in-style.ts` | The check-in starts on Numbers, as a new account does |
+| `src/app/index.tsx` | Today's hero sits at the top of the screen |
+
+The rest switch things off that make no sense without an account: the tip
+deck (`use-tip-deck.ts`), the stop-tracking prompt
+(`use-stop-tracking-prompt.ts`), the store rating prompt (`store-review.ts`),
+analytics (`analytics.ts`), the connection listener
+(`offline/connectivity.ts`), the sign-in timeouts (`auth-context.tsx`) and one
+Settings row. This list was checked on 26 December 2026;
+`grep -rn IS_DEMO src` is the current one.
 
 The 90-day defaults exist because the report covers 90 days, and Aisha's
 headline flare is older than 30.
 
-Some changes apply to every web build, not just the demo:
+Some things apply to every web build, not just the demo:
 
-- `src/hooks/use-color-scheme.web.ts` always returns dark. Without that, a
-  visitor whose system is in light mode gets the placeholder light palette,
-  which shows as a white tab bar.
-- The tab bar is 60px tall on web, so the label descenders aren't clipped.
+- The app never follows the device's light or dark setting (see the note in
+  `src/app/_layout.tsx`). The demo shows the default theme,
+  `DEFAULT_BASE_THEME` in `src/theme/theme.ts`.
 - `src/global.css` maps `'DM Mono'` to monospace fonts already installed on the
   visitor's machine. The app never loads DM Mono (on iOS it falls back to the
   system font, too), so browsers were using serif.
@@ -200,7 +209,7 @@ Before deploying, open `/demo` locally and walk through it:
 6. The browser console shows no errors and no `[demo]` messages.
 
 Also check that a normal build is unaffected: `npx tsc --noEmit` and
-`npx expo lint` should be clean, and nothing outside the table above should
+`npx expo lint` should be clean, and nothing new should
 read `IS_DEMO`.
 
 ## Screenshots without a phone
@@ -214,7 +223,7 @@ installed).
 To see something the demo does not show by default, change it temporarily,
 build, look, and change it back before committing: for example
 `DEFAULT_BASE_THEME` in `src/theme/theme.ts` for Shoreline, or
-`DEFAULT_CHECK_IN_STYLE` in `src/lib/check-in-style.ts` for the Numbers
+`DEFAULT_CHECK_IN_STYLE` in `src/lib/check-in-style.ts` for the Sliders
 check-in. Run `git diff` afterwards to be sure nothing was left behind.
 
 What this cannot show: anything native (fonts loading from the bundle, the

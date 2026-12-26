@@ -8,7 +8,7 @@ Each uses the PrivacyNote component, once, the first time.
 
 | Moment | The note |
 |---|---|
-| First check-in | “Stored in your own encrypted account. Patterns are worked out on this phone, and no AI reads your entries.” |
+| First check-in | “Stored in your own encrypted account. Patterns are calculated on this phone, and no AI reads your record.” |
 | First note | “Notes go in the full report only if you choose to include them.” |
 | First export (CSV or JSON) | “This file isn't encrypted once it leaves the app. Keep it somewhere safe.” |
 | First report shared | “You choose what's in it. Body check-ins and cycle dates can be left out.” |

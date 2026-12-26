@@ -1,56 +1,76 @@
-# Welcome to your Expo app 👋
+# Symetric
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Symetric app for iPhone and Android, its backend, its store listings, and
+the copy of the app that runs on the website as a demo.
 
-## Get started
+Symetric is a symptom tracker. A few twenty-second check-ins a day, for mind
+and body, become a record and a PDF report someone can hand their doctor. It
+does not diagnose, and nothing in it uses AI: every pattern is calculated on
+the phone from the person's own entries.
 
-1. Install dependencies
+Built with Expo (SDK 57) and React Native, on Supabase.
 
-   ```bash
-   npm install
-   ```
+## What is where
 
-2. Start the app
+| Folder | What it holds |
+|---|---|
+| `src/` | The app. Screens are in `src/app/`, detection in `src/lib/` and `src/lib/detection/`, the report in `src/lib/report/`, the theme in `src/theme/`. |
+| `supabase/` | The backend: `migrations/`, edge `functions/`, and `CRON.md` for the scheduled jobs. |
+| `store/` | App Store and Google Play listings, the answers for both consoles, and the screenshot builder. |
+| `docs/` | How things work and why. Start with the table below. |
+| `scripts/` | Builders and checks: the sample report, the theme, the web demo, the data films, the Instagram queue. |
 
-   ```bash
-   npx expo start
-   ```
+`AGENTS.md` has the rules for anyone, or any agent, changing the code.
 
-In the output, you'll find options to open the app in a
+## Running it
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+npm install
+npx expo start          # development, needs a development build on the phone
+npm run build:demo      # the website demo, into dist/demo
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Keys are in `.env`, which is never committed.
 
-### Other setup steps
+## Checks before committing
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```
+npx tsc --noEmit
+npx expo lint
+npm run check:theme     # colour contrast and that the tokens match
+```
 
-## Learn more
+`npm run build:theme` rewrites `src/theme/tokens.generated.ts` from
+`docs/design-system/tokens.json`. Don't edit the generated file by hand.
 
-To learn more about developing your project with Expo, look at the following resources:
+## How each part goes live
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Committing ships nothing by itself.
 
-## Join the community
+- **The app:** an EAS build (`npx eas build`), then `npx eas submit`, then
+  store review. `scripts/check-autolinking.mjs` runs before every EAS build.
+- **A database change:** write a migration in `supabase/migrations/`, then
+  `supabase db push`.
+- **A server function:** `supabase functions deploy <name>`.
+- **The website demo:** `git push origin main:web-demo`. See
+  `docs/web-demo.md`.
 
-Join our community of developers creating universal apps.
+## Docs
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| To learn about | Read |
+|---|---|
+| The brand, the look and the behaviour rules | `docs/brand.md`, then `docs/design-system/` |
+| Why the brand is the way it is, and what was turned down | `docs/brand-decisions.md` |
+| How patterns are detected, with every threshold | `docs/methodology.md` |
+| Terms that look like bugs and aren't | `docs/glossary.md` |
+| Offline entries and the outbox | `docs/offline-mode.md` |
+| The website demo and screenshots without a phone | `docs/web-demo.md` |
+| The sample data (Aisha's 90 days) | `docs/demo-profile-aisha.md`, `scripts/sample-report/README.md` |
+| Marketing films and images | `docs/marketing-visuals.md`, `scripts/data-film/README.md` |
+| The Instagram queue (built, not live) | `docs/instagram-scheduler.md` |
+| Scheduled jobs on the server | `supabase/CRON.md` |
+| What is undecided or not built yet | `docs/open-decisions.md` |
+| Reviewing a set of screens | `docs/screen-review-prompt.md` |
+| Old web-app records, kept for history | `docs/history/` |
+
+The website is a separate repo, `symetric-marketing`.

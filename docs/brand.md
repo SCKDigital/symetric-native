@@ -1,6 +1,6 @@
 # Symetric brand guide
 
-Last updated 19 December 2026.
+Last updated 26 December 2026.
 
 **The brand book is the design system**, not this file. It lives in
 [`docs/design-system/`](design-system/README.md), which is a snapshot of the
@@ -61,7 +61,7 @@ same hex, in 71 places.
 Kept only because scripts still parse them (the data films, the store
 screenshots, `make-icons.mjs`, `check-accents.mjs`). No screen reads them:
 
-- `src/constants/accents.ts`, `src/constants/brand.ts`, `src/constants/theme.ts`
+- `src/constants/accents.ts`, `src/constants/brand.ts`
 - `DOMAIN_COLORS`, `BODY_COLOR` and `UNKNOWN_FACTOR_COLOR` in `src/lib/domains.ts`
 - `markerColors` in `src/lib/marker-colors.ts`
 - `scripts/check-accents.mjs`, which checks the old accent palette and says
@@ -69,28 +69,7 @@ screenshots, `make-icons.mjs`, `check-accents.mjs`). No screen reads them:
 
 ## Where the app and the design system still differ
 
-Found in the December 2026 review and not yet built or decided:
-
-- **Deferred until after launch:** "Typical, save" and "Skip" on the
-  notification (writes data with the app closed, needs phones to test), and
-  the rating prompt (needs a native module; the rules only allow asking 21
-  days in).
-- **Not built:** "Answer just two" for three days after a return; a break
-  started from a reminder; the plain "Rate Symetric" link in Settings (waits
-  for the store listing).
-- **The charts are on Insights only.** Sparklines (14 days and under) and
-  RibbonLanes with Separate / Together (30 and over) are
-  `components/insights/record-chart.tsx`, for mind measurements. The design
-  system also names Today and History's week and month views; History is a
-  day list with no such views, and sleep and body are not drawn yet.
-- **Take a break needs the server.** The migration
-  (`20261219000001_take_a_break.sql`) must be applied before
-  `schedule-daily-checkins` and `send-notifications` are deployed.
-- **One privacy note is held back.** "Notes go in the full report only if you
-  choose to include them" is not shown, because the report has no such choice.
-  The notes at the first check-in, first export and first report are in.
-- **The tab bar's labels** are 12.5px, sized to fit four words in the capsule.
-  Everything else people read is 13px or more, and uppercase labels are 11px
-  (`scripts/theme-migration/small-text.mjs`).
-- **The on-device report view** keeps its own sizes until the report work
-  settles.
+Moved to [`open-decisions.md`](open-decisions.md), "In the design system, not
+built", on 26 December 2026. That file is the one list of what is undecided
+or unbuilt. Take a break, which was on this list, went live on the server on
+19 December 2026.
