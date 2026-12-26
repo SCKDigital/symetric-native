@@ -11,6 +11,7 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import rec from './checkin.generated.json';
 import { Finger } from './CheckIn';
+import { BG } from './kit';
 
 // The recording is 390 x 844 points. 1.6x gives 624 x 1350: sharp at the
 // site's 312px-wide phone screen on a 2x display, and a small file.
@@ -52,7 +53,6 @@ export const HeroLoop = () => {
   const half = t < 0.5 ? t * 2 : (1 - t) * 2; // 0 → 1 → 0
   const dip = 1 - (1 - half) * (1 - half); // eases out, like every move in these films
   const img = { width: HERO_W, height: HERO_H, display: 'block', position: 'absolute' as const, inset: 0 };
-  const BG = '#0A0C12';
 
   return (
     <AbsoluteFill style={{ backgroundColor: BG }}>

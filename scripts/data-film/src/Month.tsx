@@ -57,11 +57,11 @@ export const Month = () => {
         const fade = peak ? 1 : 1 - ramp(frame, LIGHT, 20) * 0.45;
         const empty = score === null;
         return (
-          <div key={d.date} style={{ position: 'absolute', left: MARGIN + col * (TILE_W + GAP), top: GRID_TOP + row * (TILE_H + GAP), width: TILE_W, height: TILE_H, boxSizing: 'border-box', borderRadius: 20, backgroundColor: empty ? 'transparent' : CARD, border: empty ? '3px dashed #3a4152' : `2px solid ${LINE}`, overflow: 'hidden', opacity: p, transform: `scale(${0.8 + p * 0.2})` }}>
+          <div key={d.date} style={{ position: 'absolute', left: MARGIN + col * (TILE_W + GAP), top: GRID_TOP + row * (TILE_H + GAP), width: TILE_W, height: TILE_H, boxSizing: 'border-box', borderRadius: 20, backgroundColor: empty ? 'transparent' : CARD, border: empty ? `3px dashed ${DIM}` : `2px solid ${LINE}`, overflow: 'hidden', opacity: p, transform: `scale(${0.8 + p * 0.2})` }}>
             <div style={{ position: 'absolute', left: 12, top: 9, fontSize: 21, fontWeight: 500, color: lit > 0.5 ? color : DIM }}>{+d.date.slice(8, 10)}</div>
             {empty ? null : (
               <>
-                <div style={{ position: 'absolute', left: 12, right: 12, bottom: 11, height: (score as number) * 9 * p, borderRadius: 8, backgroundColor: '#3a4254', opacity: fade }} />
+                <div style={{ position: 'absolute', left: 12, right: 12, bottom: 11, height: (score as number) * 9 * p, borderRadius: 8, backgroundColor: DIM, opacity: fade }} />
                 <div style={{ position: 'absolute', left: 12, right: 12, bottom: 11, height: (score as number) * 9 * p, borderRadius: 8, backgroundColor: color, opacity: lit }} />
               </>
             )}
@@ -75,7 +75,7 @@ export const Month = () => {
           {['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'][f.peakWeekday]}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 26, height: 26, boxSizing: 'border-box', borderRadius: 7, border: '3px dashed #3a4152' }} />
+          <div style={{ width: 26, height: 26, boxSizing: 'border-box', borderRadius: 7, border: `3px dashed ${DIM}` }} />
           No check-in. Nothing lost.
         </div>
       </div>

@@ -2,7 +2,7 @@
 // days it came from slide in underneath with the peak weekday lit.
 
 import { useCurrentFrame } from 'remotion';
-import { DIM, Foot, INK, LABELS, MARGIN, MUTED, Stage, WEEKDAY_NAMES, colorOf, data, display, ramp, rise } from './kit';
+import { DIM, Foot, INK, LABELS, MARGIN, MUTED, Stage, WEEKDAY_NAMES, colorOf, data, display, ramp, rise, CARD } from './kit';
 
 export const NUMBER_FRAMES = 240;
 
@@ -21,9 +21,9 @@ export const BigNumber = () => {
   return (
     <Stage>
       <div style={{ position: 'absolute', left: MARGIN, top: 290, width: 84, height: 9, borderRadius: 5, backgroundColor: color, opacity: ramp(frame, 0, 12) }} />
-      <div style={{ position: 'absolute', left: MARGIN - 14, top: 330, fontFamily: display, fontWeight: 700, fontSize: 430, lineHeight: 0.9, letterSpacing: '-0.07em', color: INK, fontVariantNumeric: 'tabular-nums', ...rise(ramp(frame, 4, 16), 30) }}>+{(f.gap * count).toFixed(1)}</div>
+      <div style={{ position: 'absolute', left: MARGIN - 14, top: 330, fontFamily: display, fontWeight: 800, fontSize: 430, lineHeight: 0.9, letterSpacing: '-0.045em', color: INK, fontVariantNumeric: 'tabular-nums', ...rise(ramp(frame, 4, 16), 30) }}>+{(f.gap * count).toFixed(1)}</div>
 
-      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 770, fontFamily: display, fontWeight: 700, fontSize: 68, lineHeight: 1.08, letterSpacing: '-0.035em', ...rise(ramp(frame, LINE1, 18)) }}>
+      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 770, fontFamily: display, fontWeight: 800, fontSize: 68, lineHeight: 1.08, letterSpacing: '-0.035em', ...rise(ramp(frame, LINE1, 18)) }}>
         points of <span style={{ color }}>{LABELS[f.domain].toLowerCase()}</span>, every {WEEKDAY_NAMES[f.peakWeekday].slice(0, -1)}.
       </div>
       <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 950, fontSize: 36, lineHeight: 1.45, color: MUTED, ...rise(ramp(frame, LINE2, 18)) }}>
@@ -46,7 +46,7 @@ export const BigNumber = () => {
             return (
               <div
                 key={d.date}
-                style={{ position: 'absolute', left: i * cellW, width: cellW + 0.5, bottom: 0, height: 170, backgroundColor: score === null ? '#141820' : color, opacity: base * (peak ? 1 : 1 - settle * 0.7), transform: `scaleY(${grow * (peak ? 1 : 1 - settle * 0.25)})`, transformOrigin: '50% 100%' }}
+                style={{ position: 'absolute', left: i * cellW, width: cellW + 0.5, bottom: 0, height: 170, backgroundColor: score === null ? CARD : color, opacity: base * (peak ? 1 : 1 - settle * 0.7), transform: `scaleY(${grow * (peak ? 1 : 1 - settle * 0.25)})`, transformOrigin: '50% 100%' }}
               />
             );
           })}

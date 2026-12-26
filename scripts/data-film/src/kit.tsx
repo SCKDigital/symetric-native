@@ -1,31 +1,42 @@
 // Shared pieces for the films: type, colour, easing, the headline, the lockup.
-// Brand rules live in docs/brand.md and docs/marketing-visuals.md.
+// Brand rules live in docs/brand.md and docs/marketing-visuals.md. The faces
+// are the app's two (src/theme/fonts.ts): Bricolage Grotesque ExtraBold for
+// headlines and big figures, Figtree for everything else. The colours are
+// Tidepool's, read from the app's tokens by prepare-data.mjs.
 
 import type { CSSProperties, ReactNode } from 'react';
 import { AbsoluteFill, Easing, interpolate } from 'remotion';
-import { loadFont as loadDisplay } from '@remotion/google-fonts/DMSans';
-import { loadFont as loadText } from '@remotion/google-fonts/Inter';
+import { loadFont as loadDisplay } from '@remotion/google-fonts/BricolageGrotesque';
+import { loadFont as loadText } from '@remotion/google-fonts/Figtree';
 import { loadFont as loadHand } from '@remotion/google-fonts/Caveat';
 import { loadFont as loadPrint } from '@remotion/google-fonts/Roboto';
 import data from './data.generated.json';
 
 export { data };
 
-export const display = loadDisplay('normal', { weights: ['700'], subsets: ['latin'] }).fontFamily;
-export const text = loadText('normal', { weights: ['400', '500', '600'], subsets: ['latin'] }).fontFamily;
+export const display = loadDisplay('normal', { weights: ['800'], subsets: ['latin'] }).fontFamily;
+export const text = loadText('normal', { weights: ['400', '500', '600', '700'], subsets: ['latin'] }).fontFamily;
 export const hand = loadHand('normal', { weights: ['600'], subsets: ['latin'] }).fontFamily;
 export const print = loadPrint('normal', { weights: ['400', '500', '700'], subsets: ['latin'] }).fontFamily;
 
 export const W = 1080;
 export const H = 1920;
 export const MARGIN = 64;
-export const BG = '#0a0c12';
-export const INK = '#e2e8f0';
-export const MUTED = '#8892a4';
-export const SOFT = '#a9b2c3';
-export const DIM = '#6b7a99';
-export const CARD = '#141820';
-export const LINE = '#1e2533';
+/** The display face has one weight. Ask for this, never 700. */
+export const DISPLAY_WEIGHT = 800;
+const t = data.theme;
+export const BG = t.ground;
+export const INK = t.ink;
+export const MUTED = t.inkMuted;
+export const SOFT = t.inkMuted;
+/** Quiet marks and the smallest captions: the strong hairline, the dimmest
+ *  colour that still reads on the ground. */
+export const DIM = t.lineStrong;
+export const CARD = t.surface;
+/** One step up from a card: empty bars, unlit tiles. */
+export const RAISED = t.raised;
+export const LINE = t.line;
+export const BRAND = t.brand;
 export const PEN = '#27408B';
 
 export const LABELS: Record<string, string> = {
@@ -66,7 +77,7 @@ export const Stage = ({ children }: { children: ReactNode }) => <AbsoluteFill st
 export const Head = ({ frame, bar, a, b, top = 270, size = 84, bAt = 14 }: { frame: number; bar: string; a: string; b: string; top?: number; size?: number; bAt?: number }) => (
   <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top }}>
     <div style={{ width: 84, height: 9, borderRadius: 5, backgroundColor: bar, marginBottom: 30, opacity: ramp(frame, 0, 12) }} />
-    <div style={{ fontFamily: display, fontWeight: 700, fontSize: size, lineHeight: 1.04, letterSpacing: '-0.04em', whiteSpace: 'nowrap' }}>
+    <div style={{ fontFamily: display, fontWeight: 800, fontSize: size, lineHeight: 1.04, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>
       <div style={{ color: MUTED, ...rise(ramp(frame, 2, 14)) }}>{a}</div>
       <div style={{ color: INK, ...rise(ramp(frame, bAt, 16)) }}>{b}</div>
     </div>
@@ -76,15 +87,15 @@ export const Head = ({ frame, bar, a, b, top = 270, size = 84, bAt = 14 }: { fra
 export const Mark = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 1024 1024">
     <defs>
-      <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="162.17" y2="0">
-        {data.mark.stops.map((s) => (
-          <stop key={s.offset} offset={s.offset} stopColor={s.color} />
-        ))}
-      </linearGradient>
+      <clipPath id="markS">
+        <path d={data.mark.path} />
+      </clipPath>
     </defs>
-    <rect width="1024" height="1024" rx="225.28" fill="#1E293B" />
-    <g transform="translate(300.65,225.28) scale(2.60655)">
-      <path d={data.mark.path} fill="url(#mark)" />
+    <rect width="1024" height="1024" rx="225.28" fill={data.mark.tile} />
+    <g transform="translate(300.65,225.28) scale(2.60655)" clipPath="url(#markS)">
+      {data.mark.ribbons.map((r) => (
+        <path key={r.d.slice(0, 24)} d={r.d} fill={r.color} />
+      ))}
     </g>
   </svg>
 );

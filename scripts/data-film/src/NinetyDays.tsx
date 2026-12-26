@@ -9,17 +9,21 @@
 //   - the frame says "Sample data" for as long as data is on it
 
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
-import { loadFont as loadDisplay } from '@remotion/google-fonts/DMSans';
-import { loadFont as loadText } from '@remotion/google-fonts/Inter';
+import { loadFont as loadDisplay } from '@remotion/google-fonts/BricolageGrotesque';
+import { loadFont as loadText } from '@remotion/google-fonts/Figtree';
 import data from './data.generated.json';
 
-const display = loadDisplay('normal', { weights: ['700'], subsets: ['latin'] }).fontFamily;
-const text = loadText('normal', { weights: ['400', '500', '600'], subsets: ['latin'] }).fontFamily;
+const display = loadDisplay('normal', { weights: ['800'], subsets: ['latin'] }).fontFamily;
+const text = loadText('normal', { weights: ['400', '500', '600', '700'], subsets: ['latin'] }).fontFamily;
 
-const BG = '#0a0c12';
-const INK = '#e2e8f0';
-const MUTED = '#8892a4';
-const GAP_CELL = '#141820';
+// Tidepool, from the app's tokens by way of prepare-data.mjs.
+const BG = data.theme.ground;
+const INK = data.theme.ink;
+const MUTED = data.theme.inkMuted;
+const DIM = data.theme.lineStrong;
+const RAISED = data.theme.raised;
+const LINE = data.theme.line;
+const GAP_CELL = data.theme.surface;
 
 const LABELS: Record<string, string> = {
   mood: 'Mood',
@@ -70,15 +74,15 @@ const shortDate = (iso: string) => `${+iso.slice(8, 10)} ${MONTHS[+iso.slice(5, 
 const Mark = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 1024 1024">
     <defs>
-      <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="162.17" y2="0">
-        {data.mark.stops.map((s) => (
-          <stop key={s.offset} offset={s.offset} stopColor={s.color} />
-        ))}
-      </linearGradient>
+      <clipPath id="markS">
+        <path d={data.mark.path} />
+      </clipPath>
     </defs>
-    <rect width="1024" height="1024" rx="225.28" fill="#1E293B" />
-    <g transform="translate(300.65,225.28) scale(2.60655)">
-      <path d={data.mark.path} fill="url(#mark)" />
+    <rect width="1024" height="1024" rx="225.28" fill={data.mark.tile} />
+    <g transform="translate(300.65,225.28) scale(2.60655)" clipPath="url(#markS)">
+      {data.mark.ribbons.map((r) => (
+        <path key={r.d.slice(0, 24)} d={r.d} fill={r.color} />
+      ))}
     </g>
   </svg>
 );
@@ -104,13 +108,13 @@ export const NinetyDays = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: BG, fontFamily: text, color: INK }}>
       {/* Headline, first half */}
-      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 280, fontFamily: display, fontWeight: 700, fontSize: 78, lineHeight: 1.04, letterSpacing: '-0.04em', whiteSpace: 'nowrap' }}>
+      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 280, fontFamily: display, fontWeight: 800, fontSize: 78, lineHeight: 1.04, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>
         <div style={{ color: MUTED, opacity: headA, transform: `translateY(${(1 - ramp(frame, 0, 14)) * 16}px)` }}>Ninety days.</div>
         <div style={{ color: INK, opacity: headA2, transform: `translateY(${(1 - ramp(frame, 52, 16)) * 16}px)` }}>Every stripe is a check-in.</div>
       </div>
 
       {/* Headline, second half */}
-      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 280, fontFamily: display, fontWeight: 700, fontSize: 78, lineHeight: 1.04, letterSpacing: '-0.04em', whiteSpace: 'nowrap', opacity: headB, transform: `translateY(${(1 - headB) * 16}px)` }}>
+      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 280, fontFamily: display, fontWeight: 800, fontSize: 78, lineHeight: 1.04, letterSpacing: '-0.035em', whiteSpace: 'nowrap', opacity: headB, transform: `translateY(${(1 - headB) * 16}px)` }}>
         <div style={{ color: MUTED }}>Is it me,</div>
         <div style={{ color: INK }}>or is it {WEEKDAY_NAMES[f.peakWeekday]}?</div>
       </div>
@@ -130,7 +134,7 @@ export const NinetyDays = () => {
         const lift = isFocus ? -turn * (focusIndex * ROW_H + 30) : 0;
         return (
           <div key={row} style={{ position: 'absolute', left: MARGIN, top: ROWS_TOP + r * ROW_H, width: STRIPE_W, opacity: rowOpacity, transform: `translateY(${lift}px)` }}>
-            <div style={{ fontSize: 26, fontWeight: 500, color: '#a9b2c3', height: 38, opacity: ramp(frame, FILL_START + r * 3, 12), transform: `translateY(${isFocus ? -turn * 26 : 0}px)` }}>{LABELS[row]}</div>
+            <div style={{ fontSize: 26, fontWeight: 500, color: MUTED, height: 38, opacity: ramp(frame, FILL_START + r * 3, 12), transform: `translateY(${isFocus ? -turn * 26 : 0}px)` }}>{LABELS[row]}</div>
             <div style={{ position: 'relative', height: STRIPE_H }}>
               {data.days.map((d, i) => {
                 const score = scoreOf(i, row);
@@ -163,7 +167,7 @@ export const NinetyDays = () => {
       })}
 
       {/* Average by weekday, rising out of the row above */}
-      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: BAR_BASE - 560, height: 560, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: '2px solid #232a38', opacity: turn }}>
+      <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: BAR_BASE - 560, height: 560, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', borderBottom: `2px solid ${LINE}`, opacity: turn }}>
         {WEEK_ORDER.map((w, i) => {
           const v = f.byWeekday[w] as number;
           const peak = w === f.peakWeekday;
@@ -172,17 +176,17 @@ export const NinetyDays = () => {
           return (
             <div key={w} style={{ width: 112, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', gap: 16 }}>
               {peak ? (
-                <div style={{ padding: '8px 18px', borderRadius: 14, backgroundColor: '#2a2213', border: '2px solid #5c4a1e', fontFamily: display, fontWeight: 700, fontSize: 44, color: focusColor, opacity: pill, transform: `translateY(${(1 - pill) * 14}px)` }}>+{f.gap.toFixed(1)}</div>
+                <div style={{ padding: '8px 18px', borderRadius: 14, backgroundColor: `${focusColor}22`, border: `2px solid ${focusColor}66`, fontFamily: display, fontWeight: 800, fontSize: 44, color: focusColor, opacity: pill, transform: `translateY(${(1 - pill) * 14}px)` }}>+{f.gap.toFixed(1)}</div>
               ) : null}
-              <div style={{ fontSize: 30, fontWeight: 600, color: peak ? focusColor : '#6b7a99', opacity: rise, fontVariantNumeric: 'tabular-nums' }}>{(v * rise).toFixed(1)}</div>
-              <div style={{ width: 112, height: v * BAR_SCALE * rise, borderRadius: '20px 20px 6px 6px', backgroundColor: peak ? focusColor : '#2a3040' }} />
+              <div style={{ fontSize: 30, fontWeight: 600, color: peak ? focusColor : DIM, opacity: rise, fontVariantNumeric: 'tabular-nums' }}>{(v * rise).toFixed(1)}</div>
+              <div style={{ width: 112, height: v * BAR_SCALE * rise, borderRadius: '20px 20px 6px 6px', backgroundColor: peak ? focusColor : RAISED }} />
             </div>
           );
         })}
       </div>
       <div style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: BAR_BASE + 18, display: 'flex', justifyContent: 'space-between', opacity: turn }}>
         {WEEK_ORDER.map((w) => (
-          <div key={w} style={{ width: 112, textAlign: 'center', fontSize: 32, fontWeight: 600, color: w === f.peakWeekday ? focusColor : '#6b7a99' }}>
+          <div key={w} style={{ width: 112, textAlign: 'center', fontSize: 32, fontWeight: 600, color: w === f.peakWeekday ? focusColor : DIM }}>
             {WEEK_LETTERS[w]}
           </div>
         ))}
@@ -199,7 +203,7 @@ export const NinetyDays = () => {
           <Mark size={52} />
           <span style={{ fontWeight: 600, fontSize: 36, letterSpacing: '-0.02em' }}>symetric</span>
         </div>
-        <span style={{ fontSize: 24, color: '#6b7a99', opacity: ramp(frame, FILL_START, 10) }}>Sample data, {data.totals.checkIns} check-ins</span>
+        <span style={{ fontSize: 24, color: DIM, opacity: ramp(frame, FILL_START, 10) }}>Sample data, {data.totals.checkIns} check-ins</span>
       </div>
     </AbsoluteFill>
   );

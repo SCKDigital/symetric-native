@@ -7,7 +7,7 @@
 
 import { Img, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import rec from './checkin.generated.json';
-import { BG, Foot, INK, MARGIN, MUTED, Stage, W, display, ramp, rise } from './kit';
+import { BG, Foot, INK, MARGIN, MUTED, Stage, W, display, ramp, rise, RAISED, LINE } from './kit';
 
 const LEAD = 26; // frames before the recording starts playing
 const TAIL = 40; // frames the last screen holds
@@ -79,7 +79,7 @@ const Caption = ({ frame, fps }: { frame: number; fps: number }) => (
       if (frame < start || frame >= end) return null;
       const leaving = next ? 1 - ramp(frame, end - 7, 7) : 1;
       return (
-        <div key={c.a} style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 252, opacity: leaving, fontFamily: display, fontWeight: 700, fontSize: 68, lineHeight: 1.08, letterSpacing: '-0.04em', whiteSpace: 'nowrap' }}>
+        <div key={c.a} style={{ position: 'absolute', left: MARGIN, right: MARGIN, top: 252, opacity: leaving, fontFamily: display, fontWeight: 800, fontSize: 68, lineHeight: 1.08, letterSpacing: '-0.035em', whiteSpace: 'nowrap' }}>
           <div style={{ color: MUTED, ...rise(ramp(frame, start + 2, 12)) }}>{c.a}</div>
           <div style={{ color: INK, ...rise(ramp(frame, start + 9, 14)) }}>{c.b}</div>
         </div>
@@ -110,8 +110,8 @@ export const CheckIn = () => {
           width: SCREEN_W + BEZEL * 2,
           height: SCREEN_H + BEZEL * 2,
           borderRadius: 74,
-          backgroundColor: '#1b1f2a',
-          boxShadow: 'inset 0 0 0 1px #2a2f3d, 0 40px 100px rgba(0, 0, 0, 0.5)',
+          backgroundColor: RAISED,
+          boxShadow: `inset 0 0 0 1px ${LINE}, 0 40px 100px rgba(0, 0, 0, 0.5)`,
           ...rise(arrive, 44),
         }}>
         <div style={{ position: 'absolute', left: BEZEL, top: BEZEL, width: SCREEN_W, height: SCREEN_H, borderRadius: 61, overflow: 'hidden', backgroundColor: BG }}>

@@ -17,31 +17,35 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 
 // ── Colours ──────────────────────────────────────────────────────────────────
-const domainsSrc = fs.readFileSync(path.join(root, 'src/lib/domains.ts'), 'utf8');
-const block = domainsSrc.match(/export const DOMAIN_COLORS[^{]*\{([\s\S]*?)\};/);
-if (!block) throw new Error('DOMAIN_COLORS not found in src/lib/domains.ts');
-const colors = {};
-for (const m of block[1].matchAll(/(\w+):\s*'(#[0-9a-fA-F]{6})'/g)) colors[m[1]] = m[2];
-const body = domainsSrc.match(/export const BODY_COLOR\s*=\s*'(#[0-9a-fA-F]{6})'/);
-if (!body) throw new Error('BODY_COLOR not found in src/lib/domains.ts');
-colors.body = body[1];
+// Tidepool, the app's home theme, read out of the file the app's themes are
+// built from. Films are always Tidepool, as the mark is.
+const tokensSrc = fs.readFileSync(path.join(root, 'src/theme/tokens.generated.ts'), 'utf8');
+const tidepoolOf = (name) => {
+  const m = tokensSrc.match(new RegExp(`export const ${name}\\b[^=]*=\\s*\\{\\s*tidepool:\\s*\\{([\\s\\S]*?)\\}`));
+  if (!m) throw new Error(`${name}.tidepool not found in src/theme/tokens.generated.ts`);
+  const found = {};
+  for (const c of m[1].matchAll(/(\w+):\s*'(#[0-9a-fA-F]{6})'/g)) found[c[1]] = c[2];
+  return found;
+};
+const colors = tidepoolOf('PUBLISHED_DATA_COLORS');
+const theme = tidepoolOf('COLORS');
+for (const k of ['ground', 'surface', 'raised', 'line', 'lineStrong', 'ink', 'inkMuted', 'brand']) if (!theme[k]) throw new Error(`no ${k} colour in Tidepool`);
+if (!colors.body) throw new Error('no body colour in Tidepool');
 
 // ── The mark ─────────────────────────────────────────────────────────────────
-// Read out of the component the app draws it with: regenerate, never redraw.
+// Read out of the files the app draws it with: regenerate, never redraw. The
+// Ribbon S is the S cutting five flat ribbons, on a tile of Tidepool's ground.
 const logoSrc = fs.readFileSync(path.join(root, 'src/components/symetric-logo.tsx'), 'utf8');
 const markPath = logoSrc.match(/const MARK_PATH =\s*['"`]([^'"`]+)['"`]/);
 if (!markPath) throw new Error('MARK_PATH not found in src/components/symetric-logo.tsx');
-const stops = [...logoSrc.matchAll(/<Stop offset="([\d.]+%)" stopColor="(#[0-9a-fA-F]{6})"/g)].map((m) => ({ offset: m[1], color: m[2] }));
-// The mark has been one flat colour since the Ribbon S replaced the gradient
-// (Tidepool's brand colour), so with no stops to read, the films fill it flat.
-if (stops.length < 2) {
-  const tokens = fs.readFileSync(path.join(root, 'src/theme/tokens.generated.ts'), 'utf8');
-  const brand = tokens.match(/export const COLORS[\s\S]*?tidepool:\s*\{[\s\S]*?brand:\s*'(#[0-9a-fA-F]{6})'/);
-  if (!brand) throw new Error('Tidepool brand colour not found in src/theme/tokens.generated.ts');
-  stops.length = 0;
-  stops.push({ offset: '0%', color: brand[1] }, { offset: '100%', color: brand[1] });
-}
-const mark = { path: markPath[1], stops };
+const ribbonsSrc = fs.readFileSync(path.join(root, 'src/components/symetric-logo-ribbons.ts'), 'utf8');
+const ribbonDomains = ribbonsSrc.match(/export const RIBBON_DOMAINS = \[([^\]]+)\]/);
+const ribbonPaths = ribbonsSrc.match(/export const RIBBON_PATHS = \[([\s\S]*?)\] as const/);
+if (!ribbonDomains || !ribbonPaths) throw new Error('ribbons not found in src/components/symetric-logo-ribbons.ts');
+const ribbonColors = [...ribbonDomains[1].matchAll(/'(\w+)'/g)].map((m) => colors[m[1]]);
+const ribbons = [...ribbonPaths[1].matchAll(/'([^']+)'/g)].map((m, i) => ({ d: m[1], color: ribbonColors[i] }));
+if (ribbons.length !== 5 || ribbons.some((r) => !r.color)) throw new Error('expected five ribbons, each with a Tidepool colour');
+const mark = { path: markPath[1], ribbons, tile: theme.ground };
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
 const { tables } = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/demo/aisha-tables.json'), 'utf8'));
@@ -141,8 +145,9 @@ const report = {
 };
 
 const out = {
-  generatedFrom: 'src/lib/domains.ts + src/lib/demo/aisha-tables.json',
+  generatedFrom: 'src/theme/tokens.generated.ts + src/lib/demo/aisha-tables.json',
   colors,
+  theme,
   mark,
   mind,
   days,

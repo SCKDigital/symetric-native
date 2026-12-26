@@ -5,7 +5,7 @@
 // data does not hold: findPair throws if one is missing.
 
 import { useCurrentFrame } from 'remotion';
-import { CARD, DIM, Foot, Head, INK, LABELS, Stage, WEEKDAY_NAMES, colorOf, data, display, findPair, isMind, ramp, rise } from './kit';
+import { CARD, DIM, Foot, Head, INK, LABELS, Stage, WEEKDAY_NAMES, colorOf, data, display, findPair, isMind, ramp, rise, BG, LINE } from './kit';
 
 export const PAIRS_FRAMES = 330;
 
@@ -22,13 +22,13 @@ const CLOSE = FIRST + STEP * 3 + 10;
 type End = { domain?: string; day?: string };
 
 const Node = ({ x, y, p, end }: { x: number; y: number; p: number; end: End }) => {
-  const color = end.domain ? colorOf(end.domain) : '#3a4152';
+  const color = end.domain ? colorOf(end.domain) : DIM;
   const tag = end.domain ? (isMind(end.domain) ? 'MIND' : 'BODY') : 'DAY';
   const name = end.domain ? LABELS[end.domain] : end.day;
   return (
     <>
-      <div style={{ position: 'absolute', left: x - NODE / 2, top: y - NODE / 2, width: NODE, height: NODE, boxSizing: 'border-box', borderRadius: end.domain ? NODE / 2 : 26, border: `6px solid ${color}`, backgroundColor: end.domain ? '#0a0c12' : CARD, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: p, transform: `scale(${0.7 + p * 0.3})` }}>
-        {end.domain ? <div style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color }} /> : <div style={{ fontFamily: display, fontWeight: 700, fontSize: 40, color: INK }}>{(end.day ?? '').slice(0, 3).toUpperCase()}</div>}
+      <div style={{ position: 'absolute', left: x - NODE / 2, top: y - NODE / 2, width: NODE, height: NODE, boxSizing: 'border-box', borderRadius: end.domain ? NODE / 2 : 26, border: `6px solid ${color}`, backgroundColor: end.domain ? BG : CARD, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: p, transform: `scale(${0.7 + p * 0.3})` }}>
+        {end.domain ? <div style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color }} /> : <div style={{ fontFamily: display, fontWeight: 800, fontSize: 40, color: INK }}>{(end.day ?? '').slice(0, 3).toUpperCase()}</div>}
       </div>
       <div style={{ position: 'absolute', left: x - 200, width: 400, top: y + NODE / 2 + 14, textAlign: 'center', opacity: p }}>
         <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '0.14em', color: DIM }}>{tag}</div>
@@ -61,16 +61,16 @@ export const Pairs = () => {
         const label = ramp(frame, start + 32, 14);
         return (
           <div key={pair.label}>
-            <div style={{ position: 'absolute', left: LEFT_X, top: y - 2, width: LEN * line, height: 0, borderTop: `5px ${pair.dashed ? 'dashed' : 'solid'} #2f3646`, transformOrigin: '0 50%', transform: `rotate(${ANGLE}deg)` }} />
+            <div style={{ position: 'absolute', left: LEFT_X, top: y - 2, width: LEN * line, height: 0, borderTop: `5px ${pair.dashed ? 'dashed' : 'solid'} ${LINE}`, transformOrigin: '0 50%', transform: `rotate(${ANGLE}deg)` }} />
             <Node x={LEFT_X} y={y} p={left} end={pair.left} />
             <Node x={RIGHT_X} y={y + DROP} p={right} end={pair.right} />
-            <div style={{ position: 'absolute', left: (LEFT_X + RIGHT_X) / 2, top: y + DROP / 2, transform: `translate(-50%, -50%) scale(${0.9 + label * 0.1})`, padding: '12px 24px', borderRadius: 16, backgroundColor: CARD, border: '2px solid #232a38', fontSize: 28, fontWeight: 500, color: '#cdd3df', whiteSpace: 'nowrap', opacity: label }}>{pair.label}</div>
+            <div style={{ position: 'absolute', left: (LEFT_X + RIGHT_X) / 2, top: y + DROP / 2, transform: `translate(-50%, -50%) scale(${0.9 + label * 0.1})`, padding: '12px 24px', borderRadius: 16, backgroundColor: CARD, border: `2px solid ${LINE}`, fontSize: 28, fontWeight: 500, color: INK, whiteSpace: 'nowrap', opacity: label }}>{pair.label}</div>
           </div>
         );
       })}
 
       <div style={{ position: 'absolute', left: 64, right: 64, top: 1480, textAlign: 'center', ...rise(ramp(frame, CLOSE, 18)) }}>
-        <span style={{ fontFamily: display, fontWeight: 700, fontSize: 56, letterSpacing: '-0.03em' }}>No labels. Just data.</span>
+        <span style={{ fontFamily: display, fontWeight: 800, fontSize: 56, letterSpacing: '-0.03em' }}>No labels. Just data.</span>
       </div>
       <Foot frame={frame} at={CLOSE + 14} />
     </Stage>

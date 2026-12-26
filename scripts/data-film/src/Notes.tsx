@@ -6,7 +6,7 @@
 // detector's own output.
 
 import { useCurrentFrame } from 'remotion';
-import { CARD, DIM, Foot, Head, LINE, MARGIN, MUTED, PairSentence, Stage, WeekdaySentence, colorOf, data, findPair, hand, ramp, rise } from './kit';
+import { CARD, DIM, Foot, Head, LINE, MARGIN, MUTED, PairSentence, Stage, WeekdaySentence, colorOf, data, findPair, hand, ramp, rise, INK } from './kit';
 
 export const NOTES_FRAMES = 300;
 
@@ -35,7 +35,7 @@ export const Notes = () => {
         const p = ramp(frame, FIRST_NOTE + i * NOTE_GAP, 14);
         return (
           <div key={n.t} style={{ position: 'absolute', left: n.x, top: n.y, width: n.w, boxSizing: 'border-box', padding: '28px 34px 24px', backgroundColor: CARD, border: `2px solid ${LINE}`, borderRadius: 24, boxShadow: '0 24px 50px rgba(0,0,0,0.45)', opacity: p * (1 - turn * 0.72), transform: `translateY(${(1 - p) * 40 - turn * 30}px) rotate(${n.r}deg) scale(${1 - turn * 0.06})` }}>
-            <div style={{ fontFamily: hand, fontWeight: 600, fontSize: 56, lineHeight: 1.05, color: '#cdd3df' }}>{n.t}</div>
+            <div style={{ fontFamily: hand, fontWeight: 600, fontSize: 56, lineHeight: 1.05, color: INK }}>{n.t}</div>
             <div style={{ marginTop: 14, fontSize: 22, color: DIM }}>{n.when}</div>
           </div>
         );
