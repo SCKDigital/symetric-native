@@ -221,6 +221,28 @@ What this cannot show: anything native (fonts loading from the bundle, the
 keyboard, system alerts, notifications, haptics, PDF printing, iOS page
 margins). Those need a phone build.
 
+## The website's how-to films
+
+`scripts/data-film/record-how-to.mjs` records the screen recordings on the
+marketing site's how-to pages from this build: it taps, drags and types
+through a flow and writes `<name>.mp4` and `<name>.jpg` straight into
+`symetric-marketing/public/how-to/`. Run it from `scripts/data-film`:
+
+```
+node record-how-to.mjs --list
+node record-how-to.mjs make-the-report do-a-check-in
+```
+
+- **Re-record after any wording or layout change to a screen a film shows**,
+  then check the page's steps still match. The flows find things by their
+  label, so a renamed button stops the take with the name it wanted.
+- **Don't rebuild the demo while it records.** It reads `dist/demo` as it
+  goes; a rebuild midway gives a film from two builds, or none.
+- The films need the Sliders check-in style and the default theme: a build
+  made with `DEFAULT_CHECK_IN_STYLE` changed will fail `do-a-check-in`.
+- Settings is hidden in the demo, so the three Settings films (export, delete
+  a date range, delete your account) are not in this script.
+
 To review a whole flow for spacing, cohesion and accessibility and mock up
 the fixes, paste [`screen-review-prompt.md`](screen-review-prompt.md) into a
 fresh session.
