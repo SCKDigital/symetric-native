@@ -348,11 +348,20 @@ export function QuestionCards({
         </View>
 
         {/* The low-energy route: stop here and save what has been answered. */}
-        {step > 0 && step < questions.length - 1 && (
+        {/* Offered only when there is something to save: an earlier answer, or a
+            number tapped on this card. Otherwise it led to a save step with
+            nothing in it. */}
+        {step > 0 && step < questions.length - 1 && (answered.length > 0 || draft != null) && (
           <Pressable
             onPress={() => {
               // A question that is always asked (body's End of day exhaustion)
               // still comes first, so every saved evening has its one answer.
+              // A number tapped on this card is an answer, even though Next
+              // was never pressed: without this, tapping one and stopping
+              // dropped it, and stopping on the first tapped card arrived at
+              // "Nothing answered yet". A card left on its starting number is
+              // not counted: nobody chose that.
+              if (draft != null) onAnswer(q.key, draft);
               const mustAsk = questions.findIndex((cq, i) => i > step && cq.required && answers[cq.key] == null);
               goTo(mustAsk >= 0 ? mustAsk : questions.length);
             }}

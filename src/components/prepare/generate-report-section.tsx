@@ -99,16 +99,14 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
       appointmentId,
       bodyTrackingEnabled: profile.body_tracking_enabled ?? false,
       reportVariant,
-      // The basic report covers whatever is tracked; the include options
-      // belong to the comprehensive one.
+      // Body check-ins and cycle dates can be left out of either report (the
+      // note under this section promises it). Leaving out mind, and adding the
+      // full body descriptions, belong to the full report.
+      includeBody,
+      includeCycle,
       ...(comprehensive
-        ? { includeMind, includeBody, includeCycle, includeBodyDetail: includeBody && includeBodyDetail }
-        : {
-          includeMind: true,
-          includeBody: profile.body_tracking_enabled ?? false,
-          includeCycle: profile.cycle_tracking_enabled ?? false,
-          includeBodyDetail: false,
-        }),
+        ? { includeMind, includeBodyDetail: includeBody && includeBodyDetail }
+        : { includeMind: true, includeBodyDetail: false }),
     };
   }
 
@@ -176,9 +174,18 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
   const disabled = !online || generating || (comprehensive && !includeMind && !includeBody && !includeCycle);
 
   const days = Math.round((parseDateString(toDate).getTime() - parseDateString(fromDate).getTime()) / 86_400_000) + 1;
+  const tracksBody = profile?.body_tracking_enabled ?? false;
+  const tracksCycle = profile?.cycle_tracking_enabled ?? false;
+  // What has been left out, said on the section's own line so the choice is
+  // visible without opening the sheet again.
+  const leftOut = [
+    tracksBody && !includeBody ? 'body check-ins' : null,
+    tracksCycle && !includeCycle ? 'cycle dates' : null,
+  ].filter(Boolean).join(' or ');
   const optionsSummary = [
     comprehensive ? 'Full report' : 'Summary report',
     reportName.trim() ? `for ${reportName.trim()}` : null,
+    leftOut ? `without ${leftOut}` : null,
   ].filter(Boolean).join(', ');
 
   return (
@@ -273,23 +280,32 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
               onToggle={() => setReportVariant('comprehensive')}
             />
             {comprehensive && (
-              <>
-                <IncludeToggle label="Include mind check-ins" nested checked={includeMind} onToggle={() => setIncludeMind(v => !v)} />
-                <IncludeToggle label="Include body check-ins" nested checked={includeBody} onToggle={() => setIncludeBody(v => !v)} />
-                {/* Only meaningful with body included, so only offered then. */}
-                {includeBody && (
-                  <IncludeToggle
-                    label="Include pain and breathing descriptions"
-                    hint="Every one, in your own terms. Can add several pages."
-                    nested={2}
-                    checked={includeBodyDetail}
-                    onToggle={() => setIncludeBodyDetail(v => !v)}
-                  />
-                )}
-                <IncludeToggle label="Include cycle dates" nested checked={includeCycle} onToggle={() => setIncludeCycle(v => !v)} />
-              </>
+              <IncludeToggle label="Include mind check-ins" nested checked={includeMind} onToggle={() => setIncludeMind(v => !v)} />
             )}
           </View>
+
+          {/* Body and cycle can be left out of either report, so these sit
+              outside the choice of report, and only for what is tracked. */}
+          {(tracksBody || tracksCycle) && (
+            <View style={styles.includeList}>
+              {tracksBody && (
+                <IncludeToggle label="Include body check-ins" checked={includeBody} onToggle={() => setIncludeBody(v => !v)} />
+              )}
+              {/* Only in the full report, and only meaningful with body included. */}
+              {tracksBody && comprehensive && includeBody && (
+                <IncludeToggle
+                  label="Include pain and breathing descriptions"
+                  hint="Every one, in your own terms. Can add several pages."
+                  nested
+                  checked={includeBodyDetail}
+                  onToggle={() => setIncludeBodyDetail(v => !v)}
+                />
+              )}
+              {tracksCycle && (
+                <IncludeToggle label="Include cycle dates" checked={includeCycle} onToggle={() => setIncludeCycle(v => !v)} />
+              )}
+            </View>
+          )}
 
           <SheetButton label="Done" onPress={() => setOptionsOpen(false)} />
         </SheetShell>
