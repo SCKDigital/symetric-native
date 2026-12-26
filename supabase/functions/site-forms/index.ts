@@ -25,7 +25,18 @@ const NOTIFY_TO = 'support@symetric.app';
 const NOTIFY_FROM = 'symetric website <website@symetric.app>';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const REASONS = ['general', 'support'];
+// The reasons on the /support form, with the words the notification email
+// uses. Keep in step with the form's <select> (symetric-marketing
+// src/content/pages/support.md) and the contact_messages reason check.
+const REASONS: Record<string, string> = {
+  signin: "Can't sign in",
+  support: 'App support',
+  access: 'Hard to use',
+  refund: 'Refund (guarantee)',
+  privacy: 'Data or privacy',
+  clinician: 'Clinician or researcher',
+  general: 'Something else',
+};
 
 function redirect(origin: string, path: string) {
   return new Response(null, { status: 303, headers: { Location: origin + path } });
@@ -76,33 +87,48 @@ Deno.serve(async (req) => {
     if (form === 'contact') {
       const reason = fields.reason ?? '';
       const message = (fields.message ?? '').trim();
-      if (!REASONS.includes(reason) || !message || message.length > 5000) {
+      if (!(reason in REASONS) || !message || message.length > 5000) {
         return redirect(origin, '/form-error');
       }
+      // "Where you practise or work": optional, and only kept for the
+      // clinician reason, the one the form asks it for.
+      const practice = reason === 'clinician' ? (fields.practice ?? '').trim().slice(0, 200) : '';
 
       const { data: row, error } = await supabase
         .from('contact_messages')
-        .insert({ email, reason, message })
+        .insert(practice ? { email, reason, message, practice } : { email, reason, message })
         .select('id')
         .single();
       if (error) throw error;
 
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: NOTIFY_FROM,
-          to: [NOTIFY_TO],
-          reply_to: email,
-          subject: `Website: ${reason === 'support' ? 'App support' : 'General enquiry'} from ${email}`,
-          text: `${message}\n\n---\nFrom: ${email}\nReason: ${reason}\nMessage id: ${row.id}`,
-        }),
-      });
-      if (res.ok) {
-        await supabase.from('contact_messages').update({ notified: true }).eq('id', row.id);
+      // A failed send is written on the row (notify_error), because nobody
+      // reads this function's logs. Stored either way, so nothing is lost and
+      // the visitor still gets the thank-you.
+      let notifyError = '';
+      try {
+        const res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            from: NOTIFY_FROM,
+            to: [NOTIFY_TO],
+            reply_to: email,
+            subject: `Website: ${REASONS[reason]} from ${email}`,
+            text:
+              `${message}\n\n---\nFrom: ${email}\nReason: ${REASONS[reason]}` +
+              (practice ? `\nPractises or works at: ${practice}` : '') +
+              `\nMessage id: ${row.id}`,
+          }),
+        });
+        if (!res.ok) notifyError = `Resend ${res.status}: ${(await res.text()).slice(0, 500)}`;
+      } catch (err) {
+        notifyError = `Send threw: ${(err as Error).message}`.slice(0, 500);
+      }
+      if (notifyError) {
+        console.error('site-forms:', notifyError);
+        await supabase.from('contact_messages').update({ notify_error: notifyError }).eq('id', row.id);
       } else {
-        // Stored, so not lost; the visitor still gets the thank-you.
-        console.error('site-forms: Resend send failed', res.status, await res.text());
+        await supabase.from('contact_messages').update({ notified: true }).eq('id', row.id);
       }
       return redirect(origin, thanks);
     }
