@@ -13,6 +13,7 @@
   },
   "exclude": [
     "scripts",
+    "store",
     "supabase"
   ],
   "include": [

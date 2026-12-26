@@ -87,7 +87,7 @@ Deno.serve(async (req) => {
     if (form === 'contact') {
       const reason = fields.reason ?? '';
       const message = (fields.message ?? '').trim();
-      if (!(reason in REASONS) || !message || message.length > 5000) {
+      if (!Object.hasOwn(REASONS, reason) || !message || message.length > 5000) {
         return redirect(origin, '/form-error');
       }
       // "Where you practise or work": optional, and only kept for the
@@ -126,9 +126,11 @@ Deno.serve(async (req) => {
       }
       if (notifyError) {
         console.error('site-forms:', notifyError);
-        await supabase.from('contact_messages').update({ notify_error: notifyError }).eq('id', row.id);
+        const { error: noteError } = await supabase.from('contact_messages').update({ notify_error: notifyError }).eq('id', row.id);
+        if (noteError) console.error('site-forms: could not record the failed send:', noteError.message);
       } else {
-        await supabase.from('contact_messages').update({ notified: true }).eq('id', row.id);
+        const { error: noteError } = await supabase.from('contact_messages').update({ notified: true }).eq('id', row.id);
+        if (noteError) console.error('site-forms: could not mark the message as notified:', noteError.message);
       }
       return redirect(origin, thanks);
     }
