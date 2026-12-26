@@ -5,7 +5,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 // these arrive as ordinary form posts and are answered with a 303 back to a
 // page on the site: a thank-you on success, /form-error otherwise.
 //
-// Contact messages are stored (contact_messages) and emailed to support@ via
+// Contact messages are stored (contact_messages) and emailed to our inbox via
 // Resend with reply-to set to the visitor, so replying from the inbox answers
 // them directly. Storing first means a failed send loses nothing.
 //
@@ -21,7 +21,12 @@ const SITE_URL = 'https://symetric.app';
 // dev server's forms land on the dev server's pages.
 const ALLOWED_ORIGINS = [SITE_URL, 'https://www.symetric.app', 'http://localhost:4321'];
 
-const NOTIFY_TO = 'support@symetric.app';
+// The mailbox itself, not the support@ alias the site publishes. support@ is
+// an alias of this mailbox; on 2026-12-26 it didn't exist yet, Microsoft
+// bounced the notification (550 5.4.1) and Resend then suppressed the
+// address, silently dropping every later send. The primary address can't
+// go missing that way.
+const NOTIFY_TO = 'hello@symetric.app';
 const NOTIFY_FROM = 'symetric website <website@symetric.app>';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
