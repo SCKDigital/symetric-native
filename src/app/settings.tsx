@@ -41,7 +41,7 @@ import { useResearchConsent } from '@/hooks/use-research-consent';
 import ResearchSheet from '@/components/shared/research-sheet';
 import { analyticsAvailable, isAnalyticsEnabled, setAnalyticsEnabled } from '@/lib/analytics';
 import { resolveActiveDomains } from '@/lib/domains';
-import { openAnalyticsPolicy, openPrivacyPolicy, openTermsOfUse } from '@/lib/legal-links';
+import { openAnalyticsPolicy, openHelp, openPrivacyPolicy, openTermsOfUse } from '@/lib/legal-links';
 import { subscribeToPushNotifications, unsubscribeFromPushNotifications } from '@/lib/push-notifications';
 import { ALL_DOMAINS, MIN_DOMAINS } from '@/lib/settings-domains';
 import type { BodyDomainType, CheckInSettings, DomainType, Profile } from '@/lib/supabase';
@@ -849,6 +849,17 @@ export default function SettingsScreen() {
             subtitle={isOnBreak(profile) ? breakEndSentence(profile).replace(/\.$/, '') : 'Pause every reminder for a while'}
             right={<ChevronRight />}
             onPress={() => setBreakOpen(true)}
+          />
+          <RowDivider />
+          {/* How the app works, not how you are: the website's answers and
+              how-to pages, with the contact form at the foot. Last, so it
+              never sits between someone and Support now. */}
+          <SettingsRow
+            icon={<DocumentIcon />}
+            label="Help and contact"
+            subtitle="Answers, step-by-step guides, and a way to message us"
+            right={<ChevronRight />}
+            onPress={guardOnline(openHelp, 'The Help page')}
           />
         </SectionCard>
         {supportOpen && <SupportNowSheet visible onClose={() => setSupportOpen(false)} />}

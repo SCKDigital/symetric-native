@@ -15,6 +15,14 @@ export const ANALYTICS_POLICY_URL = 'https://symetric.app/privacy#14-analytics';
  *  first screen's "Read the sample report" opens it. */
 export const SAMPLE_REPORT_URL = 'https://symetric.app/report';
 
+/** The website's Help page: questions and answers, the step-by-step how-to
+ *  pages, and the contact form. Settings opens it from "Help and contact". */
+export const HELP_URL = 'https://symetric.app/help';
+
+export function openHelp() {
+  return WebBrowser.openBrowserAsync(HELP_URL);
+}
+
 export function openSampleReport() {
   return WebBrowser.openBrowserAsync(SAMPLE_REPORT_URL);
 }
