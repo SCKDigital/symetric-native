@@ -93,7 +93,7 @@ PAY ONCE
 One purchase, with every feature included. No subscription, no in-app purchases, nothing locked.
 
 THE GUARANTEE
-Check in at least twice a day on any 28 of your first 60 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, you get your money back.
+Check in at least twice a day on any 28 of your first 90 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, you get your money back. You have six months from the day you buy to ask.
 
 Apple handles refunds for App Store purchases, so ask Apple first, at reportaproblem.apple.com. If Apple says no, contact us at symetric.app/support and we'll pay you back ourselves. We check the 28 days from your check-in record, and ask nothing else.
 

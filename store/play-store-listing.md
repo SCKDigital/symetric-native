@@ -61,7 +61,7 @@ PAY ONCE
 symetric is a one-off purchase with every feature included. There is no subscription, there are no in-app purchases, and nothing is locked.
 
 THE GUARANTEE
-Check in at least twice a day on any 28 of your first 60 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, contact us at symetric.app/support and we refund the full price. We check the 28 days from your check-in record, and ask nothing else.
+Check in at least twice a day on any 28 of your first 90 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, contact us at symetric.app/support and we refund the full price. You have six months from the day you buy to ask. We check the 28 days from your check-in record, and ask nothing else.
 
 This guarantee adds to your rights under the Australian Consumer Law. It does not replace them. The guarantee in full is at symetric.app/guarantee.
 
