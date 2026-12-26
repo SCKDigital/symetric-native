@@ -177,7 +177,9 @@ export function dayOfWeekFindings(patterns: DayOfWeekPattern[]): PatternFinding[
     const label = factorLabel(pat.domain);
     const diff = pat.difference.toFixed(1);
     const hl = pat.direction === 'elevated' ? 'higher' : 'lower';
-    const period = pat.type === 'weekday_weekend' ? (pat.direction === 'elevated' ? 'weekends' : 'weekdays') : `${pat.dayName}s`;
+    // The direction is the weekend's against weekdays, so "lower" is lower on
+    // weekends. It used to say "lower on weekdays", the opposite of the bars.
+    const period = pat.type === 'weekday_weekend' ? 'weekends' : `${pat.dayName}s`;
     return {
       id: `dow-${pat.domain}-${pat.type}-${i}`,
       patternSource: null,

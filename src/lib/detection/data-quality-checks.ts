@@ -51,11 +51,13 @@ const LOW_DEMAND_SOLID_CEILING = 0.5;
  * `density` sets the per-day thresholds above (1.5 to pass, 2 for 'solid').
  * They are written for mind's several check-ins a day. Body is logged once a
  * day (body_checkins allows one row per date), so its average can never pass
- * 1.5 — body passes BODY_DENSITY, where a full day of data is one row.
+ * 1.5 — body passes BODY_DENSITY. Body's days are calendar days (a body streak
+ * is built from logged rows and can skip days), so its average per day is its
+ * coverage, and these two numbers are the same 40% and 75% floors.
  */
 export interface DensityThresholds { min: number; solid: number; }
 export const MIND_DENSITY: DensityThresholds = { min: 1.5, solid: 2 };
-export const BODY_DENSITY: DensityThresholds = { min: 1, solid: 1 };
+export const BODY_DENSITY: DensityThresholds = { min: 0.4, solid: 0.75 };
 
 export function checkSustainedDeviationQuality(
   checkInsInPeriod: number,

@@ -27,6 +27,10 @@ export async function upsertStreakCluster(params: {
   /** Per-day density thresholds for the quality gate; mind's by default.
    *  Body passes BODY_DENSITY (one check-in a day). */
   density?: DensityThresholds;
+  /** Calendar days from the streak's first day to its last, when the streak
+   *  is built from logged rows and so can skip days (body). Coverage is then
+   *  measured against the calendar. Defaults to the streak's own length. */
+  spanDays?: number;
   /** Mind-only sleep-context fields (avg_sleep_during_pattern, improved_with_sleep,
    *  high_despite_poor_sleep); omitted entirely for body-domain clusters. */
   extraFields?: Record<string, unknown>;
@@ -34,7 +38,7 @@ export async function upsertStreakCluster(params: {
   logSource: string;
   onInsertError: (error: unknown) => void;
 }): Promise<void> {
-  const { userId, domain, direction, streak, allClusters, today, checkInsInPeriod, checkInsPerDay, lowDemandInPeriod = 0, density, extraFields = {}, logSource, onInsertError } = params;
+  const { userId, domain, direction, streak, allClusters, today, checkInsInPeriod, checkInsPerDay, lowDemandInPeriod = 0, density, spanDays, extraFields = {}, logSource, onInsertError } = params;
 
   const streakStart = streak[0].date;
   const streakEnd = streak[streak.length - 1].date;
@@ -43,7 +47,7 @@ export async function upsertStreakCluster(params: {
   const meanDeviation = streak.reduce((sum, s) => sum + s.deviation, 0) / streak.length;
   const severity = Math.round(streak.length * meanDeviation * 10) / 10;
 
-  const qualityCheck = checkSustainedDeviationQuality(checkInsInPeriod, streak.length, checkInsPerDay, lowDemandInPeriod, density);
+  const qualityCheck = checkSustainedDeviationQuality(checkInsInPeriod, spanDays ?? streak.length, checkInsPerDay, lowDemandInPeriod, density);
   if (!qualityCheck.isValid) {
     debug.log(logSource, `Skipping sustained_deviation ${domain} ${streakStart}→${streakEnd}:`, {
       actualPoints: qualityCheck.actualPoints,

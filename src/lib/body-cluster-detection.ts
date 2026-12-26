@@ -27,6 +27,10 @@ import { dateToString } from '@/lib/date-utils';
 const DEVIATION_THRESHOLD = 2;
 const MIN_STREAK = 3;
 const CHECK_INS_PER_DAY = 1;
+/** A body streak runs over logged days, so a skipped day doesn't end it, but
+ *  two logged days more than this far apart are not one streak. */
+const MAX_STREAK_GAP_DAYS = 2;
+const dayNumber = (date: string) => Math.round(new Date(`${date}T12:00:00Z`).getTime() / 86_400_000);
 
 interface DailyBodyScore {
   date: string;
@@ -98,6 +102,8 @@ export async function runBodyClusterDetection(userId: string): Promise<void> {
       for (const dayFlag of flaggedDays) {
         const flag = dayFlag.flags.find(f => f.domain === domain && f.direction === direction);
         if (flag) {
+          const last = streak[streak.length - 1];
+          if (last && dayNumber(dayFlag.date) - dayNumber(last.date) > MAX_STREAK_GAP_DAYS) await flushStreak();
           streak.push({ date: dayFlag.date, deviation: flag.deviation });
         } else {
           await flushStreak();
@@ -204,6 +210,9 @@ async function upsertBodyStreakCluster(
     checkInsPerDay: CHECK_INS_PER_DAY,
     lowDemandInPeriod,
     density: BODY_DENSITY,
+    // Rows in the streak against the days it spans; counting rows against
+    // rows always came out at full coverage.
+    spanDays: dayNumber(streakEnd) - dayNumber(streakStart) + 1,
     logSource: 'Body Cluster Detection',
     onInsertError: err => debug.error('Body Cluster Detection', 'sustained_deviation insert failed:', err),
   });

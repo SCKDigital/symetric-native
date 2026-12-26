@@ -117,17 +117,15 @@ function DayOfWeekPatternCard({ pat }: { pat: DayOfWeekPattern }) {
   // The bars carry the two averages, so the sentence only has to say which
   // way and when.
   const primaryText = weekend
-    ? `${domLabel} is ${hl} on ${pat.direction === 'elevated' ? 'weekends' : 'weekdays'}`
+    ? `${domLabel} is ${hl} on weekends`
     : `${domLabel} is ${hl} on ${pat.dayName}s`;
 
   const weekendRow = { label: 'Weekends', value: pat.weekendAvg ?? 0 };
   const weekdayRow = { label: 'Weekdays', value: pat.weekdayAvg ?? 0 };
-  const standout = weekend
-    ? (pat.direction === 'elevated' ? weekendRow : weekdayRow)
-    : { label: `${pat.dayName}s`, value: pat.standoutAvg ?? 0 };
-  const comparison = weekend
-    ? (pat.direction === 'elevated' ? weekdayRow : weekendRow)
-    : { label: 'Other days', value: pat.comparisonAvg ?? 0 };
+  // The weekend is the subject whichever way it runs (pat.direction is the
+  // weekend's), so it is the standout bar in both cases.
+  const standout = weekend ? weekendRow : { label: `${pat.dayName}s`, value: pat.standoutAvg ?? 0 };
+  const comparison = weekend ? weekdayRow : { label: 'Other days', value: pat.comparisonAvg ?? 0 };
   const hasAverages = weekend
     ? pat.weekendAvg != null && pat.weekdayAvg != null
     : pat.standoutAvg != null && pat.comparisonAvg != null;
@@ -257,7 +255,7 @@ function buildRareDayGroups(events: RareEvent[], volatilityClusters: DetectedClu
     const kind =
       e.event_type === 'all_elevated' ? 'everything you track higher than typical at once'
       : e.event_type === 'all_suppressed' ? 'everything you track lower than typical at once'
-      : 'three or more dropping within 48 hours';
+      : 'three or more measures dropping within 48 hours';
     push(CROSS_DOMAIN, { key: `${e.event_type}:${i}`, kind, count: e.frequency, unit: 'days', occurrences });
   });
 

@@ -1,3 +1,4 @@
+import { BODY_DOMAIN_ORDER } from '@/lib/body/constants';
 import { debug } from '@/lib/debug';
 import { detectCircadianPatterns } from '@/lib/circadian-detection';
 import { checkRapidCyclingQuality } from '@/lib/detection/data-quality-checks';
@@ -284,6 +285,10 @@ export async function runClusterDetection(userId: string): Promise<void> {
   for (const cluster of openClusters) {
     const primaryDomain = cluster.domains_involved?.[0];
     if (!primaryDomain) continue;
+    // Body patterns are closed by the body detector, from body check-ins.
+    // These flagged days are mind's and never hold a body measure, so every
+    // open body pattern looked "returned to typical" here and was ended.
+    if ((BODY_DOMAIN_ORDER as string[]).includes(primaryDomain)) continue;
 
     const recentDays = flaggedDays.slice(-2);
     if (recentDays.length < 2) continue;
@@ -326,13 +331,20 @@ async function upsertCluster(userId: string, domain: DomainType | 'sleep', direc
     const sleepByDate = new Map<string, number>(sleepInPeriod.map((sl: any) => [sl.log_date, sl.score]));
 
     if (domain !== 'sleep') {
+      // Sleep is rated 1 to 5 (SLEEP_OPTIONS): a poor night is 2 or under and a
+      // good one 4 or over, the same split sleep-connections.ts uses. These
+      // were still on the old 2/4/5/7/9 scale, where "poor" took in every
+      // night but the best and no night could count as good. A day with no
+      // sleep log is in neither group.
+      const sleptPoorly = (ciDate: string) => { const s = sleepByDate.get(ciDate); return s !== undefined && s <= 2; };
+      const sleptWell = (ciDate: string) => { const s = sleepByDate.get(ciDate); return s !== undefined && s >= 4; };
       const poorSleepDays = checkIns.filter(ci => {
         const ciDate = dateToString(new Date(ci.scheduled_at));
-        return ciDate >= streakStart && ciDate <= streakEnd && ci[domain] !== null && (sleepByDate.get(ciDate) ?? 10) <= 4;
+        return ciDate >= streakStart && ciDate <= streakEnd && ci[domain] !== null && sleptPoorly(ciDate);
       });
       const goodSleepDays = checkIns.filter(ci => {
         const ciDate = dateToString(new Date(ci.scheduled_at));
-        return ciDate >= streakStart && ciDate <= streakEnd && ci[domain] !== null && (sleepByDate.get(ciDate) ?? 0) >= 7;
+        return ciDate >= streakStart && ciDate <= streakEnd && ci[domain] !== null && sleptWell(ciDate);
       });
 
       if (poorSleepDays.length >= 2 && goodSleepDays.length >= 2) {
@@ -344,7 +356,7 @@ async function upsertCluster(userId: string, domain: DomainType | 'sleep', direc
       if (domain === 'energy' && direction === 'elevated') {
         const highEnergyPoorSleepDays = checkIns.filter(ci => {
           const ciDate = dateToString(new Date(ci.scheduled_at));
-          return ciDate >= streakStart && ciDate <= streakEnd && ci.energy != null && ci.energy >= 8 && (sleepByDate.get(ciDate) ?? 10) <= 4;
+          return ciDate >= streakStart && ciDate <= streakEnd && ci.energy != null && ci.energy >= 8 && sleptPoorly(ciDate);
         }).length;
         highDespitePoorSleep = highEnergyPoorSleepDays >= 3;
       }

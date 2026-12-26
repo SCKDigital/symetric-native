@@ -70,7 +70,7 @@ Before any pattern is written to the database, it has to clear a coverage check.
 
 | Pattern | Rejected if | Quality tiers (once accepted) |
 |---|---|---|
-| Sustained deviation | Coverage <40% of expected check-ins, or <1.5 check-ins/day average (body: <1/day, since body is logged once a day and `body_checkins` holds one row per date) | Solid ≥75% coverage & ≥2/day (body: ≥1/day); Partial ≥50%; Limited 40–49% |
+| Sustained deviation | Coverage <40% of expected check-ins, or <1.5 check-ins/day average (body: coverage alone, measured as logged days over the calendar days the streak spans, since body is logged once a day; a body streak also ends at a gap of more than 2 days between logged days) | Solid ≥75% coverage & ≥2/day (body: ≥75% of days); Partial ≥50%; Limited 40–49% |
 | Rapid cycling | Data on <5 of the 7 window days, or any gap >2 consecutive missing days | Solid ≥85% coverage; Partial otherwise. Written to the cluster row (mind and body) on insert and on update |
 | Circadian | <30 total check-ins, <10 distinct days, <3 weeks of span, or any populated time block with <5 points | Solid only (anything below the floor is rejected outright, not downgraded) |
 
@@ -167,7 +167,7 @@ Worth stating as plainly on a methodology page as anywhere else in the product:
 | Hours-slept threshold | ≥1 point group difference | `sleep-hours-connections.ts` |
 | Cycle proximity | ±3 days of Day 1; ≥2 cycles, ≥6 near / ≥10 other days, ≥0.5 point difference | `cycle-proximity.ts` |
 | Week before Day 1 | 7 days before each closing Day 1; completed cycles of 15-45 days only; ≥2 cycles, same day/difference floors | `cycle-proximity.ts` |
-| Sustained deviation coverage floor | ≥40% coverage, ≥1.5 check-ins/day (body: ≥1/day) | `data-quality-checks.ts` |
+| Sustained deviation coverage floor | ≥40% coverage, ≥1.5 check-ins/day (body: ≥40% of calendar days) | `data-quality-checks.ts` |
 | Minimum span, day-of-week | 28 days | `day-of-week-patterns.ts` |
 | Minimum span, rare days | 30 days | `rare-events.ts` |
 | Minimum span, pattern evolution | 60 days (two disjoint 30-day periods) | `pattern-evolution.ts` |

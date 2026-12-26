@@ -214,7 +214,8 @@ export function buildSleepPages(data: SleepPageData): string[] {
 
   const sleepLag = lagRelationships.find(r => r.predictor === 'sleep');
   const lagText = sleepLag
-    ? `${label(sleepLag.outcome as string)} tended to follow ${label(sleepLag.predictor as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later, on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
+    // Says which way, as the app's own card does (LagRelationshipCard).
+    ? `After a night rated ${sleepLag.direction === 'positive' ? 'higher' : 'lower'} than typical, ${label(sleepLag.outcome as string)} tended to be higher ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later, on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
     : '';
   const tail: FlowSection = {
     rows: lagText ? [{ html: `<p class="sleep-note">${esc(lagText)}</p>`, heightPt: textHeightPt(lagText) + 6 }] : [],
