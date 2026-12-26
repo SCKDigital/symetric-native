@@ -62,7 +62,7 @@ const COPY: Record<Exclude<TipId, 'research'>, Copy> = {
   },
   comfort: {
     eyebrow: SETTINGS, title: 'A calmer symetric',
-    body: 'One calm colour, larger check-in text and no countdowns. Try it and this screen changes right away. You can undo it.',
+    body: 'Warmer, softer colours, larger check-in text and no countdowns. Try it and this screen changes right away. You can undo it.',
     action: 'Try it',
   },
   colour: {
@@ -86,7 +86,7 @@ const COPY: Record<Exclude<TipId, 'research'>, Copy> = {
     action: 'Show me',
   },
   firstPattern: {
-    eyebrow: 'NEW IN INSIGHTS', title: 'symetric noticed something',
+    eyebrow: 'NEW IN INSIGHTS', title: 'Your first pattern is ready',
     body: 'There’s enough in your check-ins to show a first pattern. Have a look when you have a minute.',
     action: 'Open Insights', secondary: 'Later',
   },
@@ -160,7 +160,7 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
   };
 
   const previewing = tip === 'comfort' && previewingComfort;
-  const title = previewing ? 'This is comfort mode' : copy.title;
+  const title = previewing ? 'This is Comfort mode' : copy.title;
   const body = previewing
     ? 'Keep it on, or put it back. On a hard day you can also turn it on for 2 hours from the face button, top right.'
     : copy.body;

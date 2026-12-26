@@ -145,7 +145,7 @@ export function BodySetupFlow({ timeFormat, mindWindow, mindPerDay, onDone, onCl
     onDone();
   };
 
-  const optOut = <OptOutLink label="I don't want to track my body" onPress={onOptOut} />;
+  const optOut = <OptOutLink label="I don't want to track body symptoms" onPress={onOptOut} />;
 
   if (step === 1) {
     const n = picks.length;

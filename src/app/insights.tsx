@@ -71,11 +71,11 @@ const RANGE_OPTIONS: RangeDays[] = [7, 14, 30, 60, 90];
 const MIN_RANGE_FOR_WINDOWED_DETECTORS = 30;
 
 const CLUSTER_TYPE_LABEL: Record<string, string> = {
-  sustained_deviation: 'Sustained pattern',
-  intraday_volatility: 'Volatility spike',
-  rapid_cycling: 'Rapid cycling',
+  sustained_deviation: 'Stayed higher or lower',
+  intraday_volatility: 'Swings within a day',
+  rapid_cycling: 'Up and down over days',
   expiry_correlated: 'Expiry-correlated',
-  baseline_shift: 'Baseline shift',
+  baseline_shift: 'New typical level',
 };
 
 // factorLabel, not a local copy. This used DOMAIN_NAMES for mind domains,

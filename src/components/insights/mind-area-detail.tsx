@@ -273,7 +273,7 @@ export default function MindAreaDetail({
 
           {highDespitePoorSleep.length > 0 && (
             <View style={styles.subBlock}>
-              <Text style={styles.subLabel}>Key differentiating patterns</Text>
+              <Text style={styles.subLabel}>Higher even after poor nights</Text>
               <View style={styles.list}>
                 {highDespitePoorSleep.map(c => <HighDespitePoorSleepCard key={c.id} cluster={c} onView={() => onViewCluster(c)} />)}
               </View>

@@ -91,7 +91,7 @@ function LagRelationshipCard({ rel }: { rel: LagRelationship }) {
   // Sleep is rated the other way up from a symptom, so its two cases are
   // worded from the sleep side: a better night, or a worse one.
   const firstState = rel.predictor !== 'sleep' ? 'higher than typical'
-    : rel.direction === 'positive' ? 'better than typical' : 'worse than typical';
+    : rel.direction === 'positive' ? 'rated higher than typical' : 'rated lower than typical';
   const thenState = rel.predictor === 'sleep' || rel.direction === 'positive' ? 'tends to be higher' : 'tends to be lower';
 
   return (
@@ -366,7 +366,7 @@ export function RareDayGroups({ events, volatilityClusters = [], daysOfData }: {
   return (
     <View style={styles.subBlock}>
       <Text style={styles.subLabel}>Rare days</Text>
-      <Text style={styles.collapsibleIntro}>Days that looked statistically different from your typical pattern.</Text>
+      <Text style={styles.collapsibleIntro}>Days that stood well apart from what is typical for you.</Text>
       <View style={styles.rareGroup}>
         {groups.map((g, i) => (
           <View key={g.domain}>

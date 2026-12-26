@@ -129,7 +129,7 @@ export default function AppointmentFollowUpCard({ userId, appointment, onClose }
           <Text style={[styles.saveText, saving && styles.saveTextDisabled]}>{saving ? 'Saving…' : 'Save and mark as done'}</Text>
         </Pressable>
         <Pressable onPress={handleNotRequired} disabled={saving} hitSlop={6} style={({ pressed }) => pressed && styles.pressed}>
-          <Text style={styles.notRequired}>Not required</Text>
+          <Text style={styles.notRequired}>Skip</Text>
         </Pressable>
       </View>
     </View>

@@ -140,8 +140,8 @@ export default function DayCard({
   // "Where does it hurt or feel unstable?" prompt) — there's no per-domain
   // split in body_pain_sites, so the label names both rather than picking one.
   const sitesLabel = bodyEntry?.pain_diffuse
-    ? 'Pain/Instability: diffuse'
-    : (bodyPainSites.length > 0 ? `Pain/Instability: ${formatPainSiteLabel(bodyPainSites) ?? ''}` : undefined);
+    ? 'Pain or instability: all over'
+    : (bodyPainSites.length > 0 ? `Pain or instability: ${formatPainSiteLabel(bodyPainSites) ?? ''}` : undefined);
   const eventLabels = bodyEvents.map(formatEventLabel);
   // Body data is entered independently of mind check-ins (someone can log a
   // crash day without a single mind check-in) — it must never be hidden

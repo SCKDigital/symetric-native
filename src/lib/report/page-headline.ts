@@ -29,7 +29,7 @@ import { formatShortDate } from '@/lib/date-utils';
 export const HEADLINE_FONT_PT = 17;
 
 /** The kinds of finding the Context & Connections pages set out. */
-const TIMING_KINDS = new Set(['Day-of-week pattern', 'Time-of-day pattern', 'Predictive relationship', 'Domain connection']);
+const TIMING_KINDS = new Set(['Day-of-week pattern', 'Time-of-day pattern', 'What follows what', 'Domain connection']);
 
 /** The ones those pages draw as charts, at the top. */
 const CHARTED_TIMING_KINDS = new Set(['Day-of-week pattern', 'Time-of-day pattern']);

@@ -111,7 +111,7 @@ function buildOneTapHtml(oneTap: OneTapSummary): string {
   const pct = Math.round(oneTap.share * 100);
   return `<div class="section-gap">
     <p class="section-label">One-tap entries</p>
-    <p class="meth-text">${oneTap.oneTap} of ${oneTap.completed} completed check-ins (${pct}%) were logged with comfort mode's one-tap answer, which records every domain at that person's own baseline rather than a considered rating. They count toward coverage and cap the confidence of any pattern detected across them. A flat stretch containing many of these should be read as "not rated in detail", not as "nothing happening".</p>
+    <p class="meth-text">${oneTap.oneTap} of ${oneTap.completed} completed check-ins (${pct}%) were logged with Comfort mode's one-tap answer, which records every domain at that person's own baseline rather than a considered rating. They count toward coverage and cap the confidence of any pattern detected across them. A flat stretch containing many of these should be read as "not rated in detail", not as "nothing happening".</p>
   </div>`;
 }
 

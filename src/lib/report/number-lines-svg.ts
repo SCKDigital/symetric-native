@@ -91,10 +91,12 @@ export function numberLineRowSvg(domain: string, baseline: number | undefined, t
 
 /** What the marks mean. Drawn, so the open and solid dots in the key are the
  *  same marks as on the lines. */
-export function numberLineKeyHtml(firstLabel: string, lastLabel: string): string {
+export function numberLineKeyHtml(firstLabel: string, lastLabel: string, name?: string): string {
+  // The name the person chose for the report, never "their" or "her".
+  const usual = name ? `${name}’s usual range` : 'Usual range';
   const ink = theme.colors.heading;
   const dot = (filled: boolean) =>
     `<svg width="9pt" height="9pt" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-1pt; margin-right:3pt;"><circle cx="6" cy="6" r="${filled ? 5 : 4.2}" fill="${filled ? ink : '#ffffff'}" stroke="${ink}" stroke-width="${filled ? 0 : 1.8}" /></svg>`;
   const band = `<svg width="16pt" height="9pt" viewBox="0 0 20 12" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-1pt; margin-right:3pt;"><rect width="20" height="12" fill="${theme.colors.band}" /></svg>`;
-  return `<div class="number-line-key"><span>${dot(false)}${esc(firstLabel)} (median)</span><span>${dot(true)}${esc(lastLabel)}</span><span>${band}Their usual range</span></div>`;
+  return `<div class="number-line-key"><span>${dot(false)}${esc(firstLabel)} (median)</span><span>${dot(true)}${esc(lastLabel)}</span><span>${band}${esc(usual)}</span></div>`;
 }

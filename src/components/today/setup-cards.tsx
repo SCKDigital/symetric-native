@@ -360,7 +360,7 @@ export default function SetupCards({ state, onChanged, hasCheckedIn, onCheckInNo
             <SetupCard
               primary={primary}
               title="Have a cycle you want on your record?"
-              body="You add the first day of each period, once a month. History and your report then show the day count."
+              body="You add the first day of each period, when it starts. History and your report then show the day count."
               action="Add my last Day 1"
               onPress={() => { setError(null); setSheet('cycle'); }}
               links={[

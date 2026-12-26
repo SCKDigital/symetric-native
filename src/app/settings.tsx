@@ -260,7 +260,7 @@ export default function SettingsScreen() {
   const handleToggleDomain = async (domain: DomainType) => {
     if (!user) return;
     if (activeDomains.includes(domain)) {
-      if (activeDomains.length <= MIN_DOMAINS) { setToastMessage('You must track at least 2 domains'); return; }
+      if (activeDomains.length <= MIN_DOMAINS) { setToastMessage('Keep at least 2.'); return; }
       setPendingDisable(domain);
       return;
     }
@@ -707,7 +707,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={<EyeIcon />}
             label="Comfort mode"
-            subtitle="One calm colour, larger text, no countdown"
+            subtitle="Warmer, softer colours, larger text, no countdown"
             toggle={{ value: comfort.standing, onValueChange: () => comfort.setStanding(!comfort.standing) }}
           />
           <RowDivider />

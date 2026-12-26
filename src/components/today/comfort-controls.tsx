@@ -45,7 +45,7 @@ export function ComfortButton({ active, onPress }: { active: boolean; onPress: (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={active ? 'Comfort mode is on' : 'Turn on comfort mode'}
+      accessibilityLabel={active ? 'Comfort mode is on' : 'Turn on Comfort mode'}
       hitSlop={10}
       style={({ pressed }) => [styles.iconButton, active && styles.iconButtonActive, pressed && styles.pressed]}>
       <ComfortIcon color={active ? th.colors.ink : th.colors.inkMuted} />
@@ -95,7 +95,7 @@ export function ComfortBanner({ comfort, timeFormat, onTurnOff }: {
  * decision this mode exists to take away.
  */
 const DURATIONS: { value: ComfortDuration; label: string; hint: string }[] = [
-  { value: '2h', label: 'For 2 hours', hint: 'Back to normal after that.' },
+  { value: '2h', label: 'For 2 hours', hint: 'Your usual look comes back after that.' },
   { value: 'today', label: 'Rest of today', hint: 'Ends at midnight.' },
 ];
 
@@ -110,8 +110,8 @@ export function ComfortSheet({ comfort, onClose }: { comfort: Comfort; onClose: 
     <SheetShell
       title="Comfort mode"
       description={comfort.pausesReminders
-        ? 'One calm colour, larger text, no countdown. Reminders pause and you can log a day in one tap.'
-        : 'One calm colour, larger text, no countdown, and you can log a day in one tap. Reminders keep coming, as you set them in Settings.'}
+        ? 'Warmer, softer colours, larger text, no countdown. Reminders pause and you can log a day in one tap.'
+        : 'Warmer, softer colours, larger text, no countdown, and you can log a day in one tap. Reminders keep coming, as you set them in Settings.'}
       onClose={onClose}>
       <View style={styles.options}>
         {DURATIONS.map(d => (

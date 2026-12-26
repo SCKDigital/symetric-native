@@ -212,7 +212,6 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
               {/* ── Cycle phase sub-type ──────────────────────────────────── */}
               {markerType === 'cycle_phase' && (
                 <View style={styles.field}>
-                  <Text style={styles.fieldLabel}>Which phase?</Text>
                   <View style={styles.pillGrid}>
                     <ChoiceChip
                       label="Day 1"

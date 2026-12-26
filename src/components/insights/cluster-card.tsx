@@ -287,7 +287,7 @@ export function ClusterCard({
 
           {coOccurring.length > 0 ? (
             <View style={styles.coOccurringBox}>
-              <Text style={styles.coOccurringLabel}>Also affected during this period:</Text>
+              <Text style={styles.coOccurringLabel}>Also moved during this period:</Text>
               <View style={{ gap: 4 }}>
                 {coOccurring.slice(0, 4).map(s => (
                   <Text key={s.domain} style={styles.coOccurringLine}>
@@ -333,7 +333,7 @@ export function ClusterCard({
             <View style={styles.sleepBox}>
               <Text style={styles.sleepLabel}>Sleep during this time</Text>
               <Text style={styles.sleepText}>
-                Average sleep quality: <Text style={styles.sleepValue}>{Number(cluster.avg_sleep_during_pattern).toFixed(1)}</Text> out of 9
+                Average sleep quality: <Text style={styles.sleepValue}>{Number(cluster.avg_sleep_during_pattern).toFixed(1)}</Text> out of 5
               </Text>
               {cluster.improved_with_sleep && <Text style={styles.sleepNote}>This moved back toward typical as sleep scores rose</Text>}
               {cluster.high_despite_poor_sleep && <Text style={styles.sleepWarning}>ⓘ Energy stayed high even when sleep quality was low</Text>}

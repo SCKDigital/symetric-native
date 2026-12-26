@@ -214,7 +214,7 @@ export function buildSleepPages(data: SleepPageData): string[] {
 
   const sleepLag = lagRelationships.find(r => r.predictor === 'sleep');
   const lagText = sleepLag
-    ? `${label(sleepLag.predictor as string)} predicts ${label(sleepLag.outcome as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
+    ? `${label(sleepLag.outcome as string)} tended to follow ${label(sleepLag.predictor as string)} ${sleepLag.lagDays} day${sleepLag.lagDays !== 1 ? 's' : ''} later, on ${Math.round(sleepLag.instanceRate * 100)}% of occasions.`
     : '';
   const tail: FlowSection = {
     rows: lagText ? [{ html: `<p class="sleep-note">${esc(lagText)}</p>`, heightPt: textHeightPt(lagText) + 6 }] : [],

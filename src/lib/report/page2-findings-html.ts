@@ -33,7 +33,7 @@ function clusterTypeLabel(type: string | undefined): string {
   switch (type) {
     case 'sustained_deviation': return 'Sustained deviation';
     case 'intraday_volatility': return 'High variation';
-    case 'rapid_cycling': return 'Rapid cycling';
+    case 'rapid_cycling': return 'Rapid alternation';
     case 'baseline_shift': return 'Baseline shift';
     default: return 'Episode';
   }

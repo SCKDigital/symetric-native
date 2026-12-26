@@ -64,7 +64,7 @@ function daySpan(from: string, to: string): number {
  * line per measure, then the key. Each line is its own row, so a long list
  * can break across pages and the scale and key come with it.
  */
-function buildNumberLineSection(title: string, domains: string[], baselineMap: Record<string, number>, trends: DomainTrends, aside?: string): FlowSection {
+function buildNumberLineSection(title: string, domains: string[], baselineMap: Record<string, number>, trends: DomainTrends, aside?: string, name?: string): FlowSection {
   const measures = domains.filter(d => d !== 'sleep');
   const group = title.replace(/^Every /, '').replace(/ measure$/, '');
   if (measures.length === 0) {
@@ -90,7 +90,7 @@ function buildNumberLineSection(title: string, domains: string[], baselineMap: R
     titleAside: aside,
     open: { html: numberLineAxisSvg(), heightPt: NUMBER_LINE_AXIS_PT },
     rows,
-    footer: { html: numberLineKeyHtml(cap(first), cap(last)), heightPt: fitted(16) },
+    footer: { html: numberLineKeyHtml(cap(first), cap(last), name), heightPt: fitted(16) },
   };
 }
 
@@ -244,7 +244,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
     rows: biggest.length === 0 ? [] : [{
       html: numberLineAxisSvg()
         + biggest.map(x => numberLineRowSvg(x.domain, x.baseline, x.trend)).join('')
-        + numberLineKeyHtml(windowDays > 0 ? cap(windowLabel('first', windowDays)) : 'Earlier', windowDays > 0 ? cap(windowLabel('last', windowDays)) : 'Recent'),
+        + numberLineKeyHtml(windowDays > 0 ? cap(windowLabel('first', windowDays)) : 'Earlier', windowDays > 0 ? cap(windowLabel('last', windowDays)) : 'Recent', userName),
       heightPt: NUMBER_LINE_AXIS_PT + biggest.length * NUMBER_LINE_ROW_PT + 16,
     }],
   };
@@ -270,7 +270,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
   };
 
   const questionsSection: FlowSection = {
-    title: 'Patient wants to discuss',
+    title: 'Things to discuss',
     open: questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 26 } : undefined,
     close: questions.length > 0 ? '</div>' : undefined,
     rows: questions.map((q, i) => ({
@@ -326,7 +326,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
  */
 function buildDomainSummarySections(data: Page1Data, inBiggest: Set<string>, measuresWithTrend: number): FlowSection[] {
   const {
-    trackedDomains, baselineMap, trends,
+    userName, trackedDomains, baselineMap, trends,
     bodyTrackedDomains, bodyBaselineMap, bodyTrends,
   } = data;
 
@@ -345,9 +345,9 @@ function buildDomainSummarySections(data: Page1Data, inBiggest: Set<string>, mea
 
   const sections: FlowSection[] = repeatsBiggest
     ? []
-    : [buildNumberLineSection('Every mind measure', trackedDomains, baselineMap, trends)];
+    : [buildNumberLineSection('Every mind measure', trackedDomains, baselineMap, trends, undefined, userName)];
   if (bodyTrackedDomains.length > 0) {
-    sections.push(buildNumberLineSection('Every body measure', bodyTrackedDomains, bodyBaselineMap, bodyTrends));
+    sections.push(buildNumberLineSection('Every body measure', bodyTrackedDomains, bodyBaselineMap, bodyTrends, undefined, userName));
   }
   // The key to the lines only when there are lines to read: here, or in
   // "Biggest changes" when this list was left out as a repeat of it.

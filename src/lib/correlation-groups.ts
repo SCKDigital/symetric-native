@@ -189,7 +189,7 @@ export function groupClaimLine(group: CorrelationGroup): string {
   const n = group.members.length;
   const complete = group.pairs.length >= (n * (n - 1)) / 2;
   return complete
-    ? 'When one of these is bad, the others usually are too.'
+    ? 'When one of these moves, the others usually move with it.'
     : 'Each of these moved with at least one other. Not every pair was compared.';
 }
 

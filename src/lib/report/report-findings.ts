@@ -236,7 +236,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
       statLine: `${rate}% of occasions, ${r.instanceCount} of ${r.totalPairs} day-pairs`,
       sortKey: r.instanceRate * 100,
       domains: [r.predictor as string, r.outcome as string],
-      kind: 'Predictive relationship',
+      kind: 'What follows what',
       shownElsewhere: false,
     });
   }
@@ -328,7 +328,7 @@ export function buildUnifiedFindings(data: UnifiedFindingsInput): UnifiedFinding
   const bodyFlaggedClusters = data.bodyFlaggedClusters ?? [];
   const bodyClustersForCards = bodyFlaggedClusters.filter(c => c.cluster_type === 'sustained_deviation' || c.cluster_type === 'rapid_cycling');
   clusterFindings(bodyFlaggedClusters).forEach((f, i) => {
-    const kind = bodyClustersForCards[i]?.cluster_type === 'rapid_cycling' ? 'Rapid cycling' : 'Sustained deviation';
+    const kind = bodyClustersForCards[i]?.cluster_type === 'rapid_cycling' ? 'Rapid alternation' : 'Sustained deviation';
     findings.push(toUnified('body', kind, f, true));
   });
   for (const f of patternEvolutionFindings(data.bodyPatternEvolution ?? [])) {

@@ -49,7 +49,7 @@ export function RescheduleListSheet({ allCheckIns, timeFormat, onSelect, onClose
       <View style={styles.list}>
         {sorted.map(ci => {
           const editable = isEditable(ci);
-          const statusLabel = ci.status === 'completed' ? 'Done' : ci.status === 'expired' ? 'Missed' : 'Upcoming';
+          const statusLabel = ci.status === 'completed' ? 'Done' : ci.status === 'expired' ? 'Closed' : 'Upcoming';
           return (
             <Pressable
               key={ci.id}

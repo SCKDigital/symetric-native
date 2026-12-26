@@ -209,7 +209,7 @@ export function buildBasicReportPages(input: BasicReportInput): { sectionTitle: 
       empty: { html: `<p class="empty-muted">No pattern cleared the confidence threshold in this period.</p>`, heightPt: fitted(16) },
     },
     {
-      title: 'Patient wants to discuss',
+      title: 'Things to discuss',
       open: page1.questions.length > 0 ? { html: '<div class="discuss-box">', heightPt: 26 } : undefined,
       close: page1.questions.length > 0 ? '</div>' : undefined,
       rows: page1.questions.map((q, i) => ({

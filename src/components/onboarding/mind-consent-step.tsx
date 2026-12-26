@@ -54,8 +54,8 @@ export default function MindConsentStep({ mindNotHealthServiceAck, mindDataConse
 
       <Text style={styles.legal}>
         By continuing, you agree to our{' '}
-        <Text style={styles.legalLink} onPress={openPrivacyPolicy} accessibilityRole="link">Privacy Policy</Text> and{' '}
-        <Text style={styles.legalLink} onPress={openTermsOfUse} accessibilityRole="link">Terms of Use</Text>.
+        <Text style={styles.legalLink} onPress={openPrivacyPolicy} accessibilityRole="link">privacy policy</Text> and{' '}
+        <Text style={styles.legalLink} onPress={openTermsOfUse} accessibilityRole="link">terms of use</Text>.
       </Text>
 
       {error ? <Note>{error}</Note> : null}

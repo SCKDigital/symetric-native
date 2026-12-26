@@ -212,11 +212,11 @@ export default function PatternDetailScreen({
   const dateRange = volatilityGroup
     ? `${fmtDate(volatilityGroup.startDate)} - ${fmtDate(volatilityGroup.endDate)}`
     : cluster.ongoing
-    ? `${fmtDate(cluster.start_date)} → ongoing`
-    : cluster.end_date ? `${fmtDate(cluster.start_date)} - ${fmtDate(cluster.end_date)}` : fmtDate(cluster.start_date);
+    ? `${fmtDate(cluster.start_date)}, ongoing`
+    : cluster.end_date ? `${fmtDate(cluster.start_date)} to ${fmtDate(cluster.end_date)}` : fmtDate(cluster.start_date);
 
   const duration = volatilityGroup
-    ? `${volatilityGroup.dayCount} volatile day${volatilityGroup.dayCount !== 1 ? 's' : ''}`
+    ? `${volatilityGroup.dayCount} day${volatilityGroup.dayCount !== 1 ? 's' : ''} with wide swings`
     : cluster.ongoing
     ? (() => {
         const d = Math.round((parseDateString(today()).getTime() - parseDateString(cluster.start_date).getTime()) / 86400000) + 1;
@@ -318,7 +318,7 @@ export default function PatternDetailScreen({
 
         {coAffected.length > 0 && (
           <View>
-            <Text style={styles.sectionLabel}>Also affected during this period</Text>
+            <Text style={styles.sectionLabel}>Also moved during this period</Text>
             <View style={styles.list}>
               {coAffected.map(({ domain, avg }) => (
                 <DomainStatCard key={domain} domain={domain} baselines={baselines} avgInCluster={avg} />
