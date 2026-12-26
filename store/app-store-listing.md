@@ -90,7 +90,14 @@ YOUR RECORD STAYS YOURS
 - Check-ins work offline
 
 PAY ONCE
-One purchase, with every feature included. No subscription, no in-app purchases, nothing locked. The 28-day guarantee is at symetric.app/guarantee.
+One purchase, with every feature included. No subscription, no in-app purchases, nothing locked.
+
+THE GUARANTEE
+Check in at least twice a day on any 28 of your first 60 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, you get your money back.
+
+Apple handles refunds for App Store purchases, so ask Apple first, at reportaproblem.apple.com. If Apple says no, contact us at symetric.app/support and we'll pay you back ourselves. We check the 28 days from your check-in record, and ask nothing else.
+
+This adds to your rights under the Australian Consumer Law. It doesn't replace them. The guarantee in full: symetric.app/guarantee
 
 For adults 18 and over. Australia only for now. Built by one person in Melbourne.
 
@@ -117,7 +124,7 @@ Use the Australian promotional text and description for this language too.
 
 ## Settings
 
-- **Primary category:** Medical. Apple's own definition of Medical includes "medical record-keeping" and "health tracking", and its paid chart is a smaller field than Health & Fitness. **Secondary:** Health & Fitness. Both are searched. This is a judgement call: almost every competitor sits in Health & Fitness.
+- **Primary category:** Health & Fitness (decided 2026-12-26). **Secondary:** Medical, whose definition includes "medical record-keeping" and "health tracking". Both are searched.
 - **Age rating:** override to 18+, because the terms require it.
 - **Price:** AU$9.99 at launch, AU$19.99 from 1 April 2027. Paid download, no in-app purchases.
 - **Medical device declaration:** not asked for an Australia-only app. It will be the day the US, UK or EU is added.

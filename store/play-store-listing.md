@@ -58,7 +58,12 @@ YOUR RECORD STAYS YOURS
 - Check-ins work offline
 
 PAY ONCE
-symetric is a one-off purchase with every feature included. There is no subscription, there are no in-app purchases, and nothing is locked. The 28-day guarantee is at symetric.app/guarantee.
+symetric is a one-off purchase with every feature included. There is no subscription, there are no in-app purchases, and nothing is locked.
+
+THE GUARANTEE
+Check in at least twice a day on any 28 of your first 60 days. The days don't have to be in a row, and a one-tap check-in on a bad day counts. If symetric is no use to you after that, contact us at symetric.app/support and we refund the full price. We check the 28 days from your check-in record, and ask nothing else.
+
+This guarantee adds to your rights under the Australian Consumer Law. It does not replace them. The guarantee in full is at symetric.app/guarantee.
 
 For adults 18 and over. Australia only for now. Built by one person in Melbourne.
 
@@ -75,11 +80,10 @@ Try it first on sample data, with no sign-up: symetric.app/demo
 
 ## Before anything is published
 
-Three things from the research that affect more than wording:
+Things from the research that affect more than wording:
 
-1. **The developer account may need to be an organisation account.** Google requires health apps to register as an organisation, and its health declaration puts "Diseases and Conditions Management" and "Mental and Behavioral Health" in the medical group. Check the account type in Play Console. An organisation account needs a D-U-N-S number, which can take weeks.
-2. **A personal account shows a home address** on the listing of any paid app, and needs 12 testers opted in for 14 days before a production release.
-3. **The disclaimer sentence is compulsory.** "not a medical device and does not diagnose, treat, cure, or prevent any medical condition" is Google's required wording, and so is the line about consulting a healthcare professional. Don't reword either.
+1. **The developer account is an organisation account** (confirmed 2026-12-26, D-U-N-S in place). Google requires one for health apps. It also avoids the home address shown on paid apps from personal accounts, and the 12-tester, 14-day closed test.
+2. **The disclaimer sentence is compulsory.** "not a medical device and does not diagnose, treat, cure, or prevent any medical condition" is Google's required wording, and so is the line about consulting a healthcare professional. Don't reword either.
 
 ## Graphics
 
