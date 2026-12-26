@@ -26,7 +26,9 @@ import { useSyncExternalStore } from 'react';
 
 export type CheckInStyle = 'sliders' | 'numbers';
 
-export const DEFAULT_CHECK_IN_STYLE: CheckInStyle = 'sliders';
+// The website demo has no account to be 'new', so it starts where a new
+// account does: on Numbers, which is also what the homepage's check-in shows.
+export const DEFAULT_CHECK_IN_STYLE: CheckInStyle = process.env.EXPO_PUBLIC_DEMO === '1' ? 'numbers' : 'sliders';
 
 export const CHECK_IN_STYLE_LABELS: Record<CheckInStyle, string> = {
   sliders: 'Sliders',

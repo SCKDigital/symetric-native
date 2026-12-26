@@ -193,7 +193,7 @@ Expo copies `public/` into the root of the export. This page has:
 Before deploying, open `/demo` locally and walk through it:
 
 1. Start screen → Try the app → Today shows a mind check-in due.
-2. Log it (move a slider, Done). Today moves on; History shows it under Today.
+2. Log it (a number and Next for each question, then Save). Today moves on; History shows it under Today.
 3. Insights opens on 90 days, led by the morning dizziness finding.
 4. Prepare shows the appointment in 12 days and Aisha's two questions.
 5. Reset → back to Today with fresh data.
