@@ -109,7 +109,10 @@ async function main() {
   });
   const html = (globalThis as { __reportHtml?: string }).__reportHtml;
   if (!html) throw new Error('generateReport finished without printing anything');
-  fs.writeFileSync(out, html);
+  // The report keys its band with the person's name ("Aisha’s usual range").
+  // This one is named "Sample", which reads as a mistake in the possessive, so
+  // it says what the website calls it: the sample.
+  fs.writeFileSync(out, html.split('Sample’s usual range').join('The sample’s usual range'));
 
   // The website demo opens on this same state — her rows and everything
   // detection stored from them — so the app a visitor clicks through shows

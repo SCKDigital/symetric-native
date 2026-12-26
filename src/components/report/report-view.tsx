@@ -208,7 +208,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare, shareErro
 
               {summary.questions.length > 0 && (
                 <View style={styles.card}>
-                  <Text style={styles.heading}>To discuss</Text>
+                  <Text style={styles.heading}>Things to discuss</Text>
                   {summary.questions.map((q, i) => (
                     <View key={i} style={styles.question}>
                       <Text style={styles.questionNum}>{i + 1}</Text>

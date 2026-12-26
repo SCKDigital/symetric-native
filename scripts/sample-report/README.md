@@ -145,5 +145,5 @@ Render PDF pages with pypdfium2 (`pip install pypdfium2 pillow`):
 python -c "import pypdfium2 as p; pg=p.PdfDocument('../symetric-marketing/public/symetric-sample-report-basic.pdf')[0]; pg.render(scale=960/pg.get_size()[0]).to_pil().convert('RGB').save('../symetric-marketing/public/report/basic-page-01.webp', 'WEBP', quality=88)"
 ```
 
-`page-01.webp`, `page-06.webp` and `page-17.webp` (landscape pages of the
-old comprehensive report) are no longer used by any page.
+The other four pages of the summary PDF (`basic-page-02.webp` to `basic-page-05.webp`,
+used by the report page) are made the same way.

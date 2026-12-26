@@ -32,7 +32,15 @@ const logoSrc = fs.readFileSync(path.join(root, 'src/components/symetric-logo.ts
 const markPath = logoSrc.match(/const MARK_PATH =\s*['"`]([^'"`]+)['"`]/);
 if (!markPath) throw new Error('MARK_PATH not found in src/components/symetric-logo.tsx');
 const stops = [...logoSrc.matchAll(/<Stop offset="([\d.]+%)" stopColor="(#[0-9a-fA-F]{6})"/g)].map((m) => ({ offset: m[1], color: m[2] }));
-if (stops.length < 2) throw new Error('gradient stops not found in src/components/symetric-logo.tsx');
+// The mark has been one flat colour since the Ribbon S replaced the gradient
+// (Tidepool's brand colour), so with no stops to read, the films fill it flat.
+if (stops.length < 2) {
+  const tokens = fs.readFileSync(path.join(root, 'src/theme/tokens.generated.ts'), 'utf8');
+  const brand = tokens.match(/export const COLORS[\s\S]*?tidepool:\s*\{[\s\S]*?brand:\s*'(#[0-9a-fA-F]{6})'/);
+  if (!brand) throw new Error('Tidepool brand colour not found in src/theme/tokens.generated.ts');
+  stops.length = 0;
+  stops.push({ offset: '0%', color: brand[1] }, { offset: '100%', color: brand[1] });
+}
 const mark = { path: markPath[1], stops };
 
 // ── Rows ─────────────────────────────────────────────────────────────────────
