@@ -17,7 +17,7 @@ here on 2026-11-03 from the old web app's repo (now archived, never pushed):
 - detection methodology — `docs/methodology.md`, with every threshold and the
   file it lives in
 
-The production pg_cron jobs (three that call functions, two housekeeping) are
+The production pg_cron jobs (two that call functions, two housekeeping) are
 hand-managed and described by no migration. See `supabase/CRON.md`; never
 infer the schedule from the migration files.
 

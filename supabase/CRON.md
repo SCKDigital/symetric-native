@@ -2,9 +2,9 @@
 
 **The migrations are not the source of truth for cron. This file is.**
 
-Production runs three `pg_cron` jobs that do the app's work (a fourth,
-`recalculate-rolling-baselines`, was removed 2026-12-21, see below) plus two
-housekeeping jobs added the same day. One is described by a migration that carries
+Production runs two `pg_cron` jobs that do the app's work (`recalculate-rolling-baselines`
+was removed 2026-12-21 and `send-checkin-notifications` 2026-12-30, see below)
+plus two housekeeping jobs. One is described by a migration that carries
 an unsubstituted placeholder, one has its migration commented out entirely, and
 two appear nowhere in this repo at all. Anyone reading `supabase/migrations/`
 will conclude that scheduling is broken when it isn't — that exact mistake was
@@ -19,26 +19,25 @@ Everything below was read from production on 2026-09-15.
 | jobid | name | schedule | calls | what it does |
 |---|---|---|---|---|
 | 12 | `schedule-daily-checkins` | `0 * * * *` | `schedule-daily-checkins` | Generates each user's check-ins for their local day. Idempotent; skips users already scheduled. |
-| 1 | `send-checkin-notifications` | `*/5 * * * *` | `send-push` | One push per check-in that came due in the last five minutes. |
 | 13 | `send-push-notifications` | `*/2 * * * *` | `send-notifications` | Notification fan-out. Returns `{"sent":0}` when there is nothing queued. |
 | 15 | `purge-cron-history` | `30 16 * * *` | — | Plain SQL. Deletes `cron.job_run_details` rows older than 7 days. 03:30 Melbourne (cron.timezone is GMT). |
 | 16 | `vacuum-pg-net-responses` | `45 * * * *` | — | `VACUUM net._http_response`. Autovacuum had stopped visiting this table. |
 
-**The two notification jobs are named the opposite way round from the function
-they call.** `send-checkin-notifications` calls `send-push`; `send-push-notifications`
-calls `send-notifications`. Both work. Don't "fix" the names without re-reading
-the commands — the names are wrong, not the wiring.
+**Job 13 is named for the wrong function.** `send-push-notifications` calls
+`send-notifications`, not `send-push`. It works. Don't "fix" the name without
+re-reading the command.
 
-**Job 1 is a duplicate (checked 2026-12-30).** `send-notifications` (job 13)
-also sends web push to `push_subscriptions`, and respects breaks, quiet hours
-and comfort mode. Job 1 sends a second push ("Time for a check-in") that
-respects none of them. Two web subscriptions remain, from accounts last
-active in April and August 2026; the native app has none. Not unscheduled:
-that is the owner's call (`docs/open-decisions.md`).
+**Removed 2026-12-30: job 1, `send-checkin-notifications`** (`*/5 * * * *`,
+called `send-push`). It was a duplicate: `send-notifications` (job 13) also
+sends web push to `push_subscriptions`, and respects breaks, quiet hours and
+comfort mode, where job 1 sent a second push ("Time for a check-in") that
+respected none of them. Two web subscriptions remained, from accounts last
+active in April and August 2026. Unscheduled with the owner's yes. The
+`send-push` function is still deployed; nothing calls it on a schedule.
 
 ## The secret
 
-All three HTTP jobs send `Authorization: Bearer <CRON_SECRET>`, matched against
+Both HTTP jobs (12 and 13) send `Authorization: Bearer <CRON_SECRET>`, matched against
 the `CRON_SECRET` Edge Function secret. It is not in this repo and must not be.
 
 ### Rotating it
@@ -99,16 +98,11 @@ GROUP BY status_code, left(content, 60)
 ORDER BY n DESC;
 ```
 
-Expect roughly 60 rows from the 2-minute job, 24 from the 5-minute job when
-check-ins are falling due, and 2 from the hourly one.
+Expect roughly 60 rows from the 2-minute job and 2 from the hourly one.
 
 **Do not check `cron.job_run_details` alone.** It reports `succeeded` for a
 request that was *sent*, including one that came back 401. That is why this went
 unnoticed for months, twice.
-
-A `succeeded` row whose `return_message` is `0 rows` is normal for
-`send-checkin-notifications`: its command is a `SELECT ... FROM check_ins WHERE`,
-so it posts nothing when nothing is due.
 
 ---
 

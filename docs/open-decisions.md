@@ -88,11 +88,6 @@ Found in the December 2026 review of the app against `design-system/`.
 Found by reading the code. What was fixed or decided that day is in the two
 commits for it; these are what remain.
 
-- **The old web-push cron job (job 1) is a duplicate.** `send-notifications`
-  already sends web push, with breaks and quiet hours respected. Job 1 sends
-  a second one that respects neither, to the two web subscriptions left
-  (accounts last active in April and August 2026, neither on the native
-  app). Unscheduling it needs the owner's yes; see `supabase/CRON.md`.
 - **The report's own sleep comparison never runs** for someone with no saved
   weekly results (`computeSleepConnections` waits for a 'sleep' domain that
   does not exist). Its thresholds differ from the weekly detector's, so it
