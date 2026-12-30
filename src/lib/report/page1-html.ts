@@ -230,11 +230,15 @@ export function buildPage1Pages(data: Page1Data): string[] {
   // The measures that moved most, as number lines. Every measure is set out
   // the same way after the findings.
   const everyTrend = [
-    ...data.trackedDomains.map(d => ({ domain: d, baseline: data.baselineMap[d], trend: data.trends.byDomain[d] })),
-    ...data.bodyTrackedDomains.map(d => ({ domain: d, baseline: data.bodyBaselineMap[d], trend: data.bodyTrends.byDomain[d] })),
+    ...data.trackedDomains.map(d => ({ domain: d, baseline: data.baselineMap[d], trend: data.trends.byDomain[d], window: data.trends.windowDays })),
+    ...data.bodyTrackedDomains.map(d => ({ domain: d, baseline: data.bodyBaselineMap[d], trend: data.bodyTrends.byDomain[d], window: data.bodyTrends.windowDays })),
   ].filter(x => x.domain !== 'sleep' && periodTrendMoved(x.trend));
   const biggest = everyTrend.sort((a, b) => moved(b.trend) - moved(a.trend)).slice(0, BIGGEST_CHANGES);
-  const windowDays = data.trends.windowDays || data.bodyTrends.windowDays;
+  // Body tracking can start later than mind, and then its first and last
+  // windows are shorter. The label names a length only when every row shown
+  // was measured over that length; mixed rows get "Earlier" and "Recent".
+  const windows = new Set(biggest.map(x => x.window));
+  const windowDays = windows.size === 1 ? biggest[0].window : 0;
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   const biggestSection: FlowSection = {
     title: 'Biggest changes',

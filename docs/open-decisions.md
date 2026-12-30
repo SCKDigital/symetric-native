@@ -97,19 +97,15 @@ commits for it; these are what remain.
   weekly results (`computeSleepConnections` waits for a 'sleep' domain that
   does not exist). Its thresholds differ from the weekly detector's, so it
   was left off, not switched on.
-- **"Biggest changes" labels every row with the mind window**, though body
-  rows use a shorter one when body tracking started later.
 - **iPhone date wheel:** Done without moving the wheel may leave "Choose a
   date" (delete a date range, and the age gate for 1 January 2000). Needs a
   phone.
-- **The time zone follows the phone only when the app starts or signs in.**
-  A phone that keeps the app in memory through a flight changes over at the
-  next launch.
 - **Server, later:** the scheduler reads every profile in one request (past
   1,000 users), and is an hour out on daylight-saving change days in the
   Americas.
 - **Phone testing for that day's work:** "Forgot PIN?" end to end, the Today
-  cards across midnight, the time-zone line, and the export's extra files.
+  cards across midnight, the time-zone line (also after changing the phone's zone with the app left
+  open), and the export's extra files.
 
 ## Recurring checks
 

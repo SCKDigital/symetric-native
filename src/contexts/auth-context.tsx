@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { AuthChangeEvent, Session, User } from '@supabase/auth-js';
 
 import { clearAccountDeleted } from '@/lib/account-deleted-notice';
@@ -236,6 +237,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  // The zone is also checked each time the app comes back to the front: a
+  // phone that keeps the app in memory through a flight never relaunches it.
+  const baseProfileRef = useRef(baseProfile);
+  useEffect(() => { baseProfileRef.current = baseProfile; }, [baseProfile]);
+  useEffect(() => {
+    if (IS_DEMO || !user) return;
+    const userId = user.id;
+    const sub = AppState.addEventListener('change', state => {
+      if (state !== 'active' || !isOnline()) return;
+      const held = baseProfileRef.current;
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (!held || held.id !== userId || !tz || !held.timezone || held.timezone === tz) return;
+      (async () => {
+        const { error } = await supabase.from('profiles').update({ timezone: tz }).eq('id', userId);
+        if (error) return;
+        const current = baseProfileRef.current;
+        if (!current || current.id !== userId) return;
+        const next = { ...current, timezone: tz };
+        writeCache(userId, 'profile', next);
+        setProfile(next);
+        noteTimezoneChanged(tz);
+      })().catch(e => console.warn('[auth] time zone update failed:', e));
+    });
+    return () => sub.remove();
+  }, [user]);
 
   const signInWithMagicLink = async (email: string) => {
     const { error } = await supabase.auth.signInWithOtp({

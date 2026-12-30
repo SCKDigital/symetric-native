@@ -50,6 +50,8 @@ export interface ReportSummary {
   measures: ReportMeasure[];
   /** Length of the "first N days" and "last N days" windows. */
   windowDays: number;
+  /** The same for body measures, shorter when body tracking started later. */
+  bodyWindowDays: number;
 }
 
 function measure(group: MeasureGroup, cd: ChartDomain, baseline: number | undefined, trends: DomainTrends): ReportMeasure {
@@ -100,7 +102,15 @@ export function buildReportSummary(parts: {
       ...parts.bodyChartDomains.map(cd => measure('body', cd, parts.bodyBaselines[cd.domain], parts.bodyTrends)),
     ],
     windowDays: parts.mindTrends.windowDays || parts.bodyTrends.windowDays,
+    bodyWindowDays: parts.bodyTrends.windowDays,
   };
+}
+
+/** The window length to label a set of measures with: theirs when they all
+ *  share one, else 0, which the key shows as "Start" and "End". */
+export function sharedWindowDays(summary: ReportSummary, measures: ReportMeasure[]): number {
+  const windows = new Set(measures.map(m => (m.group === 'body' ? summary.bodyWindowDays : summary.windowDays)));
+  return windows.size === 1 ? [...windows][0] : 0;
 }
 
 /** How far a measure moved between the start and end of the period, on a

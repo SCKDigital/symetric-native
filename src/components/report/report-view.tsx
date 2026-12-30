@@ -8,7 +8,7 @@ import { useModalTopPadding } from '@/components/shared/modal-keyboard-view';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { parseDateString } from '@/lib/date-utils';
 import type { Tier } from '@/lib/report/report-findings';
-import { biggestChanges, type MeasureGroup, type ReportMeasure, type ReportSummary } from '@/lib/report/report-summary';
+import { biggestChanges, sharedWindowDays, type MeasureGroup, type ReportMeasure, type ReportSummary } from '@/lib/report/report-summary';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
@@ -222,7 +222,7 @@ function ReportContent({ onClose, load, onSharePdf, sharing, canShare, shareErro
                 <View style={styles.card}>
                   <Text style={styles.heading}>Biggest changes</Text>
                   {changes.map(m => <NumberLine key={m.domain} measure={m} />)}
-                  <NumberLineKey windowDays={summary.windowDays} />
+                  <NumberLineKey windowDays={sharedWindowDays(summary, changes)} />
                 </View>
               )}
 
