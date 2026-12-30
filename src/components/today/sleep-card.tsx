@@ -1,3 +1,4 @@
+import { SaveError } from '@/components/shared/save-error';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -63,6 +64,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
   const [confirming, setConfirming] = useState<{ score: number; offline: boolean } | null>(null);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const savedOfflineRef = useRef(false);
+  // The server refused the save. Nothing used to show, so the tap looked dead.
+  const [saveFailed, setSaveFailed] = useState(false);
   useEffect(() => () => { if (confirmTimer.current) clearTimeout(confirmTimer.current); }, []);
 
   const minutesRemaining = useEditWindowCountdown(sleepLog?.created_at ?? null);
@@ -132,6 +135,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
   const handleSelect = async (score: number) => {
     if (!user || saving || confirming) return;
     setSaving(true);
+    setSaveFailed(false);
     try {
       // A comma keypad types "7,5", which parseFloat read as 7. Outside 0 to
       // 24 the server refuses the whole save (so "75" for 7.5 left the tap
@@ -159,6 +163,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
           setExpanded(false);
           onLogged?.();
         }, offline ? 2500 : 1500);
+      } else {
+        setSaveFailed(true);
       }
     } catch (e) {
       console.error('[SleepCard] handleSelect threw:', e);
@@ -170,6 +176,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
   const handleSkip = async () => {
     if (!user || saving || confirming) return;
     setSaving(true);
+    setSaveFailed(false);
     try {
       const saved = await saveSleepLog(null, true);
       if (saved) {
@@ -177,6 +184,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
         setEditing(false);
         setExpanded(false);
         onLogged?.();
+      } else {
+        setSaveFailed(true);
       }
     } catch (e) {
       console.error('[SleepCard] handleSkip threw:', e);
@@ -272,6 +281,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
             {confirming.offline && <Text style={styles.confirmationOffline}>{SAVED_OFFLINE}</Text>}
           </View>
         )}
+
+        {saveFailed && !confirming && <SaveError />}
 
         {!confirming && (
           <View style={styles.footerRow}>

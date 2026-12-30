@@ -2,6 +2,8 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { AuthChangeEvent, Session, User } from '@supabase/auth-js';
 
 import { clearAccountDeleted } from '@/lib/account-deleted-notice';
+import { clearPinReset, pinResetRequested } from '@/lib/app-lock-reset';
+import { noteTimezoneChanged } from '@/lib/timezone-notice';
 import { identifyUser, resetUser } from '@/lib/analytics';
 import { buildEmailRedirectUrl } from '@/lib/auth-deep-link';
 import { readCache, writeCache } from '@/lib/offline/cache';
@@ -166,11 +168,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const loaded = await loadProfile(session.user.id);
           let profileData = loaded.profile;
           if (gen !== fetchGenRef.current) return;
-          if (loaded.fromServer && profileData && !profileData.timezone) {
-            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-            await supabase.from('profiles').update({ timezone: tz }).eq('id', session.user.id);
-            profileData = { ...profileData, timezone: tz };
+          // The time zone follows the phone, as the times screen says. It
+          // used to be written once and never again, so someone who moved or
+          // was travelling kept their check-in hours on the old clock. A
+          // changed zone is said once on Today (lib/timezone-notice.ts); the
+          // first one is not news.
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (!IS_DEMO && loaded.fromServer && profileData && tz && profileData.timezone !== tz) {
+            const previous = profileData.timezone;
+            const { error: tzError } = await supabase.from('profiles').update({ timezone: tz }).eq('id', session.user.id);
+            if (!tzError || !previous) profileData = { ...profileData, timezone: tz };
+            if (!tzError && previous) noteTimezoneChanged(tz);
           }
+          // "Forgot PIN?" signed this account out; having signed in again,
+          // the PIN goes (lib/app-lock-reset.ts).
+          if (loaded.fromServer && profileData?.app_lock_enabled && await pinResetRequested(session.user.id)) {
+            const cleared = { app_lock_enabled: false, app_lock_pin_hash: null, app_lock_pin_salt: null };
+            const { error: lockError } = await supabase.from('profiles').update(cleared).eq('id', session.user.id);
+            if (!lockError) {
+              profileData = { ...profileData, ...cleared } as Profile;
+              await clearPinReset();
+            }
+          }
+          // The saved copy used offline has to match, or an offline launch
+          // would bring back the old zone, or the PIN just removed.
+          if (loaded.fromServer && profileData) writeCache(session.user.id, 'profile', profileData);
           setProfile(profileData ?? null);
         } else {
           setProfile(null);

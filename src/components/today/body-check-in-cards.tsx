@@ -1,3 +1,4 @@
+import { SaveError } from '@/components/shared/save-error';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -123,6 +124,7 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, dayKey, primary = fal
   // to save (Reminders guide).
   const [hasBaselines, setHasBaselines] = useState(false);
   const [loggingAsUsual, setLoggingAsUsual] = useState(false);
+  const [asUsualFailed, setAsUsualFailed] = useState(false);
 
   const enabled = profile?.body_tracking_enabled ?? false;
   const availableFrom = profile?.body_available_from ?? '17:00';
@@ -199,6 +201,7 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, dayKey, primary = fal
   const logAsUsual = async () => {
     if (!user || loggingAsUsual) return;
     setLoggingAsUsual(true);
+    setAsUsualFailed(false);
     try {
       const today = todayDateString();
       // Same loader as the form, so offline this uses the last baselines
@@ -216,6 +219,7 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, dayKey, primary = fal
       const result = await submit(user.id, 'body.upsert', { entryDate: today, fields, insertOnly: true });
       if (result.status === 'rejected') {
         console.error('[BodyCheckInCard] one-tap check-in rejected:', result.error);
+        setAsUsualFailed(true);
         return;
       }
       trackBodyCheckInCompleted(activeDomains.length, 0, false);
@@ -286,6 +290,7 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, dayKey, primary = fal
             <Text style={styles.asUsual}>{loggingAsUsual ? 'Saving…' : 'Typical, save'}</Text>
           </Pressable>
         ) : null}
+        {asUsualFailed && <SaveError />}
       </View>
 
       <BodyCheckIn key="today" visible={open} onClose={() => { setOpen(false); refreshLoggedState(); }} />

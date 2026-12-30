@@ -85,44 +85,31 @@ Found in the December 2026 review of the app against `design-system/`.
 
 ## Left from the 30 December 2026 bug sweep
 
-Found by reading the code, not fixed, because each needs a decision or a
-phone. The fixes made that day are in the commit for it.
+Found by reading the code. What was fixed or decided that day is in the two
+commits for it; these are what remain.
 
-- **The report prints before-and-after figures for medication and events**
-  ("Mood decreased by 1.2 points in the 21 days after…", and an events
-  table). An older rule said the report states no such figures. Decide which
-  stands (`report-findings.ts`, `page2-findings-html.ts`,
-  `page-body-overview-html.ts`, `basic-report.ts`).
-- **Sleep's "personal baseline" in the report is a fixed 3**
-  (`generate-report.ts`), so someone whose nights are usually 2 reads as
-  below it. Use the median of the period's ratings, or drop the sentence and
-  band. Changing it changes the sample report.
+- **The old web-push cron job (job 1) is a duplicate.** `send-notifications`
+  already sends web push, with breaks and quiet hours respected. Job 1 sends
+  a second one that respects neither, to the two web subscriptions left
+  (accounts last active in April and August 2026, neither on the native
+  app). Unscheduling it needs the owner's yes; see `supabase/CRON.md`.
 - **The report's own sleep comparison never runs** for someone with no saved
   weekly results (`computeSleepConnections` waits for a 'sleep' domain that
   does not exist). Its thresholds differ from the weekly detector's, so it
   was left off, not switched on.
 - **"Biggest changes" labels every row with the mind window**, though body
   rows use a shorter one when body tracking started later.
-- **The profile's time zone is set once.** Someone who moves or travels keeps
-  check-in hours on the old zone, with no control to change it
-  (`auth-context.tsx`).
-- **App lock** locks the moment a PIN is set, and a forgotten PIN has no way
-  back in (`use-app-lock.ts`, `app-lock-screen.tsx`).
-- **Comfort mode's sheet promises a one-tap** when reminders are not paused,
-  and the button is only shown when they are (`comfort-controls.tsx`).
-- **Saves that fail without a message** when the server refuses them: the
-  sleep rating, moving a check-in's time, the two one-tap saves, and adding
-  or editing an event.
 - **iPhone date wheel:** Done without moving the wheel may leave "Choose a
   date" (delete a date range, and the age gate for 1 January 2000). Needs a
   phone.
+- **The time zone follows the phone only when the app starts or signs in.**
+  A phone that keeps the app in memory through a flight changes over at the
+  next launch.
 - **Server, later:** the scheduler reads every profile in one request (past
   1,000 users), and is an hour out on daylight-saving change days in the
-  Americas. The old web-push cron job (job 1) still runs every five minutes
-  and respects no break or quiet hours; unschedule it if no web
-  subscriptions remain.
-- **Export:** the CSV has no appointments or questions and the JSON has no
-  pattern tags or edit times. Check against "everything you logged".
+  Americas.
+- **Phone testing for that day's work:** "Forgot PIN?" end to end, the Today
+  cards across midnight, the time-zone line, and the export's extra files.
 
 ## Recurring checks
 

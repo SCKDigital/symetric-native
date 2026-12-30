@@ -21,6 +21,15 @@ const APP_LOCK_CAPTURE_KEY = 'app-lock';
 // document.visibilitychange -> AppState's 'change' event; any non-'active'
 // state (both iOS's transient 'inactive' and 'background') counts as
 // hidden, closest match to the web version's document.hidden boolean.
+// Setting a PIN counts as having just entered it. The lock used to come down
+// the moment the PIN was saved, so someone who had typed it twice to set it
+// was asked for it a third time, and the tabs unmounting swallowed the
+// "App lock enabled" message. use-app-lock-settings.ts calls this first.
+const unlockListeners = new Set<(userId: string) => void>();
+export function markUnlocked(userId: string): void {
+  unlockListeners.forEach(l => l(userId));
+}
+
 export function useAppLock(userId: string | undefined, enabled: boolean) {
   const hiddenAtRef = useRef<number | null>(null);
   // State rather than a ref, so `locked` can be derived during render. It
@@ -33,6 +42,12 @@ export function useAppLock(userId: string | undefined, enabled: boolean) {
   // covered while it is, so iOS's app-switcher snapshot doesn't show the
   // health data the PIN is there to keep private.
   const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    const listener = (id: string) => setUnlockedUserId(id);
+    unlockListeners.add(listener);
+    return () => { unlockListeners.delete(listener); };
+  }, []);
 
   useEffect(() => {
     if (!enabled || !userId) return;

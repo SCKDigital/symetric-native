@@ -65,7 +65,11 @@ export function ActiveCheckInCard({ checkIn, nowMs, onStart, onSnooze, onLogAsUs
   /** Present only when an armed comfort window is offering the one-tap. */
   onLogAsUsual?: () => void;
 }) {
-  const { active, reducesDemand } = useComfort();
+  // The one-tap comes with any armed window, reminders paused or not: it is
+  // there for the day opening the form is too much, which is what turning
+  // Comfort mode on says. The sheet promises it either way.
+  const { active, endsAt } = useComfort();
+  const reducesDemand = endsAt !== null;
   const styles = useStyles(active);
   return (
     <View style={styles.hero}>
@@ -92,7 +96,11 @@ export function LateCheckInCard({ onStart, onLogAsUsual }: {
   onStart: () => void;
   onLogAsUsual?: () => void;
 }) {
-  const { active, reducesDemand } = useComfort();
+  // The one-tap comes with any armed window, reminders paused or not: it is
+  // there for the day opening the form is too much, which is what turning
+  // Comfort mode on says. The sheet promises it either way.
+  const { active, endsAt } = useComfort();
+  const reducesDemand = endsAt !== null;
   const styles = useStyles(active);
 
   return (

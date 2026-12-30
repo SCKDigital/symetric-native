@@ -1,3 +1,4 @@
+import { SaveError } from '@/components/shared/save-error';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
@@ -56,6 +57,9 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
   const [dateError, setDateError] = useState<string | null>(null);
   const [labelError, setLabelError] = useState<string | null>(null);
   const [typeError, setTypeError] = useState<string | null>(null);
+  // A save or delete the server refused: it used to stop the spinner and
+  // leave the sheet open with nothing said.
+  const [saveFailed, setSaveFailed] = useState(false);
 
   // Selecting a sub-type action (medication change / cycle phase / therapy
   // focus) auto-fills the label for new markers only. Ported from the web's
@@ -119,6 +123,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
   const handleSave = async () => {
     if (!validate()) return;
     setSaving(true);
+    setSaveFailed(false);
     try {
       await onSave({
         marker_type: markerType as MarkerType,
@@ -129,6 +134,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
       onClose();
     } catch (e) {
       console.error('[MarkerModal] save error:', e);
+      setSaveFailed(true);
     } finally {
       setSaving(false);
     }
@@ -137,11 +143,13 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
   const handleDelete = async () => {
     if (!marker || !onDelete) return;
     setDeleting(true);
+    setSaveFailed(false);
     try {
       await onDelete(marker.id);
       onClose();
     } catch (e) {
       console.error('[MarkerModal] delete error:', e);
+      setSaveFailed(true);
     } finally {
       setDeleting(false);
     }
@@ -159,6 +167,7 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
           <Pressable style={styles.confirmCard} onPress={e => e.stopPropagation()}>
             <Text style={styles.confirmTitle}>Delete this event?</Text>
             <Text style={styles.confirmBody}>You can always add it back later.</Text>
+            {saveFailed && <SaveError message="That didn’t delete. Try again." style={{ marginBottom: 12 }} />}
             <Pressable onPress={handleDelete} disabled={deleting} style={[styles.deleteButton, deleting && styles.deleteButtonDisabled]}>
               {deleting ? <ActivityIndicator color={th.colors.onDanger} /> : <Text style={styles.deleteButtonText}>Delete event</Text>}
             </Pressable>
@@ -317,6 +326,8 @@ export default function MarkerModal({ marker, defaultDate, onSave, onDelete, onC
                 )}
                 {labelError && <Text style={styles.errorText}>{labelError}</Text>}
               </View>
+
+              {saveFailed && <SaveError style={{ marginBottom: 12 }} />}
 
               {/* ── Actions ────────────────────────────────────────────────── */}
               <View style={styles.actionRow}>

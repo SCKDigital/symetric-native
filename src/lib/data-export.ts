@@ -194,12 +194,14 @@ async function fetchBodyData(userId: string): Promise<{ checkIns: Row[]; events:
 export async function buildCsvExport(userId: string): Promise<ExportFile[]> {
   const exportDate = dateToString(new Date());
 
-  const [checkIns, sleepLogs, clusters, markers, contextTags, body] = await Promise.all([
+  const [checkIns, sleepLogs, clusters, markers, contextTags, appointments, questions, body] = await Promise.all([
     fetchAll(() => supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true })),
     fetchAll(() => supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true })),
     fetchAll(() => supabase.from('detected_clusters').select('*').eq('user_id', userId).order('start_date', { ascending: true })),
     fetchAll(() => supabase.from('intervention_markers').select('*').eq('user_id', userId).order('marker_date', { ascending: true })),
     fetchAll(() => supabase.from('context_tags').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('appointments').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('prepare_questions').select('*').eq('user_id', userId)),
     fetchBodyData(userId),
   ]);
 
@@ -221,11 +223,16 @@ export async function buildCsvExport(userId: string): Promise<ExportFile[]> {
   // another share sheet to dismiss.
   if (body.checkIns.length) files.push({ name: `symetric_body_check_ins_${exportDate}.csv`, mimeType: csv, content: generateGenericCSV(body.checkIns) });
   if (body.events.length) files.push({ name: `symetric_body_events_${exportDate}.csv`, mimeType: csv, content: generateGenericCSV(body.events) });
+  // Appointments and the questions written for them are things the person
+  // typed, so the CSV carries them too. Only the JSON used to, and "export
+  // everything you logged" has to hold for either format.
+  if (appointments.length) files.push({ name: `symetric_appointments_${exportDate}.csv`, mimeType: csv, content: generateGenericCSV(appointments) });
+  if (questions.length) files.push({ name: `symetric_appointment_questions_${exportDate}.csv`, mimeType: csv, content: generateGenericCSV(questions) });
   return files;
 }
 
 export async function buildJsonExport(userId: string): Promise<ExportFile> {
-  const [checkIns, sleepLogs, baselines, clusters, markers, appointments, questions, patternReviews, body] = await Promise.all([
+  const [checkIns, sleepLogs, baselines, clusters, markers, appointments, questions, patternReviews, contextTags, body] = await Promise.all([
     fetchAll(() => supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true })),
     fetchAll(() => supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true })),
     fetchAll(() => supabase.from('baselines').select('*').eq('user_id', userId).eq('is_current', true)),
@@ -234,8 +241,16 @@ export async function buildJsonExport(userId: string): Promise<ExportFile> {
     fetchAll(() => supabase.from('appointments').select('*').eq('user_id', userId)),
     fetchAll(() => supabase.from('prepare_questions').select('*').eq('user_id', userId)),
     fetchAll(() => supabase.from('prepare_pattern_reviews').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('context_tags').select('*').eq('user_id', userId)),
     fetchBodyData(userId),
   ]);
+  // The tags the person put on a pattern, as the CSV has them.
+  const tagsByCluster = new Map<string, string[]>();
+  contextTags.forEach(ct => {
+    const key = ct.cluster_id as string;
+    if (!tagsByCluster.has(key)) tagsByCluster.set(key, []);
+    tagsByCluster.get(key)!.push(ct.tag as string);
+  });
   const rowsOf = (r: Row[]) => r.map(withoutUserId);
 
   const baselineMap: Record<string, number> = {};
@@ -267,6 +282,8 @@ export async function buildJsonExport(userId: string): Promise<ExportFile> {
         status: ci.status,
         domains,
         notes: ci.notes ?? null,
+        completed_at: ci.completed_at ?? null,
+        edited_at: ci.edited_at ?? null,
       };
     }),
     sleep_logs: sleepLogs.map(sl => ({
@@ -282,6 +299,7 @@ export async function buildJsonExport(userId: string): Promise<ExportFile> {
       flagged_for_report: c.flagged_for_report ?? false,
       data_quality: c.data_quality ?? null,
       user_notes: c.user_notes ?? null,
+      context_tags: tagsByCluster.get(c.id as string) ?? [],
     })),
     // Everything below is whole rows rather than a hand-picked shape, so the
     // export keeps up as these tables gain columns. Markers include cycle

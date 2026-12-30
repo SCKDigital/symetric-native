@@ -287,7 +287,16 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   const markers = includeCycle ? allMarkers : allMarkers.filter(m => m.marker_type !== 'cycle_phase');
   const dayScores = buildDayScores(checkIns, sleepLogs);
 
-  const baselineMap: Record<string, number> = { sleep: 3 };
+  // Sleep has no stored baseline (the weekly recalculation covers mind
+  // domains only), so its "usual" is the median of this period's own ratings.
+  // It used to be a fixed 3, the middle of the scale: a norm, which the
+  // method page says the report never uses, and it read someone whose nights
+  // are usually 2 as "below baseline".
+  const sleepRatings = (sleepLogs ?? [])
+    .filter(s => !s.skipped && s.score != null)
+    .map(s => s.score as number);
+  const baselineMap: Record<string, number> = {};
+  if (sleepRatings.length > 0) baselineMap.sleep = median(sleepRatings);
   (baselines ?? []).forEach(b => { baselineMap[b.domain] = b.baseline_score; });
 
   const reviewMap: Record<string, { should_discuss?: boolean | null }> = {};

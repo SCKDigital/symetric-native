@@ -93,8 +93,12 @@ export function buildSleepPages(data: SleepPageData): string[] {
   const sentence = hoursFigure && ratingFigure
     ? `Median ${hoursFigure}, ${ratingFigure}`
     : hoursFigure ? `Median ${hoursFigure}` : ratingFigure ? `Sleep ${ratingFigure} (median)` : 'Sleep in this period';
+  // Said only with a week of rated nights behind it: fewer is too few to
+  // call anything usual.
+  const ratedNights = qualityDomain ? qualityDomain.points.filter(p => p.value != null).length : 0;
   const basisParts = [
-    sleepCurrent != null ? `Rating against a personal baseline of ${fmtVal(sleepBaseline)}${deviation}.` : '',
+    sleepCurrent != null && ratedNights >= 7
+      ? `Recent ratings against the median for this period, ${fmtVal(sleepBaseline)}${deviation}.` : '',
     hoursSummary ? `Duration recorded on ${hoursSummary.nights} of ${hoursPoints.length} nights.` : '',
   ].filter(Boolean);
   const headline = figureHeadline(sentence, basisParts.join(' '));

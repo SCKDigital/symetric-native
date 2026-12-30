@@ -29,6 +29,13 @@ they call.** `send-checkin-notifications` calls `send-push`; `send-push-notifica
 calls `send-notifications`. Both work. Don't "fix" the names without re-reading
 the commands — the names are wrong, not the wiring.
 
+**Job 1 is a duplicate (checked 2026-12-30).** `send-notifications` (job 13)
+also sends web push to `push_subscriptions`, and respects breaks, quiet hours
+and comfort mode. Job 1 sends a second push ("Time for a check-in") that
+respects none of them. Two web subscriptions remain, from accounts last
+active in April and August 2026; the native app has none. Not unscheduled:
+that is the owner's call (`docs/open-decisions.md`).
+
 ## The secret
 
 All three HTTP jobs send `Authorization: Bearer <CRON_SECRET>`, matched against

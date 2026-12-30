@@ -8,6 +8,8 @@ import MarkerModal from '@/components/marker-modal';
 import { ScreenSkeleton } from '@/components/shared/states';
 import AppLogoHeader from '@/components/shared/app-logo-header';
 import SyncStatusBanner from '@/components/shared/sync-status-banner';
+import TimezoneNotice from '@/components/today/timezone-notice';
+import { SaveError } from '@/components/shared/save-error';
 import { OfflineUnavailable } from '@/components/shared/offline-gate';
 import { BodyCheckInCard, MorningBodyCheckInCard } from '@/components/today/body-check-in-cards';
 import { ActiveCheckInCard, LateCheckInCard, PendingCheckInCard } from '@/components/today/check-in-cards';
@@ -92,6 +94,9 @@ function TodayHome() {
   const [showComfortSheet, setShowComfortSheet] = useState(false);
   const [showRescheduleList, setShowRescheduleList] = useState(false);
   const [reschedulingCheckIn, setReschedulingCheckIn] = useState<CheckIn | null>(null);
+  // Moving a check-in or the one-tap save was refused by the server. Both
+  // used to fail with nothing on screen. Shown under the header.
+  const [saveFailed, setSaveFailed] = useState(false);
   const [startedCheckIn, setStartedCheckIn] = useState<CheckIn | null>(null);
   // Whether the open check-in has answers not saved yet; see onCheckInBack.
   const checkInDirtyRef = useRef(false);
@@ -293,6 +298,7 @@ function TodayHome() {
   // learns of it on the next sync.
   const handleReschedule = async (target: CheckIn, newTimeIso: string) => {
     if (!user) return;
+    setSaveFailed(false);
     const newScheduledAt = new Date(newTimeIso);
     const result = await submit(user.id, 'checkIn.reschedule', {
       checkInId: target.id,
@@ -304,7 +310,10 @@ function TodayHome() {
         notified_at: null,
       },
     });
-    if (result.status === 'rejected') console.error('[Today] reschedule rejected:', result.error);
+    if (result.status === 'rejected') {
+      console.error('[Today] reschedule rejected:', result.error);
+      setSaveFailed(true);
+    }
     setReschedulingCheckIn(null);
     refresh();
   };
@@ -322,6 +331,8 @@ function TodayHome() {
         }
       />
       <SyncStatusBanner />
+      <TimezoneNotice />
+      {saveFailed && <SaveError style={{ marginBottom: 16 }} />}
     </>
   );
 
@@ -340,6 +351,7 @@ function TodayHome() {
    */
   const logAsUsual = async (target: CheckIn) => {
     if (!user) return;
+    setSaveFailed(false);
     const values = activeDomains.reduce<Record<string, number>>(
       (acc, domain) => ({ ...acc, [domain]: Math.round(baselines[domain] ?? 5) }),
       {},
@@ -352,6 +364,7 @@ function TodayHome() {
     });
     if (result.status === 'rejected') {
       console.error('[Today] one-tap check-in rejected:', result.error);
+      setSaveFailed(true);
       return;
     }
     trackCheckInCompleted(activeDomains.length);

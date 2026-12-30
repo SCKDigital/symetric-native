@@ -118,7 +118,7 @@ export function ExportSheet({ onClose }: { onClose: () => void }) {
       </View>
       <Text style={styles.hint}>
         {fmt === 'CSV'
-          ? 'CSV files for check-ins, sleep logs, patterns and events, plus body check-ins and body events if you track them. They are shared one after another.'
+          ? 'CSV files for check-ins, sleep logs, patterns and events, plus body check-ins, body events, appointments and their questions if you have any. They are shared one after another.'
           : 'A single JSON file with everything you have recorded, including body tracking and appointments.'}
       </Text>
       {privacy.note}
