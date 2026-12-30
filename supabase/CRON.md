@@ -71,6 +71,13 @@ END $$;
 `cron.schedule` upserts by job name, so there is no unschedule step that could
 leave you with no job at all if something fails partway.
 
+Last rotated 2026-12-30 (it had been printed into a work session's output by
+a query that selected `cron.job.command`; never select that column). A script
+made the new value, set it with `supabase secrets set --yes`, and rewrote
+both jobs in one statement with `cron.alter_job` and `regexp_replace`, so the
+value was never shown. One call came back 401 in the seconds between the two
+steps; the next was 200. The functions took the new secret without a deploy.
+
 ---
 
 ## Checking that it works
