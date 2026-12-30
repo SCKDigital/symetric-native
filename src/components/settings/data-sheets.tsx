@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SheetButton, SheetCancel, SheetShell } from '@/components/settings/settings-primitives';
 import { PlatformPicker } from '@/components/shared/platform-picker';
@@ -173,7 +174,10 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canProceed = from !== null && to !== null && from <= to;
+  // By calendar day. Each picked date carries the time of day its picker
+  // opened at, so a same-day range picked "To" first was refused.
+  const wrongOrder = from !== null && to !== null && fmtDate(from) > fmtDate(to);
+  const canProceed = from !== null && to !== null && !wrongOrder;
 
   const handleConfirmDelete = async () => {
     if (!from || !to) return;
@@ -245,7 +249,7 @@ export function DeleteRangeSheet({ userId, onClose, onDeleted }: {
         <DateField label="From" value={from} onChange={setFrom} />
         <DateField label="To" value={to} onChange={setTo} />
       </View>
-      {from && to && from > to && <Text style={styles.error}>The start date needs to come first.</Text>}
+      {wrongOrder && <Text style={styles.error}>The start date needs to come first.</Text>}
       <SheetButton label="Continue" onPress={() => setStep('confirm')} disabled={!canProceed} />
       <SheetCancel onPress={onClose} />
     </SheetShell>
@@ -285,6 +289,15 @@ export function DeleteAllSheet({ onClose }: { onClose: () => void }) {
     // Nothing left on the server for queued entries to reach, and nothing on
     // this phone should outlive the account.
     await Promise.all([clearOutbox(user.id), clearCache(user.id), clearMyPeople(user.id)]);
+    // And everything else kept under this account's id: a half-finished body
+    // check-in (ratings, pain sites, the note) used to stay in app storage
+    // after the account was gone.
+    try {
+      const keys = (await AsyncStorage.getAllKeys()).filter(k => k.includes(user.id));
+      if (keys.length) await AsyncStorage.multiRemove(keys);
+    } catch (e) {
+      console.warn('[DeleteAllSheet] could not clear local keys:', e);
+    }
     // The welcome screen says so, once: see account-deleted-notice.ts.
     markAccountDeleted();
     await signOut();
@@ -325,7 +338,7 @@ interface CurrentBaseline { domain: string; baseline_score: number; source: stri
 export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClose: () => void }) {
   const styles = useStyles();
   const online = useIsOnline();
-  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+  const [state, setState] = useState<'idle' | 'loading' | 'done' | 'unchanged' | 'error'>('idle');
   const [current, setCurrent] = useState<CurrentBaseline[] | null>(null);
 
   useEffect(() => {
@@ -341,23 +354,30 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
   const handleReset = async () => {
     setState('loading');
 
-    const { data: settings } = await supabase
+    // Entries still waiting to sync belong in the last 30 days too.
+    if (!(await syncBeforeServerAction())) { setState('error'); return; }
+
+    // A failed read is an error, and nothing to work from is "nothing
+    // changed": both used to end on "Baselines updated."
+    const { data: settings, error: settingsError } = await supabase
       .from('check_in_settings').select('active_domains, quick_checkin_domains')
       .eq('user_id', userId).maybeSingle();
+    if (settingsError) { setState('error'); return; }
 
     const activeDomains = resolveActiveDomains(settings);
-    if (activeDomains.length === 0) { setState('done'); setTimeout(onClose, 1400); return; }
+    if (activeDomains.length === 0) { setState('unchanged'); return; }
 
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const { data: checkIns } = await supabase
+    const { data: checkIns, error: checkInsError } = await supabase
       .from('check_ins')
       .select('scheduled_date, mood, energy, anxiety, concentration, irritability, social_battery, sensory_sensitivity, motivation')
       .eq('user_id', userId).eq('status', 'completed')
       .gte('scheduled_date', fmtDate(thirtyDaysAgo));
+    if (checkInsError) { setState('error'); return; }
 
-    if (!checkIns || checkIns.length === 0) { setState('done'); setTimeout(onClose, 1400); return; }
+    if (!checkIns || checkIns.length === 0) { setState('unchanged'); return; }
 
     const now = new Date().toISOString();
 
@@ -370,12 +390,15 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
       const vals = checkIns
         .map(ci => (ci as Record<string, unknown>)[domain] as number | null)
         .filter((v): v is number => v !== null && v !== undefined);
+      // Nothing logged for this one in 30 days (just turned on, say): its
+      // baseline stays as it is. It used to be replaced by a made-up 5.
+      if (vals.length === 0) continue;
 
       const { data: inserted, error: insertError } = await supabase.from('baselines').insert({
         user_id: userId,
         domain,
-        baseline_score: vals.length > 0 ? round2(median(vals)) : 5,
-        baseline_variability: vals.length > 0 ? round2(stddevPop(vals)) : 0,
+        baseline_score: round2(median(vals)),
+        baseline_variability: round2(stddevPop(vals)),
         source: 'manual_reset',
         set_at: now,
         is_current: true,
@@ -409,6 +432,9 @@ export function ResetBaselineSheet({ userId, onClose }: { userId: string; onClos
       )}
       {state === 'error' && (
         <Text style={styles.error}>Some baselines could not be updated. Your previous ones are still in use. Try again.</Text>
+      )}
+      {state === 'unchanged' && (
+        <Text style={styles.hint}>There are no check-ins in the last 30 days to work from, so nothing changed.</Text>
       )}
       {state === 'done'
         ? <Text style={styles.hint}>Baselines updated.</Text>

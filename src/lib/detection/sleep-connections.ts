@@ -133,8 +133,17 @@ export async function detectSleepConnections(userId: string): Promise<void> {
       debug.log('Sleep Connections', `${domain}: only ${checkIns.length} check-ins (need ${MIN_CHECKINS}+)`);
       continue;
     }
+    // The day's average. One check-in per day used to stand for it, whichever
+    // row the server returned last, so the result could change between runs
+    // on the same data.
+    const valuesByDate = new Map<string, number[]>();
+    for (const ci of checkIns) {
+      const list = valuesByDate.get(ci.scheduled_date) ?? [];
+      list.push(ci[domain] as number);
+      valuesByDate.set(ci.scheduled_date, list);
+    }
     const scoresByDate = new Map<string, number>();
-    for (const ci of checkIns) scoresByDate.set(ci.scheduled_date, ci[domain] as number);
+    valuesByDate.forEach((vals, date) => scoresByDate.set(date, vals.reduce((s, v) => s + v, 0) / vals.length));
     await evaluateDomain(domain, scoresByDate);
   }
 

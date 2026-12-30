@@ -51,7 +51,10 @@ export async function loadSavedRange(userId: string): Promise<PrepareRange> {
       if (parsed.preset === '14' || parsed.preset === '60') return defaultRangeForPreset('30', today);
       if (parsed.preset === 'since_marker') parsed.preset = 'custom';
       if (isDayPreset(parsed.preset)) return defaultRangeForPreset(parsed.preset, today);
-      if (parsed.end > today) parsed.end = today;
+      // "Since last appointment" runs up to today as well: restored with the
+      // end it was saved with, the report stopped on the day it was picked.
+      // A custom range stays as chosen.
+      if (parsed.preset === 'since_visit' || parsed.end > today) parsed.end = today;
       if (parsed.start > parsed.end) parsed.start = addDays(parsed.end, -30);
       return parsed;
     }

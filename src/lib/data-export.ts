@@ -143,20 +143,49 @@ function sitesBy(sites: Row[], key: string): Map<string, string[]> {
   return map;
 }
 
+const PAGE = 1000;
+
+/**
+ * Every row of a query, read a page at a time, and a failed read thrown.
+ *
+ * The server returns at most 1,000 rows to one request. A whole-history read
+ * of check-ins passes that in under a year, and ordered oldest first it was
+ * the newest months that went missing, with nothing to say so. And a read
+ * that failed came back as no rows, so one timeout gave a header-only file
+ * that was shared as if complete. The export sheet already shows "didn't
+ * build" on a throw.
+ *
+ * `build` makes the query afresh for each page, already ordered; `id` is
+ * added as a tie-break so pages can't overlap or skip.
+ */
+async function fetchAll(build: () => any): Promise<Row[]> {
+  const out: Row[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const query = build();
+    // The website demo's in-memory client has no paging; it returns everything.
+    const paged = typeof query.range === 'function' ? query.order('id', { ascending: true }).range(from, from + PAGE - 1) : query;
+    const { data, error } = await paged;
+    if (error) throw new Error(error.message ?? 'export read failed');
+    const rows = (data as Row[] | null) ?? [];
+    out.push(...rows);
+    if (rows.length < PAGE || typeof query.range !== 'function') return out;
+  }
+}
+
 /** Body check-ins and events, each with its sites folded in as a list, so a
  *  CSV reader gets one file per kind instead of having to join four. */
 async function fetchBodyData(userId: string): Promise<{ checkIns: Row[]; events: Row[] }> {
   const [checkIns, painSites, events, eventSites] = await Promise.all([
-    supabase.from('body_checkins').select('*').eq('user_id', userId).order('entry_date', { ascending: true }),
-    supabase.from('body_pain_sites').select('*').eq('user_id', userId),
-    supabase.from('body_events').select('*').eq('user_id', userId).order('event_date', { ascending: true }),
-    supabase.from('body_event_sites').select('*').eq('user_id', userId),
+    fetchAll(() => supabase.from('body_checkins').select('*').eq('user_id', userId).order('entry_date', { ascending: true })),
+    fetchAll(() => supabase.from('body_pain_sites').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('body_events').select('*').eq('user_id', userId).order('event_date', { ascending: true })),
+    fetchAll(() => supabase.from('body_event_sites').select('*').eq('user_id', userId)),
   ]);
-  const painByCheckIn = sitesBy((painSites.data as Row[] | null) ?? [], 'body_checkin_id');
-  const sitesByEvent = sitesBy((eventSites.data as Row[] | null) ?? [], 'body_event_id');
+  const painByCheckIn = sitesBy(painSites, 'body_checkin_id');
+  const sitesByEvent = sitesBy(eventSites, 'body_event_id');
   return {
-    checkIns: ((checkIns.data as Row[] | null) ?? []).map(c => ({ ...c, pain_sites: painByCheckIn.get(c.id as string) ?? [] })),
-    events: ((events.data as Row[] | null) ?? []).map(ev => ({ ...ev, sites: sitesByEvent.get(ev.id as string) ?? [] })),
+    checkIns: checkIns.map(c => ({ ...c, pain_sites: painByCheckIn.get(c.id as string) ?? [] })),
+    events: events.map(ev => ({ ...ev, sites: sitesByEvent.get(ev.id as string) ?? [] })),
   };
 }
 
@@ -166,16 +195,16 @@ export async function buildCsvExport(userId: string): Promise<ExportFile[]> {
   const exportDate = dateToString(new Date());
 
   const [checkIns, sleepLogs, clusters, markers, contextTags, body] = await Promise.all([
-    supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true }),
-    supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true }),
-    supabase.from('detected_clusters').select('*').eq('user_id', userId).order('start_date', { ascending: true }),
-    supabase.from('intervention_markers').select('*').eq('user_id', userId).order('marker_date', { ascending: true }),
-    supabase.from('context_tags').select('*').eq('user_id', userId),
+    fetchAll(() => supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true })),
+    fetchAll(() => supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true })),
+    fetchAll(() => supabase.from('detected_clusters').select('*').eq('user_id', userId).order('start_date', { ascending: true })),
+    fetchAll(() => supabase.from('intervention_markers').select('*').eq('user_id', userId).order('marker_date', { ascending: true })),
+    fetchAll(() => supabase.from('context_tags').select('*').eq('user_id', userId)),
     fetchBodyData(userId),
   ]);
 
   const tagsByCluster = new Map<string, string[]>();
-  ((contextTags.data as Row[] | null) ?? []).forEach(ct => {
+  contextTags.forEach(ct => {
     const key = ct.cluster_id as string;
     if (!tagsByCluster.has(key)) tagsByCluster.set(key, []);
     tagsByCluster.get(key)!.push(ct.tag as string);
@@ -183,10 +212,10 @@ export async function buildCsvExport(userId: string): Promise<ExportFile[]> {
 
   const csv = 'text/csv';
   const files: ExportFile[] = [
-    { name: `symetric_check_ins_${exportDate}.csv`, mimeType: csv, content: generateCheckInsCSV((checkIns.data as Row[]) ?? []) },
-    { name: `symetric_sleep_logs_${exportDate}.csv`, mimeType: csv, content: generateSleepLogsCSV((sleepLogs.data as Row[]) ?? []) },
-    { name: `symetric_patterns_${exportDate}.csv`, mimeType: csv, content: generateClustersCSV((clusters.data as Row[]) ?? [], tagsByCluster) },
-    { name: `symetric_markers_${exportDate}.csv`, mimeType: csv, content: generateMarkersCSV((markers.data as Row[]) ?? []) },
+    { name: `symetric_check_ins_${exportDate}.csv`, mimeType: csv, content: generateCheckInsCSV(checkIns) },
+    { name: `symetric_sleep_logs_${exportDate}.csv`, mimeType: csv, content: generateSleepLogsCSV(sleepLogs) },
+    { name: `symetric_patterns_${exportDate}.csv`, mimeType: csv, content: generateClustersCSV(clusters, tagsByCluster) },
+    { name: `symetric_markers_${exportDate}.csv`, mimeType: csv, content: generateMarkersCSV(markers) },
   ];
   // Skipped when empty: most people don't track body, and each file is
   // another share sheet to dismiss.
@@ -197,20 +226,20 @@ export async function buildCsvExport(userId: string): Promise<ExportFile[]> {
 
 export async function buildJsonExport(userId: string): Promise<ExportFile> {
   const [checkIns, sleepLogs, baselines, clusters, markers, appointments, questions, patternReviews, body] = await Promise.all([
-    supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true }),
-    supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true }),
-    supabase.from('baselines').select('*').eq('user_id', userId).eq('is_current', true),
-    supabase.from('detected_clusters').select('*').eq('user_id', userId).order('start_date', { ascending: true }),
-    supabase.from('intervention_markers').select('*').eq('user_id', userId).order('marker_date', { ascending: true }),
-    supabase.from('appointments').select('*').eq('user_id', userId),
-    supabase.from('prepare_questions').select('*').eq('user_id', userId),
-    supabase.from('prepare_pattern_reviews').select('*').eq('user_id', userId),
+    fetchAll(() => supabase.from('check_ins').select('*').eq('user_id', userId).order('scheduled_at', { ascending: true })),
+    fetchAll(() => supabase.from('sleep_logs').select('*').eq('user_id', userId).order('log_date', { ascending: true })),
+    fetchAll(() => supabase.from('baselines').select('*').eq('user_id', userId).eq('is_current', true)),
+    fetchAll(() => supabase.from('detected_clusters').select('*').eq('user_id', userId).order('start_date', { ascending: true })),
+    fetchAll(() => supabase.from('intervention_markers').select('*').eq('user_id', userId).order('marker_date', { ascending: true })),
+    fetchAll(() => supabase.from('appointments').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('prepare_questions').select('*').eq('user_id', userId)),
+    fetchAll(() => supabase.from('prepare_pattern_reviews').select('*').eq('user_id', userId)),
     fetchBodyData(userId),
   ]);
-  const rowsOf = (r: { data: unknown }) => ((r.data as Row[] | null) ?? []).map(withoutUserId);
+  const rowsOf = (r: Row[]) => r.map(withoutUserId);
 
   const baselineMap: Record<string, number> = {};
-  ((baselines.data as Row[] | null) ?? []).forEach(b => { baselineMap[b.domain as string] = b.baseline_score as number; });
+  baselines.forEach(b => { baselineMap[b.domain as string] = b.baseline_score as number; });
 
   const formatDate = (iso: string) => dateToString(new Date(iso));
   const formatTimeOfDay = (iso: string) => {
@@ -218,7 +247,7 @@ export async function buildJsonExport(userId: string): Promise<ExportFile> {
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
 
-  const rows = (checkIns.data as Row[] | null) ?? [];
+  const rows = checkIns;
   const to = dateToString(new Date());
   const from = rows.length ? formatDate(rows[0].scheduled_at as string) : to;
 
@@ -240,10 +269,10 @@ export async function buildJsonExport(userId: string): Promise<ExportFile> {
         notes: ci.notes ?? null,
       };
     }),
-    sleep_logs: ((sleepLogs.data as Row[] | null) ?? []).map(sl => ({
+    sleep_logs: sleepLogs.map(sl => ({
       date: sl.log_date, sleep_score: sl.score, hours_slept: sl.hours_slept, skipped: sl.skipped,
     })),
-    patterns: ((clusters.data as Row[] | null) ?? []).map(c => ({
+    patterns: clusters.map(c => ({
       cluster_type: c.cluster_type ?? null,
       domains: c.domains_involved ?? [],
       start_date: c.start_date,

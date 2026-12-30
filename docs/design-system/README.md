@@ -197,7 +197,7 @@ One chart, which changes with the range.
 
 How symetric acts around her matters as much as how it looks. Each line has a guide with the full rules.
 
-- **Help is always one tap away, and never triggered by a score.** “Support now” sits in Settings, at the foot of every mind check-in (not the body check-ins) and on the “Logged” screen (Support now guide, SupportNow component).
+- **Help is always one tap away, and never triggered by a score.** “Get support now” sits in Settings, at the foot of every mind check-in (not the body check-ins) and on the “Logged” screen (Get support now guide, SupportNow component).
 - **One quiet reminder, never a follow-up.** The lock screen only ever says “Check-in ready.” (Reminders guide, Reminder component).
 - **A bad day has a one-tap route:** “Typical, save” from the notification or the home-screen widget.
 - **Stepping away is allowed.** “Take a break” pauses reminders; coming back is greeted, not audited (Break component).
@@ -230,4 +230,4 @@ The signs of a product that came out of a template. Check every screen of the ap
 - **Haptics:** one soft tick when a chip is selected. Nothing on save, nothing celebratory, and never the only signal.
 - **Sound:** none of our own. Notifications use the phone's default and can be silent.
 - **No gestures required:** nothing needs a swipe, long-press or drag to reach; sliders are optional and Numbers does the same job by tapping.
-- Test with VoiceOver and TalkBack on the check-in, Insights and Support now before every release.
+- Test with VoiceOver and TalkBack on the check-in, Insights and Get support now before every release.

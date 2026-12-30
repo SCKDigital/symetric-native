@@ -33,6 +33,9 @@ interface Props {
   primary?: boolean;
   /** Tells Today whether last night's sleep is still to log. */
   onWantsPrimary?: (wants: boolean) => void;
+  /** Today's date. Today stays mounted overnight, so last night is re-read
+   *  when this changes; the card used to keep yesterday's "Sleep logged". */
+  dayKey?: string;
 }
 
 /** The mind check-in's words for a save that only reached this phone. */
@@ -44,7 +47,7 @@ function pendingRow(userId: string, logDate: string) {
   return { id: 'pending', user_id: userId, log_date: logDate };
 }
 
-export default function SleepCard({ onLogged, primary = false, onWantsPrimary }: Props) {
+export default function SleepCard({ onLogged, primary = false, onWantsPrimary, dayKey }: Props) {
   const th = useTheme();
   const styles = useStyles(useComfort().active);
 
@@ -91,7 +94,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
         if (pending) row = { ...(row ?? pendingRow(user.id, today)), ...pending.fields } as SleepLog;
         setSleepLog(row);
       });
-  }, [user]);
+  }, [user, dayKey]);
 
   const due = sleepLog !== undefined && !(sleepLog !== null && (sleepLog.skipped || sleepLog.score != null));
   useEffect(() => { onWantsPrimary?.(due); }, [onWantsPrimary, due]);
@@ -130,8 +133,12 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary }:
     if (!user || saving || confirming) return;
     setSaving(true);
     try {
-      const parsedHours = parseFloat(hoursInput);
-      const hoursSlept = hoursInput.trim() !== '' && !isNaN(parsedHours) ? parsedHours : null;
+      // A comma keypad types "7,5", which parseFloat read as 7. Outside 0 to
+      // 24 the server refuses the whole save (so "75" for 7.5 left the tap
+      // doing nothing); the rating is saved without the hours instead.
+      const parsedHours = parseFloat(hoursInput.replace(',', '.'));
+      const hoursSlept = hoursInput.trim() !== '' && !isNaN(parsedHours) && parsedHours >= 0 && parsedHours <= 24
+        ? Math.round(parsedHours * 10) / 10 : null;
       const wasEdit = editing;
       savedOfflineRef.current = false;
       const saved = await saveSleepLog(score, false, hoursSlept);

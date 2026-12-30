@@ -48,9 +48,13 @@ export default function EditCheckInModal({ checkIn, activeDomains, baselines, on
     setSaving(true);
     setSaveError(null);
     try {
+      // An emptied note is sent as null. Sent as undefined it was dropped
+      // from the update, so clearing a note closed the sheet as if it had
+      // worked while History and the report kept the note.
+      const nextNotes = notes.trim() ? notes : null;
       const updates: Partial<CheckIn> = {
         ...values,
-        notes: notes || undefined,
+        notes: nextNotes ?? undefined,
         edited_at: new Date().toISOString(),
       };
       // Queued like any other entry when offline; edited_at is fixed here so
@@ -58,7 +62,7 @@ export default function EditCheckInModal({ checkIn, activeDomains, baselines, on
       const result = await submit(user.id, 'checkIn.edit', {
         checkInId: checkIn.id,
         editedAt: updates.edited_at!,
-        notes: updates.notes,
+        notes: nextNotes,
         values,
       });
       if (result.status === 'rejected') {

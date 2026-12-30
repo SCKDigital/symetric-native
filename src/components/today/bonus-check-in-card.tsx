@@ -97,6 +97,10 @@ export default function BonusCheckInCard({ activeDomains, baselines, forceOpen, 
     // unmounts them), so answers from a closed sheet would show up as pills
     // she never gave on this go.
     setAnswers({});
+    // The same for Sliders and the note: a cancelled attempt's positions used
+    // to be waiting the next time, and saved as if untouched.
+    setValues({});
+    setNotes('');
   };
   const { bottom: bottomInset } = useSafeAreaInsets();
   const [values, setValues] = useState<Record<string, number>>({});

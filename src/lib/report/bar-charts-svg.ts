@@ -87,11 +87,13 @@ export function buildDayOfWeekBarChartSvg(pattern: DayOfWeekPattern): string {
 }
 
 export function buildCircadianBarChartSvg(pattern: CircadianPattern): string {
-  const blocks: { label: string; avg: number | null; count: number }[] = [
-    { label: 'Morn', avg: pattern.morning_avg, count: pattern.morning_count },
-    { label: 'Noon', avg: pattern.midday_avg, count: pattern.midday_count },
-    { label: 'Aft', avg: pattern.afternoon_avg, count: pattern.afternoon_count },
-    { label: 'Eve', avg: pattern.evening_avg, count: pattern.evening_count },
+  // Matched to highest_block by key, not by the label's first letters: the
+  // midday bar is labelled "Noon", so it was never the emphasised one.
+  const blocks: { key: string; label: string; avg: number | null; count: number }[] = [
+    { key: 'morning', label: 'Morn', avg: pattern.morning_avg, count: pattern.morning_count },
+    { key: 'midday', label: 'Noon', avg: pattern.midday_avg, count: pattern.midday_count },
+    { key: 'afternoon', label: 'Aft', avg: pattern.afternoon_avg, count: pattern.afternoon_count },
+    { key: 'evening', label: 'Eve', avg: pattern.evening_avg, count: pattern.evening_count },
   ];
 
   const withData = blocks.filter(b => b.avg != null && b.count > 0);
@@ -107,7 +109,7 @@ export function buildCircadianBarChartSvg(pattern: CircadianPattern): string {
     const x = pl + i * gap + (gap - barW) / 2;
     const barH = Math.max((b.avg / maxVal) * ph, 1);
     const y = pt + ph - barH;
-    const isHigh = b.label.toLowerCase().startsWith(pattern.highest_block.slice(0, 3).toLowerCase());
+    const isHigh = b.key === pattern.highest_block.toLowerCase();
     const fill = isHigh ? theme.colors.heading : theme.colors.gray;
     return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" fill="${fill}" fill-opacity="${isHigh ? 0.8 : 0.35}" />
       <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" fill="${theme.colors.heading}" font-size="12">${b.avg.toFixed(1)}</text>

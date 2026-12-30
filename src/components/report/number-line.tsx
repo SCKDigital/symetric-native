@@ -90,8 +90,9 @@ export function NumberLine({ measure }: { measure: ReportMeasure }) {
 export function NumberLineKey({ windowDays }: { windowDays: number }) {
   const styles = useStyles();
   const th = useTheme();
-  const first = windowDays > 0 ? `First ${windowDays} days` : 'Start';
-  const last = windowDays > 0 ? `Last ${windowDays} days` : 'End';
+  const dayWord = windowDays === 1 ? 'day' : `${windowDays} days`;
+  const first = windowDays > 0 ? `First ${dayWord}` : 'Start';
+  const last = windowDays > 0 ? `Last ${dayWord}` : 'End';
   return (
     <View style={styles.key}>
       <View style={styles.keyItem}>

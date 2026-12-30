@@ -94,7 +94,11 @@ export default function PrepareScreen() {
   useEffect(() => {
     if (!user) return;
     const todayStr = todayDateString();
-    const from = addDays(todayStr, -90);
+    // Back to the start of the chosen range when that is further than 90
+    // days: a custom range, or "since" an appointment months ago, used to
+    // lose every finding flagged before the 90-day mark.
+    const ninetyAgo = addDays(todayStr, -90);
+    const from = range.start < ninetyAgo ? range.start : ninetyAgo;
     // One fixed name, not the dates: offline the next day, yesterday's
     // 90-day read is still the best there is.
     readThrough('clusters.prepare', () => fetchClustersForDateRangeOrThrow(user.id, from, todayStr))
@@ -102,7 +106,7 @@ export default function PrepareScreen() {
       .then(data => setAllClusters(overlayClusters(data ?? [])))
       .catch(console.error);
 
-  }, [user]);
+  }, [user, range.start]);
 
   // Visits and events are re-read whenever the tab comes into view, not once
   // on mount: tabs stay mounted, so an appointment logged as an event on

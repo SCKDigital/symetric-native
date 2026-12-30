@@ -132,7 +132,12 @@ async function runExpirySweep(
     .select('id')
     .eq('status', 'pending')
     .is('notified_at', null)
-    .lt('scheduled_at', twoHoursAgo.toISOString());
+    .lt('scheduled_at', twoHoursAgo.toISOString())
+    // Never before the row's own closing time. The scheduler gives the last
+    // check-in of the day three hours, and the people with no notified_at are
+    // the ones who got no push (comfort mode, quiet hours, push off): closing
+    // theirs at two hours shut a check-in the app still showed as open.
+    .lt('expires_at', now.toISOString());
 
   if (staleQueryError) {
     console.error(JSON.stringify({ event: 'stale_query_failed', error: staleQueryError.message }));
@@ -228,24 +233,49 @@ async function sendBodyReminders(
   if (dueUserIds.length === 0) return { sent: 0, stale: 0 };
 
   // ── Suppress if already logged today — never notify for something already done ──
-  const { data: existingCheckins } = await supabase
+  // Today's rows only (each user's own local date): without the date this
+  // read every body check-in these users ever made, and past 1000 rows
+  // today's could fall off the page. A failed read sends nothing, here and
+  // for quiet hours below: an empty answer would read as "not logged" and
+  // "no quiet hours".
+  const { data: existingCheckins, error: existingError } = await supabase
     .from('body_checkins')
-    .select('user_id, entry_date')
-    .in('user_id', dueUserIds);
+    .select('*')
+    .in('user_id', dueUserIds)
+    .in('entry_date', [...new Set(dueUserIds.map((id) => localDateByUser.get(id)!))]);
+  if (existingError) {
+    console.error(JSON.stringify({ event: 'body_logged_query_failed', error: existingError.message }));
+    return { sent: 0, stale: 0 };
+  }
 
   const alreadyLogged = new Set<string>();
-  for (const row of (existingCheckins ?? []) as Array<{ user_id: string; entry_date: string }>) {
-    if (localDateByUser.get(row.user_id) === row.entry_date) alreadyLogged.add(row.user_id);
+  // The morning check-in writes to the same row, so a row for today is not
+  // by itself an evening entry: a morning log used to cancel the evening
+  // reminder. A row with no morning stamp was made by the evening; one with
+  // it counts once an evening rating, a note or the one-tap flag is there.
+  // Same rule as the app's evening card (body-check-in-cards.tsx).
+  const EVENING_COLUMNS = ['fatigue', 'pain_mechanical', 'pain_widespread', 'joint_instability', 'breathlessness', 'orthostatic', 'gut', 'brain_fog', 'exhaustion'];
+  for (const row of (existingCheckins ?? []) as Array<Record<string, unknown> & { user_id: string; entry_date: string }>) {
+    if (localDateByUser.get(row.user_id) !== row.entry_date) continue;
+    const evening = row.morning_logged_at == null
+      || row.low_demand === true
+      || (typeof row.note === 'string' && row.note.trim() !== '')
+      || EVENING_COLUMNS.some((c) => row[c] != null);
+    if (evening) alreadyLogged.add(row.user_id);
   }
   const notLoggedYet = dueUserIds.filter((id) => !alreadyLogged.has(id));
   if (notLoggedYet.length === 0) return { sent: 0, stale: 0 };
 
   // ── DND check, same helper and same convention as check-ins ─────────────────
-  const { data: dndRows } = await supabase
+  const { data: dndRows, error: dndError } = await supabase
     .from('check_in_settings')
     .select('user_id, dnd_start_time, dnd_end_time')
     .in('user_id', notLoggedYet)
     .eq('dnd_enabled', true);
+  if (dndError) {
+    console.error(JSON.stringify({ event: 'body_quiet_hours_query_failed', error: dndError.message }));
+    return { sent: 0, stale: 0 };
+  }
 
   type DndRow = { user_id: string; dnd_start_time: string | null; dnd_end_time: string | null };
   const dndByUser = new Map<string, DndRow>();
@@ -431,10 +461,16 @@ async function sendMorningBodyReminders(
   if (dueUserIds.length === 0) return { sent: 0, stale: 0 };
 
   // ── Suppress if morning is already logged today (not just any row) ──────────
-  const { data: existingCheckins } = await supabase
+  // Today's rows only, and a failed read sends nothing: see sendBodyReminders.
+  const { data: existingCheckins, error: existingError } = await supabase
     .from('body_checkins')
     .select('user_id, entry_date, morning_logged_at')
-    .in('user_id', dueUserIds);
+    .in('user_id', dueUserIds)
+    .in('entry_date', [...new Set(dueUserIds.map((id) => localDateByUser.get(id)!))]);
+  if (existingError) {
+    console.error(JSON.stringify({ event: 'morning_body_logged_query_failed', error: existingError.message }));
+    return { sent: 0, stale: 0 };
+  }
 
   const alreadyLogged = new Set<string>();
   for (const row of (existingCheckins ?? []) as Array<{ user_id: string; entry_date: string; morning_logged_at: string | null }>) {
@@ -444,11 +480,15 @@ async function sendMorningBodyReminders(
   if (notLoggedYet.length === 0) return { sent: 0, stale: 0 };
 
   // ── DND check, same helper and same convention as check-ins ─────────────────
-  const { data: dndRows } = await supabase
+  const { data: dndRows, error: dndError } = await supabase
     .from('check_in_settings')
     .select('user_id, dnd_start_time, dnd_end_time')
     .in('user_id', notLoggedYet)
     .eq('dnd_enabled', true);
+  if (dndError) {
+    console.error(JSON.stringify({ event: 'body_quiet_hours_query_failed', error: dndError.message }));
+    return { sent: 0, stale: 0 };
+  }
 
   type DndRow = { user_id: string; dnd_start_time: string | null; dnd_end_time: string | null };
   const dndByUser = new Map<string, DndRow>();
@@ -679,7 +719,7 @@ Deno.serve(async (req) => {
 
   // ── Fetch DND settings and timezones ────────────────────────────────────────
   // Both queries run in parallel since they're independent.
-  const [{ data: dndSettingsRows }, { data: profileRows }] = await Promise.all([
+  const [{ data: dndSettingsRows, error: dndError }, { data: profileRows, error: profileError }] = await Promise.all([
     supabase
       .from('check_in_settings')
       .select('user_id, dnd_start_time, dnd_end_time')
@@ -690,6 +730,16 @@ Deno.serve(async (req) => {
       .select('id, timezone, comfort_until, comfort_pauses_reminders, break_started_at, break_until')
       .in('id', userIds),
   ]);
+
+  // Without these answers nobody is on a break, in quiet hours or in comfort
+  // mode, so a failed read used to push all three. Send nothing this run: a
+  // missed reminder is the smaller harm, and the next run (inside the same
+  // ±90 s window, if the database has recovered) tries again.
+  if (dndError || profileError) {
+    const message = (dndError ?? profileError)!.message;
+    console.error(JSON.stringify({ event: 'reminder_settings_query_failed', error: message }));
+    return new Response(JSON.stringify({ error: message }), { status: 500 });
+  }
 
   type DndRow = { user_id: string; dnd_start_time: string | null; dnd_end_time: string | null };
   const dndByUser = new Map<string, DndRow>();

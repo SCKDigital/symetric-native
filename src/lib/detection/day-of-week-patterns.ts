@@ -106,8 +106,11 @@ function firstDates(dates: string[]): Map<string, string> {
 }
 
 export function detectDayOfWeekPatterns(days: DayScore[], activeDomains: TrackedFactor[]): DayOfWeekPattern[] {
-  if (days.length < MIN_SPAN_DAYS) return [];
+  if (days.length === 0) return [];
 
+  // The 28 days are a span of the calendar, checked below, not a count of
+  // logged days: 27 logged days out of 30 used to return nothing. The floors
+  // on logged days are per measure, further down.
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
   // Spans count calendar days inclusively, the way Insights builds its ranges
   // (today-(N-1)..today), so a full 28 days of data meets MIN_SPAN_DAYS.

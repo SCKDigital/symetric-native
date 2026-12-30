@@ -60,12 +60,20 @@ export function renderSparklineSvg(cd: ChartDomain, dates: string[], color: stri
   // same segment-break behavior as the web canvas version's beginPath() on
   // a null point.
   const segments: string[] = [];
+  // A logged day with nothing logged either side has no line to be part of.
+  // It is drawn as a dot: left out, a measure logged every other day showed
+  // as an empty band under a header saying "15/30 days".
+  const lone: string[] = [];
+  const close = (run: string[]) => {
+    if (run.length > 1) segments.push(run.join(' '));
+    else if (run.length === 1) lone.push(run[0]);
+  };
   let current: string[] = [];
   let lastX = PAD_L, lastY = PAD_T, lastVal: number | null = null;
   for (let i = 0; i < dates.length; i++) {
     const v = cd.points[i]?.value;
     if (v == null) {
-      if (current.length > 1) segments.push(current.join(' '));
+      close(current);
       current = [];
       continue;
     }
@@ -74,11 +82,12 @@ export function renderSparklineSvg(cd: ChartDomain, dates: string[], color: stri
     lastVal = v;
     current.push(`${lastX.toFixed(1)},${lastY.toFixed(1)}`);
   }
-  if (current.length > 1) segments.push(current.join(' '));
+  close(current);
 
   const polylines = segments
     .map(pts => `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" />`)
-    .join('');
+    .join('')
+    + lone.map(pt => { const [cx, cy] = pt.split(','); return `<circle cx="${cx}" cy="${cy}" r="1.8" fill="${color}" />`; }).join('');
 
   const dot = lastVal !== null
     ? `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="2" />`

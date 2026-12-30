@@ -91,7 +91,10 @@ export default function GenerateReportSection({ clusters, appointmentId, fromDat
     if (!user || !profile) throw new Error('Not signed in.');
     return {
       userId: user.id,
-      userName: name || profile.display_name || profile.email,
+      // Never the email address: with no name given the report is headed
+      // "Patient". It used to print the sign-in email in 30pt, and
+      // "name@example.com's usual range" in the key.
+      userName: name || profile.display_name || undefined,
       dateFrom: fromDate,
       dateTo: toDate,
       rangeLabel,

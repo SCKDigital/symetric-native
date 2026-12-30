@@ -489,9 +489,10 @@ export default function InsightsScreen() {
     // days so changing range doesn't re-query, but that made every cluster ever
     // detected show up under "Last 30 days" — June patterns listed against a
     // 13 Aug-11 Sept window. A cluster belongs to the range if it overlaps it;
-    // an ongoing one (no end_date) is judged on its start.
+    // an ongoing one (no end_date) runs to today. Judged on its start, a
+    // streak now in its 35th day dropped out of "Last 30 days" until it ended.
     const inRangeCluster = (c: { start_date: string; end_date?: string | null }) =>
-      (c.end_date ?? c.start_date) >= fromRange && c.start_date <= to;
+      (c.end_date ?? to) >= fromRange && c.start_date <= to;
     // Flags set offline and not yet sent stay set when the bundle is re-read.
     const sorted = [...overlayClusters(clusterData)]
       .filter(inRangeCluster)
@@ -1028,7 +1029,10 @@ export default function InsightsScreen() {
           onBack={() => setActiveArea(null)}
           impacts={interventionImpacts}
           awaitingMarkers={awaitingMarkers}
-          onEventsChanged={load}
+          // A full re-read when online: the saved bundle holds the events as
+          // they were, so a plain load() ran the findings on the old list and
+          // a new medication change showed under All events with no finding.
+          onEventsChanged={() => { if (isOnline()) fetchCache.current = null; load(); }}
           cycleTrackingEnabled={cycleTrackingEnabled}
           cycleFindings={cycleFindings}
         />

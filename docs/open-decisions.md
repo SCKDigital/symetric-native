@@ -19,9 +19,6 @@ guarantee and go-to-market questions live there, not here.
   (`store/listing-research.md`, "Australia").
 - **Renaming "the 28-day guarantee".** It reads as 28 days to claim. Old
   screenshot captions still say "28 days to decide".
-- **The films and the December brand.** Move the data films to the theme
-  tokens and brand typefaces, or keep them as they are
-  (`marketing-visuals.md`).
 - **Card or tile radius** for in-app cards, and the 12px or 20px card inset.
   Both are noted as open in `screen-review-prompt.md`.
 - **Instagram.** Built, not live. Going live needs a professional account, a
@@ -86,6 +83,47 @@ Found in the December 2026 review of the app against `design-system/`.
 - **A from-zero database rebuild fails** at the two February 2026 migrations,
   which alter tables created in March. Production is unaffected.
 
+## Left from the 30 December 2026 bug sweep
+
+Found by reading the code, not fixed, because each needs a decision or a
+phone. The fixes made that day are in the commit for it.
+
+- **The report prints before-and-after figures for medication and events**
+  ("Mood decreased by 1.2 points in the 21 days after…", and an events
+  table). An older rule said the report states no such figures. Decide which
+  stands (`report-findings.ts`, `page2-findings-html.ts`,
+  `page-body-overview-html.ts`, `basic-report.ts`).
+- **Sleep's "personal baseline" in the report is a fixed 3**
+  (`generate-report.ts`), so someone whose nights are usually 2 reads as
+  below it. Use the median of the period's ratings, or drop the sentence and
+  band. Changing it changes the sample report.
+- **The report's own sleep comparison never runs** for someone with no saved
+  weekly results (`computeSleepConnections` waits for a 'sleep' domain that
+  does not exist). Its thresholds differ from the weekly detector's, so it
+  was left off, not switched on.
+- **"Biggest changes" labels every row with the mind window**, though body
+  rows use a shorter one when body tracking started later.
+- **The profile's time zone is set once.** Someone who moves or travels keeps
+  check-in hours on the old zone, with no control to change it
+  (`auth-context.tsx`).
+- **App lock** locks the moment a PIN is set, and a forgotten PIN has no way
+  back in (`use-app-lock.ts`, `app-lock-screen.tsx`).
+- **Comfort mode's sheet promises a one-tap** when reminders are not paused,
+  and the button is only shown when they are (`comfort-controls.tsx`).
+- **Saves that fail without a message** when the server refuses them: the
+  sleep rating, moving a check-in's time, the two one-tap saves, and adding
+  or editing an event.
+- **iPhone date wheel:** Done without moving the wheel may leave "Choose a
+  date" (delete a date range, and the age gate for 1 January 2000). Needs a
+  phone.
+- **Server, later:** the scheduler reads every profile in one request (past
+  1,000 users), and is an hour out on daylight-saving change days in the
+  Americas. The old web-push cron job (job 1) still runs every five minutes
+  and respects no break or quiet hours; unschedule it if no web
+  subscriptions remain.
+- **Export:** the CSV has no appointments or questions and the JSON has no
+  pattern tags or edit times. Check against "everything you logged".
+
 ## Recurring checks
 
 - **Helpline numbers** every three months. Last verified 16 December 2026 in
@@ -97,6 +135,7 @@ Found in the December 2026 review of the app against `design-system/`.
 ## Left over from the old colour system
 
 Kept only because scripts still parse them. No screen reads them
-(`brand.md`, "Left over from the old system"). Removing them means moving the
-data films, the store screenshots and `make-icons.mjs` to the theme tokens
-first.
+(`brand.md`, "Left over from the old system"). The data films no longer read them (26 December
+2026). Removing them still means moving the old store-screenshot scripts,
+`make-icons.mjs` and `check-accents.mjs` to the theme tokens first. Also left
+from the films: the `Paper` film draws the pre-December report page.

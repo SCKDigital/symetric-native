@@ -1,8 +1,8 @@
-# Support now
+# Get support now
 
 Symetric is used by people who log low mood several times a day. It isn't a crisis service and says so, but help must always be one tap away.
 
-- **Always there, never triggered.** “Support now” lives in three fixed places: Settings, a quiet text link at the foot of every mind check-in (the body check-ins don't carry it), and the “Logged” confirmation. It never opens, pulses or changes because of a score, a note or a pattern. Reacting to a low score would be a verdict on her, and the app makes none.
+- **Always there, never triggered.** “Get support now” lives in three fixed places: Settings, a quiet text link at the foot of every mind check-in (the body check-ins don't carry it), and the “Logged” confirmation. It never opens, pulses or changes because of a score, a note or a pattern. Reacting to a low score would be a verdict on her, and the app makes none.
 - **Her people first.** “People I can call” sits above the helplines: her clinic, a friend, a family member, added by her. Offer it once in setup and in Settings; never require it.
 - **Five helplines, Australia, in this order:**
   - **000**, if a life is in danger.

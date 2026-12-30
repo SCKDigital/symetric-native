@@ -78,7 +78,7 @@ export function ClipboardIcon() {
   );
 }
 
-/** Support now: a lifebuoy. */
+/** Get support now: a lifebuoy. */
 export function LifebuoyIcon() {
   return (
     <Frame>

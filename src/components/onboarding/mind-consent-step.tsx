@@ -34,6 +34,10 @@ export default function MindConsentStep({ mindNotHealthServiceAck, mindDataConse
     setError('');
     try {
       await onNext();
+      // Normally this screen is gone by now. If the profile re-read failed
+      // after consent was saved it is still here, and the button used to
+      // spin for good with Back hidden; a second tap now tries again.
+      setSaving(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'That didn’t save. Your answers are still here. Try again.');
       setSaving(false);

@@ -233,7 +233,12 @@ export async function runClusterDetection(userId: string): Promise<void> {
         continue;
       }
 
-      const existing = (allClusters ?? []).find(c => c.cluster_type === 'rapid_cycling' && c.start_date <= endDate && (c.end_date === null || c.end_date >= startDate));
+      // Mood's own row only. Without the domain test this picked up a body
+      // measure's up-and-down row for overlapping dates and wrote mood's
+      // numbers into it (the body detector's lookup already checks).
+      const existing = (allClusters ?? []).find(c => c.cluster_type === 'rapid_cycling'
+        && Array.isArray(c.domains_involved) && c.domains_involved.includes('mood')
+        && c.start_date <= endDate && (c.end_date === null || c.end_date >= startDate));
       const severity = Math.round(numSwitches * meanDeviation * 10) / 10;
       const cyclingCluster = {
         cluster_type: 'rapid_cycling' as const,
@@ -350,14 +355,20 @@ async function upsertCluster(userId: string, domain: DomainType | 'sleep', direc
       if (poorSleepDays.length >= 2 && goodSleepDays.length >= 2) {
         const avgPoorSleep = poorSleepDays.reduce((s: number, ci: any) => s + ci[domain], 0) / poorSleepDays.length;
         const avgGoodSleep = goodSleepDays.reduce((s: number, ci: any) => s + ci[domain], 0) / goodSleepDays.length;
-        improvedWithSleep = avgGoodSleep - avgPoorSleep >= 1.5;
+        // "Improved" is towards typical: up for a low streak, down for a
+        // high one. It used to mean "higher after good sleep" for both.
+        improvedWithSleep = direction === 'depressed'
+          ? avgGoodSleep - avgPoorSleep >= 1.5
+          : avgPoorSleep - avgGoodSleep >= 1.5;
       }
 
       if (domain === 'energy' && direction === 'elevated') {
-        const highEnergyPoorSleepDays = checkIns.filter(ci => {
-          const ciDate = dateToString(new Date(ci.scheduled_at));
-          return ciDate >= streakStart && ciDate <= streakEnd && ci.energy != null && ci.energy >= 8 && sleptPoorly(ciDate);
-        }).length;
+        // Days, not check-ins: three high readings after one poor night are
+        // one night, and the finding says "nights".
+        const highEnergyPoorSleepDays = new Set(checkIns
+          .map(ci => ({ ci, ciDate: dateToString(new Date(ci.scheduled_at)) }))
+          .filter(({ ci, ciDate }) => ciDate >= streakStart && ciDate <= streakEnd && ci.energy != null && ci.energy >= 8 && sleptPoorly(ciDate))
+          .map(({ ciDate }) => ciDate)).size;
         highDespitePoorSleep = highEnergyPoorSleepDays >= 3;
       }
     }

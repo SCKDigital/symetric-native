@@ -8,7 +8,7 @@ import { NOT_A_CRISIS_SERVICE, OUTSIDE_AUSTRALIA, SUPPORT_LINES, type SupportLin
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 /**
- * "Support now": a short list of people who can help right now, one tap to
+ * "Get support now": a short list of people who can help right now, one tap to
  * call. The design system's SupportNow component and Support guide.
  *
  * It is always in the same places (Settings, the foot of every check-in, the
@@ -35,7 +35,7 @@ export function SupportNowSheet({ visible, onClose }: { visible: boolean; onClos
       <View style={styles.root}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop }]} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <View style={styles.header}>
-            <Text style={styles.title} accessibilityRole="header">Support now</Text>
+            <Text style={styles.title} accessibilityRole="header">Get support now</Text>
             <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
               <Text style={styles.closeText}>Close</Text>
             </Pressable>
@@ -82,7 +82,7 @@ export function SupportNowLink() {
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-        <Text style={styles.linkText}>Support now</Text>
+        <Text style={styles.linkText}>Get support now</Text>
       </Pressable>
       {open && <SupportNowSheet visible onClose={() => setOpen(false)} />}
     </>

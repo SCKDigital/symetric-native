@@ -112,12 +112,16 @@ async function scheduleTodayCheckIns(userId: string, timezone: string) {
       .from('check_in_settings')
       .select('check_ins_per_day, window_start, window_end')
       .eq('user_id', userId)
-      .single();
+      .maybeSingle();
 
-    if (settingsError || !settings) {
+    if (settingsError) {
       console.error('No check-in settings found:', settingsError);
       throw new Error('Could not read your check-in settings.');
     }
+    // No row is normal for a new account: it is written by the first setup
+    // step. With .single() that read as a failure, and Today told someone
+    // who had not finished setup that their check-ins "didn't set up".
+    if (!settings) return;
 
     // On a break, nothing is scheduled, so nothing can be missed. A failed
     // read (offline, or a database without the break columns yet) is treated

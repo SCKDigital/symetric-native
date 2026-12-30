@@ -48,8 +48,11 @@ function DomainStatCard({ domain, baselines, avgInCluster }: {
 }) {
   const th = useTheme();
   const styles = useStyles();
-  const baseline = baselines[domain] ?? 5;
-  const deviation = avgInCluster !== null ? avgInCluster - baseline : null;
+  // No stored typical value (sleep, rated 1 to 5, has none): show the name
+  // alone, not "typical 5" and a difference from it.
+  const stored = baselines[domain];
+  const baseline = stored ?? 5;
+  const deviation = avgInCluster !== null && stored != null ? avgInCluster - baseline : null;
   const deviationAbs = deviation !== null ? Math.abs(deviation) : null;
   const dir = deviation !== null ? (deviation > 0 ? 'higher' : 'lower') : null;
 
@@ -57,7 +60,7 @@ function DomainStatCard({ domain, baselines, avgInCluster }: {
     <View style={styles.statCard}>
       <View style={styles.statCardHeader}>
         <DomainLabel color={th.dataColor(domain)} style={styles.statCardDomain}>{factorLabel(domain)}</DomainLabel>
-        <Text style={styles.statCardBaseline}>typical {baseline}</Text>
+        {stored != null && <Text style={styles.statCardBaseline}>typical {baseline}</Text>}
       </View>
       {deviation !== null && deviationAbs !== null && dir && (
         <Text style={styles.statCardBody}>

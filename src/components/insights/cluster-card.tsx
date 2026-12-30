@@ -137,7 +137,10 @@ export function ClusterCard({
   const primaryStats = primaryDomain ? computeDomainStat(primaryDomain, clusterDays, primaryBaseline) : null;
 
   let description = clusterDescription(cluster);
-  if (cluster.cluster_type === 'sustained_deviation' && primaryStats) {
+  // Only against a typical value that exists. Sleep has no stored one (it is
+  // rated 1 to 5), so the 5 fallback had a run of poor nights "3.3 points
+  // below typical"; it keeps the plain description instead.
+  if (cluster.cluster_type === 'sustained_deviation' && primaryStats && primaryDomain && baselines[primaryDomain] != null) {
     description = describeDeviationFromUsual(primaryStats.average, primaryBaseline, cluster.direction);
   }
 

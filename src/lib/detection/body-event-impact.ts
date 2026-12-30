@@ -10,7 +10,7 @@
 
 import type { DomainType, BodyEventType } from '@/lib/supabase';
 import { mean } from '@/lib/baseline-stats';
-import { dateToString } from '@/lib/date-utils';
+import { addDays } from '@/lib/date-utils';
 
 export interface BodyEventMindImpact {
   eventType: BodyEventType;
@@ -46,11 +46,9 @@ const SOLID_DAYS = 5;
 const MIN_OCCURRENCES = 2;
 const MAX_RESULTS = 3;
 
-function addDaysStr(date: string, n: number): string {
-  const d = new Date(date + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + n);
-  return dateToString(d);
-}
+// date-utils' addDays, not a UTC-noon Date read back with local getters: at
+// UTC+12 and later (New Zealand) that came out a day late.
+const addDaysStr = (date: string, n: number): string => addDays(date, n);
 
 /**
  * Pools before/after mind-domain scores across every occurrence of a body

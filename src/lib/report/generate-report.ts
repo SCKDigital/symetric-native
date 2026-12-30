@@ -365,7 +365,11 @@ async function runReport(input: GenerateReportInput, want: 'pdf' | 'summary'): P
   const totalScheduled = (allCheckIns ?? []).length;
   const weeklyCompletion = computeWeeklyCompletion(allCheckIns ?? [], dateFrom, dateTo);
 
-  const storedQuestions: PrepareQuestion[] = [...questions].sort((a, b) => a.sort_order - b.sort_order);
+  // Priority first, then the order within each group, as Prepare lists them.
+  // sort_order restarts inside each group, so sorting on it alone put a
+  // question marked as a priority back among the rest.
+  const storedQuestions: PrepareQuestion[] = [...questions].sort(
+    (a, b) => Number(!!b.is_priority) - Number(!!a.is_priority) || a.sort_order - b.sort_order);
 
   const generationDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 

@@ -266,9 +266,11 @@ export default function SettingsScreen() {
     }
     // Turning a domain back on only needs a baseline if it has never had one —
     // otherwise the old one still applies and asking again would overwrite it.
-    const { data: existing } = await supabase.from('baselines')
+    const { data: existing, error: existingError } = await supabase.from('baselines')
       .select('id').eq('user_id', user.id).eq('domain', domain).eq('is_current', true).limit(1);
-    if (existing && existing.length > 0) await updateActiveDomains([...activeDomains, domain], activeDomains);
+    // A failed read (offline) is not "never had one": asking then replaced a
+    // calculated baseline with a guess. Turn it on and leave the baseline be.
+    if (existingError || (existing && existing.length > 0)) await updateActiveDomains([...activeDomains, domain], activeDomains);
     else setPendingEnable(domain);
   };
 
@@ -370,10 +372,13 @@ export default function SettingsScreen() {
 
   const handleDNDTimeChange = async (start: string, end: string) => {
     if (!user) return;
+    const prev = checkInSettings;
     const patch = { dnd_start_time: `${start}:00`, dnd_end_time: `${end}:00` };
     setCheckInSettings(p => (p ? { ...p, ...patch } : p));
     const { error } = await saveCheckInSettings(user.id, patch);
-    if (error) setToastMessage('Those times didn’t save. Try again.');
+    // Put back, as the handlers around this do: the row kept showing times
+    // that had not been saved.
+    if (error) { setCheckInSettings(prev); setToastMessage('Those times didn’t save. Try again.'); }
   };
 
   const handleSaveActiveWindow = async (start: string, end: string) => {
@@ -837,7 +842,7 @@ export default function SettingsScreen() {
         <SectionCard>
           <SettingsRow
             icon={<LifebuoyIcon />}
-            label="Support now"
+            label="Get support now"
             subtitle="People who can help right now"
             right={<ChevronRight />}
             onPress={() => setSupportOpen(true)}
@@ -853,7 +858,7 @@ export default function SettingsScreen() {
           <RowDivider />
           {/* How the app works, not how you are: the website's answers and
               how-to pages, with the contact form at the foot. Last, so it
-              never sits between someone and Support now. */}
+              never sits between someone and Get support now. */}
           <SettingsRow
             icon={<DocumentIcon />}
             label="Help and contact"

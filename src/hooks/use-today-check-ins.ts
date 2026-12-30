@@ -240,7 +240,9 @@ export function useTodayCheckIns() {
     // write missed offline is simply made by the next load that's online.
     if (fullyExpiredIds.size > 0 && isOnline()) {
       await Promise.all([...fullyExpiredIds].map(id =>
-        supabase.from('check_ins').update({ status: 'expired' }).eq('id', id)));
+        // Only while still pending: this list can be a moment old, and a
+        // check-in answered in that moment must not be marked missed.
+        supabase.from('check_ins').update({ status: 'expired' }).eq('id', id).eq('status', 'pending')));
     }
 
     const todaysCheckIns = fetched.map(c =>

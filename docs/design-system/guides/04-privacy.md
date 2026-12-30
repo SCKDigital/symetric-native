@@ -12,7 +12,7 @@ Each uses the PrivacyNote component, once, the first time.
 | First note | “Notes go in the full report only if you choose to include them.” |
 | First export (CSV or JSON) | “This file isn't encrypted once it leaves the app. Keep it somewhere safe.” |
 | First report shared | “You choose what's in it. Body check-ins and cycle dates can be left out.” |
-| Adding a contact to Support now | “Stored only on this phone.” Use this sentence only if that is how it's built. |
+| Adding a contact to Get support now | “Stored only on this phone.” Use this sentence only if that is how it's built. |
 | Turning on reminders | “Reminders only ever say ‘Check-in ready.’” |
 
 ## Rules

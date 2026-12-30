@@ -1,4 +1,4 @@
-// The helplines shown under "Support now". This is the one place the numbers
+// The helplines shown under "Get support now". This is the one place the numbers
 // are written: no screen types a number of its own.
 //
 // Source: docs/design-system/guides/01-support.md, which records them as

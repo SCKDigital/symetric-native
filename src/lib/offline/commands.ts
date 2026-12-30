@@ -38,7 +38,8 @@ export interface CommandPayloads {
   'checkIn.edit': {
     checkInId: string;
     editedAt: string;
-    notes?: string;
+    /** null clears the note; left out, the note is untouched. */
+    notes?: string | null;
     values: DomainValues;
   };
   /** An unscheduled check-in. The row is built in full on the phone, id included. */

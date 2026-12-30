@@ -48,8 +48,8 @@ export function InlineDomainChart({ points, baseline, color, yMin = 0, yMax = 10
   points: SparkPoint[];
   baseline: number;
   color: string;
-  /** 1 for mind domains, 0 for body ones — their scales genuinely differ, and
-   *  a floor of 1 would draw a body reading of 0 below the axis. */
+  /** 0 for mind and body alike since mind moved to 0 to 10 (December 2026).
+   *  The report view passes each measure's own scale floor. */
   yMin?: number;
   /** 10 for every scored domain; 5 for sleep quality, which is rated 1 to 5
    *  and sat in the bottom half of a 1 to 10 axis. */

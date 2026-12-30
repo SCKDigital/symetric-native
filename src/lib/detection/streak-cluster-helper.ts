@@ -67,7 +67,9 @@ export async function upsertStreakCluster(params: {
     domains_involved: [domain],
     severity_score: severity,
     start_date: streakStart,
-    end_date: isOngoing ? null : streakEnd,
+    // For scoring only, an ongoing streak ends on its latest day: with no end
+    // date its length counted as one day and it lost the bonus for lasting.
+    end_date: streakEnd,
     ongoing: isOngoing,
     data_quality: dataQuality,
     ...extraFields,

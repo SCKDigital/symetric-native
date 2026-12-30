@@ -72,11 +72,36 @@ function TickIcon() {
   );
 }
 
+/**
+ * Whether a day's row holds an evening entry. The morning check-in writes to
+ * the same row, so "a row exists" called the evening logged after only the
+ * morning: the card read "Logged", lost its button and "Typical, save", and
+ * a morning-only yesterday hid "Yesterday's is still open". A row with no
+ * morning stamp was made by the evening; one with it counts once an evening
+ * rating, a note or the one-tap flag is there.
+ */
+function hasEveningEntry(row: Record<string, unknown> | null | undefined): boolean {
+  if (!row) return false;
+  if (row.morning_logged_at == null) return true;
+  return row.low_demand === true
+    || (typeof row.note === 'string' && row.note.trim() !== '')
+    || CHECKIN_BODY_DOMAIN_ORDER.some(d => row[d] != null);
+}
+
+/** The same test for entries still waiting to sync. */
+function hasPendingEvening(date: string): boolean {
+  return pendingPayloads('body.save').some(p => p.entryDate === date)
+    || pendingPayloads('body.upsert').some(p => p.entryDate === date && !('morning_logged_at' in p.fields));
+}
+
 /** When the day is taken to start if Today has no check-in hours to pass. */
 const DEFAULT_DAY_START = '04:00';
 
-export function BodyCheckInCard({ timeFormat, dayStartsAt, primary = false, onWantsPrimary }: {
+export function BodyCheckInCard({ timeFormat, dayStartsAt, dayKey, primary = false, onWantsPrimary }: {
   timeFormat: TimeFormat;
+  /** Today's date. Today stays mounted overnight, so the card re-reads what
+   *  is logged when this changes; it used to keep yesterday's "Logged". */
+  dayKey?: string;
   /** 'HH:MM', the start of her check-in hours. Until then, an evening that
    *  ran past midnight can still log the day it belongs to. */
   dayStartsAt?: string;
@@ -125,16 +150,16 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, primary = false, onWa
     if (!user || !enabled) return;
     const today = todayDateString();
     const { data, error } = await supabase
-      .from('body_checkins').select('id')
+      .from('body_checkins').select('*')
       .eq('user_id', user.id).eq('entry_date', today).maybeSingle();
     // An entry still waiting to sync counts as logged; offline, so does the
     // last answer the server gave for today.
-    const pending = [...pendingPayloads('body.save'), ...pendingPayloads('body.upsert')]
-      .some(p => p.entryDate === today);
-    let logged = !!data || pending;
+    const pending = hasPendingEvening(today);
+    const onServer = hasEveningEntry(data as Record<string, unknown> | null);
+    let logged = onServer || pending;
     if (error) {
       logged = logged || (await readCache<string>(user.id, 'bodyLoggedDate')) === today;
-    } else if (data) {
+    } else if (onServer) {
       writeCache(user.id, 'bodyLoggedDate', today);
     }
     setLoggedToday(logged);
@@ -142,17 +167,16 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, primary = false, onWa
     if (inCarryOver) {
       const yesterday = addDays(today, -1);
       const { data: before, error: beforeError } = await supabase
-        .from('body_checkins').select('id')
+        .from('body_checkins').select('*')
         .eq('user_id', user.id).eq('entry_date', yesterday).maybeSingle();
-      const pendingBefore = [...pendingPayloads('body.save'), ...pendingPayloads('body.upsert')]
-        .some(p => p.entryDate === yesterday);
+      const pendingBefore = hasPendingEvening(yesterday);
       // Offline it stays unknown, and the carry-over is not offered.
-      setLoggedYesterday(beforeError && !pendingBefore ? null : !!before || pendingBefore);
+      setLoggedYesterday(beforeError && !pendingBefore ? null : hasEveningEntry(before as Record<string, unknown> | null) || pendingBefore);
     }
 
     const baselines = await loadBodyBaselines(user.id, today);
     setHasBaselines(activeKey.split(',').every(d => baselines[d as BodyDomainType] != null));
-  }, [user, enabled, inCarryOver, activeKey]);
+  }, [user, enabled, inCarryOver, activeKey, dayKey]);
 
   useEffect(() => {
     // Async fetch-on-mount: refreshLoggedState only setStates after its await.
@@ -271,7 +295,9 @@ export function BodyCheckInCard({ timeFormat, dayStartsAt, primary = false, onWa
 
 const morningDismissKey = (userId: string) => `symetric:morningBodyDismissed:${userId}`;
 
-export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
+export function MorningBodyCheckInCard({ dayKey, primary = false, onWantsPrimary }: {
+  /** Today's date: re-read on a new day (see BodyCheckInCard). */
+  dayKey?: string;
   /** Whether this card holds Today's one primary action (Today decides). */
   primary?: boolean;
   /** Tells Today whether the morning check-in is on show. */
@@ -313,7 +339,7 @@ export function MorningBodyCheckInCard({ primary = false, onWantsPrimary }: {
     // "Not today" holds for the day, not just until the app is next opened.
     const dismissedOn = await AsyncStorage.getItem(morningDismissKey(user.id)).catch(() => null);
     setDismissed(dismissedOn === today);
-  }, [user, enabled]);
+  }, [user, enabled, dayKey]);
 
   useEffect(() => {
     // Async fetch-on-mount: refreshLoggedState only setStates after its await.

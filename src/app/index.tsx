@@ -138,6 +138,13 @@ function TodayHome() {
   useEffect(() => {
     if (nextScheduledAtMs !== null && nowMs >= nextScheduledAtMs) refresh();
   }, [nowMs, nextScheduledAtMs, refresh]);
+  // The other clock event: the open check-in closing. Without this the card
+  // said "Closed" beside a working "Log now" until the app was next resumed.
+  // It can't loop either: after the refetch that check-in is no longer active.
+  const activeExpiresAtMs = activeCheckIn ? new Date(activeCheckIn.expires_at).getTime() : null;
+  useEffect(() => {
+    if (activeExpiresAtMs !== null && nowMs > activeExpiresAtMs) refresh();
+  }, [nowMs, activeExpiresAtMs, refresh]);
 
   // Same problem across a backgrounded app: resuming hours later would show
   // whatever was true when it was last foregrounded.
@@ -459,7 +466,7 @@ function TodayHome() {
         {/* Sleep isn't a scheduled check-in, so it doesn't go through the
             check-in completion path — but it feeds sleep-connection and lag
             detection just the same. */}
-        <SleepCard onLogged={refresh} primary={primaryOwner === 'sleep'} onWantsPrimary={wantPrimary.sleep} />
+        <SleepCard dayKey={dayKey} onLogged={refresh} primary={primaryOwner === 'sleep'} onWantsPrimary={wantPrimary.sleep} />
 
         {checkInsUnavailable && (
           <OfflineUnavailable detail="Today’s check-ins haven’t loaded on this phone yet. They will once you’re back online. Sleep, body and extra check-ins still work and sync later." />
@@ -556,8 +563,8 @@ function TodayHome() {
         {/* Body logging, in the web app's own order: the optional morning
             prompt, then the evening card. Both were only reachable from
             Settings here until the Settings rebuild moved them out. */}
-        <MorningBodyCheckInCard primary={primaryOwner === 'morningBody'} onWantsPrimary={wantPrimary.morningBody} />
-        <BodyCheckInCard timeFormat={timeFormat} dayStartsAt={checkInSettings?.window_start} primary={primaryOwner === 'body'} onWantsPrimary={wantPrimary.body} />
+        <MorningBodyCheckInCard dayKey={dayKey} primary={primaryOwner === 'morningBody'} onWantsPrimary={wantPrimary.morningBody} />
+        <BodyCheckInCard dayKey={dayKey} timeFormat={timeFormat} dayStartsAt={checkInSettings?.window_start} primary={primaryOwner === 'body'} onWantsPrimary={wantPrimary.body} />
 
         {/* Stepping away is allowed, and is always in the same place. */}
         <TakeABreakLink onChanged={refresh} />

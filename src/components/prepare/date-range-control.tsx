@@ -9,6 +9,14 @@ import { defaultRangeForPreset, weeksBetween, type PrepareRange } from '@/lib/pr
 import { makeAccentStyles } from '@/lib/accent-styles';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
+/** "9 days" under a fortnight, weeks from there: a short range used to read
+ *  "1 weeks". Days count both ends, as the report does. */
+function spanLabel(start: string, end: string): string {
+  const days = Math.round((parseDateString(end).getTime() - parseDateString(start).getTime()) / 86_400_000) + 1;
+  if (days < 14) return days === 1 ? '1 day' : `${days} days`;
+  return `${weeksBetween(start, end)} weeks`;
+}
+
 function fmtLabel(d: string): string {
   return parseDateString(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
@@ -189,7 +197,7 @@ export default function DateRangeControl({ range, onChange, pastVisits, bare = f
         />
       )}
 
-      <Text style={styles.summary}>{fmtLabel(range.start)} to {fmtLabel(range.end)}, {weeksBetween(range.start, range.end)} weeks</Text>
+      <Text style={styles.summary}>{fmtLabel(range.start)} to {fmtLabel(range.end)}, {spanLabel(range.start, range.end)}</Text>
     </View>
   );
 }

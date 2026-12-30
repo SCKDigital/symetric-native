@@ -8,7 +8,7 @@
 // personal rate comparison, recent window vs. historical baseline rate.
 
 import type { BodyEventType } from '@/lib/supabase';
-import { dateToString } from '@/lib/date-utils';
+import { addDays } from '@/lib/date-utils';
 
 export interface BodyEventFrequencyPattern {
   eventType: BodyEventType;
@@ -49,9 +49,9 @@ export function detectBodyEventFrequency(events: BodyEventInput[], today: string
   const historicalWindowDays = totalSpanDays - RECENT_WINDOW_DAYS;
   if (historicalWindowDays < MIN_HISTORICAL_DAYS) return [];
 
-  const recentStart = new Date(today + 'T12:00:00Z');
-  recentStart.setUTCDate(recentStart.getUTCDate() - (RECENT_WINDOW_DAYS - 1));
-  const recentStartStr = dateToString(recentStart);
+  // addDays, not a UTC-noon Date read back with local getters: at UTC+12 and
+  // later (New Zealand) that came out a day late.
+  const recentStartStr = addDays(today, -(RECENT_WINDOW_DAYS - 1));
 
   const byType = new Map<BodyEventType, { recent: number; historical: number }>();
   for (const e of sorted) {

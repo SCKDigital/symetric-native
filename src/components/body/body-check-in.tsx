@@ -162,11 +162,14 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
 
   // The body map is open whenever one of its symptoms is asked and:
   // - has an answer above 0, or
-  // - has no answer yet and would start above 1: her typical value, or 5
+  // - has no answer yet and would start above 0: her typical value, or 5
   //   before she has one. Someone whose pain usually sits at 6 sees the map
-  //   straight away, instead of only after moving the rating.
+  //   straight away, instead of only after moving the rating. The scale
+  //   starts at 0, so a typical value of 1 is pain and opens it too.
+  //   Sliders only: Numbers saves nothing for a question not answered, so
+  //   there a skipped pain question does not ask where it hurt.
   const mapOpen = MAP_DOMAINS.some(d => activeDomains.includes(d)
-    && (values[d] != null ? values[d]! > 0 : (domainBaselines[d] ?? 5) > 1));
+    && (values[d] != null ? values[d]! > 0 : checkInStyle !== 'numbers' && (domainBaselines[d] ?? 5) > 0));
   const showBodyMap = mapOpen;
 
   useEffect(() => {
@@ -619,7 +622,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
 
   // Saved: "Logged" on its own screen for a second and a half, as the mind
   // check-in shows it, and read out by a screen reader. The body
-  // check-ins carry no Support now link at all (removed 2026-12-26); it
+  // check-ins carry no Get support now link at all (removed 2026-12-26); it
   // stays in Settings and at the foot of the mind check-ins.
   if (saved) {
     const whose = selectedDate === today ? 'Today’s' : selectedDate === addDays(today, -1) ? 'Yesterday’s' : 'That day’s';
@@ -752,6 +755,11 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
 
               <View style={styles.ratings}>
                 {activeDomains.map(d => {
+                  // What every slider is showing, touched or not: an
+                  // untouched one rests on its typical value and saves it, so
+                  // "what did it feel like" goes by that number too.
+                  const shownValues: DomainValues = {};
+                  for (const a of activeDomains) shownValues[a] = values[a] ?? domainBaselines[a] ?? 5;
                   const config = BODY_DOMAINS[d];
                   const shown = values[d] ?? domainBaselines[d] ?? 5;
                   const change = (v: number) => { markDirty(); setValues(prev => ({ ...prev, [d]: v })); };
@@ -771,7 +779,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
                         color={th.data.body}
                         note={earlyLogNote(d)}
                       />
-                      {characterTagsFor(d, values)}
+                      {characterTagsFor(d, shownValues)}
                     </View>
                   );
                 })}

@@ -135,7 +135,10 @@ export default function TipCard({ setup, comfort, hidden, onAddEvent, onCheckInN
           await comfort.setStanding(true);
           return;
         }
-        deck.retire(); // "Keep it on"
+        // "Keep it on". The preview is over, so tips go back to staying
+        // away in Comfort mode; left set, they kept appearing above Today.
+        setPreviewingComfort(false);
+        deck.retire();
         return;
       case 'colour': deck.retire(); return;
       case 'events': deck.retire(); onAddEvent(); return;

@@ -119,15 +119,23 @@ export function renderFeatureChartSvg(params: {
     segment += `${segment ? ' L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`;
   });
   if (segment) segments.push(segment);
-  for (const d of segments) out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`;
+  for (const d of segments) {
+    // A lone logged day is a single "M x,y", which draws nothing: a dot.
+    if (!d.includes('L')) {
+      const [cx, cy] = d.slice(1).split(',');
+      out += `<circle cx="${cx}" cy="${cy}" r="2" fill="${color}" />`;
+    } else {
+      out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`;
+    }
+  }
 
   // The two medians the direction is worked out from, drawn where they apply.
   if (trend && windowDays > 0 && dates.length >= windowDays) {
     const firstEnd = x(windowDays - 1), lastStart = x(dates.length - windowDays);
     out += `<line x1="${x(0).toFixed(1)}" y1="${y(trend.earlier).toFixed(1)}" x2="${firstEnd.toFixed(1)}" y2="${y(trend.earlier).toFixed(1)}" stroke="${colors.heading}" stroke-width="2.4" />`;
     out += `<line x1="${lastStart.toFixed(1)}" y1="${y(trend.recent).toFixed(1)}" x2="${x(dates.length - 1).toFixed(1)}" y2="${y(trend.recent).toFixed(1)}" stroke="${colors.heading}" stroke-width="2.4" />`;
-    out += `<text x="${x(0).toFixed(1)}" y="${H - 6}" font-size="${FONT}" font-weight="bold" fill="${colors.heading}">First ${windowDays} days: median ${fmtVal(trend.earlier)}</text>`;
-    out += `<text x="${x(dates.length - 1).toFixed(1)}" y="${H - 6}" text-anchor="end" font-size="${FONT}" font-weight="bold" fill="${colors.heading}">Last ${windowDays} days: median ${fmtVal(trend.recent)}</text>`;
+    out += `<text x="${x(0).toFixed(1)}" y="${H - 6}" font-size="${FONT}" font-weight="bold" fill="${colors.heading}">First ${windowDays === 1 ? 'day' : `${windowDays} days`}: median ${fmtVal(trend.earlier)}</text>`;
+    out += `<text x="${x(dates.length - 1).toFixed(1)}" y="${H - 6}" text-anchor="end" font-size="${FONT}" font-weight="bold" fill="${colors.heading}">Last ${windowDays === 1 ? 'day' : `${windowDays} days`}: median ${fmtVal(trend.recent)}</text>`;
   }
   out += `<text x="${(PAD_L + pw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="${FONT - 1}" fill="${colors.muted}">Band: usual range (${fmtVal(cd.baseline)} ± 0.5)</text>`;
 

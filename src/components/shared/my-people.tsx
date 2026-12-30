@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE } from '@/theme/tokens.generated';
 
 /**
- * "People I can call": her own contacts, above the helplines in Support now
+ * "People I can call": her own contacts, above the helplines in Get support now
  * (the design system's SupportNow component and Support guide).
  *
  * Added by her, never required, and kept only on this phone, which the screen

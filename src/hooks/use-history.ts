@@ -182,8 +182,11 @@ export function useHistory() {
       dayMap.get(date)!.checkIns.push(ci);
     });
     sleepLogs?.forEach((log: SleepLog) => {
+      // Created if missing, then always attached. With an `else` here, a day
+      // with a sleep log and no mind check-in (every day of a break) got its
+      // row and lost its sleep.
       if (!dayMap.has(log.log_date)) dayMap.set(log.log_date, emptyDay(log.log_date));
-      else dayMap.get(log.log_date)!.sleepLog = log;
+      dayMap.get(log.log_date)!.sleepLog = log;
     });
     // A marker-only or body-only day (e.g. logged a medication change or a
     // body check-in but no mind check-in/sleep log that day) wouldn't

@@ -42,6 +42,11 @@ function isRare(count: number, spanDays: number): boolean {
   return spanDays >= 60 ? count <= 6 : count <= 3;
 }
 
+/** Calendar days from one YYYY-MM-DD to a later one. */
+function dayGap(from: string, to: string): number {
+  return Math.round((new Date(to + 'T12:00:00Z').getTime() - new Date(from + 'T12:00:00Z').getTime()) / 86_400_000);
+}
+
 interface ScoredEvent {
   event: RareEvent;
   score: number;
@@ -68,6 +73,12 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
     let run: string[] = [];
 
     for (const day of sleepDays) {
+      // "In a row" means consecutive nights: a night not logged ends the run.
+      // Poor nights on the 1st, 5th and 9th used to count as three in a row.
+      if (run.length > 0 && dayGap(run[run.length - 1], day.date) > 1) {
+        if (run.length >= 3) sequences.push([...run]);
+        run = [];
+      }
       if (day.scores['sleep']! <= 2) {
         run.push(day.date);
       } else {
@@ -177,9 +188,13 @@ export function detectRareEvents(days: DayScores[], activeDomains: TrackedFactor
 
   // ── 5. Multi-domain crash (≥3 domains drop ≥2 pts vs 48h earlier) ─────────
   const crashDates: string[] = [];
-  for (let i = 2; i < sorted.length; i++) {
+  // Against the day two calendar days earlier, if it was logged. Comparing
+  // with the second-previous logged day called readings six days apart
+  // "within 48 hours" for someone logging every third day.
+  for (let i = 1; i < sorted.length; i++) {
     const now = sorted[i];
-    const then = sorted[i - 2];
+    const then = sorted.slice(0, i).reverse().find(d => dayGap(d.date, now.date) === 2);
+    if (!then) continue;
     const crashing = activeDomains.filter(domain => {
       const nScore = now.scores[domain];
       const tScore = then.scores[domain];

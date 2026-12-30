@@ -218,7 +218,7 @@ export function buildPage1Pages(data: Page1Data): string[] {
     html: `
     <p class="kicker">Symptom record, prepared by the patient for their clinician</p>
     <div class="name-row"><span class="patient-name">${esc(userName ?? 'Patient')}</span></div>
-    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))}, ${daySpan(dateFrom, dateTo)} days</p>
+    <p class="subtitle">${esc(fmtFull(dateFrom))} - ${esc(fmtFull(dateTo))}, ${daySpan(dateFrom, dateTo) === 1 ? '1 day' : `${daySpan(dateFrom, dateTo)} days`}</p>
     ${rangeLabel ? `<p class="report-period">${esc(rangeLabel)}</p>` : ''}
     ${coverageHtml(completedCheckIns, totalScheduled, methodologyPageNum != null ? `Week by week under Data Quality, method on page ${methodologyPageNum}` : '')}`,
     // How complete the record is sits in the header, so it is on the first
