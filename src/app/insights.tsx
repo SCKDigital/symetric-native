@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfidenceMark } from '@/components/insights/finding-card';
 import RecordChart from '@/components/insights/record-chart';
-import { FlatList, Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import BodyAreaDetail from '@/components/insights/body-area-detail';
@@ -44,7 +44,7 @@ import { type SleepSymptomConnection } from '@/lib/queries/sleep-connections';
 import {
   Area, BodyMindConnectionRow, PatternFinding,
   bodyEventFrequencyFindings, bodyEventImpactFindings, bodyMindConnectionFindings, bodyTimeOfDayFindings,
-  clusterFindings, cycleProximityFindings, preDayOneFindings, dayOfWeekFindings, factorLabel, interventionImpactFindings, isBodyDomain, lagRelationshipFindings, patternEvolutionFindings, rareEventFindings, sleepConnectionFindings, sleepHoursFindings,
+  clusterFindings, cycleProximityFindings, preDayOneFindings, dayOfWeekFindings, interventionImpactFindings, isBodyDomain, lagRelationshipFindings, patternEvolutionFindings, rareEventFindings, sleepConnectionFindings, sleepHoursFindings,
 } from '@/lib/pattern-findings';
 import { fetchMarkersInRange } from '@/lib/queries/markers';
 import { buildBodyEventOccurrences, computeBodySiteFrequency, computeBodySummaries } from '@/lib/report/body-summary';
@@ -69,28 +69,6 @@ const RANGE_OPTIONS: RangeDays[] = [7, 14, 30, 60, 90];
  *  user has 7d selected is worse still, because the dates on screen then
  *  contradict the range they picked. Under this, the sections are empty. */
 const MIN_RANGE_FOR_WINDOWED_DETECTORS = 30;
-
-const CLUSTER_TYPE_LABEL: Record<string, string> = {
-  sustained_deviation: 'Stayed higher or lower',
-  intraday_volatility: 'Swings within a day',
-  rapid_cycling: 'Up and down over days',
-  expiry_correlated: 'Expiry-correlated',
-  baseline_shift: 'New typical level',
-};
-
-// factorLabel, not a local copy. This used DOMAIN_NAMES for mind domains,
-// which once had its own wording for social_battery, so one screen called the
-// same domain two things. Every label on this screen comes from DOMAIN_COPY.
-const domainLabel = factorLabel;
-
-function formatRange(cluster: DetectedCluster): string {
-  const start = parseDateString(cluster.start_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  if (!cluster.end_date) return `${start}, ongoing`;
-  if (cluster.end_date === cluster.start_date) return start;
-  const end = parseDateString(cluster.end_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  return `${start} – ${end}`;
-}
-
 
 function fmtDate(dateStr: string): string {
   return parseDateString(dateStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -194,7 +172,7 @@ const STANDOUT_EMPTY =
  *  can be rare in it. Saying nothing here is the difference between an empty
  *  answer and a wrong one. */
 const RANGE_TOO_SHORT =
-  `Day-of-week, rare days, what-follows-what and pattern changes need at least ${MIN_RANGE_FOR_WINDOWED_DETECTORS} days of range to mean anything, so they are not calculated here. Choose a longer range to see them.`;
+  `Day-of-week, rare days, what moves together, what-follows-what, sleep links and pattern changes need at least ${MIN_RANGE_FOR_WINDOWED_DETECTORS} days of range to mean anything, so they are not shown here. Choose a longer range to see them.`;
 
 // Prose, not cards. Ported from the web app's WhatStandsOut.tsx, whose header
 // comment calls this the point of the redesign: findings sit above the fold as
@@ -368,7 +346,6 @@ export default function InsightsScreen() {
   const [timeFormat, setTimeFormat] = useState<'12hr' | '24hr'>('12hr');
   const [baselineMap, setBaselineMap] = useState<Partial<Record<DomainType, number>>>({});
   const [viewingCluster, setViewingCluster] = useState<DetectedCluster | null>(null);
-  const [patternsOpen, setPatternsOpen] = useState(false);
   const [viewingVolatilityGroup, setViewingVolatilityGroup] = useState<VolatilityGroup | null>(null);
 
   // load() depended on the whole `profile` object, so any auth-context refresh
@@ -631,16 +608,22 @@ export default function InsightsScreen() {
       resolvedDomains,
     ));
 
-    // ── Persisted same-day correlations, mind×mind and body×mind (the weekly
-    // scheduler pass writes these; de-duplicate to the highest-strength row
-    // per pair, matching the web app's fetchLatestDomainConnections) ────────
+    // ── Persisted same-day correlations, mind×mind and body×mind ────────────
+    // The detector saves a fresh 30-day window every day, so the rows whose
+    // window overlaps the selection come from as many windows as the range has
+    // days. Taking the strongest row per pair across all of them listed every
+    // pair that had passed on any one of those days, some on data from before
+    // the range began, and inflated the counts on the area rows. One window is
+    // read whole, the newest, as with sleep connections below. The window is
+    // 30 days long, so under that range these are not shown at all, like the
+    // other windowed findings.
+    const eligibleConnections = windowed
+      ? ((domainConnectionsData ?? []) as BodyMindConnectionRow[]).filter(r => (r.window_end ?? '') >= fromRange)
+      : [];
+    const connectionWindowEnd = eligibleConnections.reduce((latest, r) => (r.window_end > latest ? r.window_end : latest), '');
     const seenConnectionPairs = new Set<string>();
     const latestConnections: BodyMindConnectionRow[] = [];
-    for (const row of ((domainConnectionsData ?? []) as BodyMindConnectionRow[])
-      // Persisted rows carry the window they were detected over; only those
-      // overlapping the selection belong under it, same rule as sleep
-      // connections above.
-      .filter(r => (r.window_end ?? '') >= fromRange)) {
+    for (const row of eligibleConnections.filter(r => r.window_end === connectionWindowEnd)) {
       const key = `${row.domain_a}:${row.domain_b}`;
       if (!seenConnectionPairs.has(key)) {
         seenConnectionPairs.add(key);
@@ -667,7 +650,7 @@ export default function InsightsScreen() {
     // selected range) and read whole; mixing windows would put differently-
     // sampled numbers side by side. The fetch is already ordered newest window
     // first, so the first eligible row names the window.
-    const eligibleSleepConnections = (sleepConnections90d ?? []).filter(r => r.window_end >= fromRange);
+    const eligibleSleepConnections = windowed ? (sleepConnections90d ?? []).filter(r => r.window_end >= fromRange) : [];
     const sleepConnectionWindow = eligibleSleepConnections[0]?.window_start ?? null;
     setSleepConnections(
       sleepConnectionWindow
@@ -851,7 +834,6 @@ export default function InsightsScreen() {
   // rapid cycling that section exists to surface, often several for the same
   // domain. They read as what they are alongside the other rare days.
   const volatilityClusters = clusters.filter(c => c.cluster_type === 'intraday_volatility');
-  const patternClusters = clusters.filter(c => c.cluster_type !== 'intraday_volatility');
 
   const nothingDetected = clusters.length === 0 && circadianPatterns.length === 0 && dayOfWeekPatterns.length === 0
     && lagRelationships.length === 0 && rareEvents.length === 0 && interventionImpacts.length === 0
@@ -1042,72 +1024,35 @@ export default function InsightsScreen() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <FlatList
-        // Collapsed like every other detail section. It's the list's own data
-        // rather than a child, so the toggle empties it instead of hiding it.
-        data={patternsOpen ? patternClusters : []}
-        keyExtractor={c => c.id}
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          <>
-            <AppLogoHeader />
-            <Text style={styles.heading}>Insights</Text>
-            {offlineSince && <OfflineSnapshotNote savedAt={offlineSince} what="insights" />}
-            <RangeControl range={range} onChange={r => { setRange(r); setActiveArea(null); }} fromDate={rangeStats.from} toDate={rangeStats.to} checkInCount={rangeStats.checkInCount} daysWithCheckIn={rangeStats.daysWithCheckIn} />
-            {/* Every finding now has exactly one home. These five sections used
-                to sit here as well as inside the drill-downs, so a top finding
-                appeared three times on one screen — once in "What stands out",
-                once here, once behind an area row — while body-domain versions
-                of the same findings had no drill-down of their own and only
-                appeared here, unlabelled as to which area they belonged to.
-                The area rows carry the counts, so nothing became unreachable. */}
-            <WhatStandsOut findings={standoutFindings} rangeDays={range} />
-            <Text style={styles.sectionLabel}>Your record</Text>
-            <RecordChart checkIns={rangeCheckInRows} domains={activeDomains} baselines={baselineMap} fromDate={rangeStats.from} toDate={rangeStats.to} />
-            <AreaIndex rows={areaRows} onSelect={setActiveArea} />
-            {patternClusters.length > 0 && (
-              <Pressable
-                onPress={() => setPatternsOpen(o => !o)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: patternsOpen }}
-                style={({ pressed }) => [styles.collapsibleHeader, pressed && styles.pressed]}>
-                <Text style={[styles.sectionLabel, styles.collapsibleLabel]}>Patterns</Text>
-                <View style={styles.collapsibleMeta}>
-                  <Text style={styles.collapsibleCount}>{patternClusters.length}</Text>
-                  <View style={patternsOpen ? styles.chevronOpen : undefined}>
-                    <ChevronDownIcon />
-                  </View>
-                </View>
-              </Pressable>
-            )}
-          </>
-        }
-        renderItem={({ item }) => {
-          const domains = (item.domains_involved ?? []).map(domainLabel).join(' + ');
-          return (
-            <View style={styles.card}>
-              <View style={styles.cardHeader}>
-                <Text style={styles.cardDomains}>{domains || 'Pattern'}</Text>
-                <Text style={styles.cardRange}>{formatRange(item)}</Text>
-              </View>
-              <Text style={styles.cardType}>
-                {CLUSTER_TYPE_LABEL[item.cluster_type ?? ''] ?? item.cluster_type}
-                {item.direction ? ` (${item.direction})` : ''}
-              </Text>
-            </View>
-          );
-        }}
-        ListEmptyComponent={
-          nothingDetected ? (
-            <View style={styles.empty}>
-              <EmptyState
-                title="Nothing to read yet, and nothing’s wrong."
-                body="Patterns need a few weeks of check-ins before they mean anything. The first ones usually appear after about a month."
-              />
-            </View>
-          ) : null
-        }
-      />
+      <ScrollView contentContainerStyle={styles.list}>
+        <AppLogoHeader />
+        <Text style={styles.heading}>Insights</Text>
+        {offlineSince && <OfflineSnapshotNote savedAt={offlineSince} what="insights" />}
+        <RangeControl range={range} onChange={r => { setRange(r); setActiveArea(null); }} fromDate={rangeStats.from} toDate={rangeStats.to} checkInCount={rangeStats.checkInCount} daysWithCheckIn={rangeStats.daysWithCheckIn} />
+        {/* Every finding now has exactly one home. These five sections used
+            to sit here as well as inside the drill-downs, so a top finding
+            appeared three times on one screen — once in "What stands out",
+            once here, once behind an area row — while body-domain versions
+            of the same findings had no drill-down of their own and only
+            appeared here, unlabelled as to which area they belonged to.
+            The area rows carry the counts, so nothing became unreachable. */}
+        <WhatStandsOut findings={standoutFindings} rangeDays={range} />
+        <Text style={styles.sectionLabel}>Your record</Text>
+        <RecordChart checkIns={rangeCheckInRows} domains={activeDomains} baselines={baselineMap} fromDate={rangeStats.from} toDate={rangeStats.to} />
+        <AreaIndex rows={areaRows} onSelect={setActiveArea} />
+        {/* The streak list that sat here ("Patterns", with a count) is gone:
+            every streak in it is already under Mind or Body, with its dates,
+            and its count read as a second, different total beside the area
+            rows. */}
+        {nothingDetected && (
+          <View style={styles.empty}>
+            <EmptyState
+              title="Nothing to read yet, and nothing’s wrong."
+              body="Patterns need a few weeks of check-ins before they mean anything. The first ones usually appear after about a month."
+            />
+          </View>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }

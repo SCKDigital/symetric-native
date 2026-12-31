@@ -14,7 +14,7 @@ import { supabase } from '@/lib/supabase';
 import type { BodyDomainType } from '@/lib/supabase';
 import { makeThemeStyles } from '@/lib/accent-styles';
 import { useTheme } from '@/theme/theme-context';
-import { FooterRow } from '@/components/setup/setup-kit';
+import PrimaryButton from '@/components/shared/primary-button';
 import { QuestionCards, type CardQuestion } from '@/components/checkin/numbers-check-in';
 import { loadMorningBodyBaselines } from '@/lib/body/load-body-baselines';
 import { useCheckInStyle } from '@/lib/check-in-style';
@@ -344,7 +344,7 @@ export default function MorningBodyCheckIn({ visible, onClose }: Props) {
             {savedOffline && (
               <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
             )}
-            <FooterRow label={error ? 'Try again' : saveLabel} onPress={handleSave} busy={saving} />
+            <PrimaryButton large label={error ? 'Try again' : saveLabel} onPress={handleSave} saving={saving} />
           </View>
         )}
       </View>

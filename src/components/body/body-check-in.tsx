@@ -29,7 +29,7 @@ import { useCheckInStyle } from '@/lib/check-in-style';
 import { ChoiceChip } from '@/components/shared/choice-chip';
 import { useTheme } from '@/theme/theme-context';
 import { RADIUS, SIZE, SPACE } from '@/theme/tokens.generated';
-import { FooterRow } from '@/components/setup/setup-kit';
+import PrimaryButton from '@/components/shared/primary-button';
 import { INNER_RADIUS } from '@/theme/theme';
 
 function friendlyDate(dateStr: string, todayStr: string): string {
@@ -820,7 +820,7 @@ export default function BodyCheckIn({ visible, onClose, initialDate }: Props) {
             {savedOffline && (
               <Text style={styles.savedNote}>Saved on this phone. It will sync when you’re back online.</Text>
             )}
-            <FooterRow label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} busy={saving} />
+            <PrimaryButton large label={saved ? 'Saved' : error ? 'Try again' : checkinId ? 'Save changes' : 'Save'} onPress={handleSave} saving={saving} />
           </View>
         )}
       </ModalKeyboardView>

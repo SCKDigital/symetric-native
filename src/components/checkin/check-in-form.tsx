@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FooterRow } from '@/components/setup/setup-kit';
+import PrimaryButton from '@/components/shared/primary-button';
 import Svg, { Path } from 'react-native-svg';
 
 import DomainSlider from '@/components/checkin/domain-slider';
@@ -271,7 +271,7 @@ export default function CheckInForm({
         </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: 8 + insets.bottom }]}>
-        <FooterRow label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} busy={saving} />
+        <PrimaryButton large label={saveError ? 'Try again' : (submitButtonText ?? 'Save')} onPress={() => handleSave()} saving={saving} />
       </View>
     </KeyboardAvoidingView>
     </View>

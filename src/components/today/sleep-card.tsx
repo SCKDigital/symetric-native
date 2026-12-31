@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/shared/chevrons';
+import PrimaryButton from '@/components/shared/primary-button';
 import { useAuth } from '@/contexts/auth-context';
 import { useEditWindowCountdown } from '@/hooks/use-edit-window-countdown';
 import { trackSleepLogged } from '@/lib/analytics';
@@ -59,6 +60,8 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [hoursInput, setHoursInput] = useState('');
+  // The answer tapped but not yet saved. Save writes it.
+  const [picked, setPicked] = useState<number | null>(null);
   // The answer just saved, held on screen for a moment before the card
   // collapses — see handleSelect.
   const [confirming, setConfirming] = useState<{ score: number; offline: boolean } | null>(null);
@@ -125,15 +128,18 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
     return { ...(sleepLog ?? pendingRow(user.id, today)), ...fields } as SleepLog;
   };
 
-  // Still one tap to save, but the answer is shown before the card closes:
-  // the tapped option turns selected (brand fill and a rounder shape, so it
-  // doesn't rest on colour alone) with "Logged" under it for a second and a
-  // half (the States guide's Success rule), longer when it only reached this
-  // phone so the offline line can be read, then the card collapses to the
-  // logged row. Further taps are ignored meanwhile. A plain swap, no
-  // animation, so there is nothing for reduced motion to turn off.
-  const handleSelect = async (score: number) => {
-    if (!user || saving || confirming) return;
+  // Tapping an answer selects it (brand fill and a rounder shape, so it
+  // doesn't rest on colour alone); the Save button under the answers writes
+  // it, as on every other check-in. It used to save on the tap, the one
+  // check-in with no Save, so a mis-tap was logged and the hours had to be
+  // typed before choosing. After Save, "Logged" shows for a second and a half
+  // (the States guide's Success rule), longer when it only reached this phone
+  // so the offline line can be read, then the card collapses to the logged
+  // row. Taps are ignored meanwhile. A plain swap, no animation, so there is
+  // nothing for reduced motion to turn off.
+  const handleSave = async () => {
+    const score = picked;
+    if (score == null || !user || saving || confirming) return;
     setSaving(true);
     setSaveFailed(false);
     try {
@@ -161,13 +167,14 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
           setConfirming(null);
           setEditing(false);
           setExpanded(false);
+          setPicked(null);
           onLogged?.();
         }, offline ? 2500 : 1500);
       } else {
         setSaveFailed(true);
       }
     } catch (e) {
-      console.error('[SleepCard] handleSelect threw:', e);
+      console.error('[SleepCard] handleSave threw:', e);
     } finally {
       setSaving(false);
     }
@@ -183,6 +190,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
         setSleepLog(saved);
         setEditing(false);
         setExpanded(false);
+        setPicked(null);
         onLogged?.();
       } else {
         setSaveFailed(true);
@@ -200,6 +208,7 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
     const meta = sleepLog.score != null ? sleepScoreToMeta(sleepLog.score) : null;
     const startEditing = () => {
       setHoursInput(sleepLog.hours_slept != null ? String(sleepLog.hours_slept) : '');
+      setPicked(sleepLog.score ?? null);
       setEditing(true);
     };
     return (
@@ -259,11 +268,11 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
 
         <View style={styles.options}>
           {SLEEP_OPTIONS.map(option => {
-            const selected = confirming?.score === option.score;
+            const selected = (confirming?.score ?? picked) === option.score;
             return (
               <Pressable
                 key={option.score}
-                onPress={() => handleSelect(option.score)}
+                onPress={() => setPicked(option.score)}
                 disabled={saving || !!confirming}
                 accessibilityRole="button"
                 accessibilityLabel={option.label}
@@ -285,12 +294,23 @@ export default function SleepCard({ onLogged, primary = false, onWantsPrimary, d
         {saveFailed && !confirming && <SaveError />}
 
         {!confirming && (
+          <PrimaryButton
+            large
+            label={saveFailed ? 'Try again' : 'Save'}
+            onPress={handleSave}
+            disabled={picked == null}
+            saving={saving}
+            accessibilityHint={picked == null ? 'Choose how you slept to save' : undefined}
+          />
+        )}
+
+        {!confirming && (
           <View style={styles.footerRow}>
             <Pressable onPress={handleSkip} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
               <Text style={styles.footerLink}>{copy.skipForToday}</Text>
             </Pressable>
             {editing && (
-              <Pressable onPress={() => setEditing(false)} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
+              <Pressable onPress={() => { setEditing(false); setPicked(null); }} disabled={saving} accessibilityRole="button" style={styles.footerAction}>
                 <Text style={styles.footerLink}>{copy.edit.cancel}</Text>
               </Pressable>
             )}
@@ -365,7 +385,7 @@ function makeStyles(t: ComfortTokens, b: AccentTokens, th: Theme) {
   confirmation: { gap: 4, marginBottom: 4 },
   confirmationLogged: { fontSize: t.fs(14), fontWeight: '600', color: th.colors.ink },
   confirmationOffline: { fontSize: t.fs(13), lineHeight: t.fs(18), color: th.colors.inkMuted },
-  footerRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  footerRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   footerAction: { minHeight: SIZE.target, justifyContent: 'center' },
   footerLink: { fontSize: t.fs(13), color: th.colors.inkMuted },
 

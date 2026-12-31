@@ -141,15 +141,28 @@ export function clusterFindings(clusters: DetectedCluster[], todayStr = today())
       const areas: Area[] = c.high_despite_poor_sleep || c.improved_with_sleep ? [primaryArea, 'sleep'] : [primaryArea];
       const highlights: SentenceHighlight[] = [{ text: label, factor: domain ?? 'mood' }];
 
+      // Every sentence says when. These read "has been lower for 4 days"
+      // whether the run ended yesterday or four weeks ago, so a 30-day list of
+      // them looked like one week described eight times. An ended run is in
+      // the past tense with its dates; a running one says when it began.
+      const plural = days !== 1 ? 's' : '';
+      const endDate = c.end_date ?? c.start_date;
+      const span = endDate === c.start_date ? short(c.start_date) : `${short(c.start_date)} to ${short(endDate)}`;
       let sentence: string;
       if (c.high_despite_poor_sleep) {
-        sentence = `${label} stayed higher than typical even after poor nights, for ${days} day${days !== 1 ? 's' : ''}.`;
+        sentence = c.ongoing
+          ? `${label} has stayed higher than typical even after poor nights since ${short(c.start_date)}, ${days} day${plural} and counting.`
+          : `${label} stayed higher than typical even after poor nights for ${days} day${plural}, ${span}.`;
         highlights.push({ text: 'sleep', factor: 'sleep' });
       } else if (c.cluster_type === 'rapid_cycling') {
-        sentence = `${label} alternated between higher and lower than typical over ${days} days${c.ongoing ? ', and is still going' : ''}.`;
+        sentence = c.ongoing
+          ? `${label} has alternated between higher and lower than typical since ${short(c.start_date)}, ${days} day${plural} and still going.`
+          : `${label} alternated between higher and lower than typical over ${days} day${plural}, ${span}.`;
       } else {
         const qualifier = c.direction === 'elevated' ? 'higher' : 'lower';
-        sentence = `${label} has been consistently ${qualifier} than typical for ${days} day${days !== 1 ? 's' : ''}${c.ongoing ? ' and counting' : ''}.`;
+        sentence = c.ongoing
+          ? `${label} has been consistently ${qualifier} than typical since ${short(c.start_date)}, ${days} day${plural} and counting.`
+          : `${label} was consistently ${qualifier} than typical for ${days} day${plural}, ${span}.`;
       }
 
       const checkIns = c.data_points_used;
